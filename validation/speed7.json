@@ -1,0 +1,34 @@
+{
+  "revision": "speed7",
+  "passed": true,
+  "baseline": "d8d80c02117ee30065663e7c67bc86bd4a60f69f",
+  "historical_evidence": {
+    "parent_commit": "d8d80c02117ee30065663e7c67bc86bd4a60f69f",
+    "summary": "history/alignment6-summary.json",
+    "reports": {
+      "closeups": "alignment6/browser/closeups.json",
+      "reference_review": "alignment6/assets.json",
+      "native": "alignment6/native/summary.json",
+      "visual_review": "alignment6/visual_review.json"
+    },
+    "delivery_audit": "alignment6.json",
+    "note": "The archived summary is byte-identical to alignment6; resolve its report paths from validation/, not history/. Its screenshots, rendering checks and worker hashes describe that release. Native, model and gripper evidence is retained after matching its original input hashes; those checks were not rerun."
+  },
+  "source_verification": "speed7/browser/source_verification.json",
+  "changed_browser_inputs": [
+    "app.js",
+    "area-shadows.js",
+    "cavity-lighting.js",
+    "flexible-details.js",
+    "index.html",
+    "motion-glass.js",
+    "runtime.js",
+    "software-motion.js",
+    "studio-renderer.js",
+    "tests/rendering.cjs",
+    "worker.js"
+  ],
+  "unchanged_inputs": "Seven scene and collision models, catalog, physics.js, Python tasks, vendor libraries, core physics test scripts, native suite inputs and gripper package match alignment6.",
+  "worker": "Worker and browser message handling changed. The physics bridge, stepping loop and deterministic step handlers match alignment6. Live UI, mechanism and task checks were rerun.",
+  "artifact_scope": "Source and file paths in speed7 reports are relative to the site root. archived_file names and archived_* hashes identify unpublished originals, including PNG captures and per-frame traces. Published JSON normalizes paths, labels archived artifacts and omits local host names."
+}

@@ -1,0 +1,168 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "Closed handle fits in recessed pocket",
+      "exterior_clearance_m": 0.0007211729627289998,
+      "passed": true
+    },
+    {
+      "check": "Door remains locked with handle stowed",
+      "passed": true
+    },
+    {
+      "check": "Folding blade extends outward and upward at deployment",
+      "passed": true
+    },
+    {
+      "check": "Released door opens with deployed handle",
+      "passed": true
+    },
+    {
+      "check": "Closed handle fits in recessed pocket",
+      "exterior_clearance_m": 0.000721101005848046,
+      "passed": true
+    },
+    {
+      "check": "Door closes and handle returns into pocket",
+      "passed": true
+    }
+  ],
+  "views": [
+    {
+      "name": "handle-stowed",
+      "sha256": "c83a7b8de58125adae0a1679cdde7ca0fe52c2a9437eb1fcc0a40302c5d12c3d",
+      "state": {
+        "bounds": {
+          "min": [
+            0.3143999994117538,
+            -0.011400000303983726,
+            0.08499967120910741
+          ],
+          "max": [
+            0.321278827037271,
+            0.0014000003039836525,
+            0.1792000001226165
+          ]
+        },
+        "vertices": 3081,
+        "q": {
+          "door_angle": 4.405064380422438e-16,
+          "door_latch_angle": -0.0001355703678145854,
+          "scanner_latch_angle": 5.312782015957123e-22,
+          "drawer_travel": 2.2569349366911553e-15,
+          "cantilever_lift": 1.9863366178931231e-19,
+          "engage_angle": 4.873833138245817e-21
+        },
+        "time": 0.7000000000000005,
+        "paused": true
+      },
+      "archived_file": "afm-handle-stowed.png"
+    },
+    {
+      "name": "handle-deployed",
+      "sha256": "ee2cf368a48612c2d964b45a79b35f5ae965c8e926643c6707e1925587b24009",
+      "state": {
+        "bounds": {
+          "min": [
+            0.31440067175991315,
+            -0.011400000303983674,
+            0.17266858771712917
+          ],
+          "max": [
+            0.4086321119095391,
+            0.0014000003039837071,
+            0.17950258583047646
+          ]
+        },
+        "vertices": 3081,
+        "q": {
+          "door_angle": -9.632665937161425e-08,
+          "door_latch_angle": 1.5503771851944876,
+          "scanner_latch_angle": 2.967469110368023e-23,
+          "drawer_travel": 5.239819274050668e-16,
+          "cantilever_lift": 4.0177273415693316e-19,
+          "engage_angle": -3.5066676048924377e-19
+        },
+        "time": 2.4999999999998357,
+        "paused": true
+      },
+      "archived_file": "afm-handle-deployed.png"
+    },
+    {
+      "name": "pocket-door-open",
+      "sha256": "bdad6ee525e1a88136e4678741840ad3e6b29c65982b3392427c719b0e4ab578",
+      "state": {
+        "bounds": {
+          "min": [
+            0.31440018634372535,
+            -0.011400000303983693,
+            0.17280018588060492
+          ],
+          "max": [
+            0.4086216776387136,
+            0.0014000003039837394,
+            0.1795867179725954
+          ]
+        },
+        "vertices": 3081,
+        "q": {
+          "door_angle": -1.6351599143944706,
+          "door_latch_angle": 1.5599999312585948,
+          "scanner_latch_angle": 4.790996615169666e-21,
+          "drawer_travel": 1.6457417879025935e-15,
+          "cantilever_lift": 5.881037888362986e-19,
+          "engage_angle": -2.0329159878850284e-19
+        },
+        "time": 4.739999999999918,
+        "paused": true
+      },
+      "archived_file": "afm-pocket-door-open.png"
+    },
+    {
+      "name": "handle-restowed",
+      "sha256": "54923fa7a59143258fc653616e2aca974434d80570ff799e05a8af9eb2f84429",
+      "state": {
+        "bounds": {
+          "min": [
+            0.31439999940824404,
+            -0.01140000030398369,
+            0.08499969197727832
+          ],
+          "max": [
+            0.32127889899415196,
+            0.0014000003039837006,
+            0.1792000001261243
+          ]
+        },
+        "vertices": 3081,
+        "q": {
+          "door_angle": -0.0019694121669886354,
+          "door_latch_angle": -0.00012735512315786555,
+          "scanner_latch_angle": 7.490960678247779e-23,
+          "drawer_travel": 7.207296535803504e-16,
+          "cantilever_lift": 3.2494559167261766e-19,
+          "engage_angle": 1.8207794994969997e-19
+        },
+        "time": 8.64000000000065,
+        "paused": true
+      },
+      "archived_file": "afm-handle-restowed.png"
+    }
+  ],
+  "errors": [],
+  "sources": {
+    "app.js": "e1b4ee695e325a6607e8c53c4211f8545f91da8395811391011281e447e0b9a3",
+    "assets/afm/model.glb": "65a9783edd3dabb670cc76aad58e014428a766aeab96777d7c999f98553bc6ec",
+    "assets/afm/physics.xml": "6fdc9278ffa0d2b4f3b6b8c083de3b4a1e961f3929cecb46cd0b8fe0e7bbbcf2",
+    "assets/afm/metadata.json": "63180ad16c9d3c8c0030eb347fd258cc08bf7c40fc12aa2b58b9a4af7877fdfa"
+  },
+  "harness_sha256": "5680ad1a5dc78e18219069344eb86d3f051f09ef398267069ce1c6c90cc0d607",
+  "instrumentation_sha256": "680b051d4ac8189b1a5ed3ac7db0eef287e7aea1ce855c620e8be0a6c1da9094",
+  "source_capture": "Hash original asset response bytes from route.fetch and forward the same bytes to the viewer.",
+  "app_sha256": "e1b4ee695e325a6607e8c53c4211f8545f91da8395811391011281e447e0b9a3",
+  "harness_revision": "speed7",
+  "revision": "speed7",
+  "archived_report_sha256": "595a6b7b52147e2ecdf3b20eb5eb8c663b79234a5d5ae91a1c9d0555043da686",
+  "source_verification": "validation/speed7/browser/source_verification.json"
+}

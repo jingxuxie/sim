@@ -24,10 +24,13 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 6. **Contact shapes** overlays the actual MuJoCo collision geometry in orange.
    This shows where a robot can make physical contact, including the difference
    between detailed visible surfaces and simplified collision shapes.
-7. **View quality → Photo quality** pauses physics at the current measured pose
+7. **View quality → Interactive** adapts while you move, then restores detailed
+   lighting automatically. **Fast** keeps live controls and lighter lighting
+   even at rest. Try Fast if orbiting or moving a mechanism feels slow.
+8. **Photo quality** pauses physics at the current measured pose
    and progressively traces soft shadows, reflections and light bounce. Drag to
    orbit; the view responds immediately and refines again after movement stops.
-   Operating an instrument returns to **Interactive** and resumes live controls.
+   Operating an instrument returns to the selected live quality and resumes live controls.
    Switching the quality selector back releases an automatic photo pause; a
    pause you requested yourself is preserved.
 
@@ -40,7 +43,25 @@ imaging load another 20 MB on first use. These files are cached by the browser. 
 Chrome or Edge with WebAssembly and WebGL enabled. Complex optics
 and contacts can run slower than real time; the displayed clock is simulation time.
 
-The ordinary interactive view uses the Blender studio's rectangular lights,
+During motion, Interactive draws the same geometry at a reduced pixel count,
+using simpler shadows and thin glass, room lighting and existing local reflection
+captures. It skips the expensive screen-space lighting passes. When movement
+stops, the viewer fills the remaining shadow maps in batches and restores
+full resolution, soft shadows, glass and current reflections. Minute settling
+motions no longer continually restart this process. MuJoCo runs in a separate
+worker and sends about 30 updates per second during operation when the browser
+keeps up. This changes display timing, not the physics time step.
+
+Fast uses fewer shadow maps and room reflections in place of local scene
+captures. When the browser reports software graphics, it starts in Fast and
+uses a lightweight material preview during motion, with the same detailed
+meshes. For best performance, enable graphics acceleration in the browser.
+See the [matched GPU measurements](validation/speed7/benchmark/comparison.json),
+[software measurements](validation/speed7/benchmark/software.json) and
+[transfer](validation/speed7/benchmark/transfer-dpr1.jpg) and
+[Nikon](validation/speed7/benchmark/nikon-dpr1.jpg) image comparisons.
+
+The stationary Interactive view uses the Blender studio's rectangular lights,
 environment orientation, bench height and display transform. Parts cast soft
 shadows on each other, and recessed surfaces receive less indirect light. All seven
 instruments share this lighting and the new scene-reflection system. Broad flat
@@ -61,9 +82,9 @@ The bonder, AFM and tweezers use the shared studio lighting and planar captures;
 their curved parts retain room reflections.
 
 The live renderer budgets a bench capture and up to two broad instrument planes.
-Planar captures refresh after camera, pose or environment changes. Objective
+Planar captures refresh once camera and pose changes settle. Objective
 captures are staggered, normally one probe per update with at least 40 ms between
-captures; a full turret refresh can take several frames and lag during motion.
+captures; a full turret refresh can take several frames.
 Camera movement samples the available objective captures immediately. These are
 single-bounce approximations: planar coordinates follow the geometric plane,
 brushed reflections use an approximate directional filter, and objective captures
@@ -290,7 +311,7 @@ compiled collision coverage, and measured native/browser task execution.
 They do not establish collision freedom for every possible combination of
 instrument controls or arbitrary robot approaches. Intended threaded fits,
 bearings and functional tool/sample contact are identified separately.
-[Current delivery audit](validation/alignment6.json) and
+[Model audit](validation/alignment6.json), [viewer audit](validation/speed7.json) and
 [validation summary](validation/summary.json) identify the exact tested files.
 
 ## Visual revision 4
@@ -373,11 +394,11 @@ Four of the optical cases check the bonder with its existing workfield, an
 explicit temporary contact probe, a moved probe and disabled optical contacts.
 The temporary probe is test equipment, not part of the delivered bonder.
 
-Current rendering evidence includes [browser and Photo-mode checks](validation/alignment6/browser/rendering.json),
-[all-seven-instrument checks](validation/alignment6/browser/all-models.json),
-[AFM handle stow/deploy and door operation](validation/alignment6/browser/afm-pocket.json), and
-[AFM optical alignment and holder service](validation/alignment6/browser/afm-alignment.json).
-The unchanged renderer also retains its earlier evidence for
+Current rendering evidence includes [browser and Photo-mode checks](validation/speed7/browser/rendering.json),
+[all-seven-instrument checks](validation/speed7/browser/all-models.json),
+[AFM handle stow/deploy and door operation](validation/speed7/browser/afm-pocket.json), and
+[AFM optical alignment and holder service](validation/speed7/browser/afm-alignment.json).
+The previous live renderer was tested for
 [reflection updates during camera and mechanism motion](validation/reflections3/motion.json),
 [planar reflection controls](validation/reflections3/planar.json),
 [objective reflection controls](validation/reflections3/objectives.json), and
@@ -386,10 +407,10 @@ Earlier evidence remains available for [pause/cancellation behavior](validation/
 [micrometre-scale ray intersections](validation/photo1/intersection.json),
 [display-transform agreement](validation/lighting2/grade_gpu.json), and
 [cable physics coverage](validation/lighting2/cables.json).
-Physics, model and still inputs changed in the construction correction. Native and
-browser benchmarks are rerun on the current inputs; earlier rendering experiments
-are historical evidence for the unchanged renderer. Reflections do not add cable
-contact, tension or deformation physics.
+The viewer update retains the models, physics files and stills from the
+[alignment correction](validation/alignment6.json). Browser checks were rerun;
+native and gripper results are from that earlier release, with inputs verified.
+Reflections do not add cable contact, tension or deformation physics.
 Controlled rendering checks and matched instrument views do not establish
 equality with Cycles or a frame-rate guarantee for other graphics devices.
 

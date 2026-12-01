@@ -4,10 +4,11 @@ import {Pass,FullScreenQuad} from './vendor/three/Pass.js';
 // Each depth view originates on the actual rectangular emitter. Visibility
 // modulates the existing LTC source; it adds no lights or helper geometry to
 // the scene. The optional screen resolve shares the cavity geometry prepass.
-function visibilitySource(samples){return `
+function visibilitySource(samples,preview=false){return `
 precision highp sampler2D;
 uniform highp sampler2D labFiniteDepth;
 uniform float labFiniteResolution;
+${preview?'uniform bool labFiniteSingle;':''}
 uniform mat4 labFiniteMatrices[${samples*3}],labFinitePlaneMatrices[${samples*3}];
 uniform vec4 labFiniteTiles[${samples*3}];
 uniform vec3 labFinitePositions[${samples*3}],labFiniteDirections[3];
@@ -31,6 +32,11 @@ float labFinitePoint(int index,vec3 world,vec3 planeNormal){
  return mix(mix(a,b,weight.x),mix(c,d,weight.x),weight.y);
 }
 vec2 labFiniteDirect(int lightIndex,vec3 world,vec3 normal,vec3 planeNormal,vec3 viewDirection,float roughness,float f0){
+ ${preview?`if(labFiniteSingle){
+  // A single source point has no penumbra. Leave some fill from the
+  // rest of the emitter until its full set of depth views is ready.
+  return vec2(mix(.25,1.0,labFinitePoint(lightIndex*${samples},world,planeNormal)));
+ }`:''}
  vec2 visible=vec2(0.0),total=vec2(0.0);
  float alphaSquared=pow(max(roughness,.0525),4.0),dotNV=max(dot(normal,viewDirection),.0001);
  float smithView=sqrt(alphaSquared+(1.0-alphaSquared)*dotNV*dotNV);
@@ -175,7 +181,7 @@ class FiniteResolvePass extends Pass {
  }
  render(renderer){
   const s=this.shadows;s.resolved.value=false;s.active.value=!s.failed&&s.enabled&&renderer.shadowMap.enabled;
-  if(!s.active.value)return;
+  if(!s.active.value||s.single.value)return;
   s.inverseProjection.value.copy(this.camera.projectionMatrixInverse);this.material.uniforms.cameraWorld.value.copy(this.camera.matrixWorld);
   const target=renderer.getRenderTarget();
   try{
@@ -213,6 +219,7 @@ export class AreaShadows {
   this.enabled=true;this.failed=directLimit<4;this.active={value:!this.failed};this.normalBias={value:0};this.materials=new WeakSet();
   this.matrices=[];this.planeMatrices=[];this.tiles=[];this.positions=[];this.directions=areas.map(()=>new THREE.Vector3());
   this.views=[];this.updateCount=0;this.lastUpdateMs=0;this.resolve=null;this.resolved={value:false};
+  this.validViews=0;this.lastBatch=0;this.single={value:true};this.mode='full';
   this.inverseProjection={value:new THREE.Matrix4()};this.screenSize={value:new THREE.Vector2(512,512)};this.resolveSize={value:new THREE.Vector2(256,256)};this.extent={value:1};
   this.uniforms={labFiniteDepth:{value:this.atlas.texture},labFiniteEnabled:this.active,labFiniteNormalBias:this.normalBias,labFiniteResolution:{value:this.resolution},labFiniteMatrices:{value:this.matrices},labFinitePlaneMatrices:{value:this.planeMatrices},labFiniteTiles:{value:this.tiles},labFinitePositions:{value:this.positions},labFiniteDirections:{value:this.directions}};
   for(let lightIndex=0;lightIndex<3;lightIndex++)for(let sampleIndex=0;sampleIndex<this.samples;sampleIndex++){
@@ -232,19 +239,47 @@ export class AreaShadows {
    this.positions.push(new THREE.Vector3());this.matrices.push(new THREE.Matrix4());this.planeMatrices.push(new THREE.Matrix4());
    this.tiles.push(new THREE.Vector4(1/this.columns,1/this.rows,(index%this.columns)/this.columns,Math.floor(index/this.columns)/this.rows));
   }
+  // The first batch covers every light. Reuse existing source samples
+  // closest to the centres so these tiles also count toward the final atlas.
+  const central=areas.map((area,light)=>{
+   const distance=index=>Math.hypot(this.views[index].uv.x*area.width,this.views[index].uv.y*area.height);
+   let best=light*this.samples;
+   for(let i=best+1;i<(light+1)*this.samples;i++)if(distance(i)<distance(best))best=i;
+   return best;
+  });
+  this.renderOrder=[...central,...Array.from(this.views.keys()).filter(index=>!central.includes(index))];
   // With a screen resolve, only thin/unmatched silhouette pixels need a
   // direct material fallback. Four representative source points keep that
   // uncommon branch small; the resolve still integrates all source views.
   const subset=count=>{
-   if(count===this.samples)return this.uniforms;
-   const selected={...this.uniforms},first=Array.from({length:count/2},(_,i)=>Math.floor((i+.5)*this.samples/count));
+   const single=this.single,selected={...this.uniforms,labFiniteSingle:single};
+   const first=Array.from({length:count/2},(_,i)=>Math.floor((i+.5)*this.samples/count));
    const indices=[...first,...first.map(index=>this.samples-1-index)].sort((a,b)=>a-b);
-   for(const [name,values] of [['Matrices',this.matrices],['PlaneMatrices',this.planeMatrices],['Tiles',this.tiles],['Positions',this.positions]])selected['labFinite'+name]={value:[0,1,2].flatMap(lightIndex=>indices.map(index=>values[lightIndex*this.samples+index]))};
+   for(const [name,values] of [['Matrices',this.matrices],['PlaneMatrices',this.planeMatrices],['Tiles',this.tiles],['Positions',this.positions]]){
+    const full=[0,1,2].flatMap(light=>indices.map(index=>values[light*this.samples+index]));
+    const preview=full.slice();
+    central.forEach((index,light)=>{preview[light*count]=values[index];});
+    selected['labFinite'+name]={get value(){return single.value?preview:full;}};
+   }
    return selected;
   };
   this.fallbackUniforms=subset(4);this.directUniforms=subset(this.directSamples);
  }
- get stats(){return {views:this.views.length,samplesPerSource:this.samples,materialSamplesPerSource:this.resolve?4:this.directSamples,resolution:this.resolution,atlas:[this.atlas.width,this.atlas.height],resolve:this.resolve?this.resolveSize.value.toArray():null,separateSpecularVisibility:true,visibilityFilter:this.resolve?this.visibilityFilter:0,updates:this.updateCount,lastUpdateMs:this.lastUpdateMs};}
+ get pending(){return this.active.value&&this.mode!=='fast'&&this.validViews<this.views.length;}
+ get stats(){return {views:this.views.length,validViews:this.validViews,pending:this.pending,lastBatch:this.lastBatch,samplesPerSource:this.samples,materialSamplesPerSource:this.single.value?1:this.resolve?4:this.directSamples,resolution:this.resolution,atlas:[this.atlas.width,this.atlas.height],resolve:this.resolve?this.resolveSize.value.toArray():null,separateSpecularVisibility:true,visibilityFilter:this.resolve?this.visibilityFilter:0,updates:this.updateCount,lastUpdateMs:this.lastUpdateMs};}
+ setCompactAtlas(compact){
+  // Fast needs just one row. Resize the same texture, so material, resolve
+  // and reflection uniforms keep their references across quality changes.
+  const columns=compact?this.areas.length:this.columns,rows=compact?1:this.rows;
+  if(this.atlas.width===columns*this.resolution)return;
+  this.atlas.setSize(columns*this.resolution,rows*this.resolution);
+  for(let light=0;light<this.areas.length;light++){
+   const index=this.renderOrder[light],view=this.views[index];
+   view.column=compact?light:index%columns;view.row=compact?0:Math.floor(index/columns);
+   this.tiles[index].set(1/columns,1/rows,view.column/columns,view.row/rows);
+  }
+  this.validViews=0;this.resolved.value=false;
+ }
  createResolvePass(cavity,camera,options={}){
   if(this.resolve)throw Error('Finite shadow resolve already exists');
   this.resolve=new FiniteResolvePass(this,cavity,camera,options);
@@ -269,31 +304,50 @@ export class AreaShadows {
    this.matrices[index].copy(bias).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse);
    this.planeMatrices[index].copy(this.matrices[index]).invert().transpose();
   });
-  this.resolved.value=false;this.renderer.shadowMap.needsUpdate=true;
+  this.validViews=0;this.single.value=true;this.resolved.value=false;this.renderer.shadowMap.needsUpdate=true;
  }
- update(root=this.scene){
-  const r=this.renderer,s=this.scene;this.active.value=!this.failed&&this.enabled&&r.shadowMap.enabled;this.resolved.value=false;
-  if(!this.active.value)return;
+ // Only return true if the visible result changed. Between batches an
+ // unchanged camera can keep displaying the preview without a beauty pass.
+ update(root=this.scene,mode='full',dirty=true){
+  const r=this.renderer,s=this.scene,wasSingle=this.single.value;
+  this.mode=mode;this.active.value=!this.failed&&this.enabled&&r.shadowMap.enabled;
+  if(dirty){this.validViews=0;this.resolved.value=false;}
+  if(!this.active.value)return false;
+  this.setCompactAtlas(mode==='fast');
+  const start=this.validViews,total=this.views.length;
+  const stop=mode==='full'?total:mode==='settling'?Math.min(total,start+6):this.areas.length;
+  this.single.value=mode==='fast'||start<total;
+  if(this.single.value)this.resolved.value=false;
+  if(start>=stop)return this.single.value!==wasSingle;
   const started=performance.now();
   // Articulated doors, drawers, hands and transported chips can leave the
   // initial resting bounds. Grow the camera envelope when they do.
-  if(root!==s&&this.fittedBounds){const bounds=new THREE.Box3().setFromObject(root);if(!this.fittedBounds.containsBox(bounds))this.fit(this.fittedBounds.clone().union(bounds).expandByScalar(this.extent.value*.025));}
-  const target=r.getRenderTarget(),background=s.background,override=s.overrideMaterial;
+  if(!start&&root!==s&&this.fittedBounds){const bounds=new THREE.Box3().setFromObject(root);if(!this.fittedBounds.containsBox(bounds))this.fit(this.fittedBounds.clone().union(bounds).expandByScalar(this.extent.value*.025));}
+  const target=r.getRenderTarget(),face=r.getActiveCubeFace(),mip=r.getActiveMipmapLevel(),background=s.background,override=s.overrideMaterial;
   const color=r.getClearColor(new THREE.Color()),alpha=r.getClearAlpha(),shadows=r.shadowMap.enabled,auto=r.autoClear;
-  const viewport=r.getViewport(new THREE.Vector4()),scissor=r.getScissor(new THREE.Vector4()),scissorTest=r.getScissorTest(),hidden=[];
+  const autoWorld=s.matrixWorldAutoUpdate,hidden=[];
   s.traverse(object=>{if(object.isMesh&&object.visible&&(!object.castShadow||object.userData.rasterOnly||object.userData.physicsOverlay||[].concat(object.material).some(material=>(material.transmission||0)>.1||(material.transparent&&material.opacity<.45)))){hidden.push(object);object.visible=false;}});
   try{
    r.shadowMap.enabled=false;r.autoClear=false;s.background=null;s.overrideMaterial=this.depthMaterial;r.setClearColor(0xffffff,1);
-   r.setRenderTarget(this.atlas);r.setScissorTest(true);
-   for(const view of this.views){
+   if(autoWorld)s.updateMatrixWorld();
+   s.matrixWorldAutoUpdate=false;
+   this.atlas.scissorTest=true;
+   for(let i=start;i<stop;i++){
+    const view=this.views[this.renderOrder[i]];
     const x=view.column*this.resolution,y=view.row*this.resolution;
-    r.setViewport(x,y,this.resolution,this.resolution);r.setScissor(x,y,this.resolution,this.resolution);r.clear(true,true,false);r.render(s,view.camera);
+    // These are physical texture pixels. Renderer.setViewport/setScissor
+    // apply the canvas pixel ratio, which can overwrite adjacent tiles.
+    this.atlas.viewport.set(x,y,this.resolution,this.resolution);this.atlas.scissor.copy(this.atlas.viewport);
+    r.setRenderTarget(this.atlas);r.clear(true,true,false);r.render(s,view.camera);
    }
   }finally{
-   for(const object of hidden)object.visible=true;s.background=background;s.overrideMaterial=override;r.shadowMap.enabled=shadows;r.autoClear=auto;r.setClearColor(color,alpha);
-   r.setRenderTarget(target);r.setViewport(viewport);r.setScissor(scissor);r.setScissorTest(scissorTest);
+   for(const object of hidden)object.visible=true;
+   s.matrixWorldAutoUpdate=autoWorld;s.background=background;s.overrideMaterial=override;r.shadowMap.enabled=shadows;r.autoClear=auto;r.setClearColor(color,alpha);
+   r.setRenderTarget(target,face,mip);
   }
-  this.updateCount++;this.lastUpdateMs=performance.now()-started;
+  this.validViews=stop;this.single.value=stop<total;
+  this.updateCount++;this.lastBatch=stop-start;this.lastUpdateMs=performance.now()-started;
+  return start===0||stop===total;
  }
  disableAfterGraphicsError(){
   this.failed=true;this.active.value=false;this.resolved.value=false;
@@ -320,7 +374,7 @@ export class AreaShadows {
     #if NUM_RECT_AREA_LIGHTS >= 3
     uniform bool labFiniteEnabled;uniform float labFiniteNormalBias;
     varying vec3 vLabFiniteWorld;varying vec3 vLabFiniteNormal;
-    ${visibilitySource(materialSamples)}
+    ${visibilitySource(materialSamples,true)}
     ${this.resolve?screenSource:''}
     #endif`);
    let lights=THREE.ShaderChunk.lights_fragment_begin;

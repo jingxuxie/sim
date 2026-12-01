@@ -1,6 +1,6 @@
-import {FlexibleDetails} from './flexible-details.js?v=contact1';
+import {FlexibleDetails} from './flexible-details.js?v=speed7';
 import {ContactOverlay} from './contact-overlay.js?v=alignment6';
-import {BrowserRuntime} from './runtime.js?v=alignment6';
+import {BrowserRuntime} from './runtime.js?v=speed7';
 window.viewerBooted=true;
 const $=id=>document.getElementById(id), fmt=(x,d=3)=>Number(x).toFixed(d);
 let instruments=[],current=null,renderer=null,scene,camera,orbit,model=null,ground=null,THREE,ready=false,selection=0,lastState=null,photograph=false;
@@ -11,11 +11,32 @@ let gpuFrame=null,completedFrame=0,gpuSyncSupported=true,modelLoading=false,mode
 let environmentReady=Promise.resolve(),colorGradeReady=Promise.resolve(),photoRenderer=null,photoAbort=null,photoToken=0,photoGeneration=0;
 let renderMode='interactive',photoAutoPaused=false,photoPaused=false,photoCameraDirty=false,orbitActive=false,lastOrbitTime=0;
 let photoSession=null,physicsActions=Promise.resolve();
+let liveMode='interactive',lastPoseTime=-Infinity,lastControlTime=-Infinity,movingFrame=false,refiningFrame=false,fullFrameRequested=false;
+let MotionGlass,motionGlass,liveTarget,gradedTarget,outputPass;
+let SoftwareMotion,softwareMotion,checkDetailedFrame;
 const photoSampleLimit=512;
 function error(message){$('error').hidden=!message;$('error').textContent=message;}
 let physicsReady=false,cameraEnabled=false,operationBusy=false;
 const runtime=new BrowserRuntime(s=>state(s),message=>{$('physics-status').textContent=message;},message=>error('Simulator stopped: '+message));
-window.lab={runtime,get reflections(){return sceneReflections?.stats||{enabled:false,ready:false,failed:!!reflectionSetupError,lastError:reflectionSetupError};},get state(){return lastState;},get rendering(){return{submitted:renderFrames,completed:completedFrame,pending:!!gpuFrame};},get contactShapes(){return contactOverlay?.data;},setPhotoDenoise(enabled){if(!photoRenderer?.ready)return false;photoRenderer.setDenoise(enabled);viewDirty=true;return true;},get photoRendering(){return{mode:renderMode,generation:photoGeneration,ready:!!photoRenderer?.ready,samples:photoRenderer?.samples||0,limit:photoSampleLimit,preparing:!!photoAbort,stats:photoRenderer?.stats};},renderCurrentFrame(){if(!renderer||photograph||modelLoading)return Promise.resolve(false);viewDirty=true;return finishFrame(renderFrames+1,selection);}};
+window.lab={
+ runtime,
+ get reflections(){
+  if(!sceneReflections)return {enabled:false,ready:false,failed:!!reflectionSetupError,lastError:reflectionSetupError};
+  const stats=sceneReflections.stats;
+  if(renderMode==='interactive'&&stats.curved.probes.length&&!stats.curved.failed&&sceneReflections.lastCurvedPose!==poseRevision)stats.curved.pending=true;
+  return stats;
+ },
+ get state(){return lastState;},
+ get rendering(){return {submitted:renderFrames,completed:completedFrame,pending:!!gpuFrame,motion:movingFrame,refining:refiningFrame};},
+ get contactShapes(){return contactOverlay?.data;},
+ setPhotoDenoise(enabled){if(!photoRenderer?.ready)return false;photoRenderer.setDenoise(enabled);viewDirty=true;return true;},
+ get photoRendering(){return {mode:renderMode,generation:photoGeneration,ready:!!photoRenderer?.ready,samples:photoRenderer?.samples||0,limit:photoSampleLimit,preparing:!!photoAbort,stats:photoRenderer?.stats};},
+ renderCurrentFrame(){
+  if(!modelReady||photograph||modelLoading)return Promise.resolve(false);
+  fullFrameRequested=viewDirty=true;
+  return finishFrame(renderFrames+1,selection);
+ }
+};
 function qualityStatus(message){const el=$('render-quality-status');if(el&&el.textContent!==message)el.textContent=message;}
 function qualityAvailability(){const el=$('render-quality');if(el)el.disabled=!current||!physicsReady||!modelReady||modelLoading;}
 function currentSelection(token,asset){return token===selection&&current?.id===asset;}
@@ -38,13 +59,17 @@ function stopPhoto(){
  const session=photoSession;photoSession=null;
  photoToken++;photoGeneration++;photoAbort?.abort();photoAbort=null;
  session?.abort.abort();
- photoRenderer?.dispose();photoRenderer=null;renderMode='interactive';photoAutoPaused=false;photoPaused=false;
- if($('render-quality'))$('render-quality').value='interactive';
- qualityStatus('Live controls and camera movement.');viewDirty=true;
+ photoRenderer?.dispose();photoRenderer=null;renderMode=liveMode;photoAutoPaused=false;photoPaused=false;
+ $('render-quality').value=liveMode;
+ const fastMessage=SoftwareMotion?'Software graphics · enable browser hardware acceleration for smoother movement.':'Live · lighter shadows and room reflections.';
+ qualityStatus(liveMode==='fast'?fastMessage:'Live · full lighting returns when movement stops.');viewDirty=true;
  return session;
 }
 async function setRenderQuality(mode){
- if(mode==='interactive'){
+ if(mode==='interactive'||mode==='fast'){
+  liveMode=mode;
+  checkDetailedFrame=mode==='interactive';
+  if(mode==='fast')sceneReflections?.disposeModel();
   await restorePhotoPause(stopPhoto());
   return;
  }
@@ -72,7 +97,7 @@ async function setRenderQuality(mode){
   if(!valid())return;
   const candidate=new ProgressiveRenderer(renderer,{onStatus:message=>{if(valid())qualityStatus(typeof message==='string'?message:message.message||'Preparing photo quality…');}});
   photoRenderer=candidate;
-  syncProjection();
+  updateFlexiblePose(true);syncProjection();
   await candidate.prepare(scene,camera,{environment:studio.pathEnvironment,environmentIntensity:studio.pathEnvironmentIntensity??.42,environmentRotation:studio.pathEnvironmentRotation,colorGrade,signal:abort.signal});
   if(!valid()){candidate.dispose();return;}
   photoAbort=null;photoCameraDirty=true;viewDirty=true;photoGeneration++;
@@ -94,18 +119,78 @@ function frameReady(){
  if(status===gl.WAIT_FAILED){gpuSyncSupported=false;console.warn('GPU synchronization unavailable; using normal rendering.');}
  return true;
 }
-function renderView(){
+// Keep the room lights, metal response and display transform. While moving,
+// bypass the screen-space passes, which require fresh view-space depth and
+// normals, and reuse the last world-space reflection captures.
+function renderLivePreview(moving){
+ if(softwareMotion&&liveMode==='fast'&&moving){softwareMotion.render(renderer,scene,camera);return;}
+ studio.areaShadows.resolved.value=false;
+ if(!composer){renderer.render(scene,camera);return;}
+ occlusion.active.value=false;
+ const {width,height}=renderer.domElement;
+ const budget=liveMode==='fast'&&moving?300000:620000;
+ const scale=Math.min(1,Math.sqrt(budget/(width*height)));
+ const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+ liveTarget??=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType});
+ liveTarget.setSize(w,h);
+ try{
+  renderer.setRenderTarget(liveTarget);
+  motionGlass.render(()=>renderer.render(scene,camera));
+  if(width*height>w*h*1.4){
+   // On dense displays the Blender color transform alone can cost more
+   // than the scene. Grade each preview pixel once, then scale for display.
+   gradedTarget??=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false});
+   gradedTarget.setSize(w,h);
+   outputPass.renderToScreen=false;outputPass.render(renderer,gradedTarget,liveTarget);
+   composer.copyPass.renderToScreen=true;composer.copyPass.render(renderer,null,gradedTarget);
+   composer.copyPass.renderToScreen=false;
+  }else{
+   outputPass.renderToScreen=true;outputPass.render(renderer,null,liveTarget);
+  }
+ }finally{renderer.setRenderTarget(null);occlusion.active.value=true;}
+}
+function renderView(preview=false){
  const refine=renderMode==='photo'&&photoRenderer?.ready&&!orbitActive&&performance.now()-lastOrbitTime>240;
  if(refine){
   if(photoCameraDirty){photoRenderer.updateCamera(camera);photoCameraDirty=false;}
   if(photoRenderer.samples<photoSampleLimit)photoRenderer.renderSample();else photoRenderer.present();
   const samples=Math.floor(photoRenderer.samples);
   qualityStatus(samples>=photoSampleLimit?'Photo quality ready · physics paused. Drag to inspect another angle.':'Physics paused · refining lighting ('+samples+' / '+photoSampleLimit+').');
+ }else if(preview){
+  if(sceneReflections?.curved.probes.length)sceneReflections.curved.updateProbeTransforms();
+  renderLivePreview(movingFrame);
  }else {
-  if(sceneReflections){sceneReflections.update(camera,{poseVersion:poseRevision,sites:lastState?.sites,photo:renderMode==='photo'});if(reflections)reflections.enabled=!sceneReflections.stats.ready;}
+  if(sceneReflections){
+   if(!sceneReflections.model&&!sceneReflections.failed){
+    try{sceneReflections.attach(model,{asset:current.id,sites:lastState?.sites});}
+    catch(e){sceneReflections.disableAfterGraphicsError();console.warn('Scene reflections unavailable; keeping room reflections.',e);}
+   }
+   const changed=sceneReflections.update(camera,{poseVersion:poseRevision,sites:lastState?.sites});
+   // Several objective probes may need new captures. When nothing else
+   // moved, present the finished set rather than reshading once per barrel.
+   if(!viewDirty&&sceneReflections.needsFrame){
+    if(changed)fenceFrame(renderFrames);
+    return;
+   }
+   if(reflections)reflections.enabled=!sceneReflections.stats.ready;
+  }
   if(composer)composer.render();else renderer.render(scene,camera);
+  // The first preview does not compile the full lighting passes. If the
+  // driver rejects those passes, stay on the already working live path.
+  if(checkDetailedFrame){
+   checkDetailedFrame=false;
+   const gl=renderer.getContext();
+   if(gl.getError()!==gl.NO_ERROR){
+    setRenderQuality('fast');
+    qualityStatus('Detailed lighting unavailable on this device. Fast view is active.');
+    renderLivePreview(false);
+   }
+  }
  }
- const gl=renderer.getContext(),id=++renderFrames;
+ return fenceFrame(++renderFrames);
+}
+function fenceFrame(id){
+ const gl=renderer.getContext();
  if(gpuFrame)gl.deleteSync(gpuFrame.sync);
  const sync=gpuSyncSupported&&gl.fenceSync?gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0):null;
  gpuFrame=sync?{id,sync}:null;
@@ -143,6 +228,7 @@ async function send(op,extra={}){
    // Pause/Resume is an intent captured when clicked, rather than a delayed
    // blind toggle after an automatic photo-pause reply arrives.
    if(op==='pause'&&lastState?.paused===pauseTarget)return;
+   if(op==='command'||op==='task'||op==='reset')lastControlTime=performance.now();
    const s=await runtime.request(op,extra);if(valid())state(s);
   },token,key);
   if(valid())error('');
@@ -150,14 +236,20 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=lighting2')]);THREE=mods[0];flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=speed7'),import('./motion-glass.js?v=speed7')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=Math.pow(2,-.15);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;$('canvas').append(renderer.domElement);
- studio=new mods[2].LabStudio(renderer,scene);ground=studio.ground;
+ const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+ if(debug&&/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))){
+  try{({SoftwareMotion}=await import('./software-motion.js?v=speed7'));}
+  catch(e){console.warn('Software preview unavailable; using the standard live renderer.',e);}
+  liveMode='fast';stopPhoto();
+ }
+ studio=new mods[2].LabStudio(renderer,scene,{deferEnvironment:true});ground=studio.ground;
  // Load the local room HDR independently; a failed environment request cannot block the model.
  environmentReady=(async()=>{const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);try{const {RGBELoader}=await import('./vendor/three/RGBELoader.js');const response=await fetch('./assets/lighting/studio_small_09_1k.hdr',{signal:abort.signal});if(!response.ok)throw Error(response.status);const data=new RGBELoader().parse(await response.arrayBuffer());const texture=new THREE.DataTexture(data.data,data.width,data.height,THREE.RGBAFormat,data.type);texture.colorSpace=THREE.LinearSRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.flipY=true;texture.needsUpdate=true;studio.setEnvironment(texture);viewDirty=true;}catch(e){console.warn('Room reflections unavailable; using built-in studio lighting.',e);}finally{clearTimeout(timer);}})();
  inspectionLight=new THREE.PointLight(0x80ff5a,.025,.35,2);inspectionLight.position.set(0,.24,-.05);inspectionLight.visible=false;scene.add(inspectionLight);
- orbit=new mods[1].OrbitControls(camera,renderer.domElement);orbit.minDistance=.025;orbit.maxDistance=3;orbit.enableDamping=true;
+ orbit=new mods[1].OrbitControls(camera,renderer.domElement);orbit.minDistance=.025;orbit.maxDistance=3;orbit.enableDamping=true;orbit.dampingFactor=.2;
  orbit.addEventListener('start',()=>{orbitActive=true;viewDirty=true;});
  orbit.addEventListener('end',()=>{orbitActive=false;lastOrbitTime=performance.now();viewDirty=true;});
  let acceptedOrbitPose=null;
@@ -173,13 +265,13 @@ async function setup3D(){
  });
  try{
  if(!renderer.capabilities.isWebGL2||!renderer.extensions.has('EXT_color_buffer_float'))throw Error('Enhanced studio lighting needs floating-point color targets');
- const effects=await Promise.all([import('./vendor/three/EffectComposer.js'),import('./vendor/three/RenderPass.js'),import('./cavity-lighting.js?v=lighting2'),import('./vendor/three/OutputPass.js'),import('./screen-reflections.js?v=lighting2')]);
+ const effects=await Promise.all([import('./vendor/three/EffectComposer.js'),import('./vendor/three/RenderPass.js'),import('./cavity-lighting.js?v=speed7'),import('./vendor/three/OutputPass.js'),import('./screen-reflections.js?v=lighting2')]);
  // Canvas antialiasing does not reach postprocessing targets; multisample those too.
  const target=new THREE.WebGLRenderTarget(512,512,{type:THREE.HalfFloatType});target.samples=renderer.capabilities.isWebGL2?4:0;
  composer=new effects[0].EffectComposer(renderer,target);occlusion=new effects[2].CavityLighting(scene,camera);
  composer.addPass(occlusion);composer.addPass(studio.areaShadows.createResolvePass(occlusion,camera));composer.addPass(new effects[1].RenderPass(scene,camera));occlusion.applyMaterial(ground.material);
  reflections=new effects[4].ScreenReflections(scene,camera,occlusion);composer.addPass(reflections);
- const output=new effects[3].OutputPass();
+ const output=outputPass=new effects[3].OutputPass();
  // Keep the previous lightweight look until the shared Blender display tables
  // arrive. The optional download never holds up model loading or live physics.
  output.material.fragmentShader=output.material.fragmentShader.replace('// color space',`vec3 filmLow=pow(clamp(gl_FragColor.rgb,0.0,1.0),vec3(1.28));
@@ -192,12 +284,45 @@ async function setup3D(){
  // available if the module or graphics capabilities are unavailable.
  if(renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float'))try{
   const {SceneReflections}=await import('./scene-reflections.js?v=reflections3');
-  sceneReflections=new SceneReflections(renderer,scene,{studio,ground,onInvalidate:()=>{viewDirty=true;}});
+  sceneReflections=new SceneReflections(renderer,scene,{studio,ground});
  }catch(e){reflectionSetupError=String(e.message||e);console.warn('Scene reflections unavailable; keeping room reflections.',e);}
  new ResizeObserver(()=>{const w=$('canvas').clientWidth,h=$('canvas').clientHeight;if(w&&h){renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();photoRenderer?.resize();photoCameraDirty=true;viewDirty=true;}}).observe($('canvas'));
- // Keep at most one rendered frame in flight. This retains every quality
- // setting while preventing slow GPUs from accumulating obsolete poses.
- function draw(){requestAnimationFrame(draw);if(document.hidden||$('workspace').hidden||photograph||modelLoading)return;orbit.update();if(!frameReady())return;if(studio.update(model))viewDirty=true;const refining=renderMode==='photo'&&photoRenderer?.ready&&(photoCameraDirty||photoRenderer.samples<photoSampleLimit);if(viewDirty||refining||(renderMode==='interactive'&&sceneReflections?.needsFrame)){syncProjection();try{renderView();}catch(e){console.warn('Photo rendering stopped.',e);const cancelled=stopPhoto();qualityStatus('Photo quality stopped on this device. Interactive view is ready.');restorePhotoPause(cancelled);return;}viewDirty=false;}}
+ // One GPU submission at a time: sample the newest pose after the previous
+ // frame completes, rather than building up a queue of obsolete frames.
+ function draw(){
+  requestAnimationFrame(draw);
+  if(document.hidden||$('workspace').hidden||photograph||!modelReady)return;
+  orbit.update();
+  if(!frameReady())return;
+  const now=performance.now(),force=fullFrameRequested,photo=renderMode==='photo';
+  const software=softwareMotion&&liveMode==='fast';
+  const moving=!force&&(orbitActive||now-lastOrbitTime<(photo?240:software?400:120)||
+    (!lastState?.paused&&now-lastPoseTime<(software?400:140)));
+  if(moving!==movingFrame)viewDirty=true;
+  movingFrame=moving;
+  if(viewDirty||studio.dirty)updateFlexiblePose(!moving);
+  const tracing=photo&&photoRenderer?.ready&&!moving;
+  const mode=liveMode==='fast'?'fast':force?'full':moving||photo?'motion':'settling';
+  const updated=!tracing&&!(software&&moving)&&studio.update(model,force&&studio.dirty,mode);
+  const pending=mode==='settling'&&studio.areaShadows.pending;
+  if(updated&&!pending)viewDirty=true;
+  const preview=moving||pending||liveMode==='fast'||photo;
+  const sample=tracing&&(photoCameraDirty||photoRenderer.samples<photoSampleLimit);
+  refiningFrame=!!(pending||sample||(!preview&&sceneReflections?.needsFrame));
+  if(!viewDirty&&!sample&&(preview||!sceneReflections?.needsFrame)){
+   // During a shadow batch the last displayed image can stay on screen.
+   if(pending)fenceFrame(renderFrames);
+   return;
+  }
+  fullFrameRequested=false;syncProjection();
+  try{renderView(preview);}
+  catch(e){
+   if(!photo)throw e;
+   console.warn('Photo rendering stopped.',e);const cancelled=stopPhoto();
+   qualityStatus('Photo quality stopped on this device. Live view is ready.');restorePhotoPause(cancelled);return;
+  }
+  viewDirty=false;
+ }
  draw();ready=true;
 }
 let threePromise;
@@ -215,9 +340,35 @@ function cameraView(detail=false){if(!model)return;const box=new THREE.Box3().se
  if(occlusion){occlusion.kernelRadius=physicalExtent*.02;occlusion.minDistance=physicalExtent*.0004/(camera.far-camera.near);occlusion.maxDistance=physicalExtent*.035/(camera.far-camera.near);}
  orbit.target.copy(center);const dist=extent*2.65*Math.max(1,1/camera.aspect);camera.position.copy(center).add(new THREE.Vector3(.62,.52,1.12).normalize().multiplyScalar(dist));orbit.update();viewDirty=true;}
 function disposeModel(object){const geometries=new Set(),materials=new Set(),textures=new Set(),images=new Set();object.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const material of [].concat(o.material))materials.add(material);});for(const material of materials){for(const value of Object.values(material))if(value?.isTexture)textures.add(value);material.dispose();}for(const texture of textures){texture.dispose();if(texture.image)images.add(texture.image);}for(const image of images)if(typeof image.close==='function')image.close();for(const geometry of geometries)geometry.dispose();}
-async function modelBytes(url,token){const c=new AbortController();modelAbort=c;let timer=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,{signal:c.signal,cache:'no-cache'});if(!r.ok)throw Error('Model download HTTP '+r.status);const total=+r.headers.get('content-length')||current.size,reader=r.body.getReader(),chunks=[];let count=0;
- for(;;){const {done,value}=await reader.read();if(done)break;clearTimeout(timer);timer=setTimeout(()=>c.abort(),20000);chunks.push(value);count+=value.length;if(token===selection)$('model-status').textContent='Loading model '+Math.round(100*count/total)+'% · '+fmt(count/1048576,1)+' MB';}
- const bytes=new Uint8Array(count);let at=0;for(const v of chunks){bytes.set(v,at);at+=v.length;}return bytes.buffer;}finally{clearTimeout(timer);if(modelAbort===c)modelAbort=null;}}
+async function modelBytes(url,token,size){
+ const c=new AbortController();modelAbort=c;
+ let timer=setTimeout(()=>c.abort(),20000);
+ try{
+  // Versioned model URLs can use the browser's normal HTTP cache. The
+  // catalog gives decoded bytes even when Content-Length is compressed.
+  const r=await fetch(url,{signal:c.signal});
+  if(!r.ok)throw Error('Model download HTTP '+r.status);
+  const total=size||Number(r.headers.get('content-length')),reader=r.body.getReader();
+  let bytes=new Uint8Array(total),count=0,nextProgress=0;
+  for(;;){
+   const {done,value}=await reader.read();if(done)break;
+   clearTimeout(timer);timer=setTimeout(()=>c.abort(),20000);
+   // Stream into the final buffer instead of retaining another full model
+   // in chunks. Grow only if the server or catalog omitted the actual size.
+   if(count+value.length>bytes.length){
+    const larger=new Uint8Array(Math.max(count+value.length,bytes.length*2));
+    larger.set(bytes);bytes=larger;
+   }
+   bytes.set(value,count);count+=value.length;
+   const now=performance.now();
+   if(token===selection&&(now>=nextProgress||count===total)){
+    const percent=total&&count<=total?Math.round(100*count/total)+'% · ':'';
+    $('model-status').textContent='Loading model '+percent+fmt(count/1048576,1)+' MB';nextProgress=now+100;
+   }
+  }
+  return count===bytes.length?bytes.buffer:bytes.buffer.slice(0,count);
+ }finally{clearTimeout(timer);if(modelAbort===c)modelAbort=null;}
+}
 function updateDemo(){const task=current?.tasks.find(t=>t.id===$('task').value),url=task?.demo||current?.demo;$('recorded-demo').hidden=!url;if(url)$('recorded-demo').href=url;$('recorded-demo').textContent=task?.demo?'Watch this task’s recording ↗':'Watch instrument demonstration ↗';$('confirm-focus').hidden=!task?.requires_finish;}
 async function openInstrument(item){stopPhoto();const token=++selection;physicsActions=Promise.resolve();modelReady=false;modelLoading=true;contactOverlay?.dispose();contactOverlay=null;modelAbort?.abort();current=item;physicsReady=false;cameraEnabled=false;operationBusy=false;$('enable-camera').hidden=false;$('specimen-image').hidden=true;lastState=null;photograph=false;$('gallery').hidden=true;$('workspace').hidden=false;$('title').textContent=item.title;$('poster').src=item.preview;$('full-render').href=item.render;$('poster').hidden=false;$('model-status').textContent='Starting 3D view…';$('task-status').textContent='Ready to explore';error('');buildControls(item);$('specimen-panel').hidden=!item.specimen_camera;$('specimen-image').removeAttribute('src');$('specimen-caption').textContent='Enable the image to load the optical simulator. Synthetic specimen; estimated optics.';
  $('task').replaceChildren(...item.tasks.map(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.title;return o;}));
@@ -229,22 +380,30 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
   for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=false;qualityAvailability();
  }).catch(e=>{if(token===selection)error('Physics could not start: '+e.message);});
  try{
-  threePromise??=setup3D();await threePromise;if(token!==selection)return;modelLoading=true;
+  movingFrame=refiningFrame=fullFrameRequested=orbitActive=false;lastPoseTime=lastControlTime=-Infinity;
+  checkDetailedFrame=true;
+  if(model){motionGlass?.dispose();softwareMotion?.dispose();sceneReflections?.disposeModel();scene.remove(model);disposeModel(model);model=null;poseNodes={};}
+  threePromise??=setup3D();
+  const [bytes,{GLTFLoader}]=await Promise.all([modelBytes(item.glb,token,item.size),import('./vendor/three/GLTFLoader.js'),threePromise]);
+  if(token!==selection)return;
   inspectionLight.visible=item.id==='afm';
-  if(model){sceneReflections?.disposeModel();scene.remove(model);disposeModel(model);model=null;poseNodes={};}
-  const bytes=await modelBytes(item.glb,token);if(token!==selection)return;$('model-status').textContent='Preparing detailed geometry…';await new Promise(r=>setTimeout(r,0));
-  const {GLTFLoader}=await import('./vendor/three/GLTFLoader.js');const gltf=await new GLTFLoader().parseAsync(bytes,baseURL);if(token!==selection){disposeModel(gltf.scene);return;}
+  $('model-status').textContent='Preparing detailed geometry…';await new Promise(r=>setTimeout(r,0));
+  if(token!==selection)return;
+  const gltf=await new GLTFLoader().parseAsync(bytes,baseURL);if(token!==selection){disposeModel(gltf.scene);return;}
   model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=![].concat(o.material).some(m=>(m.transmission||0)>.1||(m.transparent&&m.opacity<.45));o.receiveShadow=true;for(const m of [].concat(o.material)){for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[key])m[key].anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}}});scene.add(model);studio.areaShadows.apply(model);occlusion?.apply(model);flexibleDetails.attach(model);poseNodes={};model.traverse(o=>poseNodes[o.name]=o);studio.fit(new THREE.Box3().setFromObject(model));cameraView();if(lastState){applyPoses(lastState.poses);flexibleDetails.update(lastState.q);}$('poster').hidden=false;
   // Keep the preview visible until the initial GPU frame actually completes.
   if(gpuFrame&&!await finishFrame(gpuFrame.id,token))return;
-  studio.update(model,true);syncProjection();
-  if(sceneReflections)try{sceneReflections.attach(model,{asset:item.id,sites:lastState?.sites});}catch(e){sceneReflections.disableAfterGraphicsError();console.warn('Scene reflections unavailable for this instrument; keeping room reflections.',e);}
-  if(!await finishFrame(renderView(),token))return;
+  motionGlass=new MotionGlass(model);
+  if(SoftwareMotion)softwareMotion=new SoftwareMotion(model,ground);
+  movingFrame=!!softwareMotion&&liveMode==='fast';
+  studio.update(model,true,liveMode==='fast'?'fast':'motion');syncProjection();
+  refiningFrame=liveMode==='interactive';
+  if(!await finishFrame(renderView(true),token))return;
   const gl=renderer.getContext();let graphicsError=gl.getError();
   if(graphicsError!==gl.NO_ERROR&&sceneReflections&&!sceneReflections.failed){
    sceneReflections.disableAfterGraphicsError();if(reflections)reflections.enabled=true;
    for(let i=0;i<16&&gl.getError()!==gl.NO_ERROR;i++){}
-   if(!await finishFrame(renderView(),token))return;
+   if(!await finishFrame(renderView(true),token))return;
    graphicsError=gl.getError();qualityStatus('Compatible lighting · live controls and camera movement.');
   }
   if(graphicsError!==gl.NO_ERROR){
@@ -253,17 +412,84 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
    // with compatible illumination before removing the still-image preview.
    for(let i=0;i<16&&gl.getError()!==gl.NO_ERROR;i++){}
    studio.areaShadows.disableAfterGraphicsError();
-   if(!await finishFrame(renderView(),token))return;
+   if(!await finishFrame(renderView(true),token))return;
    if(gl.getError()!==gl.NO_ERROR)throw Error('Graphics driver could not render this instrument');
    qualityStatus('Compatible lighting · live controls and camera movement.');
   }
   $('poster').hidden=!photograph;$('model-status').textContent='3D view ready';$('contact-view').disabled=!item.collision;modelReady=true;viewDirty=true;
- }catch(e){if(token!==selection)return;console.error(e);$('model-status').textContent='3D view unavailable: '+e.message+'. The preview remains available. Try a current browser with WebGL enabled.';error('3D loading stopped. Return to All instruments and reopen it to retry.');}
+ }catch(e){if(token!==selection)return;modelAbort?.abort();console.error(e);$('model-status').textContent='3D view unavailable: '+e.message+'. The preview remains available. Try a current browser with WebGL enabled.';error('3D loading stopped. Return to All instruments and reopen it to retry.');}
  finally{if(token===selection){modelLoading=false;qualityAvailability();}}
 }
-function applyPoses(poses){if(!model||!poses)return;const basis=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2),inv=basis.clone().invert();model.updateMatrixWorld(true);let moved=false;
- for(const [name,p] of Object.entries(poses)){const node=poseNodes[name];if(!node)continue;const values=[...p.p,...p.q],previous=node.userData.lastRenderPose;if(!previous||values.some((v,i)=>Math.abs(v-previous[i])>1e-7)){moved=true;node.userData.lastRenderPose=values;}const world=new THREE.Matrix4().compose(new THREE.Vector3(p.p[0],p.p[2],-p.p[1]),basis.clone().multiply(new THREE.Quaternion(p.q[1],p.q[2],p.q[3],p.q[0])).multiply(inv),new THREE.Vector3(1,1,1));if(node.parent){node.parent.updateWorldMatrix(true,false);world.premultiply(node.parent.matrixWorld.clone().invert());}world.decompose(node.position,node.quaternion,node.scale);node.updateMatrixWorld(true);}
- if(moved){poseRevision++;viewDirty=true;if(studio)studio.dirty=true;}
+const poseBindings=new WeakMap();
+function bindPoses(poses){
+ const bodies=new Map(),bounds=new THREE.Box3(),origin=new THREE.Vector3();
+ model.updateMatrixWorld(true);
+ // Parents must be applied before their children, regardless of snapshot order.
+ model.traverse(node=>{
+  if(!poses[node.name]||poseNodes[node.name]!==node)return;
+  let parent=node.parent;
+  while(parent&&!bodies.has(parent))parent=parent.parent;
+  bounds.setFromObject(node);origin.setFromMatrixPosition(node.matrixWorld);
+  const radius=bounds.isEmpty()?0:Math.hypot(...['x','y','z'].map(k=>Math.max(
+   Math.abs(bounds.max[k]-origin[k]),Math.abs(bounds.min[k]-origin[k]))));
+  bodies.set(node,{node,parent:bodies.get(parent),radius});
+ });
+ const bindings={bodies,position:new THREE.Vector3(),rotation:new THREE.Quaternion(),
+  scale:new THREE.Vector3(1,1,1),local:new THREE.Matrix4(),inverse:new THREE.Matrix4()};
+ poseBindings.set(model,bindings);return bindings;
+}
+function samePose(a,b){
+ return a&&a.p[0]===b.p[0]&&a.p[1]===b.p[1]&&a.p[2]===b.p[2]&&
+  a.q[0]===b.q[0]&&a.q[1]===b.q[1]&&a.q[2]===b.q[2]&&a.q[3]===b.q[3];
+}
+function poseDisplacement(a,b,radius){
+ // q and -q encode the same rotation. Twice the shorter quaternion chord
+ // times the part radius bounds the distance its surface points have moved.
+ const p=a.q,q=b.q,s=p[0]*q[0]+p[1]*q[1]+p[2]*q[2]+p[3]*q[3]<0?-1:1;
+ return Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2])+
+  2*radius*Math.hypot(p[0]-s*q[0],p[1]-s*q[1],p[2]-s*q[2],p[3]-s*q[3]);
+}
+function applyPoses(poses,paused=false){
+ if(!model||!poses)return;
+ const {bodies,position,rotation,scale,local,inverse}=poseBindings.get(model)??bindPoses(poses);
+ // Update exact transforms even below the redraw threshold. Compare with the
+ // last invalidation, not the last message, so slow motion accumulates. This
+ // avoids rerendering shadows/reflections for the AFM puck's contact jitter.
+ const now=performance.now(),idle=!paused&&!lastState?.running&&now-lastPoseTime>175&&now-lastControlTime>500;
+ // During operation: 1/8 drawing-buffer pixel. When idle, slow settling
+ // of a geared knob may take seconds to add up to even half a CSS pixel.
+ const metersPerPixel=2*(idle?renderer.getPixelRatio():1)/(camera.projectionMatrix.elements[5]*renderer.domElement.height);
+ let moved=false,drift=idle;
+ for(const b of bodies.values()){
+  const {node,radius}=b,p=poses[node.name];
+  b.changed=p&&!samePose(b.applied,p);
+  if(!p)continue;
+  if(b.changed||b.parent?.changed){
+   position.set(p.p[0],p.p[2],-p.p[1]);
+   rotation.set(p.q[1],p.q[3],-p.q[2],p.q[0]);
+   local.compose(position,rotation,scale);
+   if(node.parent){
+    node.parent.updateWorldMatrix(true,false);
+    local.premultiply(inverse.copy(node.parent.matrixWorld).invert());
+   }
+   local.decompose(node.position,node.quaternion,node.scale);
+   node.updateWorldMatrix(false,false);b.applied=p;
+  }
+  if((!moved||drift)&&!samePose(b.drawn,p)){
+   position.set(p.p[0],p.p[2],-p.p[1]);
+   const distance=Math.max(camera.near,camera.position.distanceTo(position)-radius);
+   const pixels=b.drawn?poseDisplacement(b.drawn,p,radius)/(distance*metersPerPixel):Infinity;
+   if(paused||pixels>(idle ? .5 : .125))moved=true;
+   if(pixels>=1)drift=false;
+  }
+ }
+ if(moved){
+  for(const b of bodies.values())b.drawn=b.applied;
+  poseRevision++;studio.dirty=true;
+  // For isolated subpixel drift, refresh in the background and go straight
+  // from one detailed frame to the next. Avoid a flash of preview lighting.
+  if(!drift){lastPoseTime=now;viewDirty=true;}
+ }
 }
 const nikonControls=[['X stage wheel','kx','x_angle',-12.2,12.2],['Y stage wheel','ky','y_angle',-10.6,10.6],['Coarse focus','coarse','coarse_angle',-12.56,5],['Fine focus','fine','fine_angle',-12.56,12.56]];
 function controlText(input,value){return input.dataset.toggle==='true'?(value>(Number(input.min)+Number(input.max))/2?input.dataset.onLabel:input.dataset.offLabel):fmt(value)+' '+input.dataset.unit;}
@@ -273,7 +499,7 @@ function buildRenderViews(item){
  const first=document.createElement('option');first.value='';first.textContent='More rendered views';select.replaceChildren(first);
  for(const view of item.render_views||[]){const option=document.createElement('option');option.value=view.url;option.textContent=view.label;select.append(option);}
  select.hidden=!item.render_views?.length;select.value='';
- select.onchange=()=>{if(!select.value)return;setRenderQuality('interactive');photograph=true;$('poster').src=select.value;$('poster').alt='Static Blender render: '+select.selectedOptions[0].textContent;$('poster').hidden=false;$('full-render').href=select.value;};
+ select.onchange=()=>{if(!select.value)return;setRenderQuality(liveMode);photograph=true;$('poster').src=select.value;$('poster').alt='Static Blender render: '+select.selectedOptions[0].textContent;$('poster').hidden=false;$('full-render').href=select.value;};
 }
 function buildContactView(){
  let button=$('contact-view');
@@ -281,7 +507,7 @@ function buildContactView(){
  button.textContent='Contact shapes';button.setAttribute('aria-pressed','false');button.disabled=true;
  button.onclick=async()=>{
   const token=selection;
-  if(renderMode==='photo')await setRenderQuality('interactive');
+  if(renderMode==='photo')await setRenderQuality(liveMode);
   if(token!==selection||!current)return;button.disabled=true;
   try{
    if(!contactOverlay){
@@ -305,16 +531,75 @@ function buildControls(item){buildRenderViews(item);buildContactView();$('contro
  if(item.id==='tweezers')for(const [i,name] of ['Tool roll','Tool pitch','Tool yaw'].entries())list.push({name,read:'tool_rotation_'+i,rotationAxis:i,limits:i===2?[-Math.PI,Math.PI]:[-Math.PI/4,Math.PI/4],scale:180/Math.PI,unit:'°'});
  for(const c of list){const row=document.createElement('div');row.className='control';const label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output');text.textContent=c.name;label.append(text,out);const input=document.createElement('input');input.type='range';input.min=c.limits[0]*c.scale;input.max=c.limits[1]*c.scale;input.step=(input.max-input.min)/(c.toggle?1:1500);input.value=0;input.dataset.toggle=String(!!c.toggle);input.dataset.offLabel=c.offLabel||'Off';input.dataset.onLabel=c.onLabel||'On';input.setAttribute('aria-label',c.name);input.dataset.read=c.read;input.dataset.scale=c.scale;input.dataset.unit=c.unit;if(c.axis!==undefined)input.dataset.fixtureAxis=c.axis;if(c.rotationAxis!==undefined)input.dataset.rotationAxis=c.rotationAxis;input.oninput=()=>{out.textContent=controlText(input,+input.value);};input.onchange=()=>{let action;if(c.rotationAxis!==undefined){const q=lastState?.poses?.tool?.q??[1,0,0,0];const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q[1],q[2],q[3],q[0]),'ZYX');e[['x','y','z'][c.rotationAxis]]=+input.value/c.scale;const result=new THREE.Quaternion().setFromEuler(e);action={tool_quaternion:[result.w,result.x,result.y,result.z]};}else if(c.axis!==undefined){const p=[...(lastState?.poses?.tool?.p??[0,0,.012])];p[c.axis]=+input.value/c.scale;action={tool_position:p};}else action={[c.joint]:+input.value/c.scale};send('command',{action});};row.append(label,input);$('controls').append(row);}
 }
-function state(s){if(!current||s.asset!==current.id)return;if(renderMode==='photo'&&photoPaused&&!s.paused)stopPhoto();lastState=s;applyPoses(s.poses);contactOverlay?.update(s.poses);if(flexibleDetails?.update(s.q)){poseRevision++;viewDirty=true;if(studio)studio.dirty=true;}$('connection').textContent='Live MuJoCo · in your browser';
- for(const input of $('controls').querySelectorAll('input')){let val=input.dataset.fixtureAxis!==undefined?s.poses?.tool?.p[+input.dataset.fixtureAxis]:s.q[input.dataset.read];if(input.dataset.rotationAxis!==undefined&&THREE&&s.poses?.tool){const q=s.poses.tool.q;const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q[1],q[2],q[3],q[0]),'ZYX');val=e[['x','y','z'][+input.dataset.rotationAxis]];}if(val===undefined)continue;if(document.activeElement!==input)input.value=val*input.dataset.scale;input.previousSibling.lastChild.textContent=controlText(input,val*input.dataset.scale);}
- if(s.objective?.indexed&&$('objective-select')&&document.activeElement!==$('objective-select'))$('objective-select').value=s.objective.station-1;
- const splitter=$('light-path-select');if(splitter&&document.activeElement!==splitter){const travel=s.q.light_path_travel;const nearest=current.light_path.positions_m.reduce((a,b)=>Math.abs(b-travel)<Math.abs(a-travel)?b:a);splitter.value=Math.abs(nearest-travel)<.0005?String(nearest):'';}
- $('pause').textContent=s.paused?'Resume':'Pause';const m=s.metrics||{};$('task-status').textContent=s.failure?'Stopped · '+s.failure:s.success?'Task completed':s.done?'Time limit reached':s.paused?'Paused':s.running?'Baseline running':s.task?'Manual task control':'Ready to explore';
- const rows=[['Simulation time',fmt(s.time,2)+' s'],...(m.error_m!==undefined?[['Position error',fmt(m.error_m*1000)+' mm']]:[]),...(m.gap_m!==undefined?[['Tip clearance',fmt(m.gap_m*1000)+' mm']]:[]),...(m.defocus_m!==undefined?[['Defocus',fmt(m.defocus_m*1e6,2)+' µm']]:[]),[m.peak_contact_N!==undefined?'Peak contact':'Contact force',fmt(m.peak_contact_N??Math.max(0,...s.contacts.map(c=>c.normal_N)))+' N']];$('metrics').replaceChildren(...rows.map(([k,v])=>{const d=document.createElement('div');d.className='metric';for(const t of [k,v]){const x=document.createElement('span');x.textContent=t;d.append(x);}return d;}));
- $('events').replaceChildren(...(s.events||[]).map(e=>{const li=document.createElement('li');li.textContent=fmt(e.time,2)+' s · '+e.event.replaceAll('_',' ');return li;}));if(s.guard_events?.length&&s.time-s.guard_events.at(-1).time<3&&!s.success){$('task-status').textContent=s.guard_events.at(-1).reason;}
+function updateFlexiblePose(settled=false){
+ if(!lastState||!model||!flexibleDetails?.parts.length)return;
+ // All flexible details follow measured rigid bodies. Deform once per drawn
+ // frame, not per physics message. Ignore subpixel focus drift while orbiting;
+ // close inspection, settled frames and pauses retain the original precision.
+ const pixelSize=2*camera.position.distanceTo(orbit.target)/(camera.projectionMatrix.elements[5]*renderer.domElement.height);
+ const tolerance=settled||lastState.paused?1e-7:Math.max(1e-7,Math.min(5e-6,pixelSize/32));
+ if(flexibleDetails.update(lastState.q,tolerance))studio.dirty=true;
 }
-$('back').onclick=()=>{stopPhoto();sceneReflections?.disposeModel();$('workspace').hidden=true;$('gallery').hidden=false;selection++;physicsActions=Promise.resolve();modelReady=false;modelLoading=false;modelAbort?.abort();current=null;physicsReady=false;cameraEnabled=false;qualityAvailability();runtime.close();$('connection').textContent='Gallery ready · runs in your browser';error('');};$('brand').onclick=ev=>{ev.preventDefault();$('back').click();};$('run').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:true});$('manual').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:false});$('pause').onclick=()=>send('pause');$('reset').onclick=()=>send('reset');$('overview').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(false);};$('detail').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(true);};$('still').onclick=()=>{if(renderMode==='photo')setRenderQuality('interactive');const same=$('poster').getAttribute('src')===current.render&&!$('poster').hidden;photograph=!same;$('poster').src=current.render;$('full-render').href=current.render;$('poster').alt='Static Blender render; live state is available in Full instrument';$('poster').hidden=!photograph;};
-$('detail-still').onclick=()=>{if(renderMode==='photo')setRenderQuality('interactive');photograph=true;$('poster').src=current.detail_render;$('poster').alt='Blender detail render';$('poster').hidden=false;$('full-render').href=current.detail_render;};
+function setText(el,text){if(el.textContent!==text)el.textContent=text;}
+function updateReadouts(rows,events){
+ const metrics=$('metrics'),list=$('events');
+ while(metrics.children.length>rows.length)metrics.lastElementChild.remove();
+ for(const [i,[label,value]] of rows.entries()){
+  let row=metrics.children[i];
+  if(!row){
+   row=document.createElement('div');row.className='metric';
+   row.append(document.createElement('span'),document.createElement('span'));metrics.append(row);
+  }
+  setText(row.firstElementChild,label);setText(row.lastElementChild,value);
+ }
+ while(list.children.length>events.length)list.lastElementChild.remove();
+ for(const [i,e] of events.entries()){
+  const li=list.children[i]||list.appendChild(document.createElement('li'));
+  setText(li,fmt(e.time,2)+' s · '+e.event.replaceAll('_',' '));
+ }
+}
+function state(s){
+ if(!current||s.asset!==current.id)return;
+ if(renderMode==='photo'&&photoPaused&&!s.paused)stopPhoto();
+ lastState=s;applyPoses(s.poses,s.paused);contactOverlay?.update(s.poses);
+ if(s.paused)updateFlexiblePose(true);
+ setText($('connection'),'Live MuJoCo · in your browser');
+ const tool=s.poses?.tool,q=tool?.q;
+ const angles=q&&THREE?new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q[1],q[2],q[3],q[0]),'ZYX'):null;
+ for(const input of $('controls').querySelectorAll('input')){
+  const {fixtureAxis,rotationAxis,read,scale}=input.dataset;
+  let val=fixtureAxis!==undefined?tool?.p[+fixtureAxis]:s.q[read];
+  if(rotationAxis!==undefined&&angles)val=angles[['x','y','z'][+rotationAxis]];
+  if(val===undefined)continue;
+  const value=val*scale;
+  // The slider snaps to steps; avoid repeated writes of a value the browser
+  // immediately rounds back. The numeric readout always uses the measured value.
+  if(document.activeElement!==input&&Math.abs(input.valueAsNumber-value)>=input.step/2)input.value=value;
+  setText(input.previousSibling.lastChild,controlText(input,value));
+ }
+ const objective=$('objective-select');
+ if(s.objective?.indexed&&objective&&document.activeElement!==objective&&objective.value!==String(s.objective.station-1))objective.value=s.objective.station-1;
+ const splitter=$('light-path-select');
+ if(splitter&&document.activeElement!==splitter){
+  const travel=s.q.light_path_travel;
+  const nearest=current.light_path.positions_m.reduce((a,b)=>Math.abs(b-travel)<Math.abs(a-travel)?b:a);
+  const value=Math.abs(nearest-travel)<.0005?String(nearest):'';
+  if(splitter.value!==value)splitter.value=value;
+ }
+ setText($('pause'),s.paused?'Resume':'Pause');
+ const m=s.metrics||{},guard=s.guard_events?.at(-1);
+ let status=s.failure?'Stopped · '+s.failure:s.success?'Task completed':s.done?'Time limit reached':s.paused?'Paused':s.running?'Baseline running':s.task?'Manual task control':'Ready to explore';
+ if(guard&&s.time-guard.time<3&&!s.success)status=guard.reason;
+ setText($('task-status'),status);
+ const rows=[['Simulation time',fmt(s.time,2)+' s']];
+ if(m.error_m!==undefined)rows.push(['Position error',fmt(m.error_m*1000)+' mm']);
+ if(m.gap_m!==undefined)rows.push(['Tip clearance',fmt(m.gap_m*1000)+' mm']);
+ if(m.defocus_m!==undefined)rows.push(['Defocus',fmt(m.defocus_m*1e6,2)+' µm']);
+ rows.push([m.peak_contact_N!==undefined?'Peak contact':'Contact force',fmt(m.peak_contact_N??Math.max(0,...s.contacts.map(c=>c.normal_N)))+' N']);
+ updateReadouts(rows,s.events||[]);
+}
+$('back').onclick=()=>{stopPhoto();sceneReflections?.disposeModel();$('workspace').hidden=true;$('gallery').hidden=false;selection++;physicsActions=Promise.resolve();modelReady=false;modelLoading=false;modelAbort?.abort();current=null;physicsReady=false;cameraEnabled=false;qualityAvailability();runtime.close();$('connection').textContent='Gallery ready · runs in your browser';error('');};$('brand').onclick=ev=>{ev.preventDefault();$('back').click();};$('run').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:true});$('manual').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:false});$('pause').onclick=()=>send('pause');$('reset').onclick=()=>send('reset');$('overview').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(false);};$('detail').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(true);};$('still').onclick=()=>{if(renderMode==='photo')setRenderQuality(liveMode);const same=$('poster').getAttribute('src')===current.render&&!$('poster').hidden;photograph=!same;$('poster').src=current.render;$('full-render').href=current.render;$('poster').alt='Static Blender render; live state is available in Full instrument';$('poster').hidden=!photograph;};
+$('detail-still').onclick=()=>{if(renderMode==='photo')setRenderQuality(liveMode);photograph=true;$('poster').src=current.detail_render;$('poster').alt='Blender detail render';$('poster').hidden=false;$('full-render').href=current.detail_render;};
 $('task').onchange=updateDemo;
 $('render-quality').onchange=()=>setRenderQuality($('render-quality').value);
 $('confirm-focus').onclick=()=>send('finish');

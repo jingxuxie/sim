@@ -3,9 +3,13 @@ export class BrowserRuntime {
   constructor(onState,onStatus,onError){this.onState=onState;this.onStatus=onStatus;this.onError=onError;this.pending=new Map();this.next=0;}
   async open(item){
     this.close();
-    this.worker=new Worker(new URL('./worker.js?v=alignment6',import.meta.url),{type:'module'});
+    this.worker=new Worker(new URL('./worker.js?v=speed7',import.meta.url),{type:'module'});
     this.worker.onmessage=({data})=>{
-      if(data.type==='state')this.onState(data.state);
+      if(data.type==='state'){
+        // Bound the live-state queue when a slow graphics driver holds the UI.
+        if(data.live)this.worker?.postMessage({op:'displayReady'});
+        this.onState(data.state);
+      }
       if(data.type==='status')this.onStatus(data.message);
       if(data.type==='fatal')this.onError(data.message);
       if(data.type==='reply'){

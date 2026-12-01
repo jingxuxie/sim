@@ -18,7 +18,7 @@ const check=(name,extra={})=>{report.checks.push({check:name,passed:true,...extr
   const errors=[],failed=[],requests=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',message=>{if(message.type()==='error'||gpuFailure.test(message.text()))report.console_errors.push(message.text());});
-  page.on('response',r=>{if(r.status()>=400)failed.push({url:r.url(),status:r.status()});if(/\/(app|studio-renderer|progressive-renderer|cavity-lighting|area-shadows|finite-area-shadows|screen-reflections|color-grade|scene-reflections|planar-reflections|objective-reflections|env-axis)\.js\b/.test(r.url()))responseWork.push((async()=>{report.sources[new URL(r.url()).pathname]=crypto.createHash('sha256').update(await r.body()).digest('hex');})());});
+  page.on('response',r=>{if(r.status()>=400)failed.push({url:r.url(),status:r.status()});if(/\/(app|runtime|motion-glass|flexible-details|studio-renderer|progressive-renderer|cavity-lighting|area-shadows|finite-area-shadows|screen-reflections|color-grade|scene-reflections|planar-reflections|objective-reflections|env-axis)\.js\b/.test(r.url()))responseWork.push((async()=>{report.sources[new URL(r.url()).pathname]=crypto.createHash('sha256').update(await r.body()).digest('hex');})());});
   page.on('request',r=>requests.push(r.url()));
   const wait=(fn,arg,timeout=120000)=>page.waitForFunction(fn,arg,{polling:100,timeout});
   const quality=()=>page.evaluate(()=>window.lab.photoRendering);
@@ -37,9 +37,18 @@ const check=(name,extra={})=>{report.checks.push({check:name,passed:true,...extr
   await page.locator('[data-asset="transfer"]').click();
   await wait(()=>document.getElementById('model-status').textContent==='3D view ready');
   await wait(()=>window.lab.state?.time>.05);
+  if(await page.locator('#render-quality').inputValue()==='fast')await page.selectOption('#render-quality','interactive');
   assert.equal(await page.locator('#render-quality').inputValue(),'interactive');
   assert.equal(requests.filter(s=>/pathtrac|mesh-bvh/i.test(s)).length,0);
   await page.click('#pause');await wait(()=>window.lab.state.paused);
+  const canvas=await page.locator('#canvas canvas').boundingBox();
+  await page.mouse.move(canvas.x+canvas.width*.52,canvas.y+canvas.height*.55);
+  await page.mouse.down();await page.mouse.move(canvas.x+canvas.width*.55,canvas.y+canvas.height*.56);
+  await wait(()=>window.lab.rendering.motion);
+  await page.mouse.up();
+  await wait(()=>!window.lab.rendering.motion&&!window.lab.rendering.refining&&window.lab.reflections.planar.ready&&window.lab.reflections.curved.ready);
+  check('Dragging uses a live preview and automatically restores table and objective reflections');
+  await page.click('#overview');
   const live=await capture('quality-live-transfer');
   await page.click('#pause');await wait(()=>!window.lab.state.paused);
   check('Default live mode retains actual instrument geometry without ray-tracing cost',{view:live});
@@ -71,7 +80,15 @@ const check=(name,extra={})=>{report.checks.push({check:name,passed:true,...extr
   await wait(()=>!window.lab.state.paused);
   await wait(initial=>Math.abs(window.lab.state.q.sample_x_travel-initial)>.00002,xBefore);
   check('An instrument command exits refinement, resumes live physics, and moves the stage');
+  await page.selectOption('#render-quality','fast');
+  await slider.evaluate(el=>{el.value='-2';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await wait(()=>window.lab.state.q.sample_x_travel<-.001);
+  assert.equal((await quality()).mode,'fast');
+  assert.equal(await page.evaluate(()=>window.lab.state.paused),false);
+  await page.selectOption('#render-quality','interactive');
   await page.click('#pause');await wait(()=>window.lab.state.paused);
+  await wait(()=>window.lab.reflections.planar.ready&&window.lab.reflections.curved.ready&&!window.lab.reflections.curved.pending);
+  check('Fast keeps the mechanism live; switching back rebuilds current-pose reflections');
   await page.selectOption('#render-quality','photo');
   await page.selectOption('#render-quality','interactive');
   await wait(()=>window.lab.photoRendering?.mode==='interactive');
@@ -101,6 +118,7 @@ const check=(name,extra={})=>{report.checks.push({check:name,passed:true,...extr
    await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.viewerReady,null,{polling:100});
    await p.locator('[data-asset="nikon"]').click();
    await p.waitForFunction(()=>document.getElementById('model-status').textContent==='3D view ready'&&window.lab.state?.time>.05,null,{polling:100,timeout:120000});
+   if(await p.locator('#render-quality').inputValue()==='fast')await p.selectOption('#render-quality','interactive');
    return p;
   };
   for(const unavailable of ['module download failed','floating-point targets unavailable']){

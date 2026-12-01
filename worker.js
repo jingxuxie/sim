@@ -8,7 +8,28 @@ const publicState=s=>{
   const {arrays,targets,mocap_target,mocap_quat_target,...visible}=s;
   return {...visible,running:auto,paused,engine:'MuJoCo 4.0.1 · WebAssembly'};
 };
-function publish(s){lastState=s;postMessage({type:'state',state:publicState(s)});lastPost=performance.now();}
+const liveInterval=1000/30;
+let sentState,nextLivePost=0,lastCommand=-Infinity,awaitingDisplay=false;
+function publish(s,live=false){
+  lastState=sentState=s;
+  postMessage({type:'state',state:publicState(s),live});
+  lastPost=performance.now();
+  if(live)awaitingDisplay=true;
+  // Keep the 30 Hz cadence over irregular physics ticks, without catch-up bursts.
+  nextLivePost=live?Math.max(nextLivePost+liveInterval,lastPost+liveInterval/2):lastPost+liveInterval;
+}
+
+function mechanismMoving(current,previous){
+  // Compare consecutive measured poses, not the requested slider target:
+  // contact may stop a mechanism long before it reaches the target.
+  for(const name in current){
+    const a=current[name],b=previous?.[name];
+    if(!b)return true;
+    for(let i=0;i<3;i++)if(Math.abs(a.p[i]-b.p[i])>3e-6)return true;
+    for(let i=0;i<4;i++)if(Math.abs(a.q[i]-b.q[i])>1e-3)return true;
+  }
+  return false;
+}
 async function fetchText(url){const r=await fetch(url,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(`Could not load ${url}: HTTP ${r.status}`);return r.text();}
 
 globalThis.physics_bridge=(op,payload)=>{
@@ -64,7 +85,14 @@ function clock(){
         if(performance.now()-start>24)break;
       }
       if(count)lastTick=performance.now();
-      if(lastState&&performance.now()-lastPost>90)publish(lastState);
+      // Only the display cadence changes. Every physics step and task-policy
+      // tick above still runs, even while the main thread is busy rendering.
+      const t=performance.now();
+      if(lastState!==sentState&&!awaitingDisplay&&t>=nextLivePost){
+        const live=auto||t-lastCommand<350||
+          (Number.isFinite(lastCommand)&&mechanismMoving(lastState.poses,sentState?.poses));
+        if(live||t-lastPost>90)publish(lastState,live);
+      }
     }else lastTick=performance.now();
   }catch(e){paused=true;auto=false;postMessage({type:'fatal',message:e.message});}
   setTimeout(clock,10);
@@ -73,6 +101,7 @@ clock();
 
 let queue=Promise.resolve();
 self.onmessage=({data:{id,op,...p}})=>{
+  if(op==='displayReady'){awaitingDisplay=false;return;}
   queue=queue.then(async()=>{
     let result;
     switch(op){
@@ -88,10 +117,10 @@ self.onmessage=({data:{id,op,...p}})=>{
       case 'audit':result=sim.audit;break;
       case 'command':
         if(task&&lastState?.done){python('reset');task=false;}
-        auto=false;paused=false;sim.command(p.action);result=task?python('result'):sim.snapshot();publish(result);break;
+        auto=false;paused=false;sim.command(p.action);lastCommand=performance.now();result=task?python('result'):sim.snapshot();publish(result);break;
       case 'pause':paused=!paused;result=task?python('result'):sim.snapshot();publish(result);break;
       case 'reset':
-        auto=false;paused=false;task=false;if(py)python('reset');result=sim.reset();publish(result);break;
+        auto=false;paused=false;task=false;lastCommand=-Infinity;if(py)python('reset');result=sim.reset();publish(result);break;
       case 'task':
         paused=true;auto=false;await loadPython();
         result=python('start',{name:p.task,seed:p.seed??0});task=true;auto=p.run!==false;paused=p.paused===true;lastTick=performance.now();publish(result);break;

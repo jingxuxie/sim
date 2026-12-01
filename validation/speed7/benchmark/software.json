@@ -1,0 +1,436 @@
+{
+  "passed": true,
+  "started_utc": "2026-12-01T06:45:42.248Z",
+  "hook_sha256": "b9f288de32db818538d09ef3604b922dbe5a7e39a7b44c636b3897db9333aa27",
+  "runner_sha256": "64ac74d01188083556c9618f0282bf0ce477a4b670109f2ac698551387585332",
+  "job": "48025058",
+  "sources": {
+    "app.js": "e1b4ee695e325a6607e8c53c4211f8545f91da8395811391011281e447e0b9a3",
+    "area-shadows.js": "1085b44e4de94f2fcc740336b8ac38557f3bf8b546d5c09635cf4eb7316c6849",
+    "cavity-lighting.js": "23b528325d75ed3fa86aac91fe57e7377f411871fa45bc7acfece42ad7a35f67",
+    "color-grade.js": "182911e7963ed5e809f35b412b8624943a3875d3895013227ae7e92522b4d724",
+    "contact-overlay.js": "197174f68eca0fd803c02483385c8646b42cbfc1cb72b3a89c86bc7e16a03e6a",
+    "env-axis.js": "059c3367ddd4400e8978bc293c762096de07f5218304a53d03bd2ddbb5c65122",
+    "flexible-details.js": "18d152ca86dd87d32f4de1257d3c8e540c5406a8e83c4880c64bb3a77f8f9a00",
+    "index.html": "aaf9097782e60585340bd7ab0fc1ace4b559c2937365d7ac705c4ef5fc5fbf08",
+    "motion-glass.js": "d585c675fe657b17ccd4e76268a0e16b86e336d979466d899a6fc17e0735a636",
+    "objective-reflections.js": "30076947103109791430afb3ce02721fd4a65cd3650d83bbbf1613253359cd85",
+    "physics.js": "67605c9911e8780f93131ce4ff91a333894eca3853dd629a9f75a93eebf8c47a",
+    "planar-reflections.js": "dc8f7a4d6cd632c68a92e6e97bbdd10c258fef70dd09d3e932cdee18c322ec4c",
+    "progressive-renderer.js": "d5864d740ae31ea375df17432a3f2d15871fcb6f4054c0dd7fc31f6c35d01fb8",
+    "runtime.js": "42cf6a2cc2d424b5c5dbd6ee94fd90a36215093be1ebcdd9e9be8362ae8de75d",
+    "scene-reflections.js": "d0adf102fdb83dadd76ebbf884b41026634b095217e19a2962bbfaa2fdfdf9d5",
+    "screen-reflections.js": "b584bd43a1d371ea530aefd05cc3e9fe383cac626c1641063836adeab737b130",
+    "software-motion.js": "f4cdaad9fe4fb97e61f7bd1824350733ccd8d3282fa031bf8a973daefa471406",
+    "studio-renderer.js": "48b4bafe162960368e4a384be747969cb196ead71c6f8361d2dc4af2351b0228",
+    "style.css": "876961033cf68b8f2ed6a203ec74c322b19c96f380baa2d2365518fb927530cb",
+    "worker.js": "a4bcbc6c0db034cc7e9a3f1ed4f588101b2752a586f82aba23046cd31449a270",
+    "assets/transfer/model.glb": "f3908bd97a6085d787d8c5d11c8046055b297c37927d028c3f22d32873d4b037",
+    "assets/transfer/metadata.json": "e88a01bf6e676e9138d68276bfdb32f2bda64acdb2a47dfd914fb326d68466a7",
+    "assets/transfer/physics.xml": "b1539fa009cc40c30ca32b13a8ce6d293554209d898e3aaffb34aeb512c464ff",
+    "assets/nikon/model.glb": "97edd1a6e8078b59bf62ad46542bb83f39dc9c5abf57bd70cb7d369f3ecef2b5",
+    "assets/nikon/metadata.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "assets/nikon/physics.xml": "16bf7116c200dc484f6efacc8b2025d6818d65c52c1601b6ed8a9d753840ab27"
+  },
+  "trials": [
+    {
+      "asset": "transfer",
+      "dpr": 1,
+      "phases": {
+        "idle": {
+          "sha256": "3e4915568f5bb0088087a16435a8a0616c8a9cab9c6b10aaf1c0a73ddb092cb7",
+          "ms": 2200.1000003814697,
+          "sim_seconds": 1.9800000000006612,
+          "inputs": 0,
+          "frames": 1,
+          "completed_within_window": 0,
+          "completed_fps": 0,
+          "empty_raf": 80,
+          "empty_raf_cpu_ms": 3.09999942779541,
+          "cpu_ms": {
+            "n": 1,
+            "min": 28.90000057220459,
+            "median": 28.90000057220459,
+            "mean": 28.90000057220459,
+            "p95": 28.90000057220459,
+            "max": 28.90000057220459
+          },
+          "gpu_ms": {
+            "n": 1,
+            "min": 1252.556403,
+            "median": 1252.556403,
+            "mean": 1252.556403,
+            "p95": 1252.556403,
+            "max": 1252.556403
+          },
+          "completion_interval_ms": null,
+          "calls": {
+            "n": 1,
+            "min": 619,
+            "median": 619,
+            "mean": 619,
+            "p95": 619,
+            "max": 619
+          },
+          "triangles": {
+            "n": 1,
+            "min": 4789237,
+            "median": 4789237,
+            "mean": 4789237,
+            "p95": 4789237,
+            "max": 4789237
+          },
+          "angle": {
+            "n": 1,
+            "min": 0.5055810548742051,
+            "median": 0.5055810548742051,
+            "mean": 0.5055810548742051,
+            "p95": 0.5055810548742051,
+            "max": 0.5055810548742051
+          },
+          "stage": {
+            "n": 1,
+            "min": 8.319189709141006e-16,
+            "median": 8.319189709141006e-16,
+            "mean": 8.319189709141006e-16,
+            "p95": 8.319189709141006e-16,
+            "max": 8.319189709141006e-16
+          },
+          "motion_frames": 0,
+          "sizes": [
+            "670x640"
+          ],
+          "total_capture_updates": {
+            "planar": 0,
+            "curved": 0,
+            "shadows": 1
+          },
+          "archived_file": "transfer-dpr1-idle.json"
+        },
+        "drag": {
+          "sha256": "92bacb17216b4c39934acace13d5ee995cd28a20134ea79c0d31500835df0d71",
+          "ms": 24000.300000190735,
+          "sim_seconds": 21.940000000011946,
+          "inputs": 1498,
+          "frames": 194,
+          "completed_within_window": 193,
+          "completed_fps": 8.04156614702592,
+          "empty_raf": 1246,
+          "empty_raf_cpu_ms": 62.69998645782471,
+          "cpu_ms": {
+            "n": 194,
+            "min": 0.8999996185302734,
+            "median": 1.1000003814697266,
+            "mean": 1.7036082867494564,
+            "p95": 1.8999996185302734,
+            "max": 26
+          },
+          "gpu_ms": {
+            "n": 194,
+            "min": 102.723501,
+            "median": 110.648456,
+            "mean": 111.16730431443303,
+            "p95": 118.50115,
+            "max": 120.272969
+          },
+          "completion_interval_ms": {
+            "n": 193,
+            "min": 109.89999961853027,
+            "median": 120.69999980926514,
+            "mean": 124.18497409227598,
+            "p95": 139.89999961853027,
+            "max": 274.8999996185303
+          },
+          "calls": {
+            "n": 194,
+            "min": 122,
+            "median": 126,
+            "mean": 125.38659793814433,
+            "p95": 128,
+            "max": 128
+          },
+          "triangles": {
+            "n": 194,
+            "min": 987193,
+            "median": 990937,
+            "mean": 990694.3608247422,
+            "p95": 993717,
+            "max": 993717
+          },
+          "angle": {
+            "n": 194,
+            "min": -0.29936299545825706,
+            "median": 0.5265254963687745,
+            "mean": 0.5170266221608386,
+            "p95": 1.2994323373886911,
+            "max": 1.3105251672369225
+          },
+          "stage": {
+            "n": 194,
+            "min": 1.0704060795522596e-15,
+            "median": 2.4517606305719913e-15,
+            "mean": 2.382732814841998e-15,
+            "p95": 3.44529606833436e-15,
+            "max": 3.611202877482667e-15
+          },
+          "motion_frames": 194,
+          "sizes": [
+            "670x640"
+          ],
+          "total_capture_updates": {
+            "planar": 0,
+            "curved": 0,
+            "shadows": 0
+          },
+          "archived_file": "transfer-dpr1-drag.json"
+        },
+        "stage": {
+          "sha256": "676bb8f0c7609538a3d5a756d8e794efe66f7ddcfc83a7bce80539241519b681",
+          "ms": 24000.199999809265,
+          "sim_seconds": 21.579999999954037,
+          "inputs": 300,
+          "frames": 175,
+          "completed_within_window": 174,
+          "completed_fps": 7.2499395838944185,
+          "empty_raf": 1260,
+          "empty_raf_cpu_ms": 143.80000591278076,
+          "cpu_ms": {
+            "n": 175,
+            "min": 14.300000190734863,
+            "median": 15.800000190734863,
+            "mean": 16.53085715702602,
+            "p95": 20.300000190734863,
+            "max": 38.19999980926514
+          },
+          "gpu_ms": {
+            "n": 175,
+            "min": 101.532368,
+            "median": 110.506465,
+            "mean": 110.62226984,
+            "p95": 116.146934,
+            "max": 125.247863
+          },
+          "completion_interval_ms": {
+            "n": 174,
+            "min": 123.90000057220459,
+            "median": 135,
+            "mean": 136.83218390914215,
+            "p95": 145,
+            "max": 305
+          },
+          "calls": {
+            "n": 175,
+            "min": 122,
+            "median": 122,
+            "mean": 122,
+            "p95": 122,
+            "max": 122
+          },
+          "triangles": {
+            "n": 175,
+            "min": 987193,
+            "median": 987193,
+            "mean": 987193,
+            "p95": 987193,
+            "max": 987193
+          },
+          "angle": {
+            "n": 175,
+            "min": 0.5055810548742051,
+            "median": 0.5055810548742051,
+            "mean": 0.5055810548742038,
+            "p95": 0.5055810548742051,
+            "max": 0.5055810548742051
+          },
+          "stage": {
+            "n": 175,
+            "min": -0.00400031278800008,
+            "median": 3.044881717874689e-05,
+            "mean": -9.452192544522857e-06,
+            "p95": 0.003941192868981501,
+            "max": 0.004000325186103661
+          },
+          "motion_frames": 175,
+          "sizes": [
+            "670x640"
+          ],
+          "total_capture_updates": {
+            "planar": 0,
+            "curved": 0,
+            "shadows": 0
+          },
+          "archived_file": "transfer-dpr1-stage.json"
+        }
+      },
+      "photos": {
+        "drag": {
+          "sha256": "5dd2a7d10dbd3ffafbeeff7d908dd901a1194c16bc35b0dce1de284590a26631",
+          "camera": [
+            0.4098728234218806,
+            0.5305384970635127,
+            0.7965444552137196,
+            -0.18563221989367257,
+            0.2454669311652811,
+            0.04795186846328269,
+            0.9502564301032256
+          ],
+          "q": {
+            "scope_focus_travel": -8.98380045657938e-07,
+            "light_path_travel": 0.012,
+            "objective_angle": -2.731847487708808e-12,
+            "sample_x_travel": 1.0132955743632602e-16,
+            "sample_y_travel": -6.105530933581292e-17,
+            "sample_fine_angle": -1.5227722066914257e-15,
+            "rotation_lock_angle": 1.2367038537022307e-10,
+            "sample_theta_angle": 1.5347716510313673e-11,
+            "rotation_fine_spindle_travel": -9.836545313465202e-16,
+            "rotation_fine_knob_angle": -3.709972653521003e-13,
+            "sample_y_spindle_travel": 6.076943878842075e-17,
+            "sample_y_angle": -7.63652076938472e-13,
+            "sample_x_spindle_travel": -1.0101304539023457e-16,
+            "sample_x_angle": 1.269368339253381e-12,
+            "stamp_x_travel": -8.986837724661873e-27,
+            "stamp_y_travel": 5.452895562200433e-25,
+            "stamp_z_travel": 1.6453483597637862e-09,
+            "stamp_tilt_angle": -0.00010507037231486112,
+            "goniometer_spindle_travel": -4.533107028282494e-06,
+            "goniometer_knob_angle": -0.046212149390414306,
+            "stamp_z_spindle_travel": -2.5791600364627865e-09,
+            "stamp_z_angle": 2.0676679372145867e-05,
+            "stamp_y_spindle_travel": -5.452936019175493e-25,
+            "stamp_y_angle": 6.852359514935487e-21,
+            "stamp_x_spindle_travel": -8.988243582054068e-27,
+            "stamp_x_angle": -1.1294628764455048e-22,
+            "illumination_angle": 4.71238898033394,
+            "illumination_power_angle": 0.35
+          },
+          "sim_time_s": 0.7600000000000006,
+          "render": {
+            "submitted": 386,
+            "completed": 385,
+            "pending": true,
+            "motion": true,
+            "refining": false
+          },
+          "buffer": [
+            670,
+            640
+          ],
+          "archived_file": "transfer-dpr1-drag.png"
+        },
+        "rest": {
+          "sha256": "46bf357e1d932838a3fa6debf1bcc51cf08865922b7e636d8fc6411551456c58",
+          "camera": [
+            0.4098728234218806,
+            0.5305384970635127,
+            0.7965444552137196,
+            -0.18563221989367257,
+            0.2454669311652811,
+            0.04795186846328269,
+            0.9502564301032256
+          ],
+          "q": {
+            "scope_focus_travel": -8.98380045657938e-07,
+            "light_path_travel": 0.012,
+            "objective_angle": -2.731847487708808e-12,
+            "sample_x_travel": 1.0132955743632602e-16,
+            "sample_y_travel": -6.105530933581292e-17,
+            "sample_fine_angle": -1.5227722066914257e-15,
+            "rotation_lock_angle": 1.2367038537022307e-10,
+            "sample_theta_angle": 1.5347716510313673e-11,
+            "rotation_fine_spindle_travel": -9.836545313465202e-16,
+            "rotation_fine_knob_angle": -3.709972653521003e-13,
+            "sample_y_spindle_travel": 6.076943878842075e-17,
+            "sample_y_angle": -7.63652076938472e-13,
+            "sample_x_spindle_travel": -1.0101304539023457e-16,
+            "sample_x_angle": 1.269368339253381e-12,
+            "stamp_x_travel": -8.986837724661873e-27,
+            "stamp_y_travel": 5.452895562200433e-25,
+            "stamp_z_travel": 1.6453483597637862e-09,
+            "stamp_tilt_angle": -0.00010507037231486112,
+            "goniometer_spindle_travel": -4.533107028282494e-06,
+            "goniometer_knob_angle": -0.046212149390414306,
+            "stamp_z_spindle_travel": -2.5791600364627865e-09,
+            "stamp_z_angle": 2.0676679372145867e-05,
+            "stamp_y_spindle_travel": -5.452936019175493e-25,
+            "stamp_y_angle": 6.852359514935487e-21,
+            "stamp_x_spindle_travel": -8.988243582054068e-27,
+            "stamp_x_angle": -1.1294628764455048e-22,
+            "illumination_angle": 4.71238898033394,
+            "illumination_power_angle": 0.35
+          },
+          "sim_time_s": 0.7600000000000006,
+          "render": {
+            "submitted": 389,
+            "completed": 388,
+            "pending": true,
+            "motion": false,
+            "refining": false
+          },
+          "buffer": [
+            670,
+            640
+          ],
+          "archived_file": "transfer-dpr1-rest.png"
+        }
+      },
+      "open_ms": 3753.9000005722046,
+      "metadata": {
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "timer_available": true,
+        "css": [
+          670,
+          640
+        ],
+        "buffer": [
+          670,
+          640
+        ],
+        "quality": "fast",
+        "sim_t": 4.659999999999891,
+        "render": {
+          "submitted": 3,
+          "completed": 2,
+          "pending": true,
+          "motion": false,
+          "refining": false
+        },
+        "gl_error": 0
+      },
+      "end": {
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "timer_available": true,
+        "css": [
+          670,
+          640
+        ],
+        "buffer": [
+          670,
+          640
+        ],
+        "quality": "fast",
+        "sim_t": 0.7600000000000006,
+        "render": {
+          "submitted": 389,
+          "completed": 389,
+          "pending": false,
+          "motion": false,
+          "refining": false
+        },
+        "gl_error": 0
+      },
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "viewport": {
+    "width": 980,
+    "height": 720
+  },
+  "method": "Loopback HTTP, fresh Chromium context per model and DPR; local model open includes shader compilation and first displayed 3D frame. Timed live production RAF loop with active MuJoCo. Pointer captured by real mouse press, elapsed-time sinusoidal pointermove events while held. Sinusoidal X-stage UI commands. Independent WebGL2 timer queries around the whole animation callback, including shadows and reflection work; independent completion fences polled asynchronously. Times include ordinary browser scheduling and lightweight instrumentation. Not an internet download or monitor/physical-input latency measurement.",
+  "browser": "134.0.6998.35",
+  "ended_utc": "2026-12-01T06:46:48.676Z",
+  "archived_report_sha256": "47d5eb7a28f3350a92cd03f43720a3f4bfbc4a37a8838e3fd6bd61457f3186ed",
+  "scope": "Standalone software-rendering measurement. Not a matched comparison with the hardware GPU."
+}

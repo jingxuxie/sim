@@ -62,7 +62,7 @@ for item in catalog['instruments']:
                 assert 'bufferView' in image and 'uri' not in image, (item['id'], 'external texture')
             assert not material['extras'].get('realism3_map_metadata', '').startswith('/'), item['id']
 runtime_files = ('index.html', 'app.js', 'runtime.js', 'worker.js', 'physics.js',
-                 'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js',
+                 'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js', 'software-motion.js',
                  'progressive-renderer.js', 'area-shadows.js', 'cavity-lighting.js',
                  'screen-reflections.js', 'color-grade.js', 'scene-reflections.js',
                  'planar-reflections.js', 'objective-reflections.js', 'env-axis.js')

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from './vendor/three/RectAreaLightUniformsLib.js';
-import {AreaShadows} from './area-shadows.js?v=lighting2';
+import {AreaShadows} from './area-shadows.js?v=speed7';
 
 // Photographic illumination and scale-aware contact occlusion. This helper
 // never edits the imported object's PBR parameters or physics transforms.
 export class LabStudio {
- constructor(renderer,scene){
+ constructor(renderer,scene,{deferEnvironment=false}={}){
   this.renderer=renderer;this.scene=scene;this.extent=1;this.shadowUpdates=0;this.dirty=true;this.lastShadow=0;
+  this.deferEnvironment=deferEnvironment;
   RectAreaLightUniformsLib.init();
   // Same metre-scale rectangular sources as tools/photographic_studio.py.
   // RectAreaLight intensity is radiance: power / (pi * emitting area).
@@ -49,7 +50,9 @@ export class LabStudio {
   this.pathEnvironment.mapping=THREE.EquirectangularReflectionMapping;
   this.pathEnvironment.colorSpace=THREE.LinearSRGBColorSpace;
   this.pathEnvironment.minFilter=this.pathEnvironment.magFilter=THREE.LinearFilter;
-  this.buildEnvironment();
+  // During gallery startup the room image can arrive before the model.
+  // fit() builds the first probe at the actual instrument height.
+  if(!this.deferEnvironment||this.probePosition)this.buildEnvironment();
  }
  buildEnvironment(){
   const studio=new THREE.Scene();
@@ -106,8 +109,12 @@ export class LabStudio {
   this.probePosition=center.clone();this.buildEnvironment();
   this.dirty=true;this.renderer.shadowMap.needsUpdate=true;
  }
- update(model,force=false){
-  if(!model||!this.dirty||(!force&&performance.now()-this.lastShadow<120))return false;
+ update(model,force=false,mode='full'){
+  if(!model)return false;
+  // Camera movement does not invalidate world-space depth or bench contact.
+  // Resume unfinished tiles on the same pose without repeating the blur.
+  if(!this.dirty)return this.areaShadows.update(model,mode,false);
+  if(!force&&mode!=='settling'&&performance.now()-this.lastShadow<120)return false;
   const r=this.renderer,s=this.scene,oldTarget=r.getRenderTarget(),oldBackground=s.background,oldOverride=s.overrideMaterial,oldColor=r.getClearColor(new THREE.Color()),oldAlpha=r.getClearAlpha(),oldShadows=r.shadowMap.enabled;
   const hidden=[];
   for(const o of s.children)if(o!==model&&o.visible){hidden.push(o);o.visible=false;}
@@ -120,7 +127,7 @@ export class LabStudio {
     this.blur.uniforms.inputMap.value=this.scratch.texture;this.blur.uniforms.direction.value.set(0,radius/this.raw.height);r.setRenderTarget(destination);r.render(this.blurScene,this.blurCamera);
    };blur(1.2,this.near);blur(7,this.soft);
   }finally{for(const o of hidden)o.visible=true;s.background=oldBackground;s.overrideMaterial=oldOverride;r.shadowMap.enabled=oldShadows;r.setClearColor(oldColor,oldAlpha);r.setRenderTarget(oldTarget);}
-  this.areaShadows.update(model);
+  this.areaShadows.update(model,mode);
   this.renderer.shadowMap.needsUpdate=true;
   this.dirty=false;this.lastShadow=performance.now();this.shadowUpdates++;return true;
  }

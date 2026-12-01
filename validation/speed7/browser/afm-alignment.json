@@ -1,0 +1,824 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "Inspection objective axis is vertical",
+      "passed": true
+    },
+    {
+      "check": "Docked sample is centered on objective",
+      "passed": true,
+      "offset_m": 7.584808801961444e-08
+    },
+    {
+      "check": "Actual AFM tip is centered on specimen",
+      "passed": true,
+      "offset_m": 7.584808714736537e-08
+    },
+    {
+      "check": "Safe tip standoff and plausible objective working distance",
+      "passed": true,
+      "tip_gap_m": 0.001303740345559662,
+      "working_distance_m": 0.010701240345559637
+    },
+    {
+      "check": "Actual exported lower objective mesh matches optical axis",
+      "passed": true,
+      "bounds": {
+        "min": [
+          -0.004700000777840614,
+          -0.052700000777840615,
+          0.21150001789090167
+        ],
+        "max": [
+          0.020700000777840614,
+          -0.027299999222159387,
+          0.2151000055600889
+        ],
+        "center": [
+          0.008,
+          -0.04,
+          0.2133000117254953
+        ],
+        "vertices": 2709
+      }
+    },
+    {
+      "check": "Actual exported specimen mesh matches its physical surface",
+      "passed": true,
+      "bounds": {
+        "min": [
+          0.00350000387403548,
+          -0.04450007469820068,
+          0.20049860828429497
+        ],
+        "max": [
+          0.01250000532211647,
+          -0.035500066298073576,
+          0.2007989181296401
+        ],
+        "center": [
+          0.008000004598075976,
+          -0.04000007049813713,
+          0.20064876320696753
+        ],
+        "vertices": 576
+      }
+    },
+    {
+      "check": "Docked holder service command is rejected",
+      "passed": true
+    },
+    {
+      "check": "Simultaneous unsafe commands cannot bypass guards in either order",
+      "passed": true,
+      "cases": [
+        {
+          "action": {
+            "drawer_travel": 0,
+            "cantilever_lift": 0.5
+          },
+          "targets": {
+            "door_angle": -1.799999999999997,
+            "door_latch_angle": 1.5707963267948966,
+            "scanner_latch_angle": 1.1997000000000007,
+            "drawer_travel": 0.10003000000000001,
+            "cantilever_lift": 0,
+            "engage_angle": 0
+          },
+          "guards": [
+            {
+              "time": 4.539999999999851,
+              "control": "cantilever_lift",
+              "reason": "Withdraw scanner drawer before lifting cantilever holder"
+            },
+            {
+              "time": 8.020000000000994,
+              "control": "drawer_travel",
+              "reason": "Lower cantilever holder before returning scanner drawer"
+            },
+            {
+              "time": 8.020000000000994,
+              "control": "cantilever_lift",
+              "reason": "Withdraw scanner drawer before lifting cantilever holder"
+            }
+          ]
+        },
+        {
+          "action": {
+            "cantilever_lift": 0.5,
+            "drawer_travel": 0
+          },
+          "targets": {
+            "door_angle": -1.799999999999997,
+            "door_latch_angle": 1.5707963267948966,
+            "scanner_latch_angle": 1.1997000000000007,
+            "drawer_travel": 0.10003000000000001,
+            "cantilever_lift": 0,
+            "engage_angle": 0
+          },
+          "guards": [
+            {
+              "time": 4.539999999999851,
+              "control": "cantilever_lift",
+              "reason": "Withdraw scanner drawer before lifting cantilever holder"
+            },
+            {
+              "time": 8.020000000000994,
+              "control": "drawer_travel",
+              "reason": "Lower cantilever holder before returning scanner drawer"
+            },
+            {
+              "time": 8.020000000000994,
+              "control": "cantilever_lift",
+              "reason": "Withdraw scanner drawer before lifting cantilever holder"
+            },
+            {
+              "time": 8.020000000000994,
+              "control": "cantilever_lift",
+              "reason": "Withdraw scanner drawer before lifting cantilever holder"
+            },
+            {
+              "time": 8.020000000000994,
+              "control": "drawer_travel",
+              "reason": "Lower cantilever holder before returning scanner drawer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "check": "Withdrawn holder can lift for service",
+      "passed": true
+    },
+    {
+      "check": "Raised holder prevents scanner return command",
+      "passed": true
+    },
+    {
+      "check": "Lowered holder and returned sample recover the optical datum",
+      "passed": true
+    },
+    {
+      "check": "Live inspection has no browser or GPU errors",
+      "passed": true,
+      "errors": []
+    }
+  ],
+  "views": [
+    {
+      "name": "docked-front",
+      "sha256": "510116fd9bacc46be8f84bbb4c77e033f953cc8ad71f48452927abe86df96cc9",
+      "state": {
+        "q": {
+          "door_angle": -1.7944711714862551,
+          "door_latch_angle": 1.5600012518376958,
+          "scanner_latch_angle": 3.761779649384823e-21,
+          "drawer_travel": 1.4441254906411635e-14,
+          "cantilever_lift": 4.063906475487187e-19,
+          "engage_angle": -3.970420088830922e-19
+        },
+        "sites": {
+          "door_release": [
+            -0.25526915208670775,
+            -0.5459333324773515,
+            0.2516771199309
+          ],
+          "door_release_outer_grip": [
+            -0.2533961316300133,
+            -0.5376981167778201,
+            0.25676858501975175
+          ],
+          "scanner_release": [
+            0.13699999999999998,
+            -0.084,
+            0.146
+          ],
+          "drawer_handle": [
+            0,
+            -0.13499999999999918,
+            0.154
+          ],
+          "scanner_connector": [
+            0.11,
+            0.009000000000000825,
+            0.142
+          ],
+          "puck_socket": [
+            0.008,
+            -0.039999999999999175,
+            0.2004
+          ],
+          "cantilever_mount": [
+            0.00605,
+            -0.039999999999999175,
+            0.2023
+          ],
+          "afm_tip": [
+            0.008,
+            -0.039999999999999175,
+            0.20210250000000002
+          ],
+          "engage_control": [
+            0.126,
+            -0.20041858041622626,
+            0.0645728254069992
+          ],
+          "objective_axis_top": [
+            0.008,
+            -0.04,
+            0.253
+          ],
+          "objective_front_center": [
+            0.008,
+            -0.04,
+            0.2115
+          ],
+          "sample_puck_center": [
+            0.008000003281634355,
+            -0.04000004730236341,
+            0.19999875919772991
+          ],
+          "specimen_surface_center": [
+            0.008000008479883709,
+            -0.04000007281878311,
+            0.20079875919730608
+          ]
+        },
+        "contacts": [
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.003500581337523952,
+            "penetration_m": 1.2895355831872982e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.002834184672590985,
+            "penetration_m": 1.0384443682503767e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.0032292722477892306,
+            "penetration_m": 1.10423388171919e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.004172833828711129,
+            "penetration_m": 1.443159640858567e-06
+          }
+        ],
+        "guards": [],
+        "time": 4.4999999999998375,
+        "objective": {
+          "min": [
+            -0.004700000777840614,
+            -0.052700000777840615,
+            0.21150001789090167
+          ],
+          "max": [
+            0.020700000777840614,
+            -0.027299999222159387,
+            0.2151000055600889
+          ],
+          "center": [
+            0.008,
+            -0.04,
+            0.2133000117254953
+          ],
+          "vertices": 2709
+        },
+        "specimen": {
+          "min": [
+            0.0035000064926333264,
+            -0.044500071940314787,
+            0.2004986174381373
+          ],
+          "max": [
+            0.012500008517836749,
+            -0.03550006412882066,
+            0.20079890806150746
+          ],
+          "center": [
+            0.008000007505235038,
+            -0.04000006803456772,
+            0.20064876274982238
+          ],
+          "vertices": 576
+        }
+      },
+      "archived_file": "afm-alignment-docked-front.png"
+    },
+    {
+      "name": "docked-side",
+      "sha256": "9f4007de1efe35f039d8a6158b3fca9d3b05f48a4aa3984e543b8f295182d06a",
+      "state": {
+        "q": {
+          "door_angle": -1.7957146395676908,
+          "door_latch_angle": 1.5600015168611117,
+          "scanner_latch_angle": 9.44957658563858e-23,
+          "drawer_travel": 9.640357546785277e-15,
+          "cantilever_lift": 3.818399599167392e-19,
+          "engage_angle": -5.09936565605575e-19
+        },
+        "sites": {
+          "door_release": [
+            -0.2557619640174332,
+            -0.5458144724452958,
+            0.251677142758265
+          ],
+          "door_release_outer_grip": [
+            -0.25387858832094873,
+            -0.5375816173997351,
+            0.256768605591742
+          ],
+          "scanner_release": [
+            0.13699999999999998,
+            -0.084,
+            0.146
+          ],
+          "drawer_handle": [
+            0,
+            -0.1350000000000105,
+            0.154
+          ],
+          "scanner_connector": [
+            0.11,
+            0.00899999999998952,
+            0.142
+          ],
+          "puck_socket": [
+            0.008,
+            -0.04000000000001048,
+            0.2004
+          ],
+          "cantilever_mount": [
+            0.00605,
+            -0.04000000000001048,
+            0.2023
+          ],
+          "afm_tip": [
+            0.008,
+            -0.04000000000001048,
+            0.20210250000000002
+          ],
+          "engage_control": [
+            0.126,
+            -0.20041858041622626,
+            0.0645728254069992
+          ],
+          "objective_axis_top": [
+            0.008,
+            -0.04,
+            0.253
+          ],
+          "objective_front_center": [
+            0.008,
+            -0.04,
+            0.2115
+          ],
+          "sample_puck_center": [
+            0.008000000735456014,
+            -0.04000004866460874,
+            0.19999875994695487
+          ],
+          "specimen_surface_center": [
+            0.008000001830927082,
+            -0.04000007594623798,
+            0.20079875994648894
+          ]
+        },
+        "contacts": [
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.002753658276986844,
+            "penetration_m": 1.250322784689497e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.0027503348083336735,
+            "penetration_m": 1.0076866219747869e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.004110589054959203,
+            "penetration_m": 1.1326873482551153e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.004115893275380692,
+            "penetration_m": 1.4958180275973592e-06
+          }
+        ],
+        "guards": [],
+        "time": 4.539999999999851,
+        "objective": {
+          "min": [
+            -0.004700000777840614,
+            -0.052700000777840615,
+            0.21150001789090167
+          ],
+          "max": [
+            0.020700000777840614,
+            -0.027299999222159387,
+            0.2151000055600889
+          ],
+          "center": [
+            0.008,
+            -0.04,
+            0.2133000117254953
+          ],
+          "vertices": 2709
+        },
+        "specimen": {
+          "min": [
+            0.003500001197484548,
+            -0.04450007498801541,
+            0.2004986111866309
+          ],
+          "max": [
+            0.012500002053577694,
+            -0.03550006667409187,
+            0.2007989158113954
+          ],
+          "center": [
+            0.008000001625531121,
+            -0.04000007083105364,
+            0.20064876349901314
+          ],
+          "vertices": 576
+        }
+      },
+      "archived_file": "afm-alignment-docked-side.png"
+    },
+    {
+      "name": "service-side",
+      "sha256": "70dffec4c12b3b677c062dbf1d229b019d761034c2acd2ce876e50797660a5da",
+      "state": {
+        "q": {
+          "door_angle": -1.7997888538969793,
+          "door_latch_angle": 1.5600022493592063,
+          "scanner_latch_angle": 1.1996999999999471,
+          "drawer_travel": 0.10004304472174307,
+          "cantilever_lift": 0.4889417682254215,
+          "engage_angle": 3.342383317983467e-19
+        },
+        "sites": {
+          "door_release": [
+            -0.2573671431588531,
+            -0.5454227711103803,
+            0.2516772058582079
+          ],
+          "door_release_outer_grip": [
+            -0.255450037485772,
+            -0.5371977011691841,
+            0.2567686624573229
+          ],
+          "scanner_release": [
+            0.13699999999999998,
+            -0.13672900695150525,
+            0.18890141068997043
+          ],
+          "drawer_handle": [
+            0,
+            -0.23504308905380816,
+            0.154
+          ],
+          "scanner_connector": [
+            0.11,
+            -0.09104308905380815,
+            0.142
+          ],
+          "puck_socket": [
+            0.008,
+            -0.14004308905380813,
+            0.2004
+          ],
+          "cantilever_mount": [
+            0.00605,
+            -0.13603382875378678,
+            0.21377239437598783
+          ],
+          "afm_tip": [
+            0.008,
+            -0.1361265894730156,
+            0.21359803354618895
+          ],
+          "engage_control": [
+            0.126,
+            -0.20041858041622626,
+            0.0645728254069992
+          ],
+          "objective_axis_top": [
+            0.008,
+            -0.04,
+            0.253
+          ],
+          "objective_front_center": [
+            0.008,
+            -0.04,
+            0.2115
+          ],
+          "sample_puck_center": [
+            0.007999998601972603,
+            -0.14004315733364453,
+            0.19999875624917587
+          ],
+          "specimen_surface_center": [
+            0.007999999456107812,
+            -0.14004318084242065,
+            0.20079875624883
+          ]
+        },
+        "contacts": [
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.0035010490571693947,
+            "penetration_m": 1.251758393036647e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.002834372968195243,
+            "penetration_m": 1.043196840765108e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.0032292644134407356,
+            "penetration_m": 1.1520109526057421e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.00417316503466665,
+            "penetration_m": 1.4443043741125445e-06
+          }
+        ],
+        "guards": [
+          {
+            "time": 4.539999999999851,
+            "control": "cantilever_lift",
+            "reason": "Withdraw scanner drawer before lifting cantilever holder"
+          },
+          {
+            "time": 8.020000000000994,
+            "control": "drawer_travel",
+            "reason": "Lower cantilever holder before returning scanner drawer"
+          },
+          {
+            "time": 8.020000000000994,
+            "control": "cantilever_lift",
+            "reason": "Withdraw scanner drawer before lifting cantilever holder"
+          },
+          {
+            "time": 8.020000000000994,
+            "control": "cantilever_lift",
+            "reason": "Withdraw scanner drawer before lifting cantilever holder"
+          },
+          {
+            "time": 8.020000000000994,
+            "control": "drawer_travel",
+            "reason": "Lower cantilever holder before returning scanner drawer"
+          }
+        ],
+        "time": 8.760000000000584,
+        "objective": {
+          "min": [
+            -0.004700000777840614,
+            -0.052700000777840615,
+            0.21150001789090167
+          ],
+          "max": [
+            0.020700000777840614,
+            -0.027299999222159387,
+            0.2151000055600889
+          ],
+          "center": [
+            0.008,
+            -0.04,
+            0.2133000117254953
+          ],
+          "vertices": 2709
+        },
+        "specimen": {
+          "min": [
+            0.0034999989023058583,
+            -0.1445431800546309,
+            0.20049862858444323
+          ],
+          "max": [
+            0.012499999689616646,
+            -0.13554317281462813,
+            0.20079889101822013
+          ],
+          "center": [
+            0.007999999295961253,
+            -0.14004317643462952,
+            0.20064875980133168
+          ],
+          "vertices": 576
+        }
+      },
+      "archived_file": "afm-alignment-service-side.png"
+    },
+    {
+      "name": "returned-front",
+      "sha256": "29f3592f020f2b32c1fd3e921c8493af06da1cf0b4b1defe815be7b0aff2cd5e",
+      "state": {
+        "q": {
+          "door_angle": -1.7999799220563029,
+          "door_latch_angle": 1.5600022493557437,
+          "scanner_latch_angle": 1.1997000000000215,
+          "drawer_travel": -9.294225163222332e-09,
+          "cantilever_lift": 3.7947230074871575e-13,
+          "engage_angle": -6.889959987437075e-20
+        },
+        "sites": {
+          "door_release": [
+            -0.2574419742761903,
+            -0.5454043403208914,
+            0.25167720585791176
+          ],
+          "door_release_outer_grip": [
+            -0.25552329615513364,
+            -0.5371796370455866,
+            0.256768662457056
+          ],
+          "scanner_release": [
+            0.13699999999999998,
+            -0.13672900695150653,
+            0.18890141068997476
+          ],
+          "drawer_handle": [
+            0,
+            -0.13499999056018597,
+            0.154
+          ],
+          "scanner_connector": [
+            0.11,
+            0.009000009439814037,
+            0.142
+          ],
+          "puck_socket": [
+            0.008,
+            -0.03999999056018596,
+            0.2004
+          ],
+          "cantilever_mount": [
+            0.00605,
+            -0.03999999056018508,
+            0.20230000000000958
+          ],
+          "afm_tip": [
+            0.008,
+            -0.03999999056018516,
+            0.20210250000000957
+          ],
+          "engage_control": [
+            0.126,
+            -0.20041858041622626,
+            0.0645728254069992
+          ],
+          "objective_axis_top": [
+            0.008,
+            -0.04,
+            0.253
+          ],
+          "objective_front_center": [
+            0.008,
+            -0.04,
+            0.2115
+          ],
+          "sample_puck_center": [
+            0.00799999369200156,
+            -0.04000008595274751,
+            0.19999876485454562
+          ],
+          "specimen_surface_center": [
+            0.007999989213377738,
+            -0.040000108623261255,
+            0.20079876485421186
+          ]
+        },
+        "contacts": [
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.003494256368500614,
+            "penetration_m": 1.1931585341980365e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.002834728338106161,
+            "penetration_m": 1.0227198343378678e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.0032353869755054024,
+            "penetration_m": 1.1926018476680624e-06
+          },
+          {
+            "a": "drawer__Sample_stick-slip_holder",
+            "b": "sample_puck__AFM_magnetic_sample_disc",
+            "normal_N": 0.0041711871645016526,
+            "penetration_m": 1.4475706562111935e-06
+          }
+        ],
+        "guards": [
+          {
+            "time": 8.020000000000994,
+            "control": "drawer_travel",
+            "reason": "Lower cantilever holder before returning scanner drawer"
+          },
+          {
+            "time": 8.020000000000994,
+            "control": "cantilever_lift",
+            "reason": "Withdraw scanner drawer before lifting cantilever holder"
+          },
+          {
+            "time": 8.020000000000994,
+            "control": "cantilever_lift",
+            "reason": "Withdraw scanner drawer before lifting cantilever holder"
+          },
+          {
+            "time": 8.020000000000994,
+            "control": "drawer_travel",
+            "reason": "Lower cantilever holder before returning scanner drawer"
+          },
+          {
+            "time": 8.760000000000584,
+            "control": "drawer_travel",
+            "reason": "Lower cantilever holder before returning scanner drawer"
+          }
+        ],
+        "time": 12.71999999999839,
+        "objective": {
+          "min": [
+            -0.004700000777840614,
+            -0.052700000777840615,
+            0.21150001789090167
+          ],
+          "max": [
+            0.020700000777840614,
+            -0.027299999222159387,
+            0.2151000055600889
+          ],
+          "center": [
+            0.008,
+            -0.04,
+            0.2133000117254953
+          ],
+          "vertices": 2709
+        },
+        "specimen": {
+          "min": [
+            0.003499989143026466,
+            -0.04450010787332197,
+            0.2004986394534201
+          ],
+          "max": [
+            0.01249999096317317,
+            -0.035500100871959234,
+            0.20079889736000245
+          ],
+          "center": [
+            0.007999990053099818,
+            -0.0400001043726406,
+            0.20064876840671128
+          ],
+          "vertices": 576
+        }
+      },
+      "archived_file": "afm-alignment-returned-front.png"
+    }
+  ],
+  "errors": [],
+  "sources": {
+    "app.js": "e1b4ee695e325a6607e8c53c4211f8545f91da8395811391011281e447e0b9a3",
+    "assets/afm/model.glb": "65a9783edd3dabb670cc76aad58e014428a766aeab96777d7c999f98553bc6ec",
+    "assets/afm/physics.xml": "6fdc9278ffa0d2b4f3b6b8c083de3b4a1e961f3929cecb46cd0b8fe0e7bbbcf2",
+    "assets/afm/metadata.json": "63180ad16c9d3c8c0030eb347fd258cc08bf7c40fc12aa2b58b9a4af7877fdfa",
+    "physics.js": "67605c9911e8780f93131ce4ff91a333894eca3853dd629a9f75a93eebf8c47a",
+    "worker.js": "a4bcbc6c0db034cc7e9a3f1ed4f588101b2752a586f82aba23046cd31449a270",
+    "runtime.js": "42cf6a2cc2d424b5c5dbd6ee94fd90a36215093be1ebcdd9e9be8362ae8de75d"
+  },
+  "harness_sha256": "f377a41945c9891d2c59111b5965248089774164dcdd7e9f48b9d5e60c45e6fe",
+  "instrumentation_sha256": "91350b85a6e59e2b087ae1bd5352632d4de0274e97db9a78f5041649ded835b9",
+  "scope": "Measured live sites, actual exported objective/specimen vertices, UI operation and order-independent service guards.",
+  "app_sha256": "e1b4ee695e325a6607e8c53c4211f8545f91da8395811391011281e447e0b9a3",
+  "harness_revision": "alignment6",
+  "revision": "speed7",
+  "archived_report_sha256": "0f9daa8f4de3d77685a0f03cc6829d0e5ca5eb71db5495f38e6fc72df1d31c1c",
+  "source_verification": "validation/speed7/browser/source_verification.json"
+}

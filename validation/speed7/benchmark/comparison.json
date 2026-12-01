@@ -1,0 +1,854 @@
+{
+  "revision": "speed7",
+  "baseline": "d8d80c02117ee30065663e7c67bc86bd4a60f69f",
+  "checked_utc": "2026-12-01T06:48:57.955167+00:00",
+  "browser": "134.0.6998.35",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "same_allocation": true,
+  "job": "48024654",
+  "hardware": "ANGLE (NVIDIA Corporation, NVIDIA H200 NVL/PCIe/SSE2, OpenGL ES 3.2)",
+  "sources": {
+    "app.js": "e1b4ee695e325a6607e8c53c4211f8545f91da8395811391011281e447e0b9a3",
+    "area-shadows.js": "1085b44e4de94f2fcc740336b8ac38557f3bf8b546d5c09635cf4eb7316c6849",
+    "cavity-lighting.js": "23b528325d75ed3fa86aac91fe57e7377f411871fa45bc7acfece42ad7a35f67",
+    "color-grade.js": "182911e7963ed5e809f35b412b8624943a3875d3895013227ae7e92522b4d724",
+    "contact-overlay.js": "197174f68eca0fd803c02483385c8646b42cbfc1cb72b3a89c86bc7e16a03e6a",
+    "env-axis.js": "059c3367ddd4400e8978bc293c762096de07f5218304a53d03bd2ddbb5c65122",
+    "flexible-details.js": "18d152ca86dd87d32f4de1257d3c8e540c5406a8e83c4880c64bb3a77f8f9a00",
+    "index.html": "aaf9097782e60585340bd7ab0fc1ace4b559c2937365d7ac705c4ef5fc5fbf08",
+    "motion-glass.js": "d585c675fe657b17ccd4e76268a0e16b86e336d979466d899a6fc17e0735a636",
+    "objective-reflections.js": "30076947103109791430afb3ce02721fd4a65cd3650d83bbbf1613253359cd85",
+    "physics.js": "67605c9911e8780f93131ce4ff91a333894eca3853dd629a9f75a93eebf8c47a",
+    "planar-reflections.js": "dc8f7a4d6cd632c68a92e6e97bbdd10c258fef70dd09d3e932cdee18c322ec4c",
+    "progressive-renderer.js": "d5864d740ae31ea375df17432a3f2d15871fcb6f4054c0dd7fc31f6c35d01fb8",
+    "runtime.js": "42cf6a2cc2d424b5c5dbd6ee94fd90a36215093be1ebcdd9e9be8362ae8de75d",
+    "scene-reflections.js": "d0adf102fdb83dadd76ebbf884b41026634b095217e19a2962bbfaa2fdfdf9d5",
+    "screen-reflections.js": "b584bd43a1d371ea530aefd05cc3e9fe383cac626c1641063836adeab737b130",
+    "software-motion.js": "f4cdaad9fe4fb97e61f7bd1824350733ccd8d3282fa031bf8a973daefa471406",
+    "studio-renderer.js": "48b4bafe162960368e4a384be747969cb196ead71c6f8361d2dc4af2351b0228",
+    "style.css": "876961033cf68b8f2ed6a203ec74c322b19c96f380baa2d2365518fb927530cb",
+    "worker.js": "a4bcbc6c0db034cc7e9a3f1ed4f588101b2752a586f82aba23046cd31449a270",
+    "assets/transfer/model.glb": "f3908bd97a6085d787d8c5d11c8046055b297c37927d028c3f22d32873d4b037",
+    "assets/transfer/metadata.json": "e88a01bf6e676e9138d68276bfdb32f2bda64acdb2a47dfd914fb326d68466a7",
+    "assets/transfer/physics.xml": "b1539fa009cc40c30ca32b13a8ce6d293554209d898e3aaffb34aeb512c464ff",
+    "assets/nikon/model.glb": "97edd1a6e8078b59bf62ad46542bb83f39dc9c5abf57bd70cb7d369f3ecef2b5",
+    "assets/nikon/metadata.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "assets/nikon/physics.xml": "16bf7116c200dc484f6efacc8b2025d6818d65c52c1601b6ed8a9d753840ab27"
+  },
+  "method": "Loopback HTTP, fresh Chromium context per model and DPR; local model open includes shader compilation and first displayed 3D frame. Timed live production RAF loop with active MuJoCo. Pointer captured by real mouse press, elapsed-time sinusoidal pointermove events while held. Sinusoidal X-stage UI commands. Independent WebGL2 timer queries around the whole animation callback, including shadows and reflection work; independent completion fences polled asynchronously. Times include ordinary browser scheduling and lightweight instrumentation. Not an internet download or monitor/physical-input latency measurement.",
+  "metric": "Completed FPS counts visible frames whose GPU fences were observed signaled before each measurement window closed. GPU time is measured with WebGL timer queries, excluding disjoint results. Draw calls and submitted triangles include all graphics passes, without implying that every triangle was visible.",
+  "appearance": "Same camera, after resetting and pausing. Separate matched-pose screenshots during a held drag and after settling, outside the timing loops. New image resized to baseline dimensions if needed. Full-frame display-encoded RGB mean absolute difference on a 0\u20131 scale and luminance SSIM using an 11-pixel Gaussian window. Sheets are unretouched resized previews.",
+  "limits": [
+    "One desktop GPU with a specific Chromium version; timings vary by device, browser, shader caches and screen size.",
+    "A single loopback open per model and DPR includes local storage and shader warmup. It is not a reliable cold-start speedup or external network measurement.",
+    "Stage commands, input polling and executed simulation time can vary under load; the measured excursions and phase durations are recorded.",
+    "Idle is measured shortly after opening with a fixed camera and physics active; it can include mechanical settling, and is not a steady-state benchmark. Fewer idle frames indicate less rendering work.",
+    "A single view and image-similarity score do not establish quality equivalence at every pose."
+  ],
+  "trials": [
+    {
+      "asset": "transfer",
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA Corporation, NVIDIA H200 NVL/PCIe/SSE2, OpenGL ES 3.2)",
+      "css": [
+        1085,
+        920
+      ],
+      "open_ms": {
+        "before": 1790.5,
+        "after": 895.6999998092651
+      },
+      "phases": {
+        "idle": {
+          "before": {
+            "elapsed_ms": 2210.5,
+            "completed_fps": 3.6190907034607553,
+            "visible_frames": 9,
+            "completed_in_window": 8,
+            "median_gpu_ms": 254.080096,
+            "p95_gpu_ms": 256.347584,
+            "median_cpu_ms": 24.399999618530273,
+            "median_completion_interval_ms": 266.5,
+            "mean_draw_calls": 13496.666666666666,
+            "mean_triangles": 108263482.66666667,
+            "stage_travel_mm": 3.0048426013131524e-13,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 27,
+              "curved": 9,
+              "shadows": 9
+            }
+          },
+          "after": {
+            "elapsed_ms": 2200.1000003814697,
+            "completed_fps": 0.45452479424872166,
+            "visible_frames": 1,
+            "completed_in_window": 1,
+            "median_gpu_ms": 164.185312,
+            "p95_gpu_ms": 164.185312,
+            "median_cpu_ms": 11.699999809265137,
+            "median_completion_interval_ms": null,
+            "mean_draw_calls": 2041,
+            "mean_triangles": 18393652,
+            "stage_travel_mm": 0.0,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 3,
+              "curved": 34,
+              "shadows": 24
+            }
+          }
+        },
+        "drag": {
+          "before": {
+            "elapsed_ms": 5008.099999427795,
+            "completed_fps": 3.59417743296991,
+            "visible_frames": 19,
+            "completed_in_window": 18,
+            "median_gpu_ms": 254.827584,
+            "p95_gpu_ms": 261.578336,
+            "median_cpu_ms": 25.59999942779541,
+            "median_completion_interval_ms": 264.9000005722046,
+            "mean_draw_calls": 13508.894736842105,
+            "mean_triangles": 108222712.21052632,
+            "stage_travel_mm": 6.435080495870373e-13,
+            "camera_arc_rad": 1.0925201410142023,
+            "motion_frames": 0,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 57,
+              "curved": 19,
+              "shadows": 19
+            }
+          },
+          "after": {
+            "elapsed_ms": 5008.700000762939,
+            "completed_fps": 57.30029747365251,
+            "visible_frames": 288,
+            "completed_in_window": 287,
+            "median_gpu_ms": 12.315808,
+            "p95_gpu_ms": 13.07776,
+            "median_cpu_ms": 0.5999994277954102,
+            "median_completion_interval_ms": 16.5,
+            "mean_draw_calls": 129.9375,
+            "mean_triangles": 1017255.6805555555,
+            "stage_travel_mm": 7.578942658428303e-13,
+            "camera_arc_rad": 1.1187522320847167,
+            "motion_frames": 288,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 2
+            }
+          },
+          "completed_throughput_ratio": 15.942534430278425
+        },
+        "stage": {
+          "before": {
+            "elapsed_ms": 5000.099999427795,
+            "completed_fps": 3.399932001749056,
+            "visible_frames": 18,
+            "completed_in_window": 17,
+            "median_gpu_ms": 254.054336,
+            "p95_gpu_ms": 254.727328,
+            "median_cpu_ms": 25.100000381469727,
+            "median_completion_interval_ms": 269.8999996185303,
+            "mean_draw_calls": 13496.277777777777,
+            "mean_triangles": 108262285.1111111,
+            "stage_travel_mm": 7.988982198627222,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 54,
+              "curved": 18,
+              "shadows": 18
+            }
+          },
+          "after": {
+            "elapsed_ms": 5000.099999427795,
+            "completed_fps": 26.199476013478023,
+            "visible_frames": 131,
+            "completed_in_window": 131,
+            "median_gpu_ms": 12.297664,
+            "p95_gpu_ms": 17.06768,
+            "median_cpu_ms": 6.5,
+            "median_completion_interval_ms": 35,
+            "mean_draw_calls": 257.78625954198475,
+            "mean_triangles": 2005559.282442748,
+            "stage_travel_mm": 8.016102687799807,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 131,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 35
+            }
+          },
+          "completed_throughput_ratio": 7.705882352941177
+        }
+      },
+      "appearance": {
+        "rest": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1085,
+            920
+          ],
+          "after_size": [
+            1085,
+            920
+          ],
+          "after_motion": false,
+          "rgb_mae_0_to_1": 0.002201722702011466,
+          "luma_ssim": 0.9973055124282837
+        },
+        "drag": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1085,
+            920
+          ],
+          "after_size": [
+            1085,
+            920
+          ],
+          "after_motion": true,
+          "rgb_mae_0_to_1": 0.015046999789774418,
+          "luma_ssim": 0.9352073669433594
+        }
+      },
+      "sheet": {
+        "sha256": "33ca24e4e565c8814e41203099bc20bcac6d040f6d3f725fd04e422f27b74898",
+        "file": "validation/speed7/benchmark/transfer-dpr1.jpg"
+      }
+    },
+    {
+      "asset": "nikon",
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA Corporation, NVIDIA H200 NVL/PCIe/SSE2, OpenGL ES 3.2)",
+      "css": [
+        1085,
+        920
+      ],
+      "open_ms": {
+        "before": 1046.3000001907349,
+        "after": 750.4000005722046
+      },
+      "phases": {
+        "idle": {
+          "before": {
+            "elapsed_ms": 2200.1000003814697,
+            "completed_fps": 0,
+            "visible_frames": 0,
+            "completed_in_window": 0,
+            "median_gpu_ms": null,
+            "p95_gpu_ms": null,
+            "median_cpu_ms": null,
+            "median_completion_interval_ms": null,
+            "mean_draw_calls": null,
+            "mean_triangles": null,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 0,
+            "motion_frames": 0,
+            "sizes": [],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 0
+            }
+          },
+          "after": {
+            "elapsed_ms": 2200.1000003814697,
+            "completed_fps": 0,
+            "visible_frames": 0,
+            "completed_in_window": 0,
+            "median_gpu_ms": null,
+            "p95_gpu_ms": null,
+            "median_cpu_ms": null,
+            "median_completion_interval_ms": null,
+            "mean_draw_calls": null,
+            "mean_triangles": null,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 0,
+            "motion_frames": 0,
+            "sizes": [],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 0
+            }
+          }
+        },
+        "drag": {
+          "before": {
+            "elapsed_ms": 5008.099999427795,
+            "completed_fps": 10.183502726748078,
+            "visible_frames": 52,
+            "completed_in_window": 51,
+            "median_gpu_ms": 85.242048,
+            "p95_gpu_ms": 89.154912,
+            "median_cpu_ms": 11.5,
+            "median_completion_interval_ms": 100,
+            "mean_draw_calls": 3333.8846153846152,
+            "mean_triangles": 1365660.0384615385,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 1.0981688517960848,
+            "motion_frames": 0,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 138,
+              "curved": 0,
+              "shadows": 0
+            }
+          },
+          "after": {
+            "elapsed_ms": 5008.199999809265,
+            "completed_fps": 56.90667305835512,
+            "visible_frames": 286,
+            "completed_in_window": 285,
+            "median_gpu_ms": 12.367552,
+            "p95_gpu_ms": 12.786816,
+            "median_cpu_ms": 1.6999998092651367,
+            "median_completion_interval_ms": 15.800000190734863,
+            "mean_draw_calls": 746.048951048951,
+            "mean_triangles": 290137.24475524476,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 1.1187668632997128,
+            "motion_frames": 286,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 0
+            }
+          },
+          "completed_throughput_ratio": 5.588123711980118
+        },
+        "stage": {
+          "before": {
+            "elapsed_ms": 5001.400000572205,
+            "completed_fps": 5.798376453929328,
+            "visible_frames": 30,
+            "completed_in_window": 29,
+            "median_gpu_ms": 210.90896,
+            "p95_gpu_ms": 218.08144,
+            "median_cpu_ms": 129.9000005722046,
+            "median_completion_interval_ms": 224.89999961853027,
+            "mean_draw_calls": 43777.1,
+            "mean_triangles": 17671113.833333332,
+            "stage_travel_mm": 15.57942766874498,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 90,
+              "curved": 30,
+              "shadows": 15
+            }
+          },
+          "after": {
+            "elapsed_ms": 5000,
+            "completed_fps": 29.2,
+            "visible_frames": 146,
+            "completed_in_window": 146,
+            "median_gpu_ms": 10.41456,
+            "p95_gpu_ms": 14.664576,
+            "median_cpu_ms": 1.7000007629394531,
+            "median_completion_interval_ms": 34.19999980926514,
+            "mean_draw_calls": 1524.3424657534247,
+            "mean_triangles": 594384.3767123288,
+            "stage_travel_mm": 15.607883941904554,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 145,
+            "sizes": [
+              "1085x920"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 38
+            }
+          },
+          "completed_throughput_ratio": 5.035892414369254
+        }
+      },
+      "appearance": {
+        "rest": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1085,
+            920
+          ],
+          "after_size": [
+            1085,
+            920
+          ],
+          "after_motion": false,
+          "rgb_mae_0_to_1": 0.0016901023918762803,
+          "luma_ssim": 0.9985753297805786
+        },
+        "drag": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1085,
+            920
+          ],
+          "after_size": [
+            1085,
+            920
+          ],
+          "after_motion": true,
+          "rgb_mae_0_to_1": 0.011240224353969097,
+          "luma_ssim": 0.965804934501648
+        }
+      },
+      "sheet": {
+        "sha256": "1d6b39bbb669764a56d462e9b35a5786d36195a1c3c502d99f9e949313a974f5",
+        "file": "validation/speed7/benchmark/nikon-dpr1.jpg"
+      }
+    },
+    {
+      "asset": "transfer",
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA Corporation, NVIDIA H200 NVL/PCIe/SSE2, OpenGL ES 3.2)",
+      "css": [
+        1085,
+        920
+      ],
+      "open_ms": {
+        "before": 1667.3999996185303,
+        "after": 767.5
+      },
+      "phases": {
+        "idle": {
+          "before": {
+            "elapsed_ms": 2222.199999809265,
+            "completed_fps": 2.250022500418125,
+            "visible_frames": 6,
+            "completed_in_window": 5,
+            "median_gpu_ms": 383.202464,
+            "p95_gpu_ms": 383.889184,
+            "median_cpu_ms": 26.699999809265137,
+            "median_completion_interval_ms": 400,
+            "mean_draw_calls": 13496.666666666666,
+            "mean_triangles": 108263482.66666667,
+            "stage_travel_mm": 4.3900574192586094e-13,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 18,
+              "curved": 6,
+              "shadows": 6
+            }
+          },
+          "after": {
+            "elapsed_ms": 2200.1000003814697,
+            "completed_fps": 0.45452479424872166,
+            "visible_frames": 1,
+            "completed_in_window": 1,
+            "median_gpu_ms": 286.925984,
+            "p95_gpu_ms": 286.925984,
+            "median_cpu_ms": 12.699999809265137,
+            "median_completion_interval_ms": null,
+            "mean_draw_calls": 2021,
+            "mean_triangles": 18230320,
+            "stage_travel_mm": 0.0,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 3,
+              "curved": 34,
+              "shadows": 16
+            }
+          }
+        },
+        "drag": {
+          "before": {
+            "elapsed_ms": 5008,
+            "completed_fps": 2.3961661341853033,
+            "visible_frames": 13,
+            "completed_in_window": 12,
+            "median_gpu_ms": 383.70464,
+            "p95_gpu_ms": 395.386304,
+            "median_cpu_ms": 27.699999809265137,
+            "median_completion_interval_ms": 392.0999994277954,
+            "mean_draw_calls": 13508.384615384615,
+            "mean_triangles": 108214198.15384616,
+            "stage_travel_mm": 5.980499098305965e-13,
+            "camera_arc_rad": 1.082087170990142,
+            "motion_frames": 0,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 39,
+              "curved": 13,
+              "shadows": 13
+            }
+          },
+          "after": {
+            "elapsed_ms": 5008.099999427795,
+            "completed_fps": 34.14468561321414,
+            "visible_frames": 171,
+            "completed_in_window": 171,
+            "median_gpu_ms": 16.399904,
+            "p95_gpu_ms": 17.078272,
+            "median_cpu_ms": 0.5999994277954102,
+            "median_completion_interval_ms": 30,
+            "mean_draw_calls": 132.42105263157896,
+            "mean_triangles": 1035437.5555555555,
+            "stage_travel_mm": 7.290410112895847e-13,
+            "camera_arc_rad": 1.1187522978346969,
+            "motion_frames": 171,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 2
+            }
+          },
+          "completed_throughput_ratio": 14.24971546258137
+        },
+        "stage": {
+          "before": {
+            "elapsed_ms": 5000,
+            "completed_fps": 2.2,
+            "visible_frames": 12,
+            "completed_in_window": 11,
+            "median_gpu_ms": 383.089728,
+            "p95_gpu_ms": 424.35984,
+            "median_cpu_ms": 26.199999809265137,
+            "median_completion_interval_ms": 400,
+            "mean_draw_calls": 13496.333333333334,
+            "mean_triangles": 108263338.66666667,
+            "stage_travel_mm": 7.987186712256577,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 36,
+              "curved": 12,
+              "shadows": 12
+            }
+          },
+          "after": {
+            "elapsed_ms": 5000.099999427795,
+            "completed_fps": 26.39947201358091,
+            "visible_frames": 133,
+            "completed_in_window": 132,
+            "median_gpu_ms": 16.49872,
+            "p95_gpu_ms": 21.274816,
+            "median_cpu_ms": 6.699999809265137,
+            "median_completion_interval_ms": 35,
+            "mean_draw_calls": 255.78947368421052,
+            "mean_triangles": 1990283.894736842,
+            "stage_travel_mm": 8.019907283502599,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 133,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 35
+            }
+          },
+          "completed_throughput_ratio": 11.999760006173139
+        }
+      },
+      "appearance": {
+        "rest": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1736,
+            1472
+          ],
+          "after_size": [
+            1736,
+            1472
+          ],
+          "after_motion": false,
+          "rgb_mae_0_to_1": 0.02987661398947239,
+          "luma_ssim": 0.9435784816741943
+        },
+        "drag": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1736,
+            1472
+          ],
+          "after_size": [
+            1736,
+            1472
+          ],
+          "after_motion": true,
+          "rgb_mae_0_to_1": 0.03779509663581848,
+          "luma_ssim": 0.8795070648193359
+        }
+      },
+      "sheet": {
+        "sha256": "fb4a269c5d4857c6b4a33ae532df441ff64e9c630b25f130e6515219ce76832c",
+        "archived_file": "transfer-dpr2.jpg"
+      }
+    },
+    {
+      "asset": "nikon",
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA Corporation, NVIDIA H200 NVL/PCIe/SSE2, OpenGL ES 3.2)",
+      "css": [
+        1085,
+        920
+      ],
+      "open_ms": {
+        "before": 928.1999998092651,
+        "after": 627.6999998092651
+      },
+      "phases": {
+        "idle": {
+          "before": {
+            "elapsed_ms": 2200.1000003814697,
+            "completed_fps": 0,
+            "visible_frames": 0,
+            "completed_in_window": 0,
+            "median_gpu_ms": null,
+            "p95_gpu_ms": null,
+            "median_cpu_ms": null,
+            "median_completion_interval_ms": null,
+            "mean_draw_calls": null,
+            "mean_triangles": null,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 0,
+            "motion_frames": 0,
+            "sizes": [],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 0
+            }
+          },
+          "after": {
+            "elapsed_ms": 2205.199999809265,
+            "completed_fps": 0,
+            "visible_frames": 0,
+            "completed_in_window": 0,
+            "median_gpu_ms": null,
+            "p95_gpu_ms": null,
+            "median_cpu_ms": null,
+            "median_completion_interval_ms": null,
+            "mean_draw_calls": null,
+            "mean_triangles": null,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 0,
+            "motion_frames": 0,
+            "sizes": [],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 0
+            }
+          }
+        },
+        "drag": {
+          "before": {
+            "elapsed_ms": 5008.199999809265,
+            "completed_fps": 5.590831037312081,
+            "visible_frames": 29,
+            "completed_in_window": 28,
+            "median_gpu_ms": 170.490432,
+            "p95_gpu_ms": 177.36304,
+            "median_cpu_ms": 12,
+            "median_completion_interval_ms": 180,
+            "mean_draw_calls": 3334.206896551724,
+            "mean_triangles": 1365441.2413793104,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 1.0960793264004474,
+            "motion_frames": 0,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 77,
+              "curved": 0,
+              "shadows": 0
+            }
+          },
+          "after": {
+            "elapsed_ms": 5008.099999427795,
+            "completed_fps": 22.962800266196645,
+            "visible_frames": 116,
+            "completed_in_window": 115,
+            "median_gpu_ms": 17.197504,
+            "p95_gpu_ms": 17.580928,
+            "median_cpu_ms": 1.6999998092651367,
+            "median_completion_interval_ms": 35,
+            "mean_draw_calls": 749.0172413793103,
+            "mean_triangles": 293289.1034482759,
+            "stage_travel_mm": 0,
+            "camera_arc_rad": 1.1187514137137022,
+            "motion_frames": 116,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 0
+            }
+          },
+          "completed_throughput_ratio": 4.107224867456651
+        },
+        "stage": {
+          "before": {
+            "elapsed_ms": 5018.200000762939,
+            "completed_fps": 3.188394244463642,
+            "visible_frames": 17,
+            "completed_in_window": 16,
+            "median_gpu_ms": 290.820256,
+            "p95_gpu_ms": 301.06368,
+            "median_cpu_ms": 125.39999961853027,
+            "median_completion_interval_ms": 300,
+            "mean_draw_calls": 82947.5294117647,
+            "mean_triangles": 33257650.76470588,
+            "stage_travel_mm": 15.58607693462282,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 0,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 51,
+              "curved": 17,
+              "shadows": 17
+            }
+          },
+          "after": {
+            "elapsed_ms": 5000.099999427795,
+            "completed_fps": 26.999460013889564,
+            "visible_frames": 135,
+            "completed_in_window": 135,
+            "median_gpu_ms": 13.712448,
+            "p95_gpu_ms": 16.454688,
+            "median_cpu_ms": 1.8999996185302734,
+            "median_completion_interval_ms": 33.30000019073486,
+            "mean_draw_calls": 1486.414814814815,
+            "mean_triangles": 579336.9925925926,
+            "stage_travel_mm": 15.614653478853599,
+            "camera_arc_rad": 0.0,
+            "motion_frames": 135,
+            "sizes": [
+              "1736x1472"
+            ],
+            "capture_updates": {
+              "planar": 0,
+              "curved": 0,
+              "shadows": 34
+            }
+          },
+          "completed_throughput_ratio": 8.468043141393723
+        }
+      },
+      "appearance": {
+        "rest": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1736,
+            1472
+          ],
+          "after_size": [
+            1736,
+            1472
+          ],
+          "after_motion": false,
+          "rgb_mae_0_to_1": 0.04753653332591057,
+          "luma_ssim": 0.9430715441703796
+        },
+        "drag": {
+          "camera_max_abs_difference": 0.0,
+          "reset_joint_variation_above_1e_minus7_m_or_rad": {},
+          "before_size": [
+            1736,
+            1472
+          ],
+          "after_size": [
+            1736,
+            1472
+          ],
+          "after_motion": true,
+          "rgb_mae_0_to_1": 0.049207400530576706,
+          "luma_ssim": 0.9204857349395752
+        }
+      },
+      "sheet": {
+        "sha256": "6558964733a4f2ab8543f228b3b132c8b89890da39da25f53c94aa41bee8a8b4",
+        "archived_file": "nikon-dpr2.jpg"
+      }
+    }
+  ],
+  "archived_reports_sha256": {
+    "frozen": "a531db96d748ddd8e9bad92705cc8360ba053752599f917ebb669b15a1f0105e",
+    "current": "c482a3c9540f13cc43210c2694642eb9d509a448747c50e0c4351fc12da88e54"
+  },
+  "archived_script_sha256": {
+    "run.sbatch": "b38de3b4132d484e916a800a623e0b0f9dc5114a902a036b3657093d46c7794e",
+    "hook.js": "b9f288de32db818538d09ef3604b922dbe5a7e39a7b44c636b3897db9333aa27",
+    "benchmark.cjs": "64ac74d01188083556c9618f0282bf0ce477a4b670109f2ac698551387585332",
+    "compare.py": "f05fe17337560f13490173915caaa3a3ab11a3b5fbd7060cd6fcb730995bd6cf"
+  },
+  "archived_report_sha256": "73f799a9ef72a4fe56d03f70749cdaf21de93017b45eff23406cfd980600db63",
+  "reports": {
+    "frozen": {
+      "file": "validation/speed7/benchmark/frozen.json",
+      "sha256": "b8c1d52f40106349f7540fe94f03e8e610e631042db16e481252255285b2a542"
+    },
+    "current": {
+      "file": "validation/speed7/benchmark/current.json",
+      "sha256": "0625704820caa565f3f06a4aa9c98024bc0dfa5628818efb7b44de26efa98242"
+    }
+  }
+}

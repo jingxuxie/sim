@@ -15,6 +15,7 @@ export class CavityLighting extends SSAOPass {
   this.ssaoMaterial.uniforms.tNormal.value=this.normalTexture;this.ssaoMaterial.uniforms.tDepth.value=this.normalRenderTarget.depthTexture;
   this.depthRenderMaterial.uniforms.tDepth.value=this.normalRenderTarget.depthTexture;
   this.screenSize={value:new THREE.Vector2(512,512)};
+  this.active={value:true};
   this.ssaoMaterial.fragmentShader=this.ssaoMaterial.fragmentShader.replace('1.0 - occlusion','1.0 - 0.65 * occlusion');
  }
  setSize(width,height){super.setSize(width,height);this.screenSize.value.set(width,height);}
@@ -42,8 +43,10 @@ export class CavityLighting extends SSAOPass {
   material.onBeforeCompile=(shader,renderer)=>{
    previous.call(material,shader,renderer);
    shader.uniforms.labCavityMap={value:this.blurRenderTarget.texture};shader.uniforms.labCavitySize=this.screenSize;
-   shader.fragmentShader='uniform sampler2D labCavityMap;\nuniform vec2 labCavitySize;\n'+shader.fragmentShader;
+   shader.uniforms.labCavityActive=this.active;
+   shader.fragmentShader='uniform bool labCavityActive;\nuniform sampler2D labCavityMap;\nuniform vec2 labCavitySize;\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+   if(labCavityActive) {
     float labCavity=texture2D(labCavityMap,gl_FragCoord.xy/labCavitySize).r;
     reflectedLight.indirectDiffuse *= labCavity;
     #if defined(USE_ENVMAP) && defined(STANDARD)
@@ -55,7 +58,8 @@ export class CavityLighting extends SSAOPass {
      #ifdef USE_SHEEN
       sheenSpecularIndirect *= labCavity;
      #endif
-    #endif`);
+    #endif
+   }`);
   };material.needsUpdate=true;
  }
 }
