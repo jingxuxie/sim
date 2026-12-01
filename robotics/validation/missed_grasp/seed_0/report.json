@@ -4,25 +4,28 @@
   "seed": 0,
   "success": false,
   "duration_s": 11.999999999998789,
+  "reset_settle_s": 0.5,
+  "reset_settlement_m": 1.0988144930964048e-06,
+  "initial_stage_x_m": 1.0988144930964048e-06,
   "target_knob_angle_rad": -0.2617993877991494,
   "target_stage_displacement_m": -2.0833333333333333e-05,
-  "measured_stage_displacement_m": 6.5552707220428305e-18,
-  "final_stage_error_m": 2.083333333333989e-05,
-  "measured_knob_angle_rad": 8.237447744811997e-14,
+  "measured_stage_displacement_m": 1.237721092716887e-07,
+  "final_stage_error_m": 2.0957105442605022e-05,
+  "measured_knob_angle_rad": 0.015363099489699846,
   "bilateral_contact_steps": 0,
   "turn_bilateral_contact_steps": 0,
   "peak_normal_force_N": 0.0,
   "peak_penetration_m": 0.0,
   "robot_peak_actuator_forces": {
     "wrist_x_drive": 0.0,
-    "wrist_y_drive": 0.1404168834619826,
+    "wrist_y_drive": 0.14041688346194267,
     "wrist_z_drive": 0.7415534317765422,
-    "wrist_roll_drive": 0.014591103134983525,
-    "panda_grip": 0.03267505678399152
+    "wrist_roll_drive": 0.014591103134986787,
+    "panda_grip": 0.032675056783985745
   },
-  "max_screw_residual_m": 7.180383503887307e-19,
-  "last_half_second_stage_range_m": 8.618666262613196e-19,
-  "final_stage_speed_m_s": -2.3953465877204233e-21,
+  "max_screw_residual_m": 2.720980711321615e-10,
+  "last_half_second_stage_range_m": 1.1050118442744427e-08,
+  "final_stage_speed_m_s": 2.6025855634582457e-08,
   "peak_instrument_actuator_force": 0.0,
   "peak_instrument_applied_generalized_force": 0.0,
   "peak_instrument_applied_body_wrench": 0.0,
@@ -33,12 +36,12 @@
   "released_at_s": 6.500000000000505,
   "final": {
     "time_s": 11.999999999998789,
-    "stage_x_m": 6.5552707220428305e-18,
-    "knob_angle_rad": 8.237447744811997e-14,
+    "stage_x_m": 1.2225866023680935e-06,
+    "knob_angle_rad": 0.015363099489699846,
     "wrist_roll_rad": -0.2617993877991414,
     "wrist_xyz_m": [
       0.0,
-      -1.903479987166557e-17,
+      -1.9029922731227306e-17,
       0.034999999999999934
     ],
     "finger_positions_m": [
@@ -86,10 +89,10 @@
   ],
   "mujoco_version": "3.3.7",
   "inputs_before": {
-    "robotics/gripper_task.py": "e6b97288c90d9515c6bce33f29ccbec489ee84be811ef73e4cd0cadeb01b1d06",
-    "robotics/build_gripper_scene.py": "d03c05b2e3f9ce093d4d4d5ebd8a5acac2ae70bcfe8471e7fdd287e1e76cc673",
-    "001_transfer_stage/transfer_station.xml": "61a8e9233d89a73b5a07cc2633184f332a2dd080f7989db654e93565cef27568",
-    "001_transfer_stage/asset.json": "e88a01bf6e676e9138d68276bfdb32f2bda64acdb2a47dfd914fb326d68466a7",
+    "robotics/gripper_task.py": "ca06dc9de3e79774ca030ff6133c7e665956675c0c95773c6cb22d79690c0603",
+    "robotics/build_gripper_scene.py": "205a6f3f7d7b3947ad11c8e5c4c3d2413518f7597f29436c131b4af1d2f42a88",
+    "001_transfer_stage/transfer_station.xml": "510b1cf70c9b8f2c53d66f36bb1e3701143bc62cd656068662465d78a42559bf",
+    "001_transfer_stage/asset.json": "70832ce84c2c7e95a6697a67dd4de6518b0a7ce8cc50e0418553a270e065afaf",
     "robotics/assets/panda_gripper/SOURCE.json": "48bac2acea9d58a99cc93643f7ce60dc773fea39b85e6c1d6412f83c5ddbc86a",
     "robotics/assets/panda_gripper/panda.xml": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b",
     "robotics/assets/panda_gripper/LICENSE": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
@@ -103,6 +106,6 @@
     "robotics/assets/panda_gripper/assets/finger_1.obj": "cf239e9aca26bba09dbbf1c544c47d87cfc9a2f0637c8bb786af750b6d4eca44"
   },
   "inputs_unchanged": true,
-  "scene_sha256": "86e19eb7cc198d1f6f40ba776e617aa16342104efc797b866cc7d1364a35cfe6",
+  "scene_sha256": "ec8caf92e3a7c517b6c0b6fd22505c16d5bac28f66dcf9c122f241f97a4944a6",
   "scene_unchanged": true
 }

@@ -1,0 +1,53 @@
+{
+  "bench_z_mm": -1.0,
+  "shim_thickness_mm": 1.0,
+  "passed": true,
+  "assets": [
+    {
+      "asset": "nikon",
+      "model_sha256": "758a1652f69bcbd77ff37154e8b748521a62d9c1bc1867ad9ac5338913c4fc43",
+      "original_fixed_lowest_z_mm": -1.0000001639127722,
+      "added_shims": false
+    },
+    {
+      "asset": "zeiss",
+      "model_sha256": "8c1164073832fba4dfa201bfaced3ae934e4111f261d02adfd050f7ebe845f15",
+      "original_fixed_lowest_z_mm": -1.0000001639127722,
+      "added_shims": false
+    },
+    {
+      "asset": "transfer",
+      "model_sha256": "0054d106372fadbe4748856430dedd7cbb41c26fcd204cc863f839e0ac05a4f4",
+      "original_fixed_lowest_z_mm": 0.0,
+      "added_shims": true,
+      "n_surface_points": 384,
+      "unsupported_points": 0
+    },
+    {
+      "asset": "probe",
+      "model_sha256": "0e176aec1a6b6615013d85bc3bb632574886694f232a1584c41760d05825b623",
+      "original_fixed_lowest_z_mm": -1.0000001639127722,
+      "added_shims": true,
+      "n_surface_points": 192,
+      "unsupported_points": 0
+    },
+    {
+      "asset": "bonder",
+      "model_sha256": "3340c642c71a3d7694ea50571b74ab84de7631fc64b20c9ddcb84accedd8a33b",
+      "original_fixed_lowest_z_mm": 0.0,
+      "added_shims": true,
+      "n_surface_points": 384,
+      "unsupported_points": 0
+    },
+    {
+      "asset": "afm",
+      "model_sha256": "4ecb37cad210e1bb9683815e04c036d821f5c571560d8e10cfafd84305ace751",
+      "original_fixed_lowest_z_mm": 0.0,
+      "added_shims": true,
+      "n_surface_points": 192,
+      "unsupported_points": 0
+    }
+  ],
+  "mounting_pads_js_sha256": "60842e08bd76f40fba9e1ffb29bca41e0549d2cc779787c2ff613ebd008e72fe",
+  "method": "Inspect world-space underside triangles in each GLB and the solid shims produced by the viewer. Every point on the upper rim lies on a horizontal support face; the lower rim meets the bench. The independent SMU in the probe station and both microscopes have feet at -1 mm already."
+}

@@ -1,0 +1,73 @@
+{
+  "checks": [
+    {
+      "test": "objective_collision",
+      "passed": true,
+      "contact": {
+        "reason": "objective_collision",
+        "time": 0.1540000000000001,
+        "a": "objective_turret__Objective_front_optic_contact",
+        "b": "stamp_tilt__Glass_stamp_slide"
+      }
+    },
+    {
+      "test": "slide_collision",
+      "passed": true,
+      "contact": {
+        "reason": "slide_collision",
+        "time": 0.07300000000000005,
+        "a": "stamp_tilt__Glass_stamp_slide",
+        "b": "chip_geom"
+      }
+    },
+    {
+      "test": "clockwise_drift_and_clamp",
+      "duration_s": 3.0,
+      "drift_deg": -0.6234772473749604,
+      "marker_drift_um": 28.23701315321151,
+      "clamped_drift_deg": 8.25222470021747e-07,
+      "passed": true
+    },
+    {
+      "test": "suction_resists_real_lateral_load",
+      "applied_N": 0.008,
+      "duration_s": 0.018,
+      "vented_motion_mm": 3.922327512909939,
+      "sealed_motion_mm": 1.5902978087010416e-05,
+      "passed": true
+    },
+    {
+      "test": "tweezers_deflect_service_loop",
+      "passed": true,
+      "peak_motion_mm": 13.985080744335447,
+      "residual_mm": 2.28180660725699,
+      "max_pin_error_um": 12.0346091014991,
+      "contact_pairs": [
+        [
+          "tip_left_face",
+          "vacuum_wall_15"
+        ],
+        [
+          "tip_right_arc",
+          "vacuum_wall_14"
+        ]
+      ]
+    },
+    {
+      "test": "two_plane_images",
+      "passed": true,
+      "chip_defocus_um": -0.11945087591280767,
+      "glass_defocus_um": -0.24278815566325385,
+      "mean_image_difference": 5.7952219645182295
+    }
+  ],
+  "inputs_sha256": {
+    "001_transfer_stage/transfer_station.xml": "510b1cf70c9b8f2c53d66f36bb1e3701143bc62cd656068662465d78a42559bf",
+    "001_transfer_stage/asset.json": "70832ce84c2c7e95a6697a67dd4de6518b0a7ce8cc50e0418553a270e065afaf",
+    "benchmarks/transfer_mechanics.py": "3233b977a67ec6806e3ad7d875d50d32a3f913c314a33534fdf0a350ea17935e",
+    "benchmarks/transfer_tasks.py": "ef4c51ad086202c03a0d878a360912558b4d75732bf2a3a3e9f02179745005b3",
+    "benchmarks/transfer_optics.py": "f48d9f83063438d790fb0d32ec2d90b720878bc4f61bbfcf5d360b08118ab8c5",
+    "benchmarks/transfer_validate.py": "99e751f5239e9ac244eaa3a2c85172f26d9a57262102da06fe7446420ef8d16e"
+  },
+  "passed": true
+}

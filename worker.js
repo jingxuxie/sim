@@ -1,5 +1,5 @@
 import loadMuJoCo from './vendor/mujoco/mujoco.js';
-import {Simulation} from './physics.js?v=nikon8';
+import {Simulation} from './physics.js?v=bench9';
 import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
 
 let sim, py, pythonCore, pythonLoading, task=false, auto=false, paused=false, lastTick=performance.now(), lastPost=0, lastState;
@@ -62,8 +62,9 @@ async function loadPython(){
     const runtime=await loadPythonCore();
     await runtime.loadPackage(['numpy','scipy','pillow'],{messageCallback:message=>status(message)});
     const modules=['sim','tasks','imaging','optics','session','nikon_tasks'];
-    if(sim.asset==='nikon')modules.push('nikon_handling','nikon_optics');
-    const sources=await Promise.all(modules.map(async name=>[name+'.py',await fetchText(new URL('./python/'+name+'.py?v=nikon8b',import.meta.url))]));
+    if(sim.sample)modules.push('nikon_handling','nikon_optics','bench_handling','survey');
+    if(sim.meta.sample_support)modules.push(sim.asset+'_tasks',...(sim.meta.python_modules||[]));
+    const sources=await Promise.all(modules.map(async name=>[name+'.py',await fetchText(new URL('./python/'+name+'.py?v=bench9',import.meta.url))]));
     runtime.FS.mkdirTree('/app');for(const [name,source] of sources)runtime.FS.writeFile('/app/'+name,source);
     runtime.runPython("import sys\nsys.path.insert(0, '/app')\nimport session");py=runtime;
     status('Task and optical simulator ready');
@@ -111,7 +112,9 @@ self.onmessage=({data:{id,op,...p}})=>{
         status('Starting live MuJoCo physics…');
         await loadPythonCore();
         const [mj,xml,meta]=await Promise.all([loadMuJoCo(),fetchText(new URL(p.physics,import.meta.url)),fetchText(new URL(p.metadata,import.meta.url)).then(JSON.parse)]);
-        sim=new Simulation(mj,p.asset,xml,meta);lastTick=performance.now();result=sim.snapshot();publish(result);status('Live physics ready');break;
+        const Mechanism=meta.sample_support&&p.asset!=='afm'
+          ?(await import('./'+p.asset+'-mechanics.js?v=bench9')).Mechanism:null;
+        sim=new Simulation(mj,p.asset,xml,meta,Mechanism);lastTick=performance.now();result=sim.snapshot();publish(result);status('Live physics ready');break;
       }
       case 'state':result=lastState||sim.snapshot();break;
       case 'snapshot':result=sim.snapshot();break;

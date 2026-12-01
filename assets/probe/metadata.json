@@ -3086,9 +3086,36 @@
             0,
             0
           ]
+        },
+        {
+          "name": "Keithley 2450 chassis",
+          "type": "box",
+          "pos_mm": [
+            397,
+            25,
+            52
+          ],
+          "size_mm": [
+            104.5,
+            171.0,
+            43.0
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ]
         }
       ],
-      "sites": {}
+      "sites": {
+        "smu_screen": {
+          "pos_mm": [
+            353,
+            -158,
+            55
+          ]
+        }
+      }
     },
     "optic_focus": {
       "parent": "base",
@@ -3133,6 +3160,25 @@
             46.0,
             45.0,
             54.0
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "Color CMOS camera",
+          "type": "box",
+          "pos_mm": [
+            0,
+            -2,
+            152
+          ],
+          "size_mm": [
+            24.0,
+            24.0,
+            17.5
           ],
           "axis": [
             0,
@@ -3527,6 +3573,13 @@
         }
       ],
       "sites": {
+        "camera_center": {
+          "pos_mm": [
+            0,
+            -2,
+            151
+          ]
+        },
         "inspection_axis": {
           "pos_mm": [
             0,
@@ -3610,6 +3663,92 @@
           ]
         }
       }
+    },
+    "focus_wheel": {
+      "parent": "optic_focus",
+      "pos_mm": [
+        0,
+        15,
+        27
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "focus_wheel_angle",
+        "type": "hinge",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "damping": 0.0002,
+        "frictionloss": 0.003,
+        "range": [
+          -20.0,
+          20.0
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.042,
+      "inertia": null,
+      "collisions": [
+        {
+          "name": "Coarse focus knob",
+          "type": "cylinder",
+          "pos_mm": [
+            -64,
+            0,
+            0
+          ],
+          "size_mm": [
+            22,
+            9.5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Coarse focus knob",
+          "type": "cylinder",
+          "pos_mm": [
+            64,
+            0,
+            0
+          ],
+          "size_mm": [
+            22,
+            9.5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "sites": {
+        "focus_wheel_-64": {
+          "pos_mm": [
+            -64,
+            0,
+            0
+          ]
+        },
+        "focus_wheel_64": {
+          "pos_mm": [
+            64,
+            0,
+            0
+          ]
+        }
+      },
+      "gravity_compensated": true
     },
     "chuck_x": {
       "parent": "base",
@@ -3993,27 +4132,6 @@
           "conaffinity": 9
         },
         {
-          "name": "device_chip",
-          "type": "box",
-          "pos_mm": [
-            0,
-            0,
-            28
-          ],
-          "size_mm": [
-            6.0,
-            6.0,
-            0.25
-          ],
-          "axis": [
-            0,
-            0,
-            1
-          ],
-          "contype": 18,
-          "conaffinity": 9
-        },
-        {
           "name": "Specimen holder lower rail",
           "type": "box",
           "pos_mm": [
@@ -4158,25 +4276,11 @@
         }
       ],
       "sites": {
-        "device_chip_center": {
+        "landing": {
           "pos_mm": [
             0,
             0,
-            28.25
-          ]
-        },
-        "left_pad": {
-          "pos_mm": [
-            -0.4,
-            0,
-            28.274
-          ]
-        },
-        "right_pad": {
-          "pos_mm": [
-            0.4,
-            0,
-            28.274
+            27.75
           ]
         }
       }
@@ -4559,65 +4663,9 @@
             0,
             1
           ]
-        },
-        {
-          "name": "Probe shank",
-          "type": "capsule",
-          "pos_mm": [
-            105.5,
-            0.0,
-            -9.75
-          ],
-          "size_mm": [
-            0.4,
-            56.01589690603841
-          ],
-          "axis": [
-            0.9558737874031067,
-            0.0,
-            -0.293777734041214
-          ],
-          "contype": 18,
-          "conaffinity": 9
-        },
-        {
-          "name": "Probe tip",
-          "type": "sphere",
-          "pos_mm": [
-            160,
-            0,
-            -26.5
-          ],
-          "size_mm": [
-            0.12
-          ],
-          "axis": [
-            0,
-            0,
-            1
-          ],
-          "contype": 1,
-          "conaffinity": 3,
-          "solref": ".004 1",
-          "friction": ".4 .0001 .00001"
         }
       ],
-      "sites": {
-        "left_tip": {
-          "pos_mm": [
-            160,
-            0,
-            -26.5
-          ]
-        },
-        "left_shank_start": {
-          "pos_mm": [
-            51,
-            0,
-            7
-          ]
-        }
-      },
+      "sites": {},
       "gravity_compensated": true
     },
     "left_z_knob": {
@@ -4701,6 +4749,146 @@
           ]
         }
       }
+    },
+    "left_needle": {
+      "parent": "left_z",
+      "pos_mm": [
+        51,
+        0,
+        7
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "left_bend",
+        "type": "hinge",
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "damping": 0.004,
+        "frictionloss": 0.0,
+        "range": [
+          -0.1,
+          0.1
+        ],
+        "stiffness": 1.8,
+        "springref": 0,
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.0012,
+      "inertia": [
+        4e-06,
+        4e-06,
+        4e-06
+      ],
+      "collisions": [
+        {
+          "name": "Shank0",
+          "type": "capsule",
+          "pos_mm": [
+            48.75014877319336,
+            0.0,
+            -14.53559398651123
+          ],
+          "size_mm": [
+            0.95,
+            50.87101634400426
+          ],
+          "axis": [
+            0.9583088755607605,
+            0.0,
+            -0.28573429584503174
+          ],
+          "contype": 18,
+          "conaffinity": 9
+        },
+        {
+          "name": "Shank1",
+          "type": "capsule",
+          "pos_mm": [
+            102.29183959960938,
+            0.0,
+            -30.499860763549805
+          ],
+          "size_mm": [
+            0.3,
+            5.0
+          ],
+          "axis": [
+            0.9583088755607605,
+            0.0,
+            -0.28573429584503174
+          ],
+          "contype": 18,
+          "conaffinity": 9
+        },
+        {
+          "name": "Shank2",
+          "type": "capsule",
+          "pos_mm": [
+            107.84044647216797,
+            0.0,
+            -32.15426254272461
+          ],
+          "size_mm": [
+            0.1,
+            0.7899999999999991
+          ],
+          "axis": [
+            0.9583088755607605,
+            0.0,
+            -0.28573429584503174
+          ],
+          "contype": 18,
+          "conaffinity": 9
+        },
+        {
+          "name": "point",
+          "type": "sphere",
+          "pos_mm": [
+            109,
+            0,
+            -32.5
+          ],
+          "size_mm": [
+            0.025
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "contype": 18,
+          "conaffinity": 9,
+          "priority": 3,
+          "condim": 3,
+          "solimp": ".998 .9995 .00001",
+          "solref": ".002 1",
+          "friction": ".14 .0001 .00001"
+        }
+      ],
+      "sites": {
+        "left_tip": {
+          "pos_mm": [
+            109,
+            0,
+            -32.5
+          ]
+        },
+        "left_shank_start": {
+          "pos_mm": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "gravity_compensated": true
     },
     "right_x": {
       "parent": "base",
@@ -5080,65 +5268,9 @@
             0,
             1
           ]
-        },
-        {
-          "name": "Probe shank",
-          "type": "capsule",
-          "pos_mm": [
-            -105.5,
-            0.0,
-            -9.75
-          ],
-          "size_mm": [
-            0.4,
-            56.01589690603841
-          ],
-          "axis": [
-            -0.9558737874031067,
-            0.0,
-            -0.293777734041214
-          ],
-          "contype": 18,
-          "conaffinity": 9
-        },
-        {
-          "name": "Probe tip",
-          "type": "sphere",
-          "pos_mm": [
-            -160,
-            0,
-            -26.5
-          ],
-          "size_mm": [
-            0.12
-          ],
-          "axis": [
-            0,
-            0,
-            1
-          ],
-          "contype": 1,
-          "conaffinity": 3,
-          "solref": ".004 1",
-          "friction": ".4 .0001 .00001"
         }
       ],
-      "sites": {
-        "right_tip": {
-          "pos_mm": [
-            -160,
-            0,
-            -26.5
-          ]
-        },
-        "right_shank_start": {
-          "pos_mm": [
-            -51,
-            0,
-            7
-          ]
-        }
-      },
+      "sites": {},
       "gravity_compensated": true
     },
     "right_z_knob": {
@@ -5222,6 +5354,287 @@
           ]
         }
       }
+    },
+    "right_needle": {
+      "parent": "right_z",
+      "pos_mm": [
+        -51,
+        0,
+        7
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "right_bend",
+        "type": "hinge",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "damping": 0.004,
+        "frictionloss": 0.0,
+        "range": [
+          -0.1,
+          0.1
+        ],
+        "stiffness": 1.8,
+        "springref": 0,
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.0012,
+      "inertia": [
+        4e-06,
+        4e-06,
+        4e-06
+      ],
+      "collisions": [
+        {
+          "name": "Shank0",
+          "type": "capsule",
+          "pos_mm": [
+            -48.75014877319336,
+            0.0,
+            -14.53559398651123
+          ],
+          "size_mm": [
+            0.95,
+            50.87101634400426
+          ],
+          "axis": [
+            -0.9583088755607605,
+            0.0,
+            -0.28573429584503174
+          ],
+          "contype": 18,
+          "conaffinity": 9
+        },
+        {
+          "name": "Shank1",
+          "type": "capsule",
+          "pos_mm": [
+            -102.29183959960938,
+            0.0,
+            -30.499860763549805
+          ],
+          "size_mm": [
+            0.3,
+            5.0
+          ],
+          "axis": [
+            -0.9583088755607605,
+            0.0,
+            -0.28573429584503174
+          ],
+          "contype": 18,
+          "conaffinity": 9
+        },
+        {
+          "name": "Shank2",
+          "type": "capsule",
+          "pos_mm": [
+            -107.84044647216797,
+            0.0,
+            -32.15426254272461
+          ],
+          "size_mm": [
+            0.1,
+            0.7899999999999991
+          ],
+          "axis": [
+            -0.9583088755607605,
+            0.0,
+            -0.28573429584503174
+          ],
+          "contype": 18,
+          "conaffinity": 9
+        },
+        {
+          "name": "point",
+          "type": "sphere",
+          "pos_mm": [
+            -109,
+            0,
+            -32.5
+          ],
+          "size_mm": [
+            0.025
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "contype": 18,
+          "conaffinity": 9,
+          "priority": 3,
+          "condim": 3,
+          "solimp": ".998 .9995 .00001",
+          "solref": ".002 1",
+          "friction": ".14 .0001 .00001"
+        }
+      ],
+      "sites": {
+        "right_tip": {
+          "pos_mm": [
+            -109,
+            0,
+            -32.5
+          ]
+        },
+        "right_shank_start": {
+          "pos_mm": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "gravity_compensated": true
+    },
+    "chip": {
+      "parent": null,
+      "pos_mm": [
+        0,
+        -28,
+        170.25
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "chip_free",
+        "type": "free",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.02,
+        "frictionloss": 0.005
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {
+        "left_pad": {
+          "pos_mm": [
+            0.2,
+            -0.35,
+            0.5
+          ]
+        },
+        "right_pad": {
+          "pos_mm": [
+            1.05,
+            -0.35,
+            0.5
+          ]
+        }
+      }
+    },
+    "tool": {
+      "parent": null,
+      "pos_mm": [
+        110,
+        -289,
+        3.5
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "tool_free",
+        "type": "free",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.02,
+        "frictionloss": 0.005
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
+    },
+    "jaw_left": {
+      "parent": "tool",
+      "pos_mm": [
+        -0.52,
+        -46.0,
+        0
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "jaw_left_angle",
+        "type": "hinge",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.0002,
+        "frictionloss": 0,
+        "range": [
+          -0.032,
+          0.045
+        ],
+        "stiffness": 0.14,
+        "springref": 0,
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
+    },
+    "jaw_right": {
+      "parent": "tool",
+      "pos_mm": [
+        0.52,
+        -46.0,
+        0
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "jaw_right_angle",
+        "type": "hinge",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "damping": 0.0002,
+        "frictionloss": 0,
+        "range": [
+          -0.032,
+          0.045
+        ],
+        "stiffness": 0.14,
+        "springref": 0,
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
     }
   },
   "controls": [
@@ -5339,6 +5752,14 @@
   "reference_group": "probe_station",
   "couplings": [
     {
+      "name": "focus_rack",
+      "input": "focus_wheel_angle",
+      "output": "optic_focus_travel",
+      "ratio": 0.001,
+      "solimp": ".99999 .999999 .000001 .5 2",
+      "constraint_coordinates": "input"
+    },
+    {
       "name": "chuck_x_screw",
       "input": "chuck_x_angle",
       "output": "chuck_x_travel",
@@ -5428,41 +5849,40 @@
     "splitter_basis": "Unidentified trinocular head; intermediate ratio and travel are estimates",
     "source_width_m": 0.012
   },
-  "geometry_revision": "alignment6",
-  "geometry_basis": "Photo243/245/246/247: photographed optical frame and covered manipulators; reference5 replaces rectangular/backed guide slots with through-cut rounded slots and replaces painted optical-cover slots with bounded recessed service wells and physical cover openings. Dimensions remain estimates.",
-  "reference5_construction": "Rounded guide slots70x15 mm, recessed side cover slots17x5 mm and approximately12 mm service-well depth are photo estimates. Native compound contacts leave those openings accessible; objective/sample and control datums, clearance1 optical contacts and flexible cable definitions are unchanged.",
-  "alignment6_correction": "Chuck clamp now rests on the lower rail, supports the unchanged chip underside and has 0.2 mm clearance to each side guide. Guide bases sit on the rail; short physical screw stems join the raised heads to the clamp. Added compound support contacts without changing objective, needle, specimen or control datums.",
-  "clearance_revision": "clearance1",
-  "control_geometry_correction": "Micrometer marks follow cylindrical barrels instead of protruding radial dial strips; contact envelopes cover complete thimbles, right blue sleeves and separate ratchets. Joint/grasp locations unchanged.",
-  "optical_contact_model": "Dedicated optical/work-surface bits preserve existing robot and needle/pad contacts. Stepped objective end/aperture/glass and raised chuck clamp screws have explicit contacts; centered minimum-focus specimen gap is1.3 mm, while extreme chuck travel can meet a clamp screw. Retract the optical head before coarse chuck positioning.",
+  "geometry_revision": "bench9",
+  "python_modules": [
+    "pads_layout",
+    "pads_optics",
+    "pads_tasks"
+  ],
+  "allowed_chip_contacts": [
+    "left_needle__point",
+    "right_needle__point"
+  ],
+  "forbidden_contacts": [
+    "optic_focus__Objective"
+  ],
+  "contact_mechanics": {
+    "version": 2,
+    "limitations": [
+      "Lead bending is visual only."
+    ]
+  },
+  "detents": [
+    {
+      "joint": "light_path_travel",
+      "pitch": 0.006,
+      "peak": 0.38
+    }
+  ],
   "fixture_control_rates": {
-    "optic_focus_travel": 0.005
+    "optic_focus_travel": 0.006
   },
   "estimated_dimensions_mm": [
     470,
     416,
-    590
+    550
   ],
-  "task_candidates": [
-    "two_probe_alignment",
-    "touchdown_and_retract",
-    "four_wire_contact_surrogate"
-  ],
-  "assumptions": "Unmarked stage pitches/travel estimated. Needle 120 \u00b5m contact radius is a numerically stable coarse proxy; electrical response is modeled separately.",
-  "contact_mechanics": {
-    "version": 1,
-    "passive_runtime": "benchmarks.sim.Simulation(asset, fixtures=False)",
-    "coupling_relation": "output = ratio * input; input/output/ratio metadata remains unchanged",
-    "small_ratio_constraint_coordinates": "input joint (XML joint1=input, joint2=output, coefficient=1/ratio)",
-    "normalization_threshold": 0.01,
-    "equality_and_friction_solimp": ".99999 .999999 .000001 .5 2",
-    "friction_overrides": {},
-    "friction_units": "N m for hinge joints, N for slide joints",
-    "calibration": "Numerical stabilization with estimated friction; no measured torque, compliance, backlash, or mass calibration is claimed.",
-    "scope": "Preserves geometry, masses, inertias, existing gravity compensation, and active fixture forces. Adds no holding actuators or position overwrites.",
-    "limitations": [
-      "Flexible hoses and fibers are visual surfaces without cable contact or strain physics.",
-      "Optical focus handwheels are fixed visual geometry; the optical-head slide has physics but no rotary handwheel transmission."
-    ]
-  }
+  "assumptions": "Estimated micrometer pitch, spring stiffness and pressure-dependent needle geometry. Two-terminal 1 k\u03a9 reference die. Meter preconfigured; no analog electronics or electrical noise model.",
+  "sample_support": "chuck_theta__Sample_clamp_block"
 }

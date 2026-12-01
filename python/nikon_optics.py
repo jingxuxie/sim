@@ -30,7 +30,8 @@ LENSES = {
     5: Lens(5, .12, .158, 0., 0., 30e-6, 150e-6, 1.),
     10: Lens(6, .25, .15775, -90e-6, 15e-6, 9e-6, 95e-6, .96),
     20: Lens(0, .40, .15825, 58e-6, -20e-6, 4e-6, 55e-6, .89),
-    100: Lens(1, .80, .154, 85e-6, 28e-6, 1e-6, 14e-6, .72),
+    # Indexed front glass is at 154.24 mm; nominal working distance 1 mm.
+    100: Lens(1, .80, .15324, 85e-6, 28e-6, 1e-6, 14e-6, .72),
 }
 AXIS = (0., -.062)
 CHIP_WIDTH = .010
@@ -212,10 +213,10 @@ def _sensor(size):
     return p[None, :], p[:, None]
 
 
-def _port_mask(state, size):
+def _port_mask(state, size, camera_fractions=CAMERA_FRACTIONS):
     x, y = _sensor(size)
     mask = np.zeros((size, size), dtype=np.float32)
-    for cx, fraction in zip(_mirror_centers(state['splitter_position_m']), CAMERA_FRACTIONS):
+    for cx, fraction in zip(_mirror_centers(state['splitter_position_m']), camera_fractions):
         weight = fraction if state['channel'] == 'camera' else 1.-fraction
         if weight and abs(cx) < MIRROR_RADIUS+.5:
             # Linear coverage over approximately one pixel at the rim.
@@ -320,6 +321,11 @@ def _grain(chip, state, size, sigma):
 
 
 def capture(sim, channel='camera', size=256):
+    state = describe(sim, channel)
+    return render(sim, state, size, LENSES.get(state['magnification']), .157 + sim.q('stage_z'))
+
+
+def render(sim, state, size, lens, deck_z, tint=(1., 1., 1.), camera_fractions=CAMERA_FRACTIONS):
     """Sensor image of the physical marker grid under the measured lens.
 
     Gaussian PSF approximates the diffraction core and matches the second
@@ -329,25 +335,23 @@ def capture(sim, channel='camera', size=256):
     size = int(size)
     if not 64 <= size <= 1024:
         raise ValueError('Image size must be between 64 and 1024')
-    state = describe(sim, channel)
     state['sharpness'] = 0.
     if not state['throughput']:
         state['rgb'] = np.zeros((size, size, 3), dtype=np.uint8)
         return state
-    lens = LENSES[state['magnification']]
     na = lens.na
     sigma = math.hypot(.21*550e-9/na, .5*state['defocus_m']*na/math.sqrt(1-na*na),
                        state['motion_blur_m']/math.sqrt(12))
     chip = sim.d.site('chip_surface')
     u, v = _sensor(size)
-    port = _port_mask(state, size)
+    port = _port_mask(state, size, camera_fractions)
     illumination = (1. - .24*(u*u + v*v)) * lens.exposure * state['nd_transmission']
     # Skip the chip raster and grain when it is occluded by the stage
     # or too far to contribute even through the tails of the blur kernel.
     radius = CHIP_WIDTH / math.sqrt(2)
     reach = radius + .5*state['field_width_m'] + 4*sigma
     tilt = .5*CHIP_WIDTH*sum(abs(z) for z in np.ravel(chip.xmat)[6:8])
-    under = chip.xpos[2] + tilt < .157 + sim.q('stage_z')
+    under = chip.xpos[2] + tilt < deck_z
     outside = any(abs(chip.xpos[i] - state['axis_xy_m'][i]) > reach for i in (0, 1))
     if under or outside:
         linear = np.empty((size, size, 3), dtype=np.float32)
@@ -360,6 +364,7 @@ def capture(sim, channel='camera', size=256):
     # open beam retains this floor; fully blocked mirror pixels are black.
     rng = np.random.default_rng(417 + round(state['time_s']*1000))
     fluctuation = rng.standard_normal(linear.shape, dtype=np.float32)
+    linear *= np.asarray(tint, dtype=np.float32)
     linear += .0013 + fluctuation*np.sqrt(1e-7 + linear/22000.)
     linear[port == 0] = 0.
     linear = np.clip(linear, 0., 1.)

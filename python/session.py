@@ -3,7 +3,7 @@ import base64, io, json
 import numpy as np
 from PIL import Image
 from sim import Simulation, call
-from tasks import InstrumentTask
+from tasks import InstrumentTask, sample_view
 from imaging import MicroscopeCamera
 
 task = None
@@ -70,16 +70,15 @@ def reset():
 
 def specimen(asset, channel='camera', auto=False):
     global camera, display_sim
-    chip=asset=='nikon' and (task is None or task.chip_task)
-    if camera is None and not chip: camera = MicroscopeCamera(asset, seed=5483)
     if display_sim is None: display_sim = Simulation(asset)
+    chip=display_sim.sample and (task is None or task.chip_task)
+    if camera is None and not chip: camera = MicroscopeCamera(asset, seed=5483)
     display_sim.refresh(call('snapshot'))
     plane = task.focus_goal if task and 'focus' in task.name else 0.
     target = task.goal if task and 'center' in task.name else (0., 0.)
     if chip:
-        from nikon_optics import capture
-        frame = capture(display_sim,channel)
-        frame['display_role'] = 'live star chip'
+        frame = sample_view(display_sim,channel)
+        frame.setdefault('display_role','live star chip' if asset in ('nikon','zeiss') else 'live specimen')
     elif auto and channel == 'camera' and task and task.camera_frames:
         frame = task.camera_frames[-1]['observation'].copy()
         frame['display_role'] = 'latest controller exposure'

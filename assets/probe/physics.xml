@@ -1,6 +1,6 @@
 <mujoco model="probe_station">
   <compiler angle="radian" autolimits="true" inertiafromgeom="false" fusestatic="false" />
-  <option timestep=".001" integrator="implicitfast" iterations="80" tolerance="1e-10" cone="elliptic">
+  <option timestep=".001" integrator="implicitfast" iterations="80" tolerance="1e-10" cone="elliptic" impratio="10" noslip_iterations="5">
     <flag multiccd="enable" />
   </option>
   <statistic center="0 0 .2" extent=".65" />
@@ -53,8 +53,35 @@
     <material name="etched" rgba="0.6156862745 0.6705882353 0.6941176471 1" specular="0.325" shininess="0.5" />
     <material name="tape" rgba="0.8352941176 0.8235294118 0.7490196078 1" specular="0.255" shininess="0.5" />
     <material name="vermiculite" rgba="0.4509803922 0.3843137255 0.2549019608 1" specular="0.26" shininess="0.5" />
+    <mesh name="blade_left_0" vertex="-0.000485 0 -0.0045 -0.000485 0 0.0045 0.000485 0 0.0045 0.000485 0 -0.0045 -0.00061 0.008 -0.0045 -0.00061 0.008 0.0045 0.00031 0.008 0.0045 0.00031 0.008 -0.0045" />
+    <mesh name="blade_left_1" vertex="-0.00061 0.008 -0.0045 -0.00061 0.008 0.0045 0.00031 0.008 0.0045 0.00031 0.008 -0.0045 -0.00127 0.023 -0.0045 -0.00127 0.023 0.0045 -0.00041 0.023 0.0045 -0.00041 0.023 -0.0045" />
+    <mesh name="blade_left_2" vertex="-0.00127 0.023 -0.0045 -0.00127 0.023 0.0045 -0.00041 0.023 0.0045 -0.00041 0.023 -0.0045 -0.00241 0.046 -0.0045 -0.00241 0.046 0.0045 -0.00159 0.046 0.0045 -0.00159 0.046 -0.0045" />
+    <mesh name="blade_left_3" vertex="-0.00241 0.046 -0.0045 -0.00241 0.046 0.0045 -0.00159 0.046 0.0045 -0.00159 0.046 -0.0045 -0.00317 0.061 -0.0045 -0.00317 0.061 0.0045 -0.00237 0.061 0.0045 -0.00237 0.061 -0.0045" />
+    <mesh name="blade_left_4" vertex="-0.00317 0.061 -0.0045 -0.00317 0.061 0.0045 -0.00237 0.061 0.0045 -0.00237 0.061 -0.0045 -0.00333 0.065 -0.00449 -0.00333 0.065 0.00449 -0.00255 0.065 0.00449 -0.00255 0.065 -0.00449" />
+    <mesh name="blade_left_5" vertex="-0.00333 0.065 -0.00449 -0.00333 0.065 0.00449 -0.00255 0.065 0.00449 -0.00255 0.065 -0.00449 -0.00338 0.0662 -0.0044 -0.00338 0.0662 0.0044 -0.00262 0.0662 0.0044 -0.00262 0.0662 -0.0044" />
+    <mesh name="blade_left_6" vertex="-0.00338 0.0662 -0.0044 -0.00338 0.0662 0.0044 -0.00262 0.0662 0.0044 -0.00262 0.0662 -0.0044 -0.00341 0.067 -0.004 -0.00341 0.067 0.004 -0.00267 0.067 0.004 -0.00267 0.067 -0.004" />
+    <mesh name="blade_left_7" vertex="-0.00341 0.067 -0.004 -0.00341 0.067 0.004 -0.00267 0.067 0.004 -0.00267 0.067 -0.004 -0.00344 0.068 -0.003625 -0.00344 0.068 0.003625 -0.00272 0.068 0.003625 -0.00272 0.068 -0.003625" />
+    <mesh name="blade_left_8" vertex="-0.00344 0.068 -0.003625 -0.00344 0.068 0.003625 -0.00272 0.068 0.003625 -0.00272 0.068 -0.003625 -0.003505 0.0705 -0.003175 -0.003505 0.0705 0.003175 -0.002835 0.0705 0.003175 -0.002835 0.0705 -0.003175" />
+    <mesh name="blade_left_9" vertex="-0.003505 0.0705 -0.003175 -0.003505 0.0705 0.003175 -0.002835 0.0705 0.003175 -0.002835 0.0705 -0.003175 -0.00361 0.078 -0.00235 -0.00361 0.078 0.00235 -0.00305 0.078 0.00235 -0.00305 0.078 -0.00235" />
+    <mesh name="blade_left_10" vertex="-0.00361 0.078 -0.00235 -0.00361 0.078 0.00235 -0.00305 0.078 0.00235 -0.00305 0.078 -0.00235 -0.00361 0.086 -0.0017 -0.00361 0.086 0.0017 -0.00317 0.086 0.0017 -0.00317 0.086 -0.0017" />
+    <mesh name="blade_left_11" vertex="-0.00361 0.086 -0.0017 -0.00361 0.086 0.0017 -0.00317 0.086 0.0017 -0.00317 0.086 -0.0017 -0.00348 0.093 -0.000865 -0.00348 0.093 0.000865 -0.00314 0.093 0.000865 -0.00314 0.093 -0.000865" />
+    <mesh name="blade_left_12" vertex="-0.00348 0.093 -0.000865 -0.00348 0.093 0.000865 -0.00314 0.093 0.000865 -0.00314 0.093 -0.000865 -0.00341636498209 0.096 -0.00065 -0.00341636498209 0.096 0.00065 -0.00313636498209 0.096 0.00065 -0.00313636498209 0.096 -0.00065" />
+    <mesh name="blade_right_0" vertex="-0.000485 0 -0.0045 -0.000485 0 0.0045 0.000485 0 0.0045 0.000485 0 -0.0045 -0.00031 0.008 -0.0045 -0.00031 0.008 0.0045 0.00061 0.008 0.0045 0.00061 0.008 -0.0045" />
+    <mesh name="blade_right_1" vertex="-0.00031 0.008 -0.0045 -0.00031 0.008 0.0045 0.00061 0.008 0.0045 0.00061 0.008 -0.0045 0.00041 0.023 -0.0045 0.00041 0.023 0.0045 0.00127 0.023 0.0045 0.00127 0.023 -0.0045" />
+    <mesh name="blade_right_2" vertex="0.00041 0.023 -0.0045 0.00041 0.023 0.0045 0.00127 0.023 0.0045 0.00127 0.023 -0.0045 0.00159 0.046 -0.0045 0.00159 0.046 0.0045 0.00241 0.046 0.0045 0.00241 0.046 -0.0045" />
+    <mesh name="blade_right_3" vertex="0.00159 0.046 -0.0045 0.00159 0.046 0.0045 0.00241 0.046 0.0045 0.00241 0.046 -0.0045 0.00237 0.061 -0.0045 0.00237 0.061 0.0045 0.00317 0.061 0.0045 0.00317 0.061 -0.0045" />
+    <mesh name="blade_right_4" vertex="0.00237 0.061 -0.0045 0.00237 0.061 0.0045 0.00317 0.061 0.0045 0.00317 0.061 -0.0045 0.00255 0.065 -0.00449 0.00255 0.065 0.00449 0.00333 0.065 0.00449 0.00333 0.065 -0.00449" />
+    <mesh name="blade_right_5" vertex="0.00255 0.065 -0.00449 0.00255 0.065 0.00449 0.00333 0.065 0.00449 0.00333 0.065 -0.00449 0.00262 0.0662 -0.0044 0.00262 0.0662 0.0044 0.00338 0.0662 0.0044 0.00338 0.0662 -0.0044" />
+    <mesh name="blade_right_6" vertex="0.00262 0.0662 -0.0044 0.00262 0.0662 0.0044 0.00338 0.0662 0.0044 0.00338 0.0662 -0.0044 0.00267 0.067 -0.004 0.00267 0.067 0.004 0.00341 0.067 0.004 0.00341 0.067 -0.004" />
+    <mesh name="blade_right_7" vertex="0.00267 0.067 -0.004 0.00267 0.067 0.004 0.00341 0.067 0.004 0.00341 0.067 -0.004 0.00272 0.068 -0.003625 0.00272 0.068 0.003625 0.00344 0.068 0.003625 0.00344 0.068 -0.003625" />
+    <mesh name="blade_right_8" vertex="0.00272 0.068 -0.003625 0.00272 0.068 0.003625 0.00344 0.068 0.003625 0.00344 0.068 -0.003625 0.002835 0.0705 -0.003175 0.002835 0.0705 0.003175 0.003505 0.0705 0.003175 0.003505 0.0705 -0.003175" />
+    <mesh name="blade_right_9" vertex="0.002835 0.0705 -0.003175 0.002835 0.0705 0.003175 0.003505 0.0705 0.003175 0.003505 0.0705 -0.003175 0.00305 0.078 -0.00235 0.00305 0.078 0.00235 0.00361 0.078 0.00235 0.00361 0.078 -0.00235" />
+    <mesh name="blade_right_10" vertex="0.00305 0.078 -0.00235 0.00305 0.078 0.00235 0.00361 0.078 0.00235 0.00361 0.078 -0.00235 0.00317 0.086 -0.0017 0.00317 0.086 0.0017 0.00361 0.086 0.0017 0.00361 0.086 -0.0017" />
+    <mesh name="blade_right_11" vertex="0.00317 0.086 -0.0017 0.00317 0.086 0.0017 0.00361 0.086 0.0017 0.00361 0.086 -0.0017 0.00314 0.093 -0.000865 0.00314 0.093 0.000865 0.00348 0.093 0.000865 0.00348 0.093 -0.000865" />
+    <mesh name="blade_right_12" vertex="0.00314 0.093 -0.000865 0.00314 0.093 0.000865 0.00348 0.093 0.000865 0.00348 0.093 -0.000865 0.00313636498209 0.096 -0.00065 0.00313636498209 0.096 0.00065 0.00341636498209 0.096 0.00065 0.00341636498209 0.096 -0.00065" />
   </asset>
   <worldbody>
+    <body name="tool_fixture" mocap="true" pos="0.11 -0.289 0.0035" />
     <light pos=".4 -.5 1.1" dir="-.3 .4 -1" diffuse=".75 .74 .71" />
     <body name="base" pos="0 0 0" euler="0 0 0">
       <geom name="base__Orange_cast_foundation" type="box" pos="0 0.015 0.021" size="0.235 0.208 0.021" class="contact" />
@@ -212,10 +239,13 @@
       <geom name="base__Rounded_guide_slot_contact_128" type="box" quat="0.740951125355 0.671558954847 0 0" pos="0.108 0.2044311628 0.4084542549" size="0.0025 0.002 0.00114397765" class="contact" />
       <geom name="base__Exposed_transverse_guide_rod_contact" type="cylinder" pos="0.132 0.176 0.195" size="0.0055 0.035" zaxis="1 0 0" class="contact" />
       <geom name="base__Exposed_transverse_guide_rod_contact_2" type="cylinder" pos="0.132 0.176 0.399" size="0.0055 0.035" zaxis="1 0 0" class="contact" />
+      <geom name="base__Keithley_2450_chassis" type="box" pos="0.397 0.025 0.052" size="0.1045 0.171 0.043" class="contact" />
+      <site name="smu_screen" pos="0.353 -0.158 0.055" size=".0006" group="4" rgba=".1 .8 .4 1" />
       <body name="optic_focus" pos="0 0.029 0.366" euler="0 0 0" gravcomp="1">
         <joint name="optic_focus_travel" type="slide" axis="0 0 1" damping="40" frictionloss="2" range="-0.02 0.02" solimpfriction=".99999 .999999 .000001 .5 2" />
         <inertial mass="2.6" pos="0 0 0" diaginertia="0.003185 0.003185 0.003185" />
         <geom name="optic_focus__Focus_carriage_bridge" type="box" pos="0 0.07 -0.012" size="0.046 0.045 0.054" class="contact" />
+        <geom name="optic_focus__Color_CMOS_camera" type="box" pos="0 -0.002 0.152" size="0.024 0.024 0.0175" class="contact" />
         <geom name="optic_focus__Objective_barrel" type="cylinder" contype="10" conaffinity="17" pos="0 -0.057 -0.131325" size="0.01303 0.019325" zaxis="0 0 -1" class="contact" />
         <geom name="optic_focus__Objective_forebody" type="cylinder" contype="10" conaffinity="17" pos="0 -0.057 -0.162075" size="0.0122 0.011425" zaxis="0 0 -1" class="contact" />
         <geom name="optic_focus__Objective_end_shoulder" type="cylinder" contype="10" conaffinity="17" pos="0 -0.057 -0.17375" size="0.0105 0.00025" zaxis="0 0 -1" class="contact" />
@@ -236,6 +266,7 @@
         <geom name="optic_focus__Slotted_optical_cover_contact_3" type="box" pos="0.0557 -0.07015 -0.0625" size="0.0008 0.00115 0.0025" class="contact" />
         <geom name="optic_focus__Slotted_optical_cover_contact_4" type="box" pos="0.0557 -0.047 -0.0625" size="0.0008 0.005 0.0025" class="contact" />
         <geom name="optic_focus__Slotted_optical_cover_contact_5" type="box" pos="0.0557 -0.00585 -0.0625" size="0.0008 0.01915 0.0025" class="contact" />
+        <site name="camera_center" pos="0 -0.002 0.151" size=".0006" group="4" rgba=".1 .8 .4 1" />
         <site name="inspection_axis" pos="0 -0.057 -0.174" size=".0006" group="4" rgba=".1 .8 .4 1" />
         <site name="objective_seat_0" pos="0 -0.057 -0.112" size=".0006" group="4" rgba=".1 .8 .4 1" />
         <site name="objective_tip_0" pos="0 -0.057 -0.174" size=".0006" group="4" rgba=".1 .8 .4 1" />
@@ -244,6 +275,14 @@
           <inertial mass="0.018" pos="0 0 0" diaginertia="2.205e-05 2.205e-05 2.205e-05" />
           <geom name="light_path_selector__Photo_path_selector_grip" type="cylinder" pos="0.016 0 0" size="0.007 0.0045" zaxis="1 0 0" class="contact" />
           <site name="light_path_grip_site" pos="0.016 0 0" size=".0006" group="4" rgba=".1 .8 .4 1" />
+        </body>
+        <body name="focus_wheel" pos="0 0.015 0.027" euler="0 0 0" gravcomp="1">
+          <joint name="focus_wheel_angle" type="hinge" axis="1 0 0" damping="0.0002" frictionloss="0.003" range="-20 20" solimpfriction=".99999 .999999 .000001 .5 2" />
+          <inertial mass="0.042" pos="0 0 0" diaginertia="5.145e-05 5.145e-05 5.145e-05" />
+          <geom name="focus_wheel__Coarse_focus_knob" type="cylinder" pos="-0.064 0 0" size="0.022 0.0095" zaxis="1 0 0" class="contact" />
+          <geom name="focus_wheel__Coarse_focus_knob_2" type="cylinder" pos="0.064 0 0" size="0.022 0.0095" zaxis="1 0 0" class="contact" />
+          <site name="focus_wheel_-64" pos="-0.064 0 0" size=".0006" group="4" rgba=".1 .8 .4 1" />
+          <site name="focus_wheel_64" pos="0.064 0 0" size=".0006" group="4" rgba=".1 .8 .4 1" />
         </body>
       </body>
       <body name="chuck_x" pos="0 -0.028 0.058" euler="0 0 0" gravcomp="1">
@@ -261,7 +300,6 @@
             <inertial mass="0.4" pos="0 0 0" diaginertia="0.00049 0.00049 0.00049" />
             <geom name="chuck_theta__Vacuum_chuck" type="cylinder" contype="18" conaffinity="9" pos="0 0 0" size="0.052 0.0085" zaxis="0 0 1" class="contact" />
             <geom name="chuck_theta__Sample_clamp_block" type="box" contype="18" conaffinity="9" pos="0 0 0.021125" size="0.0283 0.0225 0.006625" class="contact" />
-            <geom name="chuck_theta__device_chip" type="box" contype="18" conaffinity="9" pos="0 0 0.028" size="0.006 0.006 0.00025" class="contact" />
             <geom name="chuck_theta__Specimen_holder_lower_rail" type="box" contype="18" conaffinity="9" pos="0 0 0.012" size="0.0385 0.0265 0.0025" class="contact" />
             <geom name="chuck_theta__Specimen_holder_upper_guide" type="box" contype="18" conaffinity="9" pos="-0.031 0 0.0205" size="0.0025 0.024 0.006" class="contact" />
             <geom name="chuck_theta__Specimen_holder_upper_guide_2" type="box" contype="18" conaffinity="9" pos="0.031 0 0.0205" size="0.0025 0.024 0.006" class="contact" />
@@ -269,9 +307,7 @@
             <geom name="chuck_theta__Chip_clamp_screw_head_contact" type="cylinder" contype="18" conaffinity="9" pos="-0.022 -0.012 0.029" size="0.003 0.0008" zaxis="0 0 1" class="contact" />
             <geom name="chuck_theta__Chip_clamp_screw_stem_2" type="cylinder" contype="18" conaffinity="9" pos="0.022 -0.012 0.0281" size="0.0016 0.0006" zaxis="0 0 1" class="contact" />
             <geom name="chuck_theta__Chip_clamp_screw_head_contact_2" type="cylinder" contype="18" conaffinity="9" pos="0.022 -0.012 0.029" size="0.003 0.0008" zaxis="0 0 1" class="contact" />
-            <site name="device_chip_center" pos="0 0 0.02825" size=".0006" group="4" rgba=".1 .8 .4 1" />
-            <site name="left_pad" pos="-0.0004 0 0.028274" size=".0006" group="4" rgba=".1 .8 .4 1" />
-            <site name="right_pad" pos="0.0004 0 0.028274" size=".0006" group="4" rgba=".1 .8 .4 1" />
+            <site name="landing" pos="0 0 0.02775" size=".0006" group="4" rgba=".1 .8 .4 1" />
           </body>
         </body>
         <body name="chuck_y_knob" pos="-0.0955 0 0.023" euler="0 0 0">
@@ -304,10 +340,16 @@
             <inertial mass="0.35" pos="0 0 0" diaginertia="0.00042875 0.00042875 0.00042875" />
             <geom name="left_z__left_z_moving_table" type="box" pos="0 0 0.003" size="0.021 0.0235 0.0075" class="contact" />
             <geom name="left_z__Needle_holder_bracket" type="box" pos="0.025 0 0.01" size="0.006 0.0185 0.015" class="contact" />
-            <geom name="left_z__Probe_shank" type="capsule" contype="18" conaffinity="9" pos="0.1055 0 -0.00975" size="0.0004 0.05601589691" zaxis="0.9558737874 0 -0.293777734" class="contact" />
-            <geom name="left_z__Probe_tip" type="sphere" contype="1" conaffinity="3" solref=".004 1" friction=".4 .0001 .00001" pos="0.16 0 -0.0265" size="0.00012" zaxis="0 0 1" class="contact" />
-            <site name="left_tip" pos="0.16 0 -0.0265" size=".0006" group="4" rgba=".1 .8 .4 1" />
-            <site name="left_shank_start" pos="0.051 0 0.007" size=".0006" group="4" rgba=".1 .8 .4 1" />
+            <body name="left_needle" pos="0.051 0 0.007" euler="0 0 0" gravcomp="1">
+              <joint name="left_bend" type="hinge" axis="0 -1 0" damping="0.004" frictionloss="0.0" range="-0.1 0.1" stiffness="1.8" springref="0" solimpfriction=".99999 .999999 .000001 .5 2" />
+              <inertial mass="0.0012" pos="0 0 0" diaginertia="4e-06 4e-06 4e-06" />
+              <geom name="left_needle__Shank0" type="capsule" contype="18" conaffinity="9" pos="0.04875014877 0 -0.01453559399" size="0.00095 0.05087101634" zaxis="0.9583088756 0 -0.2857342958" class="contact" />
+              <geom name="left_needle__Shank1" type="capsule" contype="18" conaffinity="9" pos="0.1022918396 0 -0.03049986076" size="0.0003 0.005" zaxis="0.9583088756 0 -0.2857342958" class="contact" />
+              <geom name="left_needle__Shank2" type="capsule" contype="18" conaffinity="9" pos="0.1078404465 0 -0.03215426254" size="0.0001 0.00079" zaxis="0.9583088756 0 -0.2857342958" class="contact" />
+              <geom name="left_needle__point" type="sphere" contype="18" conaffinity="9" priority="3" condim="3" solimp=".998 .9995 .00001" solref=".002 1" friction=".14 .0001 .00001" pos="0.109 0 -0.0325" size="2.5e-05" zaxis="0 0 1" class="contact" />
+              <site name="left_tip" pos="0.109 0 -0.0325" size=".0006" group="4" rgba=".1 .8 .4 1" />
+              <site name="left_shank_start" pos="0 0 0" size=".0006" group="4" rgba=".1 .8 .4 1" />
+            </body>
           </body>
           <body name="left_z_knob" pos="-0.022 0 0.064" euler="0 0 0">
             <joint name="left_z_angle" type="hinge" axis="0 0 1" damping="1e-05" frictionloss="5e-06" range="-75.39822369 75.39822369" solimpfriction=".99999 .999999 .000001 .5 2" />
@@ -347,10 +389,16 @@
             <inertial mass="0.35" pos="0 0 0" diaginertia="0.00042875 0.00042875 0.00042875" />
             <geom name="right_z__right_z_moving_table" type="box" pos="0 0 0.003" size="0.021 0.0235 0.0075" class="contact" />
             <geom name="right_z__Needle_holder_bracket" type="box" pos="-0.025 0 0.01" size="0.006 0.0185 0.015" class="contact" />
-            <geom name="right_z__Probe_shank" type="capsule" contype="18" conaffinity="9" pos="-0.1055 0 -0.00975" size="0.0004 0.05601589691" zaxis="-0.9558737874 0 -0.293777734" class="contact" />
-            <geom name="right_z__Probe_tip" type="sphere" contype="1" conaffinity="3" solref=".004 1" friction=".4 .0001 .00001" pos="-0.16 0 -0.0265" size="0.00012" zaxis="0 0 1" class="contact" />
-            <site name="right_tip" pos="-0.16 0 -0.0265" size=".0006" group="4" rgba=".1 .8 .4 1" />
-            <site name="right_shank_start" pos="-0.051 0 0.007" size=".0006" group="4" rgba=".1 .8 .4 1" />
+            <body name="right_needle" pos="-0.051 0 0.007" euler="0 0 0" gravcomp="1">
+              <joint name="right_bend" type="hinge" axis="0 1 0" damping="0.004" frictionloss="0.0" range="-0.1 0.1" stiffness="1.8" springref="0" solimpfriction=".99999 .999999 .000001 .5 2" />
+              <inertial mass="0.0012" pos="0 0 0" diaginertia="4e-06 4e-06 4e-06" />
+              <geom name="right_needle__Shank0" type="capsule" contype="18" conaffinity="9" pos="-0.04875014877 0 -0.01453559399" size="0.00095 0.05087101634" zaxis="-0.9583088756 0 -0.2857342958" class="contact" />
+              <geom name="right_needle__Shank1" type="capsule" contype="18" conaffinity="9" pos="-0.1022918396 0 -0.03049986076" size="0.0003 0.005" zaxis="-0.9583088756 0 -0.2857342958" class="contact" />
+              <geom name="right_needle__Shank2" type="capsule" contype="18" conaffinity="9" pos="-0.1078404465 0 -0.03215426254" size="0.0001 0.00079" zaxis="-0.9583088756 0 -0.2857342958" class="contact" />
+              <geom name="right_needle__point" type="sphere" contype="18" conaffinity="9" priority="3" condim="3" solimp=".998 .9995 .00001" solref=".002 1" friction=".14 .0001 .00001" pos="-0.109 0 -0.0325" size="2.5e-05" zaxis="0 0 1" class="contact" />
+              <site name="right_tip" pos="-0.109 0 -0.0325" size=".0006" group="4" rgba=".1 .8 .4 1" />
+              <site name="right_shank_start" pos="0 0 0" size=".0006" group="4" rgba=".1 .8 .4 1" />
+            </body>
           </body>
           <body name="right_z_knob" pos="0.022 0 0.064" euler="0 0 0">
             <joint name="right_z_angle" type="hinge" axis="0 0 1" damping="1e-05" frictionloss="5e-06" range="-75.39822369 75.39822369" solimpfriction=".99999 .999999 .000001 .5 2" />
@@ -376,6 +424,64 @@
         <site name="right_x_grip_site" pos="0 0 0" size=".0006" group="4" rgba=".1 .8 .4 1" />
       </body>
     </body>
+    <body name="chip" pos="0 -0.028 0.17025">
+      <freejoint name="chip_free" />
+      <inertial pos="0 0 0" mass=".000233" diaginertia="1.961e-9 1.961e-9 3.883e-9" />
+      <geom name="chip_geom" type="box" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" condim="3" friction=".85 .00035 .00004" size="0.005 0.005 0.0005" />
+      <site name="device_chip_center" pos="0 0 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      <site name="chip_surface" pos="0 0 0.0005" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      <site name="left_pad" pos="0.0002 -0.00035 0.0005" size=".0006" group="4" rgba=".1 .8 .4 1" />
+      <site name="right_pad" pos="0.00105 -0.00035 0.0005" size=".0006" group="4" rgba=".1 .8 .4 1" />
+    </body>
+    <body name="tool" pos="0.11 -0.289 0.0035">
+      <freejoint name="tool_free" />
+      <body name="jaw_left" pos="-0.00052 -0.046 0">
+        <joint name="jaw_left_angle" type="hinge" axis="0 0 1" range="-.032 .045" damping=".00020" stiffness=".14" armature=".00001" />
+        <inertial mass=".00468" pos="-0.00163 0.0394 0" diaginertia="2.835e-6 3.4e-8 2.815e-6" />
+        <geom name="blade_left_0" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_0" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_1" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_1" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_2" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_2" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_3" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_3" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_4" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_4" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_5" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_5" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_6" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_6" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_7" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_7" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_8" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_8" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_9" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_9" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_10" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_10" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_11" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_11" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_12" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_12" friction=".85 .00035 .00004" condim="6" />
+        <geom name="tip_left_face" type="box" pos="-0.00321091070569 0.100675 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" euler="0 0 -0.014" friction=".85 .00035 .00004" condim="6" size="0.00014 0.00467545818742 0.00065" />
+        <geom name="tip_left_arc" type="cylinder" pos="-0.00314545642929 0.10535 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" zaxis="0.999902001601 -0.0139995426711 0" friction=".85 .00035 .00004" condim="6" size="0.00065 0.00014" />
+        <site name="jaw_left_tip" pos="-0.00313635583471 0.106 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+        <site name="jaw_left_squeeze" pos="-0.00241 0.046 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      </body>
+      <body name="jaw_right" pos="0.00052 -0.046 0">
+        <joint name="jaw_right_angle" type="hinge" axis="0 0 -1" range="-.032 .045" damping=".00020" stiffness=".14" armature=".00001" />
+        <inertial mass=".00468" pos="0.00163 0.0394 0" diaginertia="2.835e-6 3.4e-8 2.815e-6" />
+        <geom name="blade_right_0" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_0" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_1" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_1" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_2" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_2" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_3" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_3" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_4" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_4" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_5" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_5" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_6" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_6" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_7" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_7" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_8" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_8" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_9" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_9" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_10" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_10" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_11" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_11" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_12" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_12" friction=".85 .00035 .00004" condim="6" />
+        <geom name="tip_right_face" type="box" pos="0.00321091070569 0.100675 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" euler="0 0 0.014" friction=".85 .00035 .00004" condim="6" size="0.00014 0.00467545818742 0.00065" />
+        <geom name="tip_right_arc" type="cylinder" pos="0.00314545642929 0.10535 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" zaxis="0.999902001601 0.0139995426711 0" friction=".85 .00035 .00004" condim="6" size="0.00065 0.00014" />
+        <site name="jaw_right_tip" pos="0.00313635583471 0.106 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+        <site name="jaw_right_squeeze" pos="0.00241 0.046 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      </body>
+      <inertial pos="0 -.052 0" mass=".00182" diaginertia="4e-8 1.25e-8 2.86e-8" />
+      <geom name="tool_heel" type="box" pos="0 -0.05075 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" friction=".85 .00035 .00004" condim="6" size="0.001 0.00475 0.0045" />
+      <geom name="tool_heel_arc" type="cylinder" pos="0 -0.0555 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" zaxis="1 0 0" friction=".85 .00035 .00004" condim="6" size="0.0045 0.001" />
+    </body>
+    <geom name="bench" type="plane" size=".9 .85 .01" pos="0 0 -.001" contype="2" conaffinity="1" condim="3" friction=".52 .001 .0001" rgba=".39 .41 .42 1" solref=".002 1" solimp=".98 .998 .00007" />
   </worldbody>
   <actuator>
     <position name="optic_focus_travel_drive" joint="optic_focus_travel" kp="18000" kv="150" forcerange="-70 70" ctrlrange="-0.02 0.02" />
@@ -389,10 +495,13 @@
     <position name="right_x_travel_drive" joint="right_x_travel" kp="12000" kv="100" forcerange="-25 25" ctrlrange="-0.006 0.006" />
     <position name="right_y_travel_drive" joint="right_y_travel" kp="12000" kv="100" forcerange="-25 25" ctrlrange="-0.006 0.006" />
     <position name="right_z_travel_drive" joint="right_z_travel" kp="12000" kv="100" forcerange="-25 25" ctrlrange="-0.006 0.006" />
+    <position name="jaw_left_angle_drive" joint="jaw_left_angle" ctrlrange="-.032 .045" forcerange="-.021 .021" kp=".45" kv=".005" />
+    <position name="jaw_right_angle_drive" joint="jaw_right_angle" ctrlrange="-.032 .045" forcerange="-.021 .021" kp=".45" kv=".005" />
   </actuator>
   <sensor>
     <jointpos name="optic_focus_travel_position" joint="optic_focus_travel" />
     <jointpos name="light_path_travel_position" joint="light_path_travel" />
+    <jointpos name="focus_wheel_angle_position" joint="focus_wheel_angle" />
     <jointpos name="chuck_x_travel_position" joint="chuck_x_travel" />
     <jointpos name="chuck_x_angle_position" joint="chuck_x_angle" />
     <jointpos name="chuck_y_travel_position" joint="chuck_y_travel" />
@@ -404,14 +513,19 @@
     <jointpos name="left_y_angle_position" joint="left_y_angle" />
     <jointpos name="left_z_travel_position" joint="left_z_travel" />
     <jointpos name="left_z_angle_position" joint="left_z_angle" />
+    <jointpos name="left_bend_position" joint="left_bend" />
     <jointpos name="right_x_travel_position" joint="right_x_travel" />
     <jointpos name="right_x_angle_position" joint="right_x_angle" />
     <jointpos name="right_y_travel_position" joint="right_y_travel" />
     <jointpos name="right_y_angle_position" joint="right_y_angle" />
     <jointpos name="right_z_travel_position" joint="right_z_travel" />
     <jointpos name="right_z_angle_position" joint="right_z_angle" />
+    <jointpos name="right_bend_position" joint="right_bend" />
+    <jointpos name="jaw_left_angle_position" joint="jaw_left_angle" />
+    <jointpos name="jaw_right_angle_position" joint="jaw_right_angle" />
   </sensor>
   <equality>
+    <joint name="focus_rack" joint1="focus_wheel_angle" joint2="optic_focus_travel" polycoef="0 1000 0 0 0" solref=".002 1" solimp=".99999 .999999 .000001 .5 2" />
     <joint name="chuck_x_screw" joint1="chuck_x_angle" joint2="chuck_x_travel" polycoef="0 12566.370614359172 0 0 0" solref=".002 1" solimp=".99999 .999999 .000001 .5 2" />
     <joint name="chuck_y_screw" joint1="chuck_y_angle" joint2="chuck_y_travel" polycoef="0 12566.370614359172 0 0 0" solref=".002 1" solimp=".99999 .999999 .000001 .5 2" />
     <joint name="left_x_screw" joint1="left_x_angle" joint2="left_x_travel" polycoef="0 12566.370614359172 0 0 0" solref=".002 1" solimp=".99999 .999999 .000001 .5 2" />
@@ -420,5 +534,9 @@
     <joint name="right_x_screw" joint1="right_x_angle" joint2="right_x_travel" polycoef="0 12566.370614359172 0 0 0" solref=".002 1" solimp=".99999 .999999 .000001 .5 2" />
     <joint name="right_y_screw" joint1="right_y_angle" joint2="right_y_travel" polycoef="0 12566.370614359172 0 0 0" solref=".002 1" solimp=".99999 .999999 .000001 .5 2" />
     <joint name="right_z_screw" joint1="right_z_angle" joint2="right_z_travel" polycoef="0 12566.370614359172 0 0 0" solref=".002 1" solimp=".99999 .999999 .000001 .5 2" />
+    <weld name="tool_fixture_weld" body1="tool_fixture" body2="tool" active="false" solref=".003 1" solimp=".995 .999 .00005" />
   </equality>
+  <contact>
+    <pair geom1="chip_geom" geom2="chuck_theta__Sample_clamp_block" condim="3" friction=".85 .85 .00035 .00004 .00004" solimp=".978 .9995 .00005" solref=".002 1" />
+  </contact>
 </mujoco>

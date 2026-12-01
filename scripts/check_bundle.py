@@ -29,16 +29,31 @@ embedded = re.search(r'id="instrument-catalog">(.*?)</script>',
 assert embedded and json.loads(embedded.group(1)) == catalog, 'Gallery catalog is stale'
 assert len(catalog['instruments']) == 7
 task_ids = [t['id'] for i in catalog['instruments'] for t in i['tasks']]
-assert len(task_ids) == len(set(task_ids)) == 26
-nikon_demos = json.loads((ROOT/'validation/nikon8/demos.json').read_text())
-assert len(nikon_demos['films']) == 8
+assert len(task_ids) == len(set(task_ids)) == 45
+demos = json.loads((ROOT/'validation/bench9/demos.json').read_text())
+assert len(demos['films']) == 38
 for item in catalog['instruments']:
+    for view in item['render_views']:
+        bundled_file(ROOT, view['url'])
+    if item['id']!='tweezers':
+        example=demos['examples'][item['id']]
+        for name,h in [('glb','model_sha256'),('physics','xml_sha256')]:
+            assert hashlib.sha256(bundled_file(ROOT,item[name]).read_bytes()).hexdigest()==example[h]
+        archive=ROOT/'robotics'/(item['id']+'-examples.zip')
+        assert hashlib.sha256(archive.read_bytes()).hexdigest()==example['sha256']
+        meta=json.loads(bundled_file(ROOT,item['metadata']).read_text())
+        for m in meta.get('python_modules',[]):
+            bundled_file(ROOT,'python/'+m+'.py')
+        report=json.loads((ROOT/'validation/bench9/wasm'/(item['id']+'.json')).read_text())
+        assert report['passed'], item['id']
+        for name,digest in report['sha256'].items():
+            assert hashlib.sha256(bundled_file(ROOT,name).read_bytes()).hexdigest()==digest, name
     for task in item['tasks']:
         if 'chip_task' in task:
             video = bundled_file(ROOT, task['demo'])
             with video.open('rb') as stream:
                 assert stream.read(8)[4:] == b'ftyp', video
-            assert hashlib.sha256(video.read_bytes()).hexdigest() == nikon_demos['films'][task['id']]['video_sha256']
+            assert hashlib.sha256(video.read_bytes()).hexdigest() == demos['films'][task['id']]['video_sha256']
     for key in ('glb', 'preview', 'render', 'detail_render', 'physics', 'metadata', 'collision'):
         assert item[key].startswith('./'), (item['id'], key)
         assert (ROOT/urlsplit(item[key]).path).is_file(), (item['id'], key)
@@ -74,6 +89,8 @@ for item in catalog['instruments']:
                 assert 'bufferView' in image and 'uri' not in image, (item['id'], 'external texture')
             assert not material['extras'].get('realism3_map_metadata', '').startswith('/'), item['id']
 runtime_files = ('index.html', 'app.js', 'nikon-panel.js', 'runtime.js', 'worker.js', 'physics.js',
+                 'instrument-controls.js','pads-view.js','transfer-hose.js','mounting-pads.js',
+                 'transfer-mechanics.js','probe-mechanics.js','bonder-mechanics.js','pads-mechanics.js','zeiss-mechanics.js',
                  'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js', 'software-motion.js',
                  'progressive-renderer.js', 'area-shadows.js', 'cavity-lighting.js',
                  'screen-reflections.js', 'color-grade.js', 'scene-reflections.js',
@@ -86,7 +103,9 @@ for name in runtime_files:
     assert '="/' not in text, name
     if name.endswith('.js'):
         imports = re.findall(r'\bfrom\s*[\'\"]([^\'\"]+)[\'\"]', text)
-        imports += re.findall(r'\bimport\s*(?:\(\s*)?[\'\"]([^\'\"]+)[\'\"]', text)
+        # Concatenated dynamic imports use the instrument modules listed
+        # explicitly above. Only resolve complete quoted paths here.
+        imports += re.findall(r'\bimport\s*(?:\(\s*)?[\'\"]([^\'\"]+)[\'\"](?!\s*\+)', text)
         for specifier in imports:
             if specifier == 'three':
                 assert './vendor/three/three.module.min.js' in (ROOT/'index.html').read_text()
@@ -136,7 +155,15 @@ for name in ('numpy', 'scipy', 'pillow', 'libopenblas'):
     data = (ROOT/'vendor/pyodide'/pkg['file_name']).read_bytes()
     assert hashlib.sha256(data).hexdigest() == pkg['sha256'], name
 robot = ROOT/'robotics'
-assert hashlib.sha256((robot/'nikon-examples.zip').read_bytes()).hexdigest() == nikon_demos['examples_sha256']
+portable = json.loads((ROOT/'validation/bench9/portable.json').read_text())
+assert portable['passed'] and hashlib.sha256((robot/'instruments.tar.gz').read_bytes()).hexdigest()==portable['sha256']
+with tarfile.open(robot/'instruments.tar.gz') as archive:
+    for item in catalog['instruments']:
+        if item['id']=='tweezers':continue
+        xml='instruments/'+item['folder']+'/'+item['model']+'.xml'
+        assert archive.extractfile(xml).read()==bundled_file(ROOT,item['physics']).read_bytes()
+        py=item['id']+'_tasks.py'
+        assert archive.extractfile('instruments/benchmarks/'+py).read()==(ROOT/'python'/py).read_bytes()
 portable = json.loads((ROOT/'validation/nikon8/portable.json').read_text())
 assert portable['passed'] and hashlib.sha256((robot/'nikon-bench.tar.gz').read_bytes()).hexdigest() == portable['sha256']
 with tarfile.open(robot/'nikon-bench.tar.gz') as archive:
@@ -157,4 +184,4 @@ assert json.loads((robot/'validation/portable_verification.json').read_text())['
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
         assert path.stat().st_size < 100*1024*1024, path
-print(f'Complete static bundle: seven models, {len(task_ids)} tasks, Nikon recordings, native benchmark packages, display LUTs and dependency notices.')
+print(f'Complete static bundle: seven models, {len(task_ids)} tasks, {len(demos["films"])} recordings, verified native benchmarks and rendering dependencies.')

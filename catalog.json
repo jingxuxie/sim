@@ -6,8 +6,8 @@
       "title": "Nikon Eclipse E1000",
       "folder": "000",
       "model": "e1000",
-      "glb": "./assets/nikon/model.glb?v=nikon8b",
-      "preview": "./assets/nikon/preview.jpg?v=nikon8b",
+      "glb": "./assets/nikon/model.glb?v=bench9",
+      "preview": "./assets/nikon/preview.jpg?v=bench9",
       "size": 21695124,
       "controls": [],
       "links": {},
@@ -18,13 +18,13 @@
           "title": "Full task \u00b7 image the star at 5\u00d7 and 100\u00d7",
           "seconds": 90,
           "chip_task": "star_pair",
-          "description": "Pick up the chip from the table. Take a 5\u00d7 and a 100\u00d7 image of the star.",
+          "description": "Load the chip, photograph the star at 5\u00d7 and 100\u00d7, then return the chip to the table.",
           "exposures": [
             5,
             100
           ],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/star_pair.mp4?v=nikon8b"
+          "demo": "./assets/nikon/star_pair.mp4?v=bench9"
         },
         {
           "id": "nikon.pick",
@@ -35,7 +35,7 @@
           "description": "Spread the tweezers, grip the edges and lift the chip clear of the table.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/pick.mp4?v=nikon8b"
+          "demo": "./assets/nikon/pick.mp4?v=bench9"
         },
         {
           "id": "nikon.place",
@@ -46,7 +46,7 @@
           "description": "Lift the chip from the table, release it flat on the stage and withdraw the tips.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/place.mp4?v=nikon8b"
+          "demo": "./assets/nikon/place.mp4?v=bench9"
         },
         {
           "id": "nikon.nudge",
@@ -59,7 +59,7 @@
             5
           ],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/nudge.mp4?v=nikon8b"
+          "demo": "./assets/nikon/nudge.mp4?v=bench9"
         },
         {
           "id": "nikon.illuminate",
@@ -72,7 +72,7 @@
             100
           ],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/illuminate.mp4?v=nikon8b"
+          "demo": "./assets/nikon/illuminate.mp4?v=bench9"
         },
         {
           "id": "nikon.find_star",
@@ -80,12 +80,12 @@
           "title": "Find and focus at 5\u00d7",
           "seconds": 35,
           "chip_task": "find_star",
-          "description": "The chip is loaded. Locate the star, refocus the stage and take a 5\u00d7 image.",
+          "description": "Focus on the pattern, scan the chip for the star and take a 5\u00d7 image.",
           "exposures": [
             5
           ],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/find_star.mp4?v=nikon8b"
+          "demo": "./assets/nikon/find_star.mp4?v=bench9"
         },
         {
           "id": "nikon.switch",
@@ -99,7 +99,7 @@
             100
           ],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/switch.mp4?v=nikon8b"
+          "demo": "./assets/nikon/switch.mp4?v=bench9"
         },
         {
           "id": "nikon.clearance",
@@ -110,7 +110,7 @@
           "description": "Lower the sample and index the 5\u00d7 objective without hitting the stage or chip.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/nikon/clearance.mp4?v=nikon8b"
+          "demo": "./assets/nikon/clearance.mp4?v=bench9"
         },
         {
           "id": "nikon.center",
@@ -151,8 +151,22 @@
           "baseline": "image fiducial feedback"
         }
       ],
-      "render": "./assets/nikon/render.png?v=nikon8b",
-      "detail_render": "./assets/nikon/detail.png?v=nikon8b",
+      "render": "./assets/nikon/render.png?v=bench9",
+      "detail_render": "./assets/nikon/detail.png?v=bench9",
+      "render_views": [
+        {
+          "label": "Operator view",
+          "url": "./assets/nikon/operator_view.png?v=bench9"
+        },
+        {
+          "label": "Optical head",
+          "url": "./assets/nikon/optical_head.png?v=bench9"
+        },
+        {
+          "label": "Left focus controls",
+          "url": "./assets/nikon/construction_focus.png?v=bench9"
+        }
+      ],
       "specimen_camera": true,
       "light_path": {
         "positions_m": [
@@ -167,32 +181,18 @@
         ],
         "calibration": "Nikon ratios read from supplied head photo; other head ratios and selector travel are estimates"
       },
-      "render_views": [
-        {
-          "label": "Operator view",
-          "url": "./assets/nikon/operator_view.png?v=nikon8b"
-        },
-        {
-          "label": "Optical head",
-          "url": "./assets/nikon/optical_head.png?v=nikon8b"
-        },
-        {
-          "label": "Left focus controls",
-          "url": "./assets/nikon/construction_focus.png?v=nikon8b"
-        }
-      ],
-      "physics": "./assets/nikon/physics.xml?v=nikon8b",
-      "metadata": "./assets/nikon/metadata.json?v=nikon8b",
-      "collision": "./assets/nikon/collision.json?v=nikon8b"
+      "physics": "./assets/nikon/physics.xml?v=bench9",
+      "metadata": "./assets/nikon/metadata.json?v=bench9",
+      "collision": "./assets/nikon/collision.json?v=bench9"
     },
     {
       "id": "transfer",
       "title": "Dry-transfer station",
       "folder": "001_transfer_stage",
       "model": "transfer_station",
-      "glb": "./assets/transfer/model.glb?v=alignment6",
-      "preview": "./assets/transfer/preview.jpg?v=alignment6",
-      "size": 58397224,
+      "glb": "./assets/transfer/model.glb?v=bench9",
+      "preview": "./assets/transfer/preview.jpg?v=bench9",
+      "size": 54102280,
       "controls": [
         {
           "name": "Camera / eyepiece split",
@@ -210,8 +210,8 @@
           "kind": "position",
           "limits": null,
           "units": "m",
-          "kp": 18000,
-          "kv": 200,
+          "kp": 90000,
+          "kv": 2000,
           "force": 80
         },
         {
@@ -270,7 +270,7 @@
           "display_unit": "turn"
         },
         {
-          "name": "Sample coarse rotation",
+          "name": "Turn stage by hand",
           "link": "sample_theta",
           "kind": "position",
           "limits": null,
@@ -347,6 +347,19 @@
           "ui": "toggle",
           "off_label": "Off",
           "on_label": "On"
+        },
+        {
+          "name": "Vacuum valve",
+          "link": "vacuum_valve",
+          "kind": "position",
+          "limits": null,
+          "units": "rad",
+          "kp": 0.5,
+          "kv": 0.035,
+          "force": 0.075,
+          "ui": "toggle",
+          "off_label": "Closed",
+          "on_label": "Open"
         }
       ],
       "links": {
@@ -954,6 +967,172 @@
                 0,
                 1
               ]
+            },
+            {
+              "name": "Pump damper",
+              "type": "cylinder",
+              "pos_mm": [
+                -278,
+                162,
+                27
+              ],
+              "size_mm": [
+                5,
+                3.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Pump damper",
+              "type": "cylinder",
+              "pos_mm": [
+                -278,
+                202,
+                27
+              ],
+              "size_mm": [
+                5,
+                3.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Pump damper",
+              "type": "cylinder",
+              "pos_mm": [
+                -212,
+                162,
+                27
+              ],
+              "size_mm": [
+                5,
+                3.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Pump damper",
+              "type": "cylinder",
+              "pos_mm": [
+                -212,
+                202,
+                27
+              ],
+              "size_mm": [
+                5,
+                3.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Pump sole",
+              "type": "box",
+              "pos_mm": [
+                -245,
+                182,
+                32
+              ],
+              "size_mm": [
+                45.5,
+                27.0,
+                2.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Motor cradle",
+              "type": "box",
+              "pos_mm": [
+                -236,
+                182,
+                38
+              ],
+              "size_mm": [
+                24.5,
+                17.5,
+                4.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Pump DC motor",
+              "type": "cylinder",
+              "pos_mm": [
+                -231,
+                182,
+                60
+              ],
+              "size_mm": [
+                18,
+                24.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Diaphragm head",
+              "type": "box",
+              "pos_mm": [
+                -270,
+                182,
+                58
+              ],
+              "size_mm": [
+                15.0,
+                22.0,
+                22.5
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Pump cover",
+              "type": "box",
+              "pos_mm": [
+                -270,
+                182,
+                81
+              ],
+              "size_mm": [
+                14.5,
+                21.0,
+                3.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
             }
           ],
           "sites": {
@@ -969,13 +1148,6 @@
                 -266,
                 118,
                 40
-              ]
-            },
-            "heater_host_terminal": {
-              "pos_mm": [
-                18,
-                180,
-                29
               ]
             }
           }
@@ -1004,7 +1176,7 @@
             "frictionloss": 8.0,
             "range": [
               -0.025,
-              0.025
+              0.01
             ],
             "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
@@ -1140,6 +1312,120 @@
             "light_path_grip": {
               "pos_mm": [
                 13,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "focus_wheel": {
+          "parent": "scope_focus",
+          "pos_mm": [
+            0,
+            14,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "focus_turn",
+            "type": "hinge",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "damping": 8e-06,
+            "frictionloss": 1e-05,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.064,
+          "inertia": [
+            1.2e-05,
+            0.00031,
+            0.00031
+          ],
+          "collisions": [
+            {
+              "name": "Focus wheel",
+              "type": "cylinder",
+              "pos_mm": [
+                -66,
+                0,
+                0
+              ],
+              "size_mm": [
+                26,
+                9.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Focus wheel center grip",
+              "type": "cylinder",
+              "pos_mm": [
+                -79.2,
+                0,
+                0
+              ],
+              "size_mm": [
+                16,
+                5.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Focus wheel",
+              "type": "cylinder",
+              "pos_mm": [
+                66,
+                0,
+                0
+              ],
+              "size_mm": [
+                26,
+                9.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Focus wheel center grip",
+              "type": "cylinder",
+              "pos_mm": [
+                79.2,
+                0,
+                0
+              ],
+              "size_mm": [
+                16,
+                5.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "sites": {
+            "scope_focus_grip": {
+              "pos_mm": [
+                -80,
                 0,
                 0
               ]
@@ -2541,8 +2827,8 @@
               0,
               1
             ],
-            "damping": 0.035,
-            "frictionloss": 0.02,
+            "damping": 0.075,
+            "frictionloss": 2.5e-05,
             "range": [
               -3.141592653589793,
               3.141592653589793
@@ -2790,129 +3076,14 @@
               ],
               "contype": 18,
               "conaffinity": 9
-            },
-            {
-              "name": "Heater clamp washer",
-              "type": "cylinder",
-              "pos_mm": [
-                -17,
-                0,
-                48.7
-              ],
-              "size_mm": [
-                4.5,
-                0.6
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Heater knurled clamp screw",
-              "type": "cylinder",
-              "pos_mm": [
-                -17,
-                0,
-                51.5
-              ],
-              "size_mm": [
-                3.7,
-                2.5
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Heater clamp washer",
-              "type": "cylinder",
-              "pos_mm": [
-                17,
-                0,
-                48.7
-              ],
-              "size_mm": [
-                4.5,
-                0.6
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Heater knurled clamp screw",
-              "type": "cylinder",
-              "pos_mm": [
-                17,
-                0,
-                51.5
-              ],
-              "size_mm": [
-                3.7,
-                2.5
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "device_chip",
-              "type": "box",
-              "pos_mm": [
-                0,
-                0,
-                49
-              ],
-              "size_mm": [
-                5.0,
-                5.0,
-                0.25
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
             }
           ],
           "sites": {
-            "device_chip_center": {
-              "pos_mm": [
-                0,
-                0,
-                49.25
-              ]
-            },
             "transfer_target": {
               "pos_mm": [
                 0,
                 0,
-                49.25
-              ]
-            },
-            "heater_electrical_inlet": {
-              "pos_mm": [
-                -36,
-                8,
-                40
+                48
               ]
             },
             "workholder_vacuum_inlet": {
@@ -3919,12 +4090,12 @@
               "name": "Horizontal stamp support",
               "type": "box",
               "pos_mm": [
-                -36.0,
+                -25.0,
                 0.0,
                 -13.0
               ],
               "size_mm": [
-                73.0,
+                62.0,
                 21.5,
                 2.5
               ],
@@ -3954,27 +4125,6 @@
                 0,
                 1
               ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Stamp silicone pad",
-              "type": "box",
-              "pos_mm": [
-                -135.0,
-                0.0,
-                -11.0
-              ],
-              "size_mm": [
-                7.0,
-                7.0,
-                0.5
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
               "contype": 17,
               "conaffinity": 11
             }
@@ -3984,7 +4134,7 @@
               "pos_mm": [
                 -135.0,
                 0.0,
-                -11.5
+                -10.5
               ]
             }
           }
@@ -4218,26 +4368,516 @@
               ]
             }
           }
+        },
+        "vacuum_valve": {
+          "parent": "base",
+          "pos_mm": [
+            -236,
+            118,
+            58
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "vacuum_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.004,
+            "frictionloss": 0.004,
+            "range": [
+              0,
+              1.5707963267948966
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.012,
+          "inertia": [
+            1.4e-06,
+            1.4e-06,
+            1.4e-06
+          ],
+          "collisions": [
+            {
+              "name": "Valve pivot",
+              "type": "cylinder",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                5.2,
+                2.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Blue vacuum lever",
+              "type": "box",
+              "pos_mm": [
+                0,
+                -11,
+                0
+              ],
+              "size_mm": [
+                3.5,
+                12.0,
+                1.8
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            }
+          ],
+          "sites": {
+            "vacuum_handle": {
+              "pos_mm": [
+                0,
+                -17,
+                0
+              ]
+            }
+          }
+        },
+        "vacuum_line": {
+          "parent": "base",
+          "pos_mm": [
+            0,
+            0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": null,
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "chip": {
+          "parent": null,
+          "pos_mm": [
+            -105,
+            -20,
+            162.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "chip_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {
+            "arrow_marker": {
+              "pos_mm": [
+                2.4,
+                -1,
+                0.5
+              ]
+            }
+          }
+        },
+        "tool": {
+          "parent": null,
+          "pos_mm": [
+            -40,
+            -355,
+            3.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "tool_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_left": {
+          "parent": "tool",
+          "pos_mm": [
+            -0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_left_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_right": {
+          "parent": "tool",
+          "pos_mm": [
+            0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_right_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
         }
       },
       "tasks": [
         {
-          "id": "transfer.align",
+          "id": "transfer.full",
           "asset": "transfer",
-          "title": "Align stamp over target",
-          "seconds": 12,
-          "tolerance_m": 0.00015
+          "chip_task": "full",
+          "seconds": 100,
+          "title": "Full task \u00b7 register two arrows",
+          "description": "Align the arrow on the chip to the arrow on the glass slide under 20\u00d7.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/transfer/full.mp4?v=bench9"
         },
         {
-          "id": "transfer.touch",
+          "id": "transfer.clearance",
           "asset": "transfer",
-          "title": "Touch stamp and retract",
-          "seconds": 20,
-          "tolerance_m": 0.00015
+          "chip_task": "clearance",
+          "seconds": 32,
+          "title": "Clear the loading path",
+          "description": "Open a safe loading gap under the glass slide.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/transfer/clearance.mp4?v=bench9"
+        },
+        {
+          "id": "transfer.load",
+          "asset": "transfer",
+          "chip_task": "load",
+          "seconds": 40,
+          "title": "Load and seal the chip",
+          "description": "Use the tweezers to load the chip over the vacuum port and secure it.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/transfer/load.mp4?v=bench9"
+        },
+        {
+          "id": "transfer.align",
+          "asset": "transfer",
+          "chip_task": "align",
+          "seconds": 50,
+          "title": "Align and lock at 20\u00d7",
+          "description": "Align the loaded chip with the glass arrow. Check both focal planes.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/transfer/align.mp4?v=bench9"
+        },
+        {
+          "id": "transfer.inspect",
+          "asset": "transfer",
+          "chip_task": "inspect",
+          "seconds": 24,
+          "title": "Inspect both focal planes",
+          "description": "Verify registration of the two arrows by focusing on each under 20\u00d7.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/transfer/inspect.mp4?v=bench9"
+        },
+        {
+          "id": "transfer.unload",
+          "asset": "transfer",
+          "chip_task": "unload",
+          "seconds": 42,
+          "title": "Recover the chip",
+          "description": "Vent the chuck, return the chip to the table and shut down the source.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/transfer/unload.mp4?v=bench9"
         }
       ],
-      "render": "./assets/transfer/render.png?v=alignment6",
-      "detail_render": "./assets/transfer/detail.png?v=alignment6",
+      "detents": [
+        {
+          "joint": "light_path_travel",
+          "pitch": 0.006,
+          "peak": 0.65
+        },
+        {
+          "joint": "vacuum_angle",
+          "pitch": 1.5707963267948966,
+          "peak": 0.018
+        },
+        {
+          "joint": "illumination_power_angle",
+          "pitch": 0.35,
+          "peak": 0.02
+        },
+        {
+          "joint": "objective_angle",
+          "pitch": 1.5707963267948966,
+          "peak": 0.14
+        }
+      ],
+      "workholder_services": {
+        "body_names": [
+          "vacuum_segment_00",
+          "vacuum_segment_01",
+          "vacuum_segment_02",
+          "vacuum_segment_03",
+          "vacuum_segment_04",
+          "vacuum_segment_05",
+          "vacuum_segment_06",
+          "vacuum_segment_07",
+          "vacuum_segment_08",
+          "vacuum_segment_09",
+          "vacuum_segment_10",
+          "vacuum_segment_11",
+          "vacuum_segment_12",
+          "vacuum_segment_13",
+          "vacuum_segment_14",
+          "vacuum_segment_15",
+          "vacuum_segment_16",
+          "vacuum_segment_17",
+          "vacuum_segment_18"
+        ],
+        "radius_m": 0.0018,
+        "rest_path_mm": [
+          [
+            -105,
+            12,
+            156
+          ],
+          [
+            -105,
+            21,
+            156
+          ],
+          [
+            -102,
+            29,
+            156
+          ],
+          [
+            -94,
+            35,
+            155
+          ],
+          [
+            -84,
+            36,
+            154
+          ],
+          [
+            -72,
+            31,
+            154
+          ],
+          [
+            -60,
+            19,
+            153
+          ],
+          [
+            -51,
+            2,
+            152
+          ],
+          [
+            -47,
+            -18,
+            150
+          ],
+          [
+            -47,
+            -39,
+            146
+          ],
+          [
+            -52,
+            -61,
+            139
+          ],
+          [
+            -63,
+            -83,
+            127
+          ],
+          [
+            -80,
+            -106,
+            111
+          ],
+          [
+            -103,
+            -126,
+            93
+          ],
+          [
+            -129,
+            -143,
+            74
+          ],
+          [
+            -155,
+            -155,
+            56
+          ],
+          [
+            -184,
+            -164,
+            42
+          ],
+          [
+            -213,
+            -169,
+            32
+          ],
+          [
+            -242,
+            -170,
+            29
+          ]
+        ],
+        "retained_path_mm": [
+          [
+            -242,
+            -170,
+            29
+          ],
+          [
+            -261,
+            -167,
+            28
+          ],
+          [
+            -277,
+            -157,
+            28
+          ],
+          [
+            -287,
+            -139,
+            28
+          ],
+          [
+            -290,
+            -115,
+            28
+          ],
+          [
+            -290,
+            -65,
+            28
+          ],
+          [
+            -290,
+            20,
+            28
+          ],
+          [
+            -290,
+            79,
+            28
+          ],
+          [
+            -288,
+            100,
+            33
+          ],
+          [
+            -280,
+            113,
+            38
+          ],
+          [
+            -266,
+            118,
+            40
+          ]
+        ],
+        "display_link": "vacuum_line",
+        "dynamic_length_m": 0.4119120754781694,
+        "model": "Spring-jointed, contact-enabled tube to the edge clips. Stiffness, damping and residual bend are estimated."
+      },
+      "render": "./assets/transfer/render.png?v=bench9",
+      "detail_render": "./assets/transfer/detail.png?v=bench9",
       "specimen_camera": true,
       "light_path": {
         "positions_m": [
@@ -4252,52 +4892,56 @@
         ],
         "calibration": "Nikon ratios read from supplied head photo; other head ratios and selector travel are estimates"
       },
+      "physics": "./assets/transfer/physics.xml?v=bench9",
+      "metadata": "./assets/transfer/metadata.json?v=bench9",
+      "collision": "./assets/transfer/collision.json?v=bench9",
       "render_views": [
         {
           "label": "Illuminator and fiber",
-          "url": "./assets/transfer/illumination.png?v=alignment6"
+          "url": "./assets/transfer/illumination.png?v=bench9"
         },
         {
           "label": "Rotation stage",
-          "url": "./assets/transfer/rotation_detail.png?v=alignment6"
+          "url": "./assets/transfer/rotation_detail.png?v=bench9"
         },
         {
           "label": "Stamp positioning stages",
-          "url": "./assets/transfer/stamp_stage.png?v=alignment6"
+          "url": "./assets/transfer/stamp_stage.png?v=bench9"
         },
         {
           "label": "Optical head",
-          "url": "./assets/transfer/optical_head.png?v=alignment6"
+          "url": "./assets/transfer/optical_head.png?v=bench9"
         },
         {
           "label": "Sample X handwheel",
-          "url": "./assets/transfer/clearance_sample_x.png?v=alignment6"
+          "url": "./assets/transfer/clearance_sample_x.png?v=bench9"
         },
         {
           "label": "Vertical micrometer",
-          "url": "./assets/transfer/clearance_stamp_z.png?v=alignment6"
+          "url": "./assets/transfer/clearance_stamp_z.png?v=bench9"
         },
         {
           "label": "Camera cable routing",
-          "url": "./assets/transfer/clearance_camera_lead.png?v=alignment6"
+          "url": "./assets/transfer/clearance_camera_lead.png?v=bench9"
         },
         {
           "label": "Focus guide clearance",
-          "url": "./assets/transfer/alignment_focus_guide.png?v=alignment6"
+          "url": "./assets/transfer/alignment_focus_guide.png?v=bench9"
+        },
+        {
+          "label": "Vacuum pump and valve",
+          "url": "./assets/transfer/vacuum_pump.png?v=bench9"
         }
-      ],
-      "physics": "./assets/transfer/physics.xml?v=alignment6",
-      "metadata": "./assets/transfer/metadata.json?v=alignment6",
-      "collision": "./assets/transfer/collision.json?v=alignment6"
+      ]
     },
     {
       "id": "probe",
       "title": "Manual probe station",
       "folder": "002_probe_station",
       "model": "probe_station",
-      "glb": "./assets/probe/model.glb?v=alignment6",
-      "preview": "./assets/probe/preview.jpg?v=alignment6",
-      "size": 26011788,
+      "glb": "./assets/probe/model.glb?v=bench9",
+      "preview": "./assets/probe/preview.jpg?v=bench9",
+      "size": 30494920,
       "controls": [
         {
           "name": "Eyepiece / camera path",
@@ -7493,9 +8137,36 @@
                 0,
                 0
               ]
+            },
+            {
+              "name": "Keithley 2450 chassis",
+              "type": "box",
+              "pos_mm": [
+                397,
+                25,
+                52
+              ],
+              "size_mm": [
+                104.5,
+                171.0,
+                43.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
             }
           ],
-          "sites": {}
+          "sites": {
+            "smu_screen": {
+              "pos_mm": [
+                353,
+                -158,
+                55
+              ]
+            }
+          }
         },
         "optic_focus": {
           "parent": "base",
@@ -7540,6 +8211,25 @@
                 46.0,
                 45.0,
                 54.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Color CMOS camera",
+              "type": "box",
+              "pos_mm": [
+                0,
+                -2,
+                152
+              ],
+              "size_mm": [
+                24.0,
+                24.0,
+                17.5
               ],
               "axis": [
                 0,
@@ -7934,6 +8624,13 @@
             }
           ],
           "sites": {
+            "camera_center": {
+              "pos_mm": [
+                0,
+                -2,
+                151
+              ]
+            },
             "inspection_axis": {
               "pos_mm": [
                 0,
@@ -8017,6 +8714,92 @@
               ]
             }
           }
+        },
+        "focus_wheel": {
+          "parent": "optic_focus",
+          "pos_mm": [
+            0,
+            15,
+            27
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "focus_wheel_angle",
+            "type": "hinge",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0.003,
+            "range": [
+              -20.0,
+              20.0
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.042,
+          "inertia": null,
+          "collisions": [
+            {
+              "name": "Coarse focus knob",
+              "type": "cylinder",
+              "pos_mm": [
+                -64,
+                0,
+                0
+              ],
+              "size_mm": [
+                22,
+                9.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Coarse focus knob",
+              "type": "cylinder",
+              "pos_mm": [
+                64,
+                0,
+                0
+              ],
+              "size_mm": [
+                22,
+                9.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "sites": {
+            "focus_wheel_-64": {
+              "pos_mm": [
+                -64,
+                0,
+                0
+              ]
+            },
+            "focus_wheel_64": {
+              "pos_mm": [
+                64,
+                0,
+                0
+              ]
+            }
+          },
+          "gravity_compensated": true
         },
         "chuck_x": {
           "parent": "base",
@@ -8400,27 +9183,6 @@
               "conaffinity": 9
             },
             {
-              "name": "device_chip",
-              "type": "box",
-              "pos_mm": [
-                0,
-                0,
-                28
-              ],
-              "size_mm": [
-                6.0,
-                6.0,
-                0.25
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
               "name": "Specimen holder lower rail",
               "type": "box",
               "pos_mm": [
@@ -8565,25 +9327,11 @@
             }
           ],
           "sites": {
-            "device_chip_center": {
+            "landing": {
               "pos_mm": [
                 0,
                 0,
-                28.25
-              ]
-            },
-            "left_pad": {
-              "pos_mm": [
-                -0.4,
-                0,
-                28.274
-              ]
-            },
-            "right_pad": {
-              "pos_mm": [
-                0.4,
-                0,
-                28.274
+                27.75
               ]
             }
           }
@@ -8966,65 +9714,9 @@
                 0,
                 1
               ]
-            },
-            {
-              "name": "Probe shank",
-              "type": "capsule",
-              "pos_mm": [
-                105.5,
-                0.0,
-                -9.75
-              ],
-              "size_mm": [
-                0.4,
-                56.01589690603841
-              ],
-              "axis": [
-                0.9558737874031067,
-                0.0,
-                -0.293777734041214
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Probe tip",
-              "type": "sphere",
-              "pos_mm": [
-                160,
-                0,
-                -26.5
-              ],
-              "size_mm": [
-                0.12
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 1,
-              "conaffinity": 3,
-              "solref": ".004 1",
-              "friction": ".4 .0001 .00001"
             }
           ],
-          "sites": {
-            "left_tip": {
-              "pos_mm": [
-                160,
-                0,
-                -26.5
-              ]
-            },
-            "left_shank_start": {
-              "pos_mm": [
-                51,
-                0,
-                7
-              ]
-            }
-          },
+          "sites": {},
           "gravity_compensated": true
         },
         "left_z_knob": {
@@ -9108,6 +9800,146 @@
               ]
             }
           }
+        },
+        "left_needle": {
+          "parent": "left_z",
+          "pos_mm": [
+            51,
+            0,
+            7
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "left_bend",
+            "type": "hinge",
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "damping": 0.004,
+            "frictionloss": 0.0,
+            "range": [
+              -0.1,
+              0.1
+            ],
+            "stiffness": 1.8,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.0012,
+          "inertia": [
+            4e-06,
+            4e-06,
+            4e-06
+          ],
+          "collisions": [
+            {
+              "name": "Shank0",
+              "type": "capsule",
+              "pos_mm": [
+                48.75014877319336,
+                0.0,
+                -14.53559398651123
+              ],
+              "size_mm": [
+                0.95,
+                50.87101634400426
+              ],
+              "axis": [
+                0.9583088755607605,
+                0.0,
+                -0.28573429584503174
+              ],
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Shank1",
+              "type": "capsule",
+              "pos_mm": [
+                102.29183959960938,
+                0.0,
+                -30.499860763549805
+              ],
+              "size_mm": [
+                0.3,
+                5.0
+              ],
+              "axis": [
+                0.9583088755607605,
+                0.0,
+                -0.28573429584503174
+              ],
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Shank2",
+              "type": "capsule",
+              "pos_mm": [
+                107.84044647216797,
+                0.0,
+                -32.15426254272461
+              ],
+              "size_mm": [
+                0.1,
+                0.7899999999999991
+              ],
+              "axis": [
+                0.9583088755607605,
+                0.0,
+                -0.28573429584503174
+              ],
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "point",
+              "type": "sphere",
+              "pos_mm": [
+                109,
+                0,
+                -32.5
+              ],
+              "size_mm": [
+                0.025
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "contype": 18,
+              "conaffinity": 9,
+              "priority": 3,
+              "condim": 3,
+              "solimp": ".998 .9995 .00001",
+              "solref": ".002 1",
+              "friction": ".14 .0001 .00001"
+            }
+          ],
+          "sites": {
+            "left_tip": {
+              "pos_mm": [
+                109,
+                0,
+                -32.5
+              ]
+            },
+            "left_shank_start": {
+              "pos_mm": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "gravity_compensated": true
         },
         "right_x": {
           "parent": "base",
@@ -9487,65 +10319,9 @@
                 0,
                 1
               ]
-            },
-            {
-              "name": "Probe shank",
-              "type": "capsule",
-              "pos_mm": [
-                -105.5,
-                0.0,
-                -9.75
-              ],
-              "size_mm": [
-                0.4,
-                56.01589690603841
-              ],
-              "axis": [
-                -0.9558737874031067,
-                0.0,
-                -0.293777734041214
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Probe tip",
-              "type": "sphere",
-              "pos_mm": [
-                -160,
-                0,
-                -26.5
-              ],
-              "size_mm": [
-                0.12
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 1,
-              "conaffinity": 3,
-              "solref": ".004 1",
-              "friction": ".4 .0001 .00001"
             }
           ],
-          "sites": {
-            "right_tip": {
-              "pos_mm": [
-                -160,
-                0,
-                -26.5
-              ]
-            },
-            "right_shank_start": {
-              "pos_mm": [
-                -51,
-                0,
-                7
-              ]
-            }
-          },
+          "sites": {},
           "gravity_compensated": true
         },
         "right_z_knob": {
@@ -9629,26 +10405,355 @@
               ]
             }
           }
+        },
+        "right_needle": {
+          "parent": "right_z",
+          "pos_mm": [
+            -51,
+            0,
+            7
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "right_bend",
+            "type": "hinge",
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "damping": 0.004,
+            "frictionloss": 0.0,
+            "range": [
+              -0.1,
+              0.1
+            ],
+            "stiffness": 1.8,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.0012,
+          "inertia": [
+            4e-06,
+            4e-06,
+            4e-06
+          ],
+          "collisions": [
+            {
+              "name": "Shank0",
+              "type": "capsule",
+              "pos_mm": [
+                -48.75014877319336,
+                0.0,
+                -14.53559398651123
+              ],
+              "size_mm": [
+                0.95,
+                50.87101634400426
+              ],
+              "axis": [
+                -0.9583088755607605,
+                0.0,
+                -0.28573429584503174
+              ],
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Shank1",
+              "type": "capsule",
+              "pos_mm": [
+                -102.29183959960938,
+                0.0,
+                -30.499860763549805
+              ],
+              "size_mm": [
+                0.3,
+                5.0
+              ],
+              "axis": [
+                -0.9583088755607605,
+                0.0,
+                -0.28573429584503174
+              ],
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Shank2",
+              "type": "capsule",
+              "pos_mm": [
+                -107.84044647216797,
+                0.0,
+                -32.15426254272461
+              ],
+              "size_mm": [
+                0.1,
+                0.7899999999999991
+              ],
+              "axis": [
+                -0.9583088755607605,
+                0.0,
+                -0.28573429584503174
+              ],
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "point",
+              "type": "sphere",
+              "pos_mm": [
+                -109,
+                0,
+                -32.5
+              ],
+              "size_mm": [
+                0.025
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "contype": 18,
+              "conaffinity": 9,
+              "priority": 3,
+              "condim": 3,
+              "solimp": ".998 .9995 .00001",
+              "solref": ".002 1",
+              "friction": ".14 .0001 .00001"
+            }
+          ],
+          "sites": {
+            "right_tip": {
+              "pos_mm": [
+                -109,
+                0,
+                -32.5
+              ]
+            },
+            "right_shank_start": {
+              "pos_mm": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "gravity_compensated": true
+        },
+        "chip": {
+          "parent": null,
+          "pos_mm": [
+            0,
+            -28,
+            170.25
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "chip_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {
+            "left_pad": {
+              "pos_mm": [
+                0.2,
+                -0.35,
+                0.5
+              ]
+            },
+            "right_pad": {
+              "pos_mm": [
+                1.05,
+                -0.35,
+                0.5
+              ]
+            }
+          }
+        },
+        "tool": {
+          "parent": null,
+          "pos_mm": [
+            110,
+            -289,
+            3.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "tool_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_left": {
+          "parent": "tool",
+          "pos_mm": [
+            -0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_left_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_right": {
+          "parent": "tool",
+          "pos_mm": [
+            0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_right_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
         }
       },
       "tasks": [
         {
+          "id": "probe.full",
+          "asset": "probe",
+          "chip_task": "full",
+          "seconds": 80,
+          "title": "Full task \u00b7 measure A\u2013B",
+          "description": "Measure the resistance between A and B, then return the chip to the bench.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/probe/full.mp4?v=bench9"
+        },
+        {
+          "id": "probe.load",
+          "asset": "probe",
+          "chip_task": "load",
+          "seconds": 35,
+          "title": "Load the chuck",
+          "description": "Raise both probes and load the chip, patterned face up.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/probe/load.mp4?v=bench9"
+        },
+        {
           "id": "probe.align",
           "asset": "probe",
-          "title": "Align two probe tips",
-          "seconds": 10,
-          "tolerance_m": 8e-05
+          "chip_task": "align",
+          "seconds": 20,
+          "title": "Center and align",
+          "description": "Center the pad pair and align both probes just above A and B.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/probe/align.mp4?v=bench9"
         },
         {
           "id": "probe.touch",
           "asset": "probe",
-          "title": "Establish two contacts and retract",
-          "seconds": 12,
-          "tolerance_m": 8e-05
+          "chip_task": "touch",
+          "seconds": 20,
+          "title": "Read the resistance",
+          "description": "Land the left probe on A and the right probe on B. Read the resistance.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/probe/touch.mp4?v=bench9"
+        },
+        {
+          "id": "probe.unload",
+          "asset": "probe",
+          "chip_task": "unload",
+          "seconds": 35,
+          "title": "Recover the sample",
+          "description": "Clear both needles and return the chip to the bench.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/probe/unload.mp4?v=bench9"
         }
       ],
-      "render": "./assets/probe/render.png?v=alignment6",
-      "detail_render": "./assets/probe/detail.png?v=alignment6",
+      "detents": [
+        {
+          "joint": "light_path_travel",
+          "pitch": 0.006,
+          "peak": 0.38
+        }
+      ],
+      "render": "./assets/probe/render.png?v=bench9",
+      "detail_render": "./assets/probe/detail.png?v=bench9",
       "specimen_camera": true,
       "light_path": {
         "positions_m": [
@@ -9663,32 +10768,36 @@
         ],
         "calibration": "Nikon ratios read from supplied head photo; other head ratios and selector travel are estimates"
       },
+      "physics": "./assets/probe/physics.xml?v=bench9",
+      "metadata": "./assets/probe/metadata.json?v=bench9",
+      "collision": "./assets/probe/collision.json?v=bench9",
       "render_views": [
         {
           "label": "Optical head",
-          "url": "./assets/probe/optical_head.png?v=alignment6"
+          "url": "./assets/probe/optical_head.png?v=bench9"
         },
         {
           "label": "Probe manipulator",
-          "url": "./assets/probe/left_manipulator.png?v=alignment6"
+          "url": "./assets/probe/left_manipulator.png?v=bench9"
         },
         {
           "label": "Guide slots and control recess",
-          "url": "./assets/probe/construction_frame.png?v=alignment6"
+          "url": "./assets/probe/construction_frame.png?v=bench9"
+        },
+        {
+          "label": "Keithley 2450",
+          "url": "./assets/probe/meter.png?v=bench9"
         }
-      ],
-      "physics": "./assets/probe/physics.xml?v=alignment6",
-      "metadata": "./assets/probe/metadata.json?v=alignment6",
-      "collision": "./assets/probe/collision.json?v=alignment6"
+      ]
     },
     {
       "id": "zeiss",
       "title": "Zeiss Axioskop",
       "folder": "003_zeiss",
       "model": "zeiss_upright",
-      "glb": "./assets/zeiss/model.glb?v=alignment6",
-      "preview": "./assets/zeiss/preview.jpg?v=alignment6",
-      "size": 27515872,
+      "glb": "./assets/zeiss/model.glb?v=bench9",
+      "preview": "./assets/zeiss/preview.jpg?v=bench9",
+      "size": 28517612,
       "controls": [
         {
           "name": "Stage focus",
@@ -9739,6 +10848,46 @@
           "kp": 1600,
           "kv": 12,
           "force": 4
+        },
+        {
+          "name": "Spring clip \u00b7 hold open",
+          "link": "clip",
+          "kind": "position",
+          "limits": null,
+          "units": "rad",
+          "kp": 0.26,
+          "kv": 0.0035,
+          "force": 0.035
+        },
+        {
+          "name": "4FL \u00b7 clear / red / green / blue",
+          "link": "filters",
+          "kind": "position",
+          "limits": null,
+          "units": "m",
+          "kp": 1600,
+          "kv": 22,
+          "force": 5
+        },
+        {
+          "name": "Neutral filter \u00b7 out / in",
+          "link": "neutral_filter",
+          "kind": "position",
+          "limits": null,
+          "units": "m",
+          "kp": 1400,
+          "kv": 7,
+          "force": 3
+        },
+        {
+          "name": "Lamp supply \u00b7 0\u20138 V",
+          "link": "lamp",
+          "kind": "position",
+          "limits": null,
+          "units": "rad",
+          "kp": 0.16,
+          "kv": 0.0032,
+          "force": 0.035
         }
       ],
       "links": {
@@ -9816,44 +10965,6 @@
               ]
             },
             {
-              "name": "Lateral epi filter track",
-              "type": "box",
-              "pos_mm": [
-                91,
-                -47,
-                309
-              ],
-              "size_mm": [
-                49.0,
-                28.0,
-                13.5
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ]
-            },
-            {
-              "name": "Black 4FL slider",
-              "type": "box",
-              "pos_mm": [
-                139,
-                -47,
-                306
-              ],
-              "size_mm": [
-                31.0,
-                27.0,
-                11.0
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ]
-            },
-            {
               "name": "External lamp supply",
               "type": "box",
               "pos_mm": [
@@ -9865,6 +10976,63 @@
                 53.5,
                 72.0,
                 36.0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "4FL hood",
+              "type": "box",
+              "pos_mm": [
+                -78,
+                -70,
+                321.3
+              ],
+              "size_mm": [
+                27,
+                25.5,
+                2.3
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "4FL hood",
+              "type": "box",
+              "pos_mm": [
+                78,
+                -70,
+                321.3
+              ],
+              "size_mm": [
+                27,
+                25.5,
+                2.3
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Analog meter bezel",
+              "type": "box",
+              "pos_mm": [
+                187,
+                23.8,
+                37
+              ],
+              "size_mm": [
+                23.5,
+                2.3,
+                18.5
               ],
               "axis": [
                 0,
@@ -10032,8 +11200,8 @@
               0,
               0
             ],
-            "damping": 0.015,
-            "frictionloss": 0.007,
+            "damping": 0.005,
+            "frictionloss": 0.003,
             "range": [
               -15.707963267948966,
               10.995574287564276
@@ -11001,48 +12169,6 @@
           "inertia": null,
           "collisions": [
             {
-              "name": "Glass sample slide",
-              "type": "box",
-              "pos_mm": [
-                0,
-                0,
-                8.9
-              ],
-              "size_mm": [
-                37.5,
-                12.5,
-                0.5
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "device_chip",
-              "type": "box",
-              "pos_mm": [
-                0,
-                0,
-                9.7
-              ],
-              "size_mm": [
-                4.5,
-                4.5,
-                0.2
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
               "name": "Fixed specimen holder piece 0",
               "type": "mesh",
               "pos_mm": [
@@ -11263,7 +12389,7 @@
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 0",
+              "name": "Fixed specimen holder piece 10",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11280,12 +12406,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_0",
+              "mesh": "alignment6_fixed_specimen_holder_10",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 1",
+              "name": "Fixed specimen holder piece 11",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11302,12 +12428,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_1",
+              "mesh": "alignment6_fixed_specimen_holder_11",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 2",
+              "name": "Fixed specimen holder piece 12",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11324,12 +12450,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_2",
+              "mesh": "alignment6_fixed_specimen_holder_12",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 3",
+              "name": "Fixed specimen holder piece 13",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11346,12 +12472,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_3",
+              "mesh": "alignment6_fixed_specimen_holder_13",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 4",
+              "name": "Fixed specimen holder piece 14",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11368,12 +12494,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_4",
+              "mesh": "alignment6_fixed_specimen_holder_14",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 5",
+              "name": "Fixed specimen holder piece 15",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11390,12 +12516,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_5",
+              "mesh": "alignment6_fixed_specimen_holder_15",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 6",
+              "name": "Fixed specimen holder piece 16",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11412,12 +12538,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_6",
+              "mesh": "alignment6_fixed_specimen_holder_16",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 7",
+              "name": "Fixed specimen holder piece 17",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11434,12 +12560,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_7",
+              "mesh": "alignment6_fixed_specimen_holder_17",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 8",
+              "name": "Fixed specimen holder piece 18",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11456,12 +12582,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_8",
+              "mesh": "alignment6_fixed_specimen_holder_18",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 9",
+              "name": "Fixed specimen holder piece 19",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11478,12 +12604,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_9",
+              "mesh": "alignment6_fixed_specimen_holder_19",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 10",
+              "name": "Fixed specimen holder piece 20",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11500,12 +12626,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_10",
+              "mesh": "alignment6_fixed_specimen_holder_20",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 11",
+              "name": "Fixed specimen holder piece 21",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11522,12 +12648,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_11",
+              "mesh": "alignment6_fixed_specimen_holder_21",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 12",
+              "name": "Fixed specimen holder piece 22",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11544,12 +12670,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_12",
+              "mesh": "alignment6_fixed_specimen_holder_22",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 13",
+              "name": "Fixed specimen holder piece 23",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11566,12 +12692,12 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_13",
+              "mesh": "alignment6_fixed_specimen_holder_23",
               "contype": 18,
               "conaffinity": 9
             },
             {
-              "name": "Curved retaining arm piece 14",
+              "name": "Fixed specimen holder piece 24",
               "type": "mesh",
               "pos_mm": [
                 0,
@@ -11588,293 +12714,7 @@
                 0,
                 1
               ],
-              "mesh": "alignment6_curved_retaining_arm_14",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 15",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_15",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 16",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_16",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 17",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_17",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 18",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_18",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 19",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_19",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 20",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_20",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 21",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_21",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 22",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_22",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 23",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_23",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 24",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_24",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 25",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_25",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 26",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_26",
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Curved retaining arm piece 27",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_curved_retaining_arm_27",
+              "mesh": "alignment6_fixed_specimen_holder_24",
               "contype": 18,
               "conaffinity": 9
             },
@@ -11884,11 +12724,11 @@
               "pos_mm": [
                 47,
                 19,
-                8.8
+                8.25
               ],
               "size_mm": [
                 3.6,
-                1.8
+                1.25
               ],
               "axis": [
                 0,
@@ -11904,39 +12744,17 @@
               "pos_mm": [
                 47,
                 19,
-                11.3
+                9.55
               ],
               "size_mm": [
                 5.3,
-                1
+                0.8
               ],
               "axis": [
                 0,
                 0,
                 1
               ],
-              "contype": 18,
-              "conaffinity": 9
-            },
-            {
-              "name": "Specimen thumb lever contact",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_specimen_thumb_lever",
               "contype": 18,
               "conaffinity": 9
             },
@@ -12770,11 +13588,11 @@
             }
           ],
           "sites": {
-            "device_chip_center": {
+            "slide_seat": {
               "pos_mm": [
                 0,
                 0,
-                9.899999999999999
+                7.5
               ]
             }
           }
@@ -12919,8 +13737,8 @@
               0,
               1
             ],
-            "damping": 0.04,
-            "frictionloss": 0.005,
+            "damping": 0.012,
+            "frictionloss": 5e-05,
             "range": [
               -3.141592653589793,
               3.141592653589793
@@ -12953,12 +13771,12 @@
               "type": "cylinder",
               "pos_mm": [
                 0.0,
-                -36.96337414234877,
-                -31.917788207530975
+                -35.26992103904486,
+                -25.125718533992767
               ],
               "size_mm": [
                 12.25,
-                24.65
+                17.65
               ],
               "axis": [
                 0.0,
@@ -12972,48 +13790,8 @@
               "name": "Objective barrel",
               "type": "cylinder",
               "pos_mm": [
-                35.03921715915203,
-                -11.384932077676059,
-                -31.432640373706818
-              ],
-              "size_mm": [
-                12.25,
-                24.15
-              ],
-              "axis": [
-                0.23008139524453983,
-                -0.07475797705169915,
-                -0.9702957262759965
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective barrel",
-              "type": "cylinder",
-              "pos_mm": [
-                20.73113882690668,
-                28.53396600112319,
-                -25.125718533992767
-              ],
-              "size_mm": [
-                12.25,
-                17.65
-              ],
-              "axis": [
-                0.14219812244012406,
-                0.195718924851533,
-                -0.9702957262759965
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective barrel",
-              "type": "cylinder",
-              "pos_mm": [
-                -21.371030347049235,
-                29.41470118239522,
+                36.35856946259737,
+                -2.226320296441314e-15,
                 -29.492049038410187
               ],
               "size_mm": [
@@ -13021,8 +13799,8 @@
                 22.15
               ],
               "axis": [
-                -0.142198122440124,
-                0.19571892485153303,
+                0.24192189559966773,
+                -1.4813443754489663e-17,
                 -0.9702957262759965
               ],
               "contype": 10,
@@ -13032,102 +13810,38 @@
               "name": "Objective barrel",
               "type": "cylinder",
               "pos_mm": [
-                -35.269298538565636,
-                -11.45969005599618,
-                -32.40293604135513
+                4.526707809040311e-15,
+                36.96337414234877,
+                -31.917788207530975
               ],
               "size_mm": [
                 12.25,
-                25.15
+                24.65
               ],
               "axis": [
-                -0.23008139524453985,
-                -0.07475797705169909,
+                2.9626887508979326e-17,
+                0.24192189559966773,
                 -0.9702957262759965
               ],
               "contype": 10,
               "conaffinity": 17
             },
             {
-              "name": "Objective front shoulder 20",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_objective_front_shoulder_20",
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front glass 20",
+              "name": "Objective barrel",
               "type": "cylinder",
               "pos_mm": [
-                0.0,
-                -45.10404513180256,
-                -64.56823742389679
+                -37.72398321200943,
+                6.929783295718309e-15,
+                -34.96842467651927
               ],
               "size_mm": [
-                3.6,
-                0.15
+                12.25,
+                27.79402771310116
               ],
               "axis": [
-                0.0,
-                -0.24192187190055847,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front shoulder 50",
-              "type": "mesh",
-              "pos_mm": [
-                0,
-                0,
-                0
-              ],
-              "size_mm": [
-                1,
-                1,
-                1
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ],
-              "mesh": "alignment6_objective_front_shoulder_50",
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front glass 50",
-              "type": "cylinder",
-              "pos_mm": [
-                42.66641488671303,
-                -13.863159058988094,
-                -63.597941756248474
-              ],
-              "size_mm": [
-                3.6,
-                0.15
-              ],
-              "axis": [
-                0.23008137941360474,
-                -0.07475797832012177,
-                -0.9702956676483154
+                -0.24192189559966773,
+                4.444033126346898e-17,
+                -0.9702957262759965
               ],
               "contype": 10,
               "conaffinity": 17
@@ -13155,11 +13869,51 @@
               "conaffinity": 17
             },
             {
+              "name": "Objective front reveal 5",
+              "type": "cylinder",
+              "pos_mm": [
+                0.0,
+                -41.35425567626953,
+                -49.52865219116211
+              ],
+              "size_mm": [
+                9.35,
+                0.175
+              ],
+              "axis": [
+                0.0,
+                -0.24192187190055847,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
+              "name": "Objective front aperture 5",
+              "type": "cylinder",
+              "pos_mm": [
+                0.0,
+                -41.644561767578125,
+                -50.69300842285156
+              ],
+              "size_mm": [
+                6.24,
+                0.25
+              ],
+              "axis": [
+                0.0,
+                -0.24192187190055847,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
               "name": "Objective front glass 5",
               "type": "cylinder",
               "pos_mm": [
-                24.52071860730648,
-                33.74987546354532,
+                0.0,
+                -41.71713892519474,
                 -50.98409807682037
               ],
               "size_mm": [
@@ -13167,8 +13921,8 @@
                 0.15
               ],
               "axis": [
-                0.1421981155872345,
-                0.1957189291715622,
+                0.0,
+                -0.24192187190055847,
                 -0.9702956676483154
               ],
               "contype": 10,
@@ -13197,11 +13951,51 @@
               "conaffinity": 17
             },
             {
+              "name": "Objective front reveal 10",
+              "type": "cylinder",
+              "pos_mm": [
+                43.531551361083984,
+                -2.665538993142872e-15,
+                -58.261314392089844
+              ],
+              "size_mm": [
+                9.35,
+                0.175
+              ],
+              "axis": [
+                0.24192187190055847,
+                -1.4813443231536463e-17,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
+              "name": "Objective front aperture 10",
+              "type": "cylinder",
+              "pos_mm": [
+                43.821861267089844,
+                -2.6833150383321876e-15,
+                -59.4256706237793
+              ],
+              "size_mm": [
+                6.24,
+                0.25
+              ],
+              "axis": [
+                0.24192187190055847,
+                -1.4813443231536463e-17,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
               "name": "Objective front glass 10",
               "type": "cylinder",
               "pos_mm": [
-                -25.80050164759159,
-                35.51134582608938,
+                43.894435772299765,
+                -2.687759053103675e-15,
                 -59.71675908565521
               ],
               "size_mm": [
@@ -13209,8 +14003,90 @@
                 0.15
               ],
               "axis": [
-                -0.1421981155872345,
-                0.1957189291715622,
+                0.24192187190055847,
+                -1.4813443231536463e-17,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
+              "name": "Objective front shoulder 20",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_objective_front_shoulder_20",
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
+              "name": "Objective front reveal 20",
+              "type": "cylinder",
+              "pos_mm": [
+                5.47921219029926e-15,
+                44.74116134643555,
+                -63.11279296875
+              ],
+              "size_mm": [
+                9.35,
+                0.175
+              ],
+              "axis": [
+                2.9626886463072927e-17,
+                0.24192187190055847,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
+              "name": "Objective front aperture 20",
+              "type": "cylinder",
+              "pos_mm": [
+                5.5147647041943644e-15,
+                45.03146743774414,
+                -64.27714538574219
+              ],
+              "size_mm": [
+                6.24,
+                0.25
+              ],
+              "axis": [
+                2.9626886463072927e-17,
+                0.24192187190055847,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
+              "name": "Objective front glass 20",
+              "type": "cylinder",
+              "pos_mm": [
+                5.5236525385227145e-15,
+                45.10404513180256,
+                -64.56823742389679
+              ],
+              "size_mm": [
+                3.6,
+                0.15
+              ],
+              "axis": [
+                2.9626886463072927e-17,
+                0.24192187190055847,
                 -0.9702956676483154
               ],
               "contype": 10,
@@ -13239,200 +14115,20 @@
               "conaffinity": 17
             },
             {
-              "name": "Objective front glass 100",
-              "type": "cylinder",
-              "pos_mm": [
-                -43.12657764554024,
-                -14.012675015628338,
-                -65.5385330915451
-              ],
-              "size_mm": [
-                3.6,
-                0.15
-              ],
-              "axis": [
-                -0.23008137941360474,
-                -0.07475797832012177,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front reveal 20",
-              "type": "cylinder",
-              "pos_mm": [
-                0.0,
-                -44.74116134643555,
-                -63.11279296875
-              ],
-              "size_mm": [
-                9.35,
-                0.175
-              ],
-              "axis": [
-                0.0,
-                -0.24192187190055847,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front aperture 20",
-              "type": "cylinder",
-              "pos_mm": [
-                0.0,
-                -45.03146743774414,
-                -64.27714538574219
-              ],
-              "size_mm": [
-                6.24,
-                0.25
-              ],
-              "axis": [
-                0.0,
-                -0.24192187190055847,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front reveal 50",
-              "type": "cylinder",
-              "pos_mm": [
-                42.321292877197266,
-                -13.751022338867188,
-                -62.14249801635742
-              ],
-              "size_mm": [
-                9.35,
-                0.175
-              ],
-              "axis": [
-                0.23008137941360474,
-                -0.07475797832012177,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front aperture 50",
-              "type": "cylinder",
-              "pos_mm": [
-                42.597389221191406,
-                -13.840731620788574,
-                -63.306854248046875
-              ],
-              "size_mm": [
-                6.24,
-                0.25
-              ],
-              "axis": [
-                0.23008137941360474,
-                -0.07475797832012177,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front reveal 5",
-              "type": "cylinder",
-              "pos_mm": [
-                24.30742073059082,
-                33.456298828125,
-                -49.52865219116211
-              ],
-              "size_mm": [
-                9.35,
-                0.175
-              ],
-              "axis": [
-                0.1421981155872345,
-                0.1957189291715622,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front aperture 5",
-              "type": "cylinder",
-              "pos_mm": [
-                24.478059768676758,
-                33.691162109375,
-                -50.69300842285156
-              ],
-              "size_mm": [
-                6.24,
-                0.25
-              ],
-              "axis": [
-                0.1421981155872345,
-                0.1957189291715622,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front reveal 10",
-              "type": "cylinder",
-              "pos_mm": [
-                -25.587203979492188,
-                35.21776580810547,
-                -58.261314392089844
-              ],
-              "size_mm": [
-                9.35,
-                0.175
-              ],
-              "axis": [
-                -0.1421981155872345,
-                0.1957189291715622,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
-              "name": "Objective front aperture 10",
-              "type": "cylinder",
-              "pos_mm": [
-                -25.757843017578125,
-                35.45262908935547,
-                -59.4256706237793
-              ],
-              "size_mm": [
-                6.24,
-                0.25
-              ],
-              "axis": [
-                -0.1421981155872345,
-                0.1957189291715622,
-                -0.9702956676483154
-              ],
-              "contype": 10,
-              "conaffinity": 17
-            },
-            {
               "name": "Objective front reveal 100",
               "type": "cylinder",
               "pos_mm": [
-                -42.781455993652344,
-                -13.900537490844727,
-                -64.08308410644531
+                -46.26238250732422,
+                8.498261231011661e-15,
+                -69.21406555175781
               ],
               "size_mm": [
                 9.35,
                 0.175
               ],
               "axis": [
-                -0.23008137941360474,
-                -0.07475797832012177,
+                -0.24192187190055847,
+                4.4440328040248165e-17,
                 -0.9702956676483154
               ],
               "contype": 10,
@@ -13442,17 +14138,37 @@
               "name": "Objective front aperture 100",
               "type": "cylinder",
               "pos_mm": [
-                -43.057552337646484,
-                -13.99024772644043,
-                -65.24744415283203
+                -46.55268859863281,
+                8.551589578337845e-15,
+                -70.37841796875
               ],
               "size_mm": [
                 6.24,
                 0.25
               ],
               "axis": [
-                -0.23008137941360474,
-                -0.07475797832012177,
+                -0.24192187190055847,
+                4.4440328040248165e-17,
+                -0.9702956676483154
+              ],
+              "contype": 10,
+              "conaffinity": 17
+            },
+            {
+              "name": "Objective front glass 100",
+              "type": "cylinder",
+              "pos_mm": [
+                -46.625263271123885,
+                8.564921957210507e-15,
+                -70.66951036187338
+              ],
+              "size_mm": [
+                3.6,
+                0.15
+              ],
+              "axis": [
+                -0.24192187190055847,
+                4.4440328040248165e-17,
                 -0.9702956676483154
               ],
               "contype": 10,
@@ -13470,8 +14186,8 @@
             "objective_tip_0": {
               "pos_mm": [
                 0.0,
-                -45.031469944780724,
-                -64.2771521240078
+                -41.64456340638538,
+                -50.69301195614384
               ]
             },
             "objective_axis_0": {
@@ -13483,85 +14199,64 @@
             },
             "objective_seat_1": {
               "pos_mm": [
-                29.48275200514976,
-                -9.579526825623372,
+                31.0,
+                -1.8982025386783976e-15,
                 -8.0
               ]
             },
             "objective_tip_1": {
               "pos_mm": [
-                42.59739153408853,
-                -13.840731517570223,
-                -63.3068563977318
+                43.82186046678239,
+                -2.6833150576663496e-15,
+                -59.425673492627816
               ]
             },
             "objective_axis_1": {
               "pos_mm": [
-                52.49089152960374,
-                -17.055324530793285,
+                55.19218955996678,
+                -3.3795469141273637e-15,
                 -105.02957262759965
               ]
             },
             "objective_seat_2": {
               "pos_mm": [
-                18.22134282106667,
-                25.07952682562337,
+                3.796405077356795e-15,
+                31.0,
                 -8.0
               ]
             },
             "objective_tip_2": {
               "pos_mm": [
-                24.47806020843213,
-                33.69115951909082,
-                -50.69301195614384
+                5.514764552877596e-15,
+                45.031469944780724,
+                -64.2771521240078
               ]
             },
             "objective_axis_2": {
               "pos_mm": [
-                32.44115506507907,
-                44.65141931077667,
+                6.759093828254727e-15,
+                55.19218955996678,
                 -105.02957262759965
               ]
             },
             "objective_seat_3": {
               "pos_mm": [
-                -18.221342821066663,
-                25.079526825623375,
+                -31.0,
+                5.694607616035192e-15,
                 -8.0
               ]
             },
             "objective_tip_3": {
               "pos_mm": [
-                -25.757843310393234,
-                35.452629842754625,
-                -59.425673492627816
+                -46.55268823312337,
+                8.551590095459878e-15,
+                -70.37842543063849
               ]
             },
             "objective_axis_3": {
               "pos_mm": [
-                -32.441155065079066,
-                44.651419310776674,
-                -105.02957262759965
-              ]
-            },
-            "objective_seat_4": {
-              "pos_mm": [
-                -29.482752005149763,
-                -9.579526825623365,
-                -8.0
-              ]
-            },
-            "objective_tip_4": {
-              "pos_mm": [
-                -43.057554324577616,
-                -13.990247471673612,
-                -65.24744785028379
-              ]
-            },
-            "objective_axis_4": {
-              "pos_mm": [
-                -52.49089152960374,
-                -17.055324530793275,
+                -55.19218955996678,
+                1.013864074238209e-14,
                 -105.02957262759965
               ]
             }
@@ -13587,8 +14282,8 @@
               0,
               0
             ],
-            "damping": 3,
-            "frictionloss": 0.12,
+            "damping": 1,
+            "frictionloss": 0.012,
             "range": [
               0,
               0.012
@@ -13598,6 +14293,24 @@
           "mass": 0.015,
           "inertia": null,
           "collisions": [
+            {
+              "name": "Phototube beam selector shaft",
+              "type": "cylinder",
+              "pos_mm": [
+                -5,
+                0,
+                0
+              ],
+              "size_mm": [
+                1.8,
+                13.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
             {
               "name": "Phototube beam selector grip",
               "type": "cylinder",
@@ -13626,35 +14339,1116 @@
               ]
             }
           }
+        },
+        "clip": {
+          "parent": "stage_x",
+          "pos_mm": [
+            47,
+            19,
+            7.7
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "clip_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.0016,
+            "frictionloss": 0.00012,
+            "range": [
+              -0.28,
+              0.89
+            ],
+            "stiffness": 0.014,
+            "springref": -0.25,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.015,
+          "inertia": [
+            1.8e-05,
+            6e-06,
+            2.3e-05
+          ],
+          "collisions": [
+            {
+              "name": "Curved retaining arm piece 0",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_0",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 1",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_1",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 2",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_2",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 3",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_3",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 4",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_4",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 5",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_5",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 6",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_6",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 7",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_7",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 8",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_8",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 9",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_9",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 10",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_10",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 11",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_11",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 12",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_12",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 13",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_13",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 14",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_14",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 15",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_15",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 16",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_16",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 17",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_17",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 18",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_18",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 19",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_19",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Curved retaining arm piece 20",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_curved_retaining_arm_20",
+              "contype": 18,
+              "conaffinity": 9
+            },
+            {
+              "name": "Specimen thumb lever contact",
+              "type": "mesh",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                1,
+                1,
+                1
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "mesh": "alignment6_specimen_thumb_lever",
+              "contype": 18,
+              "conaffinity": 9
+            }
+          ],
+          "sites": {
+            "holder_grip": {
+              "pos_mm": [
+                22,
+                0,
+                1.7
+              ]
+            }
+          },
+          "com_m": [
+            -0.002,
+            -0.012,
+            0
+          ]
+        },
+        "filters": {
+          "parent": "base",
+          "pos_mm": [
+            0,
+            -70,
+            307
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "filter_travel",
+            "type": "slide",
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "damping": 4,
+            "frictionloss": 0.024,
+            "range": [
+              0,
+              0.093
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.17,
+          "inertia": null,
+          "collisions": [
+            {
+              "name": "Through 4FL cassette",
+              "type": "box",
+              "pos_mm": [
+                46.5,
+                0,
+                0
+              ],
+              "size_mm": [
+                112.5,
+                22.0,
+                10.5
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            }
+          ],
+          "sites": {
+            "filter_grip_left": {
+              "pos_mm": [
+                -66,
+                0,
+                0
+              ]
+            },
+            "filter_grip_right": {
+              "pos_mm": [
+                159,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "neutral_filter": {
+          "parent": "base",
+          "pos_mm": [
+            83,
+            15,
+            324
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "neutral_travel",
+            "type": "slide",
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "damping": 0.65,
+            "frictionloss": 0.014,
+            "range": [
+              0,
+              0.008
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.018,
+          "inertia": null,
+          "collisions": [
+            {
+              "name": "ND push rod",
+              "type": "cylinder",
+              "pos_mm": [
+                -16,
+                0,
+                0
+              ],
+              "size_mm": [
+                1.62,
+                14.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "ND pull grip",
+              "type": "cylinder",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                3.7,
+                4.5
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "sites": {
+            "neutral_grip": {
+              "pos_mm": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "lamp": {
+          "parent": "base",
+          "pos_mm": [
+            233,
+            25.2,
+            37
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "lamp_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "damping": 0.0009,
+            "frictionloss": 0.00015,
+            "range": [
+              0,
+              4
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.015,
+          "inertia": [
+            1.5e-06,
+            5.3e-07,
+            1.5e-06
+          ],
+          "collisions": [
+            {
+              "name": "Lamp variac grip",
+              "type": "cylinder",
+              "pos_mm": [
+                0,
+                -7.4,
+                0
+              ],
+              "size_mm": [
+                7.6,
+                6.0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ]
+            }
+          ],
+          "sites": {
+            "lamp_grip": {
+              "pos_mm": [
+                0,
+                -7.4,
+                0
+              ]
+            }
+          }
+        },
+        "meter": {
+          "parent": "base",
+          "pos_mm": [
+            187,
+            20.7,
+            24
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "meter_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "damping": 2e-06,
+            "frictionloss": 0,
+            "range": [
+              0,
+              1.6
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.0002,
+          "inertia": [
+            1e-08,
+            1e-08,
+            1e-08
+          ],
+          "collisions": [],
+          "sites": {
+            "meter_tip": {
+              "pos_mm": [
+                -16.42745448159907,
+                0,
+                15.954583644050086
+              ]
+            }
+          }
+        },
+        "slide": {
+          "parent": null,
+          "pos_mm": [
+            0,
+            -70,
+            183.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "slide_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.0047,
+          "inertia": [
+            2.452e-07,
+            2.204e-06,
+            2.448e-06
+          ],
+          "collisions": [
+            {
+              "name": "Slide",
+              "type": "box",
+              "pos_mm": [
+                0,
+                0,
+                0
+              ],
+              "size_mm": [
+                37.5,
+                12.5,
+                0.5
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "contype": 17,
+              "conaffinity": 11,
+              "solref": ".002 1",
+              "solimp": ".993 .999 .00004",
+              "friction": ".47 .001 .0001",
+              "condim": 3,
+              "priority": 1
+            }
+          ],
+          "sites": {
+            "slide_center": {
+              "pos_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            "slide_frosted_grip": {
+              "pos_mm": [
+                32,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "chip": {
+          "parent": null,
+          "pos_mm": [
+            0,
+            -70,
+            184.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "chip_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "tool": {
+          "parent": null,
+          "pos_mm": [
+            139,
+            -243,
+            3.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "tool_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_left": {
+          "parent": "tool",
+          "pos_mm": [
+            -0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_left_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_right": {
+          "parent": "tool",
+          "pos_mm": [
+            0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_right_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
         }
       },
       "tasks": [
         {
-          "id": "zeiss.center",
+          "id": "zeiss.star_pair",
           "asset": "zeiss",
-          "title": "Center a specimen",
-          "seconds": 10,
-          "tolerance_m": 0.00015
+          "title": "Full task \u00b7 image the star at 5\u00d7 and 100\u00d7",
+          "seconds": 120,
+          "chip_task": "star_pair",
+          "description": "Take a 5\u00d7 and a 100\u00d7 image of the star on the chip.",
+          "exposures": [
+            5,
+            100
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/zeiss/star_pair.mp4?v=bench9"
         },
         {
-          "id": "zeiss.focus",
+          "id": "zeiss.prepare_slide",
           "asset": "zeiss",
-          "title": "Focus a specimen",
-          "seconds": 10,
-          "tolerance_m": 1e-05
+          "title": "Transfer the chip to glass",
+          "seconds": 32,
+          "chip_task": "prepare_slide",
+          "description": "Use the tweezers to place the chip face up on the glass slide.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/zeiss/prepare_slide.mp4?v=bench9"
         },
         {
-          "id": "zeiss.image_focus",
+          "id": "zeiss.seat_slide",
           "asset": "zeiss",
-          "title": "Autofocus from specimen images",
+          "title": "Load the slide holder",
+          "seconds": 35,
+          "chip_task": "seat_slide",
+          "description": "Put the loaded slide on the stage and secure it with the spring clip.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/zeiss/seat_slide.mp4?v=bench9"
+        },
+        {
+          "id": "zeiss.illuminate",
+          "asset": "zeiss",
+          "title": "Set the reflected light",
+          "seconds": 26,
+          "chip_task": "illuminate",
+          "description": "Set the lamp to 6 V and take a clear, natural-color image of the star at 5\u00d7.",
+          "exposures": [
+            5
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/zeiss/illuminate.mp4?v=bench9"
+        },
+        {
+          "id": "zeiss.find_star",
+          "asset": "zeiss",
+          "title": "Find the star on the slide",
           "seconds": 45,
-          "tolerance_m": 3e-06,
-          "baseline": "image sharpness search",
-          "requires_finish": true
+          "chip_task": "find_star",
+          "description": "Find, focus and image the star at 5\u00d7.",
+          "exposures": [
+            5
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/zeiss/find_star.mp4?v=bench9"
+        },
+        {
+          "id": "zeiss.switch",
+          "asset": "zeiss",
+          "title": "Switch safely to 100\u00d7",
+          "seconds": 35,
+          "chip_task": "switch",
+          "description": "Take a 5\u00d7 image of the star, then a 100\u00d7 image.",
+          "exposures": [
+            5,
+            100
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/zeiss/switch.mp4?v=bench9"
+        },
+        {
+          "id": "zeiss.unload",
+          "asset": "zeiss",
+          "title": "Return the chip and glass to the table",
+          "seconds": 42,
+          "chip_task": "unload",
+          "description": "Unload the microscope and return the chip and slide separately to the table.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/zeiss/unload.mp4?v=bench9"
         }
       ],
-      "render": "./assets/zeiss/render.png?v=alignment6",
-      "detail_render": "./assets/zeiss/detail.png?v=alignment6",
+      "detents": [
+        {
+          "joint": "turret_angle",
+          "pitch": 1.5707963267948966,
+          "peak": 0.052
+        },
+        {
+          "joint": "light_path_travel",
+          "pitch": 0.006,
+          "peak": 0.48
+        },
+        {
+          "joint": "filter_travel",
+          "pitch": 0.031,
+          "peak": 1.1
+        },
+        {
+          "joint": "neutral_travel",
+          "pitch": 0.008,
+          "peak": 0.46
+        }
+      ],
+      "springs": [
+        "clip_angle"
+      ],
+      "render": "./assets/zeiss/render.png?v=bench9",
+      "detail_render": "./assets/zeiss/detail.png?v=bench9",
       "specimen_camera": true,
       "light_path": {
         "positions_m": [
@@ -13669,33 +15463,57 @@
         ],
         "calibration": "Nikon ratios read from supplied head photo; other head ratios and selector travel are estimates"
       },
+      "physics": "./assets/zeiss/physics.xml?v=bench9",
+      "metadata": "./assets/zeiss/metadata.json?v=bench9",
+      "collision": "./assets/zeiss/collision.json?v=bench9",
       "render_views": [
         {
           "label": "Optical head",
-          "url": "./assets/zeiss/optical_head.png?v=alignment6"
+          "url": "./assets/zeiss/optical_head.png?v=bench9"
         },
         {
           "label": "Stage and condenser",
-          "url": "./assets/zeiss/condenser.png?v=alignment6"
+          "url": "./assets/zeiss/condenser.png?v=bench9"
         },
         {
           "label": "Stage opening and support",
-          "url": "./assets/zeiss/construction_stage.png?v=alignment6"
+          "url": "./assets/zeiss/construction_stage.png?v=bench9"
+        },
+        {
+          "label": "Lamp supply",
+          "url": "./assets/zeiss/supply.png?v=bench9"
         }
-      ],
-      "physics": "./assets/zeiss/physics.xml?v=alignment6",
-      "metadata": "./assets/zeiss/metadata.json?v=alignment6",
-      "collision": "./assets/zeiss/collision.json?v=alignment6"
+      ]
     },
     {
       "id": "bonder",
       "title": "West\u00b7Bond 7700",
       "folder": "004_wire_bonder",
       "model": "wire_bonder",
-      "glb": "./assets/bonder/model.glb?v=alignment6",
-      "preview": "./assets/bonder/preview.jpg?v=alignment6",
-      "size": 42743084,
+      "glb": "./assets/bonder/model.glb?v=bench9",
+      "preview": "./assets/bonder/preview.jpg?v=bench9",
+      "size": 42555928,
       "controls": [
+        {
+          "name": "Platform height",
+          "link": "platform",
+          "kind": "position",
+          "limits": null,
+          "units": "m",
+          "kp": 55000,
+          "kv": 380,
+          "force": 85
+        },
+        {
+          "name": "Stereo magnification",
+          "link": "zoom",
+          "kind": "position",
+          "limits": null,
+          "units": "rad",
+          "kp": 0.85,
+          "kv": 0.018,
+          "force": 0.07
+        },
         {
           "name": "Stereo focus",
           "link": "scope_focus",
@@ -13779,50 +15597,12 @@
               "pos_mm": [
                 -49,
                 -139,
-                17
+                9
               ],
               "size_mm": [
-                199.0,
+                197.0,
                 136.0,
-                17.0
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ]
-            },
-            {
-              "name": "Work platform casting",
-              "type": "box",
-              "pos_mm": [
-                -49,
-                -139,
-                42
-              ],
-              "size_mm": [
-                200.0,
-                137.0,
-                6.5
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ]
-            },
-            {
-              "name": "Stainless working deck",
-              "type": "box",
-              "pos_mm": [
-                -49,
-                -139,
-                49
-              ],
-              "size_mm": [
-                193.5,
-                130.5,
-                2.0
+                9.0
               ],
               "axis": [
                 0,
@@ -13880,6 +15660,78 @@
                 41.0,
                 49.0,
                 29.5
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            }
+          ],
+          "sites": {}
+        },
+        "platform": {
+          "parent": "base",
+          "pos_mm": [
+            0,
+            0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "platform_travel",
+            "type": "slide",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 15,
+            "frictionloss": 2.0,
+            "range": [
+              -0.012,
+              0.001
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 3.5,
+          "inertia": null,
+          "collisions": [
+            {
+              "name": "Work platform casting",
+              "type": "box",
+              "pos_mm": [
+                -49,
+                -139,
+                42
+              ],
+              "size_mm": [
+                200.0,
+                137.0,
+                6.5
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "Stainless working deck",
+              "type": "box",
+              "pos_mm": [
+                -49,
+                -139,
+                49
+              ],
+              "size_mm": [
+                193.5,
+                130.5,
+                2.0
               ],
               "axis": [
                 0,
@@ -14018,47 +15870,160 @@
                 0,
                 1
               ]
-            },
-            {
-              "name": "device_chip",
-              "type": "box",
+            }
+          ],
+          "sites": {
+            "landing": {
               "pos_mm": [
                 0,
                 -110,
-                92
+                91.75
+              ]
+            }
+          },
+          "gravity_compensated": true
+        },
+        "platform_wheel": {
+          "parent": "base",
+          "pos_mm": [
+            -49,
+            -290,
+            18
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "platform_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "damping": 0.00015,
+            "frictionloss": 0.001,
+            "range": [
+              -24,
+              2
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.048,
+          "inertia": null,
+          "collisions": [
+            {
+              "name": "Height wheel",
+              "type": "cylinder",
+              "pos_mm": [
+                0,
+                -8,
+                0
               ],
               "size_mm": [
-                6.0,
-                5.0,
-                0.25
+                15,
+                12
               ],
               "axis": [
                 0,
-                0,
-                1
+                1,
+                0
               ]
             }
           ],
           "sites": {
-            "device_chip_center": {
+            "platform_wheel_grip": {
               "pos_mm": [
                 0,
-                -110,
-                92.25
+                -8,
+                0
+              ]
+            }
+          }
+        },
+        "scope_wheel": {
+          "parent": "base",
+          "pos_mm": [
+            0,
+            59,
+            330
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "focus_wheel_angle",
+            "type": "hinge",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "damping": 0.00015,
+            "frictionloss": 0.002,
+            "range": [
+              -15,
+              20
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.052,
+          "inertia": null,
+          "collisions": [
+            {
+              "name": "Focus wheel",
+              "type": "cylinder",
+              "pos_mm": [
+                -70,
+                0,
+                0
+              ],
+              "size_mm": [
+                25,
+                11
+              ],
+              "axis": [
+                1,
+                0,
+                0
               ]
             },
-            "bond_pad_1": {
+            {
+              "name": "Focus wheel",
+              "type": "cylinder",
               "pos_mm": [
-                -3,
-                -110,
-                92.25
+                48,
+                0,
+                0
+              ],
+              "size_mm": [
+                25,
+                11
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "sites": {
+            "scope_wheel_-1": {
+              "pos_mm": [
+                -70,
+                0,
+                0
               ]
             },
-            "bond_pad_2": {
+            "scope_wheel_1": {
               "pos_mm": [
-                3,
-                -110,
-                92.25
+                48,
+                0,
+                0
               ]
             }
           }
@@ -14088,7 +16053,8 @@
             "range": [
               -0.015,
               0.02
-            ]
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
           "mass": 1.5,
           "inertia": null,
@@ -14756,6 +16722,25 @@
               "conaffinity": 1,
               "solref": ".004 1",
               "solimp": ".98 .995 .0002"
+            },
+            {
+              "name": "Color CMOS camera",
+              "type": "box",
+              "pos_mm": [
+                0,
+                16,
+                144
+              ],
+              "size_mm": [
+                24.0,
+                24.0,
+                17.5
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ]
             }
           ],
           "sites": {
@@ -14769,6 +16754,99 @@
             "inspection_axis_above": {
               "pos_mm": [
                 0,
+                0,
+                0
+              ]
+            },
+            "camera_center": {
+              "pos_mm": [
+                0,
+                16,
+                143
+              ]
+            }
+          },
+          "gravity_compensated": true
+        },
+        "zoom": {
+          "parent": "scope_focus",
+          "pos_mm": [
+            0,
+            1,
+            6
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "zoom_angle",
+            "type": "hinge",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "damping": 0.003,
+            "frictionloss": 0.002,
+            "range": [
+              0.0,
+              1.2
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.06,
+          "inertia": null,
+          "collisions": [
+            {
+              "name": "Zoom wheel",
+              "type": "cylinder",
+              "pos_mm": [
+                -60,
+                0,
+                0
+              ],
+              "size_mm": [
+                21,
+                10
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "Zoom wheel",
+              "type": "cylinder",
+              "pos_mm": [
+                60,
+                0,
+                0
+              ],
+              "size_mm": [
+                21,
+                10
+              ],
+              "axis": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "sites": {
+            "zoom_wheel_-1": {
+              "pos_mm": [
+                -60,
+                0,
+                0
+              ]
+            },
+            "zoom_wheel_1": {
+              "pos_mm": [
+                60,
                 0,
                 0
               ]
@@ -14801,7 +16879,8 @@
             "range": [
               -0.004375,
               0.004375
-            ]
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
           "mass": 0.07,
           "inertia": null,
@@ -14834,7 +16913,8 @@
             "range": [
               -0.001875,
               0.001875
-            ]
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
           "mass": 0.07,
           "inertia": null,
@@ -14867,7 +16947,8 @@
             "range": [
               -0.002625,
               0.00075
-            ]
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
           "mass": 0.07,
           "inertia": null,
@@ -14974,10 +17055,10 @@
               "pos_mm": [
                 0,
                 0,
-                -18.15
+                -18.255
               ],
               "size_mm": [
-                0.14
+                0.035
               ],
               "axis": [
                 0,
@@ -14986,7 +17067,11 @@
               ],
               "contype": 1,
               "conaffinity": 3,
-              "solref": ".005 1"
+              "priority": 3,
+              "solimp": ".99997 .99999 .00001",
+              "solref": ".002 1",
+              "friction": ".12 .0001 .00001",
+              "condim": 3
             }
           ],
           "sites": {
@@ -15035,11 +17120,12 @@
               0
             ],
             "damping": 1.0,
-            "frictionloss": 0.15,
+            "frictionloss": 0.005,
             "range": [
               -0.035,
               0.035
-            ]
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
           "mass": 0.12,
           "inertia": null,
@@ -15068,11 +17154,12 @@
               0
             ],
             "damping": 1.0,
-            "frictionloss": 0.15,
+            "frictionloss": 0.005,
             "range": [
               -0.015,
               0.015
-            ]
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
           "mass": 0.12,
           "inertia": null,
@@ -15101,11 +17188,12 @@
               1
             ],
             "damping": 1.0,
-            "frictionloss": 0.15,
+            "frictionloss": 0.005,
             "range": [
               -0.021,
               0.006
-            ]
+            ],
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
           },
           "mass": 0.12,
           "inertia": null,
@@ -15167,69 +17255,262 @@
             }
           },
           "gravity_compensated": true
+        },
+        "chip": {
+          "parent": null,
+          "pos_mm": [
+            0,
+            -110,
+            92.25
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "chip_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {
+            "bond_pad_1": {
+              "pos_mm": [
+                -1.0,
+                0.0,
+                0.5
+              ]
+            },
+            "bond_pad_2": {
+              "pos_mm": [
+                1.0,
+                0.0,
+                0.5
+              ]
+            }
+          }
+        },
+        "tool": {
+          "parent": null,
+          "pos_mm": [
+            97,
+            -392,
+            3.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "tool_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_left": {
+          "parent": "tool",
+          "pos_mm": [
+            -0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_left_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_right": {
+          "parent": "tool",
+          "pos_mm": [
+            0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_right_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0,
+            "solimpfriction": ".99999 .999999 .000001 .5 2"
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
         }
       },
       "tasks": [
         {
+          "id": "bonder.full",
+          "asset": "bonder",
+          "chip_task": "full",
+          "seconds": 80,
+          "title": "Full task \u00b7 bond A\u2013B",
+          "description": "Bond a wire loop from A to B and return the chip to the bench.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/bonder/full.mp4?v=bench9"
+        },
+        {
+          "id": "bonder.load",
+          "asset": "bonder",
+          "chip_task": "load",
+          "seconds": 32,
+          "title": "Load the workholder",
+          "description": "Make space below the wedge and place the die face up on the workholder.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/bonder/load.mp4?v=bench9"
+        },
+        {
           "id": "bonder.align",
           "asset": "bonder",
-          "title": "Align wedge over bond pad",
-          "seconds": 8,
-          "tolerance_m": 0.00015
+          "chip_task": "align",
+          "seconds": 18,
+          "title": "Zoom and align",
+          "description": "Zoom in, refocus and position the wedge just above A.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/bonder/align.mp4?v=bench9"
+        },
+        {
+          "id": "bonder.first",
+          "asset": "bonder",
+          "chip_task": "first",
+          "seconds": 20,
+          "title": "Make one bond",
+          "description": "Bond the wire to A and lift the wedge clear.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/bonder/first.mp4?v=bench9"
         },
         {
           "id": "bonder.two_bonds",
           "asset": "bonder",
-          "title": "Two-pad bonding sequence",
-          "seconds": 14,
-          "tolerance_m": 0.0002
+          "chip_task": "two_bonds",
+          "seconds": 32,
+          "title": "Form and cut a loop",
+          "description": "Bond at A, pay out an arc and bond at B.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/bonder/two_bonds.mp4?v=bench9"
+        },
+        {
+          "id": "bonder.unload",
+          "asset": "bonder",
+          "chip_task": "unload",
+          "seconds": 32,
+          "title": "Recover the chip",
+          "description": "Make clearance and remove the die from the heater.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/bonder/unload.mp4?v=bench9"
         }
       ],
-      "render": "./assets/bonder/render.png?v=alignment6",
-      "detail_render": "./assets/bonder/detail.png?v=alignment6",
-      "specimen_camera": false,
+      "render": "./assets/bonder/render.png?v=bench9",
+      "detail_render": "./assets/bonder/detail.png?v=bench9",
+      "specimen_camera": true,
+      "physics": "./assets/bonder/physics.xml?v=bench9",
+      "metadata": "./assets/bonder/metadata.json?v=bench9",
+      "collision": "./assets/bonder/collision.json?v=bench9",
       "render_views": [
         {
           "label": "Bonding head",
-          "url": "./assets/bonder/head_detail.png?v=alignment6"
+          "url": "./assets/bonder/head_detail.png?v=bench9"
         },
         {
           "label": "Optical head",
-          "url": "./assets/bonder/optical_head.png?v=alignment6"
+          "url": "./assets/bonder/optical_head.png?v=bench9"
         },
         {
           "label": "Heated workholder",
-          "url": "./assets/bonder/heater_detail.png?v=alignment6"
+          "url": "./assets/bonder/heater_detail.png?v=bench9"
         },
         {
           "label": "Rear connections",
-          "url": "./assets/bonder/rear_service.png?v=alignment6"
+          "url": "./assets/bonder/rear_service.png?v=bench9"
         },
         {
           "label": "Focus guide clearance",
-          "url": "./assets/bonder/alignment_focus_guide.png?v=alignment6"
+          "url": "./assets/bonder/alignment_focus_guide.png?v=bench9"
         },
         {
           "label": "Tool and workfield",
-          "url": "./assets/bonder/alignment_workfield.png?v=alignment6"
+          "url": "./assets/bonder/alignment_workfield.png?v=bench9"
         },
         {
           "label": "Optical sightline",
-          "url": "./assets/bonder/alignment_pupil.png?v=alignment6"
+          "url": "./assets/bonder/alignment_pupil.png?v=bench9"
         }
-      ],
-      "physics": "./assets/bonder/physics.xml?v=alignment6",
-      "metadata": "./assets/bonder/metadata.json?v=alignment6",
-      "collision": "./assets/bonder/collision.json?v=alignment6"
+      ]
     },
     {
       "id": "afm",
       "title": "Asylum Cypher S",
       "folder": "005_afm",
       "model": "cypher_s",
-      "glb": "./assets/afm/model.glb?v=alignment6",
-      "preview": "./assets/afm/preview.jpg?v=alignment6",
-      "size": 28977340,
+      "glb": "./assets/afm/model.glb?v=bench9",
+      "preview": "./assets/afm/preview.jpg?v=bench9",
+      "size": 29336904,
       "controls": [
         {
           "name": "Door release",
@@ -16280,7 +18561,7 @@
               0
             ],
             "damping": 0.01,
-            "frictionloss": 0.008,
+            "frictionloss": 0.0008,
             "range": [
               0,
               1.5707963267948966
@@ -16430,7 +18711,7 @@
               0
             ],
             "damping": 0.016,
-            "frictionloss": 0.01,
+            "frictionloss": 0.0008,
             "range": [
               0,
               1.35
@@ -16647,24 +18928,6 @@
                 10.0,
                 13.0,
                 14.0
-              ],
-              "axis": [
-                0,
-                0,
-                1
-              ]
-            },
-            {
-              "name": "Sample stick-slip holder",
-              "type": "cylinder",
-              "pos_mm": [
-                8,
-                -40,
-                198
-              ],
-              "size_mm": [
-                10.8,
-                1.5
               ],
               "axis": [
                 0,
@@ -17014,7 +19277,11 @@
               0
             ],
             "damping": 0.001,
-            "frictionloss": 0.002
+            "frictionloss": 0.002,
+            "range": [
+              -3.0,
+              0.0
+            ]
           },
           "mass": 0.04,
           "inertia": null,
@@ -17049,7 +19316,7 @@
           }
         },
         "sample_puck": {
-          "parent": "base",
+          "parent": "drawer",
           "pos_mm": [
             8,
             -40,
@@ -17061,14 +19328,25 @@
             0
           ],
           "joint": {
-            "name": "sample_puck_free",
-            "type": "free"
+            "name": "approach_z",
+            "type": "slide",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.16,
+            "frictionloss": 0.002,
+            "range": [
+              -0.0015,
+              0.0
+            ]
           },
-          "mass": 0.0014,
+          "mass": 0.016,
           "inertia": [
-            1.5e-08,
-            1.5e-08,
-            2.8e-08
+            2e-07,
+            2e-07,
+            4e-07
           ],
           "collisions": [
             {
@@ -17087,9 +19365,7 @@
                 0,
                 0,
                 1
-              ],
-              "contype": 1,
-              "conaffinity": 3
+              ]
             }
           ],
           "sites": {
@@ -17104,7 +19380,7 @@
               "pos_mm": [
                 0,
                 0,
-                0.8
+                1.5
               ]
             }
           }
@@ -17196,78 +19472,268 @@
               ]
             }
           }
+        },
+        "chip": {
+          "parent": null,
+          "pos_mm": [
+            57,
+            -277,
+            -0.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "chip_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "tool": {
+          "parent": null,
+          "pos_mm": [
+            132,
+            -299,
+            3.5
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "tool_free",
+            "type": "free",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.02,
+            "frictionloss": 0.005
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_left": {
+          "parent": "tool",
+          "pos_mm": [
+            -0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_left_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
+        },
+        "jaw_right": {
+          "parent": "tool",
+          "pos_mm": [
+            0.52,
+            -46.0,
+            0
+          ],
+          "euler": [
+            0,
+            0,
+            0
+          ],
+          "joint": {
+            "name": "jaw_right_angle",
+            "type": "hinge",
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "damping": 0.0002,
+            "frictionloss": 0,
+            "range": [
+              -0.032,
+              0.045
+            ],
+            "stiffness": 0.14,
+            "springref": 0
+          },
+          "mass": 0.15,
+          "inertia": null,
+          "collisions": [],
+          "sites": {}
         }
       },
       "tasks": [
         {
+          "id": "afm.full",
+          "asset": "afm",
+          "chip_task": "full",
+          "title": "Full task \u00b7 load and recover a chip",
+          "seconds": 95,
+          "description": "Load the chip, secure the enclosure, then retrieve the chip and leave the scanner closed.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/afm/full.mp4?v=bench9"
+        },
+        {
           "id": "afm.access",
           "asset": "afm",
-          "title": "Release and open scanner",
-          "seconds": 14
+          "chip_task": "access",
+          "title": "Open the scanner",
+          "seconds": 22,
+          "description": "Open the enclosure, lower the sample platform and withdraw the scanner.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/afm/access.mp4?v=bench9"
+        },
+        {
+          "id": "afm.place",
+          "asset": "afm",
+          "chip_task": "place",
+          "title": "Place the chip on the puck",
+          "seconds": 27,
+          "description": "Place the chip face up on the exposed magnetic puck.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/afm/place.mp4?v=bench9"
+        },
+        {
+          "id": "afm.load",
+          "asset": "afm",
+          "chip_task": "load",
+          "title": "Load and close",
+          "seconds": 55,
+          "description": "Load the chip and leave the scanner docked, door closed and handle stowed.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/afm/load.mp4?v=bench9"
+        },
+        {
+          "id": "afm.unload",
+          "asset": "afm",
+          "chip_task": "unload",
+          "title": "Retrieve the chip",
+          "seconds": 55,
+          "description": "Return the chip to the table and secure the enclosure.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/afm/unload.mp4?v=bench9"
         },
         {
           "id": "afm.cycle",
           "asset": "afm",
-          "title": "Open, inspect, close and latch",
-          "seconds": 20
+          "chip_task": "cycle",
+          "title": "Cycle the enclosure",
+          "seconds": 34,
+          "description": "Open and inspect the scanner, then secure both releases.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/afm/cycle.mp4?v=bench9"
         }
       ],
-      "render": "./assets/afm/render.png?v=alignment6",
-      "detail_render": "./assets/afm/detail.png?v=alignment6",
+      "detents": [
+        {
+          "joint": "door_latch_angle",
+          "pitch": 1.5707963267948966,
+          "peak": 0.048
+        },
+        {
+          "joint": "scanner_latch_angle",
+          "pitch": 1.35,
+          "peak": 0.072
+        }
+      ],
+      "render": "./assets/afm/render.png?v=bench9",
+      "detail_render": "./assets/afm/detail.png?v=bench9",
       "specimen_camera": false,
+      "physics": "./assets/afm/physics.xml?v=bench9",
+      "metadata": "./assets/afm/metadata.json?v=bench9",
+      "collision": "./assets/afm/collision.json?v=bench9",
       "render_views": [
         {
           "label": "Door release",
-          "url": "./assets/afm/door_release.png?v=alignment6"
+          "url": "./assets/afm/door_release.png?v=bench9"
         },
         {
           "label": "Door handle \u00b7 stowed",
-          "url": "./assets/afm/door_handle_stowed.png?v=alignment6"
+          "url": "./assets/afm/door_handle_stowed.png?v=bench9"
         },
         {
           "label": "Door handle \u00b7 deployed",
-          "url": "./assets/afm/door_handle_deployed.png?v=alignment6"
+          "url": "./assets/afm/door_handle_deployed.png?v=bench9"
         },
         {
           "label": "Open door \u00b7 handle recess",
-          "url": "./assets/afm/door_handle_pocket_open.png?v=alignment6"
+          "url": "./assets/afm/door_handle_pocket_open.png?v=bench9"
         },
         {
           "label": "Door catch",
-          "url": "./assets/afm/door_latch_keeper.png?v=alignment6"
+          "url": "./assets/afm/door_latch_keeper.png?v=bench9"
         },
         {
           "label": "Open scanner",
-          "url": "./assets/afm/open_scanner.png?v=alignment6"
+          "url": "./assets/afm/open_scanner.png?v=bench9"
         },
         {
           "label": "Scanner release",
-          "url": "./assets/afm/scanner_release.png?v=alignment6"
+          "url": "./assets/afm/scanner_release.png?v=bench9"
         },
         {
           "label": "Objective and sample \u00b7 front",
-          "url": "./assets/afm/optical_alignment_front.png?v=alignment6"
+          "url": "./assets/afm/optical_alignment_front.png?v=bench9"
         },
         {
           "label": "Objective and tip \u00b7 side",
-          "url": "./assets/afm/optical_alignment_side.png?v=alignment6"
+          "url": "./assets/afm/optical_alignment_side.png?v=bench9"
         },
         {
           "label": "Objective and sample \u00b7 top",
-          "url": "./assets/afm/optical_alignment_top.png?v=alignment6"
+          "url": "./assets/afm/optical_alignment_top.png?v=bench9"
         }
-      ],
-      "physics": "./assets/afm/physics.xml?v=alignment6",
-      "metadata": "./assets/afm/metadata.json?v=alignment6",
-      "collision": "./assets/afm/collision.json?v=alignment6"
+      ]
     },
     {
       "id": "tweezers",
       "title": "Spring tweezers",
       "folder": "006_tweezers",
       "model": "spring_tweezers",
-      "glb": "./assets/tweezers/model.glb?v=alignment6",
-      "preview": "./assets/tweezers/preview.jpg?v=alignment6",
+      "glb": "./assets/tweezers/model.glb?v=bench9",
+      "preview": "./assets/tweezers/preview.jpg?v=bench9",
       "size": 6768524,
       "controls": [
         {
@@ -19543,18 +22009,18 @@
           "tolerance_m": 0.001
         }
       ],
-      "render": "./assets/tweezers/render.png?v=alignment6",
-      "detail_render": "./assets/tweezers/detail.png?v=alignment6",
+      "render": "./assets/tweezers/render.png?v=bench9",
+      "detail_render": "./assets/tweezers/detail.png?v=bench9",
       "specimen_camera": false,
+      "physics": "./assets/tweezers/physics.xml?v=bench9",
+      "metadata": "./assets/tweezers/metadata.json?v=bench9",
+      "collision": "./assets/tweezers/collision.json?v=bench9",
       "render_views": [
         {
           "label": "Measured chip placement",
-          "url": "./assets/tweezers/placement.png?v=alignment6"
+          "url": "./assets/tweezers/placement.png?v=bench9"
         }
-      ],
-      "physics": "./assets/tweezers/physics.xml?v=alignment6",
-      "metadata": "./assets/tweezers/metadata.json?v=alignment6",
-      "collision": "./assets/tweezers/collision.json?v=alignment6"
+      ]
     }
   ]
 }

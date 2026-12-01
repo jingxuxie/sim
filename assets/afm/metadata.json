@@ -991,7 +991,7 @@
           0
         ],
         "damping": 0.01,
-        "frictionloss": 0.008,
+        "frictionloss": 0.0008,
         "range": [
           0,
           1.5707963267948966
@@ -1141,7 +1141,7 @@
           0
         ],
         "damping": 0.016,
-        "frictionloss": 0.01,
+        "frictionloss": 0.0008,
         "range": [
           0,
           1.35
@@ -1358,24 +1358,6 @@
             10.0,
             13.0,
             14.0
-          ],
-          "axis": [
-            0,
-            0,
-            1
-          ]
-        },
-        {
-          "name": "Sample stick-slip holder",
-          "type": "cylinder",
-          "pos_mm": [
-            8,
-            -40,
-            198
-          ],
-          "size_mm": [
-            10.8,
-            1.5
           ],
           "axis": [
             0,
@@ -1725,7 +1707,11 @@
           0
         ],
         "damping": 0.001,
-        "frictionloss": 0.002
+        "frictionloss": 0.002,
+        "range": [
+          -3.0,
+          0.0
+        ]
       },
       "mass": 0.04,
       "inertia": null,
@@ -1760,7 +1746,7 @@
       }
     },
     "sample_puck": {
-      "parent": "base",
+      "parent": "drawer",
       "pos_mm": [
         8,
         -40,
@@ -1772,14 +1758,25 @@
         0
       ],
       "joint": {
-        "name": "sample_puck_free",
-        "type": "free"
+        "name": "approach_z",
+        "type": "slide",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.16,
+        "frictionloss": 0.002,
+        "range": [
+          -0.0015,
+          0.0
+        ]
       },
-      "mass": 0.0014,
+      "mass": 0.016,
       "inertia": [
-        1.5e-08,
-        1.5e-08,
-        2.8e-08
+        2e-07,
+        2e-07,
+        4e-07
       ],
       "collisions": [
         {
@@ -1798,9 +1795,7 @@
             0,
             0,
             1
-          ],
-          "contype": 1,
-          "conaffinity": 3
+          ]
         }
       ],
       "sites": {
@@ -1815,7 +1810,7 @@
           "pos_mm": [
             0,
             0,
-            0.8
+            1.5
           ]
         }
       }
@@ -1907,6 +1902,130 @@
           ]
         }
       }
+    },
+    "chip": {
+      "parent": null,
+      "pos_mm": [
+        57,
+        -277,
+        -0.5
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "chip_free",
+        "type": "free",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.02,
+        "frictionloss": 0.005
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
+    },
+    "tool": {
+      "parent": null,
+      "pos_mm": [
+        132,
+        -299,
+        3.5
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "tool_free",
+        "type": "free",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.02,
+        "frictionloss": 0.005
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
+    },
+    "jaw_left": {
+      "parent": "tool",
+      "pos_mm": [
+        -0.52,
+        -46.0,
+        0
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "jaw_left_angle",
+        "type": "hinge",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.0002,
+        "frictionloss": 0,
+        "range": [
+          -0.032,
+          0.045
+        ],
+        "stiffness": 0.14,
+        "springref": 0
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
+    },
+    "jaw_right": {
+      "parent": "tool",
+      "pos_mm": [
+        0.52,
+        -46.0,
+        0
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "jaw_right_angle",
+        "type": "hinge",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "damping": 0.0002,
+        "frictionloss": 0,
+        "range": [
+          -0.032,
+          0.045
+        ],
+        "stiffness": 0.14,
+        "springref": 0
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
     }
   },
   "controls": [
@@ -1973,7 +2092,7 @@
   ],
   "reference_group": "oxford_afm",
   "identity": "Cypher S visible on scanner in user video",
-  "geometry_revision": "alignment6",
+  "geometry_revision": "bench9",
   "optical_alignment": {
     "revision": "alignment6",
     "asset": "afm",
@@ -2018,14 +2137,10 @@
       "carrier_threshold_rad": 0.04
     },
     "sample_support_stack_mm": {
-      "working_plate_top_z": 196.45,
-      "insert_bottom_z": 196.45,
-      "socket_rim_seat_z": 196.5,
-      "support_top_z": 199.5,
-      "puck_bottom_z": 199.5,
+      "deck_top_z": 196.45,
       "puck_top_z": 200.5,
-      "specimen_bottom_z": 200.5,
-      "specimen_top_z": 200.8
+      "specimen_top_z": 201.5,
+      "coarse_drop": 1.5
     },
     "estimated_nominal_tip_gap_mm": 1.3025,
     "estimated_objective_working_distance_mm": 10.7,
@@ -2058,8 +2173,41 @@
       "The engage encoder remains an uncoupled control. Coarse approach, calibrated tip forces and nanoscanning are outside this alignment repair.",
       "The parked holder has about1.3 mm tip standoff. Full holder service lift requires drawer withdrawal; native contact also blocks a forced lift into the objective.",
       "Socket/puck support and holder contacts are analytic compound approximations. Raw laboratory media remain private."
+    ],
+    "limits": [
+      "Approach drive and dimensions are estimates. No nanoscanning or tip force calibration."
     ]
   },
+  "forbidden_contacts": [
+    "inspection_objective__",
+    "cantilever_carrier__Chip_contact"
+  ],
+  "detents": [
+    {
+      "joint": "door_latch_angle",
+      "pitch": 1.5707963267948966,
+      "peak": 0.048
+    },
+    {
+      "joint": "scanner_latch_angle",
+      "pitch": 1.35,
+      "peak": 0.072
+    }
+  ],
+  "coarse_approach": {
+    "drop_m": 0.0015,
+    "release_z_m": -0.00125
+  },
+  "couplings": [
+    {
+      "name": "approach_screw",
+      "input": "engage_angle",
+      "output": "approach_z",
+      "ratio": 0.0005,
+      "constraint_coordinates": "input",
+      "solimp": ".99999 .999999 .000001"
+    }
+  ],
   "cantilever_service": {
     "drawer_min_m": 0.04,
     "max_docked_lift_rad": 0.04
@@ -2080,6 +2228,14 @@
     {
       "name": "drawer_lock",
       "joint": "drawer_travel"
+    },
+    {
+      "name": "scanner_lock",
+      "joint": "scanner_latch_angle"
+    },
+    {
+      "name": "approach_lock",
+      "joint": "engage_angle"
     }
   ],
   "interlocks": [
@@ -2152,5 +2308,6 @@
     "load_puck_and_close",
     "cantilever_service_access",
     "approach_and_raster"
-  ]
+  ],
+  "sample_support": "sample_puck__AFM_magnetic_sample_disc"
 }

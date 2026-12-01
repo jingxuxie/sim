@@ -1,9 +1,9 @@
 {
-  "revision": "nikon8",
+  "revision": "bench9",
   "passed": true,
   "archive": "robotics/nikon-bench.tar.gz",
-  "bytes": 46598,
-  "sha256": "90455a2e07c851e740ddd84413e039cb376932f708f97db03c25b24674da1764",
+  "bytes": 51271,
+  "sha256": "54cfdafb97bf34750615a75467003d5adb97cb1f435cb24e38068eeb20332906",
   "python": "3.11.7",
   "dependencies": {
     "mujoco": "3.3.7",
@@ -15,17 +15,19 @@
     "000/asset.json": "486539866f0d7cd3e7eeb22c4196950c66b17e580e89bcafb8cf320f927a81ca",
     "000/e1000.xml": "23c40a0fdcc56a44c6027f9266ed04bbe6eeddced630f5d23d7dd6f795b6b70b",
     "000/src/design.py": "4b7fba33764428b1c60b42cd7b7cdd035d75ea3d892aca154f36ced067fec734",
-    "000/src/microscope.py": "f1f89139efe9c051d9fc62ecce3b6c60ec02f623796bab78c01f72bccd979a19",
-    "README.md": "8c094e52a10565a49863ff7913efddc1e3ee3baea2f1b466ddb43a307bfa5e63",
-    "bench.py": "10c58e43cf6f173632d9abb18adc46ca763ec24067a11ab510b61dac31ad047d",
+    "000/src/microscope.py": "80fc84e86174a9a8d4e89d72fba13bb67d54fbd5cef0df6826521e7047fa2280",
+    "README.md": "f12c28fbf44e740606aee9eadf316ea75ae1e42079907cc3b4ef1069e0593d05",
+    "bench.py": "64ffb107799a336a67d1a4acd7c2c7732d21392fc5b1eba96cb3b152c853651a",
+    "benchmarks/bench_handling.py": "705d2343ccb8cc8252afc308f35364a0b88c4c9eb1f2a4e9fa626123aab3f411",
     "benchmarks/fixture_control.py": "1180cf8b9e7d5785650c5ecb0bf4189a444fe0c16c6029607145f221ccf90c44",
     "benchmarks/imaging.py": "3a25692c7fc78f74a572436715da16593053ee52920bf1a8b7b4180cc372dd81",
     "benchmarks/nikon_handling.py": "d31082bcaa8f910b501de07baaf88f38633d4e25741a23022f0bc03ea86a5f71",
-    "benchmarks/nikon_optics.py": "a3248ad77b69650a121df9755b07f6b1dd23d8384fe8ca3b97dd14920a7f6493",
-    "benchmarks/nikon_tasks.py": "1f692755c19051dddacb3de7dcf4aad243be443698074992464c97dd9377b12d",
+    "benchmarks/nikon_optics.py": "b543e7c3adc9151fa671de66fdc46a6bcf3189f1358c0925d5650639760eadc2",
+    "benchmarks/nikon_tasks.py": "720b67e25654b373032a3273693c38af3f02237646d18a7b24810269bcb922a2",
     "benchmarks/optics.py": "d2db3d8195f7e5e540e364e7d87cb76bcb26bdafb53d14903c21452aa06151c0",
-    "benchmarks/sim.py": "bc70465cecd364bec471339c9cb2866af38b69077c3001be1ecc44551428dc6f",
-    "benchmarks/tasks.py": "60d52aa006ddd7e1fba2b824fd3d781e742f6228bcd144431ed20ef3d54663e4",
+    "benchmarks/sim.py": "733b3b8b2acd1d0a84dae50714bce362818432d9523b7e9b7a7de553eb64833e",
+    "benchmarks/survey.py": "e177622569484913d493923c9c2a3f0a3b216e011d768a3d191620e02b92a566",
+    "benchmarks/tasks.py": "6bdccfb85f79ed689a54c2bad05f64f7e57c4e62cdaedc9d957552435f38cd56",
     "requirements.txt": "b219e49d5c71a19b4abe48de00541310b9eef0df7407a9e27d3f375747bcb588"
   },
   "tasks": [
@@ -49,7 +51,7 @@
     "success": true,
     "failure": null,
     "timeout": false,
-    "time_s": 21.64,
+    "time_s": 43.6,
     "events": [
       {
         "event": "tips_opened",
@@ -68,12 +70,32 @@
         "time": 8.24
       },
       {
+        "event": "focused_on_pattern",
+        "time": 17.72
+      },
+      {
+        "event": "found_star_after_scan",
+        "time": 23.46
+      },
+      {
         "event": "captured_5x",
-        "time": 16.76
+        "time": 26.22
       },
       {
         "event": "captured_100x",
-        "time": 21.36
+        "time": 30.82
+      },
+      {
+        "event": "removed_chip",
+        "time": 37.84
+      },
+      {
+        "event": "bench_contact",
+        "time": 41.42
+      },
+      {
+        "event": "chip_returned",
+        "time": 43.32
       }
     ],
     "fault": null,
@@ -81,22 +103,24 @@
       {
         "magnification": 5,
         "file": "nikon.star_pair-0-5x.png",
-        "time_s": 16.7599999999975,
-        "center_error_um": 9.468301716233983,
-        "defocus_um": -16.633581675390417,
-        "rgb_sha256": "64381b6e196b6fc0e9ea73a2be5a27ff993c8e9e66ce3f1fb2d4e5b415a7a2f3",
-        "png_sha256": "9ca375daf865e6d3a37e7500c1fb8cc98a77a149b2fa2ccc547ce0e544dbec30"
+        "time_s": 26.220000000009062,
+        "center_error_um": 7.830094610192515,
+        "defocus_um": -5.675031226781702,
+        "rgb_sha256": "f1ad65785dce3f8c36fe2243cbd36fecbf058fd4dc77fbfa8d1f6c4e5e33b012",
+        "png_sha256": "4146b9f6266f7f36875798b854d3352c37e6609ced30b88f8d0a0df9e5a271f7"
       },
       {
         "magnification": 100,
         "file": "nikon.star_pair-0-100x.png",
-        "time_s": 21.360000000003122,
-        "center_error_um": 6.37215525781386,
-        "defocus_um": -0.538077499584455,
-        "rgb_sha256": "4debbe5b349a9e5b8fc0c64dcec71a559f134319b413a83549b5fb7119f8e6e8",
-        "png_sha256": "6677f4b4ac526804b603a165fdb09e4df9592a1c7b0052df3cf5643beba3aa96"
+        "time_s": 30.820000000014684,
+        "center_error_um": 3.2064382500223263,
+        "defocus_um": -0.5470391566120281,
+        "rgb_sha256": "c41980e24a28caf4aec4e78698f866ca9e7ce0c6aced28e0899effeade212850",
+        "png_sha256": "34351a33edbf496c40d653ed9117e9fc05c244033e5df5ed3b10ba6902c83317"
       }
-    ]
+    ],
+    "measurements": {},
+    "verified_frames": []
   },
   "idle": {
     "task": "nikon.illuminate",
@@ -107,7 +131,9 @@
     "time_s": 25.0,
     "events": [],
     "fault": null,
-    "exposures": []
+    "exposures": [],
+    "measurements": {},
+    "verified_frames": []
   },
   "external_pad": {
     "fixtures": false,

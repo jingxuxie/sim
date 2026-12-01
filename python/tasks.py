@@ -2,7 +2,7 @@
 Success is evaluated from measured MuJoCo state/contact, never from commands.
 These are fixture baselines, not robot or learned-policy demonstrations.
 """
-import math
+import math, importlib, importlib.util
 import numpy as np
 from sim import Simulation
 from nikon_tasks import NIKON_TASKS,ChipTask,ILLUMINATED
@@ -27,6 +27,23 @@ TASKS={
  'tweezers.pick':dict(asset='tweezers',title='Grip and lift a chip',seconds=12,tolerance_m=.001),
  'tweezers.place':dict(asset='tweezers',title='Transfer chip to tray',seconds=20,tolerance_m=.001),
 }
+MODULES={}
+for asset in ('zeiss','transfer','afm','probe','bonder'):
+    name=asset+'_tasks'
+    if importlib.util.find_spec(name):
+        mod=importlib.import_module(name)
+        MODULES[asset]=mod
+        for task_id in getattr(mod,'RETIRED',[]):TASKS.pop(task_id,None)
+        TASKS={**mod.TASKS,**{k:v for k,v in TASKS.items() if k not in mod.TASKS}}
+
+
+def sample_view(sim,channel='camera',size=256):
+    if sim.asset=='nikon':
+        from nikon_optics import capture
+        return capture(sim,channel,size)
+    return MODULES[sim.asset].capture(sim,channel,size)
+
+
 class InstrumentTask:
     def __init__(self,name,seed=0,fixtures=True,camera_options=None,record_images=False):
         if name not in TASKS:raise KeyError(name)
@@ -36,7 +53,10 @@ class InstrumentTask:
         self.sim.reset(seed);self.seed=seed;self.steps=0;self.visited=set();self.hold=0;self.success=False;self.failure=None;self.events=[];self.phase=0
         self._camera=None;self._image_controller=None;self.camera_frames=[]
         self.finish_requested=False
-        self.chip_task=ChipTask(self) if 'chip_task' in self.spec else None
+        self.chip_task=None
+        if 'chip_task' in self.spec:
+            handler=ChipTask if self.sim.asset=='nikon' else MODULES[self.sim.asset].ChipTask
+            self.chip_task=handler(self)
         rng=np.random.default_rng(seed);self.goal=rng.uniform([- .006,-.004],[.006,.004]);self.focus_goal=float(rng.uniform(-.0006,.0006));self.objective=int(rng.choice([1,5,6]));self.max_force=0
         if self.name=='nikon.image_center':self.goal=rng.uniform(-.00012,.00012,2)
         seeded_pose={}
@@ -46,10 +66,10 @@ class InstrumentTask:
             seeded_pose=dict(ILLUMINATED)
             if self.name=='nikon.objective':
                 seeded_pose.update(stage_z=-.007,coarse_angle=-.007*math.tau/.005)
-        if self.name.startswith('transfer'):
+        if not self.chip_task and self.name.startswith('transfer'):
             for key,val in zip(['sample_x_travel','sample_y_travel'],rng.uniform(-.002,.002,2)):
                 seeded_pose[key]=float(val)
-        if self.name.startswith('probe'):
+        if not self.chip_task and self.name.startswith('probe'):
             self.goal=rng.uniform(-.001,.001,2)
             for k,v in zip(['chuck_x_travel','chuck_y_travel'],self.goal):
                 seeded_pose[k]=float(v)
@@ -73,11 +93,11 @@ class InstrumentTask:
                 self.sim.d.qpos[addr:addr+7]=value;continue
             self.sim.d.qpos[addr]=value
             if name in self.sim.drives:
-                if name=='turret_angle':continue  # motor receives torque, not position
+                if name=='turret_angle' and self.sim.asset=='nikon':continue  # torque motor
                 self.sim.targets[name]=value;self.sim.d.ctrl[self.sim.drives[name]]=value
         import mujoco as mj
         mj.mj_forward(self.sim.m,self.sim.d)
-        if self.sim.asset=='nikon' and hasattr(self.sim,'sync_nikon_reset'):self.sim.sync_nikon_reset()
+        if self.sim.sample and hasattr(self.sim,'sync_sample_reset'):self.sim.sync_sample_reset()
         self.initial_chip_z=self.sim.site('device_chip_center')[2] if self.sim.asset=='tweezers' else 0
         if self.sim.asset=='tweezers':
             self._tweezer_release=None;self._tweezer_had_bilateral=False
@@ -88,7 +108,14 @@ class InstrumentTask:
         s=self.sim;n=self.name;contacts=s.contact_info();force=max([c['normal_N'] for c in contacts]+[0]);self.max_force=max(self.max_force,force)
         result=dict(success=False,failure=None,peak_contact_N=self.max_force)
         if not np.all(np.isfinite(s.d.qpos)) or np.any(s.d.warning.number):result['failure']='simulation_warning';return result
-        if self.chip_task:return self.chip_task.grade(result,contacts,capture)
+        if self.chip_task:
+            if s.sample_fault:
+                self.event(s.sample_fault['reason'])
+                return dict(result,failure=s.sample_fault['reason'],contact=s.sample_fault,
+                            exposures=list(self.chip_task.exposures))
+            if s.site('device_chip_center')[2]<-.002:
+                return dict(result,failure='chip_fell_off_bench')
+            return self.chip_task.grade(result,contacts,capture)
         if n in ('nikon.center','zeiss.center','nikon.image_center'):
             v=np.array([s.q(k) for k in (('stage_x','stage_y') if s.asset=='nikon' else ('stage_x_travel','stage_y_travel'))]);err=np.linalg.norm(v-self.goal)
             result.update(error_m=float(err),success=err<self.spec['tolerance_m'])
@@ -187,8 +214,7 @@ class InstrumentTask:
         physics step. Configure a supplied micrograph through camera_options.
         """
         if self.chip_task:
-            from nikon_optics import capture
-            return self.record_chip_frame(capture(self.sim),'preview')
+            return self.record_chip_frame(sample_view(self.sim),'preview')
         from imaging import MicroscopeCamera
         if self._camera is None:self._camera=MicroscopeCamera(self.sim.asset,**{'seed':self.seed,**self._camera_options})
         result=self._camera.capture(self.sim,focal_plane_m=self.focus_goal if 'focus' in self.name else 0.,target_stage_xy=self.goal if 'center' in self.name else (0.,0.))

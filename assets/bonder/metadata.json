@@ -45,50 +45,12 @@
           "pos_mm": [
             -49,
             -139,
-            17
+            9
           ],
           "size_mm": [
-            199.0,
+            197.0,
             136.0,
-            17.0
-          ],
-          "axis": [
-            0,
-            0,
-            1
-          ]
-        },
-        {
-          "name": "Work platform casting",
-          "type": "box",
-          "pos_mm": [
-            -49,
-            -139,
-            42
-          ],
-          "size_mm": [
-            200.0,
-            137.0,
-            6.5
-          ],
-          "axis": [
-            0,
-            0,
-            1
-          ]
-        },
-        {
-          "name": "Stainless working deck",
-          "type": "box",
-          "pos_mm": [
-            -49,
-            -139,
-            49
-          ],
-          "size_mm": [
-            193.5,
-            130.5,
-            2.0
+            9.0
           ],
           "axis": [
             0,
@@ -146,6 +108,78 @@
             41.0,
             49.0,
             29.5
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "sites": {}
+    },
+    "platform": {
+      "parent": "base",
+      "pos_mm": [
+        0,
+        0,
+        0
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "platform_travel",
+        "type": "slide",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 15,
+        "frictionloss": 2.0,
+        "range": [
+          -0.012,
+          0.001
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 3.5,
+      "inertia": null,
+      "collisions": [
+        {
+          "name": "Work platform casting",
+          "type": "box",
+          "pos_mm": [
+            -49,
+            -139,
+            42
+          ],
+          "size_mm": [
+            200.0,
+            137.0,
+            6.5
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "Stainless working deck",
+          "type": "box",
+          "pos_mm": [
+            -49,
+            -139,
+            49
+          ],
+          "size_mm": [
+            193.5,
+            130.5,
+            2.0
           ],
           "axis": [
             0,
@@ -284,47 +318,160 @@
             0,
             1
           ]
-        },
-        {
-          "name": "device_chip",
-          "type": "box",
+        }
+      ],
+      "sites": {
+        "landing": {
           "pos_mm": [
             0,
             -110,
-            92
+            91.75
+          ]
+        }
+      },
+      "gravity_compensated": true
+    },
+    "platform_wheel": {
+      "parent": "base",
+      "pos_mm": [
+        -49,
+        -290,
+        18
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "platform_angle",
+        "type": "hinge",
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "damping": 0.00015,
+        "frictionloss": 0.001,
+        "range": [
+          -24,
+          2
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.048,
+      "inertia": null,
+      "collisions": [
+        {
+          "name": "Height wheel",
+          "type": "cylinder",
+          "pos_mm": [
+            0,
+            -8,
+            0
           ],
           "size_mm": [
-            6.0,
-            5.0,
-            0.25
+            15,
+            12
           ],
           "axis": [
             0,
-            0,
-            1
+            1,
+            0
           ]
         }
       ],
       "sites": {
-        "device_chip_center": {
+        "platform_wheel_grip": {
           "pos_mm": [
             0,
-            -110,
-            92.25
+            -8,
+            0
+          ]
+        }
+      }
+    },
+    "scope_wheel": {
+      "parent": "base",
+      "pos_mm": [
+        0,
+        59,
+        330
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "focus_wheel_angle",
+        "type": "hinge",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "damping": 0.00015,
+        "frictionloss": 0.002,
+        "range": [
+          -15,
+          20
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.052,
+      "inertia": null,
+      "collisions": [
+        {
+          "name": "Focus wheel",
+          "type": "cylinder",
+          "pos_mm": [
+            -70,
+            0,
+            0
+          ],
+          "size_mm": [
+            25,
+            11
+          ],
+          "axis": [
+            1,
+            0,
+            0
           ]
         },
-        "bond_pad_1": {
+        {
+          "name": "Focus wheel",
+          "type": "cylinder",
           "pos_mm": [
-            -3,
-            -110,
-            92.25
+            48,
+            0,
+            0
+          ],
+          "size_mm": [
+            25,
+            11
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "sites": {
+        "scope_wheel_-1": {
+          "pos_mm": [
+            -70,
+            0,
+            0
           ]
         },
-        "bond_pad_2": {
+        "scope_wheel_1": {
           "pos_mm": [
-            3,
-            -110,
-            92.25
+            48,
+            0,
+            0
           ]
         }
       }
@@ -354,7 +501,8 @@
         "range": [
           -0.015,
           0.02
-        ]
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
       },
       "mass": 1.5,
       "inertia": null,
@@ -1022,6 +1170,25 @@
           "conaffinity": 1,
           "solref": ".004 1",
           "solimp": ".98 .995 .0002"
+        },
+        {
+          "name": "Color CMOS camera",
+          "type": "box",
+          "pos_mm": [
+            0,
+            16,
+            144
+          ],
+          "size_mm": [
+            24.0,
+            24.0,
+            17.5
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ]
         }
       ],
       "sites": {
@@ -1035,6 +1202,99 @@
         "inspection_axis_above": {
           "pos_mm": [
             0,
+            0,
+            0
+          ]
+        },
+        "camera_center": {
+          "pos_mm": [
+            0,
+            16,
+            143
+          ]
+        }
+      },
+      "gravity_compensated": true
+    },
+    "zoom": {
+      "parent": "scope_focus",
+      "pos_mm": [
+        0,
+        1,
+        6
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "zoom_angle",
+        "type": "hinge",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "damping": 0.003,
+        "frictionloss": 0.002,
+        "range": [
+          0.0,
+          1.2
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.06,
+      "inertia": null,
+      "collisions": [
+        {
+          "name": "Zoom wheel",
+          "type": "cylinder",
+          "pos_mm": [
+            -60,
+            0,
+            0
+          ],
+          "size_mm": [
+            21,
+            10
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Zoom wheel",
+          "type": "cylinder",
+          "pos_mm": [
+            60,
+            0,
+            0
+          ],
+          "size_mm": [
+            21,
+            10
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "sites": {
+        "zoom_wheel_-1": {
+          "pos_mm": [
+            -60,
+            0,
+            0
+          ]
+        },
+        "zoom_wheel_1": {
+          "pos_mm": [
+            60,
             0,
             0
           ]
@@ -1067,7 +1327,8 @@
         "range": [
           -0.004375,
           0.004375
-        ]
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
       },
       "mass": 0.07,
       "inertia": null,
@@ -1100,7 +1361,8 @@
         "range": [
           -0.001875,
           0.001875
-        ]
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
       },
       "mass": 0.07,
       "inertia": null,
@@ -1133,7 +1395,8 @@
         "range": [
           -0.002625,
           0.00075
-        ]
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
       },
       "mass": 0.07,
       "inertia": null,
@@ -1240,10 +1503,10 @@
           "pos_mm": [
             0,
             0,
-            -18.15
+            -18.255
           ],
           "size_mm": [
-            0.14
+            0.035
           ],
           "axis": [
             0,
@@ -1252,7 +1515,11 @@
           ],
           "contype": 1,
           "conaffinity": 3,
-          "solref": ".005 1"
+          "priority": 3,
+          "solimp": ".99997 .99999 .00001",
+          "solref": ".002 1",
+          "friction": ".12 .0001 .00001",
+          "condim": 3
         }
       ],
       "sites": {
@@ -1301,11 +1568,12 @@
           0
         ],
         "damping": 1.0,
-        "frictionloss": 0.15,
+        "frictionloss": 0.005,
         "range": [
           -0.035,
           0.035
-        ]
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
       },
       "mass": 0.12,
       "inertia": null,
@@ -1334,11 +1602,12 @@
           0
         ],
         "damping": 1.0,
-        "frictionloss": 0.15,
+        "frictionloss": 0.005,
         "range": [
           -0.015,
           0.015
-        ]
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
       },
       "mass": 0.12,
       "inertia": null,
@@ -1367,11 +1636,12 @@
           1
         ],
         "damping": 1.0,
-        "frictionloss": 0.15,
+        "frictionloss": 0.005,
         "range": [
           -0.021,
           0.006
-        ]
+        ],
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
       },
       "mass": 0.12,
       "inertia": null,
@@ -1433,9 +1703,170 @@
         }
       },
       "gravity_compensated": true
+    },
+    "chip": {
+      "parent": null,
+      "pos_mm": [
+        0,
+        -110,
+        92.25
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "chip_free",
+        "type": "free",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.02,
+        "frictionloss": 0.005
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {
+        "bond_pad_1": {
+          "pos_mm": [
+            -1.0,
+            0.0,
+            0.5
+          ]
+        },
+        "bond_pad_2": {
+          "pos_mm": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        }
+      }
+    },
+    "tool": {
+      "parent": null,
+      "pos_mm": [
+        97,
+        -392,
+        3.5
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "tool_free",
+        "type": "free",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.02,
+        "frictionloss": 0.005
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
+    },
+    "jaw_left": {
+      "parent": "tool",
+      "pos_mm": [
+        -0.52,
+        -46.0,
+        0
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "jaw_left_angle",
+        "type": "hinge",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "damping": 0.0002,
+        "frictionloss": 0,
+        "range": [
+          -0.032,
+          0.045
+        ],
+        "stiffness": 0.14,
+        "springref": 0,
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
+    },
+    "jaw_right": {
+      "parent": "tool",
+      "pos_mm": [
+        0.52,
+        -46.0,
+        0
+      ],
+      "euler": [
+        0,
+        0,
+        0
+      ],
+      "joint": {
+        "name": "jaw_right_angle",
+        "type": "hinge",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "damping": 0.0002,
+        "frictionloss": 0,
+        "range": [
+          -0.032,
+          0.045
+        ],
+        "stiffness": 0.14,
+        "springref": 0,
+        "solimpfriction": ".99999 .999999 .000001 .5 2"
+      },
+      "mass": 0.15,
+      "inertia": null,
+      "collisions": [],
+      "sites": {}
     }
   },
   "controls": [
+    {
+      "name": "Platform height",
+      "link": "platform",
+      "kind": "position",
+      "limits": null,
+      "units": "m",
+      "kp": 55000,
+      "kv": 380,
+      "force": 85
+    },
+    {
+      "name": "Stereo magnification",
+      "link": "zoom",
+      "kind": "position",
+      "limits": null,
+      "units": "rad",
+      "kp": 0.85,
+      "kv": 0.018,
+      "force": 0.07
+    },
     {
       "name": "Stereo focus",
       "link": "scope_focus",
@@ -1480,29 +1911,74 @@
   "reference_group": "wire_bonder",
   "couplings": [
     {
+      "name": "height_screw",
+      "output": "platform_travel",
+      "input": "platform_angle",
+      "ratio": 0.0005,
+      "solimp": ".99999 .999999 .000001 .5 2",
+      "constraint_coordinates": "input"
+    },
+    {
+      "name": "focus_rack",
+      "output": "scope_focus_travel",
+      "input": "focus_wheel_angle",
+      "ratio": 0.001,
+      "solimp": ".99999 .999999 .000001 .5 2",
+      "constraint_coordinates": "input"
+    },
+    {
       "name": "handle_x_reduction",
       "output": "tool_x_travel",
       "input": "handle_x_travel",
-      "ratio": 0.125
+      "ratio": 0.125,
+      "solimp": ".99999 .999999 .000001 .5 2"
     },
     {
       "name": "handle_y_reduction",
       "output": "tool_y_travel",
       "input": "handle_y_travel",
-      "ratio": 0.125
+      "ratio": 0.125,
+      "solimp": ".99999 .999999 .000001 .5 2"
     },
     {
       "name": "handle_z_reduction",
       "output": "tool_z_travel",
       "input": "handle_z_travel",
-      "ratio": 0.125
+      "ratio": 0.125,
+      "solimp": ".99999 .999999 .000001 .5 2"
     }
   ],
   "identity": "West\u00b7Bond 7700-series architecture; exact installed D/E suffix and convertible head unverified",
   "reconstruction": "Alignment6: retains Reference5 satin-metal spool, head-frame/rod finishes, heater maps and tapered wedge. Fixed focus fork is separated from the moving optical shell by an explicit sliding carriage; the tapered collet sweeps rearward to expose the workfield. Lower sleeve, front glass and illuminator have native contacts. Mount dimensions and collet proportions are photo-supported estimates.",
-  "geometry_revision": "alignment6",
+  "geometry_revision": "bench9",
+  "python_modules": [
+    "pads_layout",
+    "pads_optics",
+    "pads_tasks"
+  ],
+  "forbidden_contacts": [
+    "scope_focus__Stereo"
+  ],
+  "allowed_chip_contacts": [
+    "tool_z__Bond_wedge_contact"
+  ],
+  "contact_mechanics": {
+    "version": 2,
+    "limitations": [
+      "Wire arc and bond strength are process surrogates."
+    ]
+  },
+  "imaging": {
+    "magnifications": [
+      0.8,
+      4.0
+    ],
+    "continuous": true,
+    "sample_site": "device_chip_center"
+  },
   "fixture_control_rates": {
-    "scope_focus_travel": 0.005
+    "scope_focus_travel": 0.008,
+    "platform_travel": 0.007
   },
   "clearance_revision": "clearance1",
   "reconstructed_handle_operating_envelope_m": {
@@ -1537,5 +2013,6 @@
     305
   ],
   "manufacturer_reference": "https://westbond.com/wp-content/uploads/2022/05/B7700D.pdf",
-  "assumptions": "8:1 equivalent Cartesian coupling represents small-displacement internal counterbalanced mechanics. Visible upper-head rods move with the reduced carriage; no full closed-chain four-bar claim. Handle travel is a reconstructed clearance-limited operating envelope, not a manufacturer travel claim. The -79 style platform is fixed at the benchmark reference height. Tool forces, ultrasound, heat and bond formation require calibration."
+  "assumptions": "8:1 equivalent Cartesian coupling represents small-displacement internal counterbalanced mechanics. Visible upper-head rods move with the reduced carriage; no full closed-chain four-bar claim. Handle travel is a reconstructed clearance-limited operating envelope, not a manufacturer travel claim. Adjustable work platform with 13 mm stroke. Tool forces, ultrasound, heat and bond formation require calibration.",
+  "sample_support": "platform__Workholder_metal_platen"
 }

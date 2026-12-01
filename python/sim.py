@@ -40,6 +40,8 @@ class Simulation:
         if asset != self.info['asset']: raise ValueError('Load the requested instrument first')
         self.asset = asset
         self.meta = self.info['meta']
+        self.sample = asset == 'nikon' or 'sample_support' in self.meta
+        self.fixtures = fixtures
         self.drives = self.info['drives']
         self.m = Model(self.info)
         self.d = Data(self)
@@ -50,7 +52,10 @@ class Simulation:
         self.latest = state
         self.d.time = state['time']
         for key, value in state['arrays'].items():
-            a = np.array(value)
+            # MuJoCo arrays are floating point. JSON turns an all-zero
+            # reset into integers, silently truncating fractional controls
+            # (e.g. the pre-opened AFM drawer's 0.104 m target) on writeback.
+            a = np.asarray(value, dtype=np.float64)
             if key in ('xpos',): a = a.reshape(-1, 3)
             if key in ('xmat', 'site_xmat'): a = a.reshape(-1, 9)
             setattr(self.d, key, a)
@@ -60,6 +65,8 @@ class Simulation:
         self.mocap_quat_target = np.array(state['mocap_quat_target'])
         self.guard_events = state['guard_events']
         self.nikon_fault = state.get('nikon_fault')
+        self.sample_fault = state.get('sample_fault')
+        self.extra = state.get('extra', {})
 
     def reset(self, seed=0):
         self.rng = np.random.default_rng(seed)

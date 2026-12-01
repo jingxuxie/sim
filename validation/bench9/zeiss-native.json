@@ -1,0 +1,3026 @@
+{
+  "passed": true,
+  "mujoco": "3.3.7",
+  "inputs": {
+    "003_zeiss/zeiss_upright.xml": "db670cb854c39d7ac5d2244f6c6a552879d0110261777b6826cf40a5d1f179fe",
+    "003_zeiss/asset.json": "25ffa92a765f77b0815d77e1128ca9602b7e32687985268c9071d3f276055cb7",
+    "benchmarks/zeiss_tasks.py": "8747d34031dd831cf0d8f24fc0fb39114dd66b451da65147bb07631ccf36a9e7",
+    "benchmarks/zeiss_mechanics.py": "5e16b622c83c835b57b5f87277a8cc86fe68b414f5f88fe3cf367068ce8045c2",
+    "benchmarks/zeiss_optics.py": "8982c92f65f321c8a1a52e5c3cf5c285c61eb263b5c6a9a1bd34c7f889ace526",
+    "benchmarks/survey.py": "e177622569484913d493923c9c2a3f0a3b216e011d768a3d191620e02b92a566",
+    "benchmarks/bench_handling.py": "705d2343ccb8cc8252afc308f35364a0b88c4c9eb1f2a4e9fa626123aab3f411"
+  },
+  "episode_checks": [
+    {
+      "task": "zeiss.star_pair",
+      "seed": 0,
+      "auto": true,
+      "passed": true,
+      "duration_s": 55.54,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 66.16,
+          "defocus_um": -0.182
+        },
+        {
+          "mag": 100,
+          "center_um": 0.15,
+          "defocus_um": -0.335
+        }
+      ],
+      "audit": {
+        "substeps": 55540,
+        "peak_penetration_um": 48.24225007083275,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.54
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.86
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.58
+        },
+        {
+          "event": "clip_opened",
+          "time": 12.28
+        },
+        {
+          "event": "slide_inserted",
+          "time": 18.14
+        },
+        {
+          "event": "slide_clamped",
+          "time": 18.6
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 20.24
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 26.06
+        },
+        {
+          "event": "survey_field_1",
+          "time": 26.06
+        },
+        {
+          "event": "survey_field_2",
+          "time": 26.86
+        },
+        {
+          "event": "survey_field_3",
+          "time": 27.66
+        },
+        {
+          "event": "survey_field_4",
+          "time": 28.46
+        },
+        {
+          "event": "survey_field_5",
+          "time": 29.26
+        },
+        {
+          "event": "survey_field_6",
+          "time": 30.06
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 30.14
+        },
+        {
+          "event": "survey_field_7",
+          "time": 30.86
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 30.86
+        },
+        {
+          "event": "captured_5x",
+          "time": 31.02
+        },
+        {
+          "event": "captured_100x",
+          "time": 35.8
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 37.06
+        },
+        {
+          "event": "clip_reopened",
+          "time": 39.52
+        },
+        {
+          "event": "slide_returned",
+          "time": 45.4
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 50.14
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.9
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 1,
+      "auto": true,
+      "passed": true,
+      "duration_s": 54.32,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 63.77,
+          "defocus_um": -0.296
+        },
+        {
+          "mag": 100,
+          "center_um": 0.4,
+          "defocus_um": -0.201
+        }
+      ],
+      "audit": {
+        "substeps": 54320,
+        "peak_penetration_um": 48.27908532602057,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.44
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.76
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.34
+        },
+        {
+          "event": "clip_opened",
+          "time": 11.56
+        },
+        {
+          "event": "slide_inserted",
+          "time": 17.44
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.9
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 19.54
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 25.36
+        },
+        {
+          "event": "survey_field_1",
+          "time": 25.36
+        },
+        {
+          "event": "survey_field_2",
+          "time": 26.16
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.96
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.76
+        },
+        {
+          "event": "survey_field_5",
+          "time": 28.56
+        },
+        {
+          "event": "survey_field_6",
+          "time": 29.36
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 29.48
+        },
+        {
+          "event": "survey_field_7",
+          "time": 30.16
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 30.16
+        },
+        {
+          "event": "captured_5x",
+          "time": 30.44
+        },
+        {
+          "event": "captured_100x",
+          "time": 35.24
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.5
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.96
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.86
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 49.32
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.96
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 2,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.64,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 68.11,
+          "defocus_um": -0.216
+        },
+        {
+          "mag": 100,
+          "center_um": 0.12,
+          "defocus_um": -0.286
+        }
+      ],
+      "audit": {
+        "substeps": 53640,
+        "peak_penetration_um": 48.46919085912139,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.9
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.22
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.06
+        },
+        {
+          "event": "clip_opened",
+          "time": 11.38
+        },
+        {
+          "event": "slide_inserted",
+          "time": 17.42
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.88
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 19.52
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 25.34
+        },
+        {
+          "event": "survey_field_1",
+          "time": 25.34
+        },
+        {
+          "event": "survey_field_2",
+          "time": 26.14
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.94
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.74
+        },
+        {
+          "event": "survey_field_5",
+          "time": 28.54
+        },
+        {
+          "event": "survey_field_6",
+          "time": 29.34
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 29.44
+        },
+        {
+          "event": "survey_field_7",
+          "time": 30.14
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 30.14
+        },
+        {
+          "event": "captured_5x",
+          "time": 30.3
+        },
+        {
+          "event": "captured_100x",
+          "time": 35.08
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.34
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.8
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.86
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 49.04
+        },
+        {
+          "event": "chip_returned",
+          "time": 50.96
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 3,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.4,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 60.75,
+          "defocus_um": -0.485
+        },
+        {
+          "mag": 100,
+          "center_um": 0.22,
+          "defocus_um": -0.242
+        }
+      ],
+      "audit": {
+        "substeps": 53400,
+        "peak_penetration_um": 48.2403321176113,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.5
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.82
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.1
+        },
+        {
+          "event": "clip_opened",
+          "time": 10.76
+        },
+        {
+          "event": "slide_inserted",
+          "time": 16.74
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.2
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 18.84
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 24.66
+        },
+        {
+          "event": "survey_field_1",
+          "time": 24.66
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.46
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.26
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.06
+        },
+        {
+          "event": "survey_field_5",
+          "time": 27.86
+        },
+        {
+          "event": "survey_field_6",
+          "time": 28.66
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 28.78
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.46
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.46
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.76
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.56
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 35.82
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.28
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.28
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.6
+        },
+        {
+          "event": "chip_returned",
+          "time": 50.96
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 4,
+      "auto": true,
+      "passed": true,
+      "duration_s": 57.26,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 55.62,
+          "defocus_um": -0.478
+        },
+        {
+          "mag": 100,
+          "center_um": 0.26,
+          "defocus_um": -0.282
+        }
+      ],
+      "audit": {
+        "substeps": 57260,
+        "peak_penetration_um": 48.326522926653155,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.72
+        },
+        {
+          "event": "chip_lifted",
+          "time": 4.04
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.76
+        },
+        {
+          "event": "clip_opened",
+          "time": 13.32
+        },
+        {
+          "event": "slide_inserted",
+          "time": 19.24
+        },
+        {
+          "event": "slide_clamped",
+          "time": 19.7
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 21.34
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 27.16
+        },
+        {
+          "event": "survey_field_1",
+          "time": 27.16
+        },
+        {
+          "event": "survey_field_2",
+          "time": 27.96
+        },
+        {
+          "event": "survey_field_3",
+          "time": 28.76
+        },
+        {
+          "event": "survey_field_4",
+          "time": 29.56
+        },
+        {
+          "event": "survey_field_5",
+          "time": 30.36
+        },
+        {
+          "event": "survey_field_6",
+          "time": 31.16
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 31.28
+        },
+        {
+          "event": "survey_field_7",
+          "time": 31.96
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 31.96
+        },
+        {
+          "event": "captured_5x",
+          "time": 32.3
+        },
+        {
+          "event": "captured_100x",
+          "time": 37.1
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 38.36
+        },
+        {
+          "event": "clip_reopened",
+          "time": 40.82
+        },
+        {
+          "event": "slide_returned",
+          "time": 46.76
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 51.8
+        },
+        {
+          "event": "chip_returned",
+          "time": 53.58
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 5,
+      "auto": true,
+      "passed": true,
+      "duration_s": 54.68,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 61.74,
+          "defocus_um": -0.487
+        },
+        {
+          "mag": 100,
+          "center_um": 0.23,
+          "defocus_um": -0.272
+        }
+      ],
+      "audit": {
+        "substeps": 54680,
+        "peak_penetration_um": 48.66289742294416,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.18
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.5
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.52
+        },
+        {
+          "event": "clip_opened",
+          "time": 11.38
+        },
+        {
+          "event": "slide_inserted",
+          "time": 17.38
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.84
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 19.48
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 25.3
+        },
+        {
+          "event": "survey_field_1",
+          "time": 25.3
+        },
+        {
+          "event": "survey_field_2",
+          "time": 26.1
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.9
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.7
+        },
+        {
+          "event": "survey_field_5",
+          "time": 28.5
+        },
+        {
+          "event": "survey_field_6",
+          "time": 29.3
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 29.4
+        },
+        {
+          "event": "survey_field_7",
+          "time": 30.1
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 30.1
+        },
+        {
+          "event": "captured_5x",
+          "time": 30.34
+        },
+        {
+          "event": "captured_100x",
+          "time": 35.14
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.4
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.86
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.88
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 49.46
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.54
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 6,
+      "auto": true,
+      "passed": true,
+      "duration_s": 56.34,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 55.87,
+          "defocus_um": -0.363
+        },
+        {
+          "mag": 100,
+          "center_um": 0.34,
+          "defocus_um": -0.292
+        }
+      ],
+      "audit": {
+        "substeps": 56340,
+        "peak_penetration_um": 48.70447451308548,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.86
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.18
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.2
+        },
+        {
+          "event": "clip_opened",
+          "time": 13.52
+        },
+        {
+          "event": "slide_inserted",
+          "time": 19.44
+        },
+        {
+          "event": "slide_clamped",
+          "time": 19.9
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 21.54
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 27.36
+        },
+        {
+          "event": "survey_field_1",
+          "time": 27.36
+        },
+        {
+          "event": "survey_field_2",
+          "time": 28.16
+        },
+        {
+          "event": "survey_field_3",
+          "time": 28.96
+        },
+        {
+          "event": "survey_field_4",
+          "time": 29.76
+        },
+        {
+          "event": "survey_field_5",
+          "time": 30.56
+        },
+        {
+          "event": "survey_field_6",
+          "time": 31.36
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 31.46
+        },
+        {
+          "event": "survey_field_7",
+          "time": 32.16
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 32.16
+        },
+        {
+          "event": "captured_5x",
+          "time": 32.42
+        },
+        {
+          "event": "captured_100x",
+          "time": 37.22
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 38.48
+        },
+        {
+          "event": "clip_reopened",
+          "time": 40.94
+        },
+        {
+          "event": "slide_returned",
+          "time": 46.88
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 51.28
+        },
+        {
+          "event": "chip_returned",
+          "time": 53.36
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 7,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.94,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 63.01,
+          "defocus_um": -0.478
+        },
+        {
+          "mag": 100,
+          "center_um": 0.25,
+          "defocus_um": -0.27
+        }
+      ],
+      "audit": {
+        "substeps": 53940,
+        "peak_penetration_um": 48.273522625967864,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.96
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.28
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.34
+        },
+        {
+          "event": "clip_opened",
+          "time": 11.12
+        },
+        {
+          "event": "slide_inserted",
+          "time": 17.08
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.54
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 19.18
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 25.0
+        },
+        {
+          "event": "survey_field_1",
+          "time": 25.0
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.8
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.6
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.4
+        },
+        {
+          "event": "survey_field_5",
+          "time": 28.2
+        },
+        {
+          "event": "survey_field_6",
+          "time": 29.0
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 29.1
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.8
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.8
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.98
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.78
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.04
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.5
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.48
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.96
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.08
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 8,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.08,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 66.23,
+          "defocus_um": -0.486
+        },
+        {
+          "mag": 100,
+          "center_um": 0.16,
+          "defocus_um": -0.283
+        }
+      ],
+      "audit": {
+        "substeps": 53080,
+        "peak_penetration_um": 48.463128222147866,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.36
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.68
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.16
+        },
+        {
+          "event": "clip_opened",
+          "time": 10.58
+        },
+        {
+          "event": "slide_inserted",
+          "time": 16.52
+        },
+        {
+          "event": "slide_clamped",
+          "time": 16.98
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 18.62
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 24.44
+        },
+        {
+          "event": "survey_field_1",
+          "time": 24.44
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.24
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.04
+        },
+        {
+          "event": "survey_field_4",
+          "time": 26.84
+        },
+        {
+          "event": "survey_field_5",
+          "time": 27.64
+        },
+        {
+          "event": "survey_field_6",
+          "time": 28.44
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 28.54
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.24
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.24
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.48
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.28
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 35.54
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.0
+        },
+        {
+          "event": "slide_returned",
+          "time": 43.96
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.3
+        },
+        {
+          "event": "chip_returned",
+          "time": 50.84
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 9,
+      "auto": true,
+      "passed": true,
+      "duration_s": 56.08,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 60.22,
+          "defocus_um": 0.325
+        },
+        {
+          "mag": 100,
+          "center_um": 0.36,
+          "defocus_um": -0.26
+        }
+      ],
+      "audit": {
+        "substeps": 56080,
+        "peak_penetration_um": 48.350899003940505,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.58
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.9
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.3
+        },
+        {
+          "event": "clip_opened",
+          "time": 13.56
+        },
+        {
+          "event": "slide_inserted",
+          "time": 19.36
+        },
+        {
+          "event": "slide_clamped",
+          "time": 19.82
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 21.46
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 27.28
+        },
+        {
+          "event": "survey_field_1",
+          "time": 27.28
+        },
+        {
+          "event": "survey_field_2",
+          "time": 28.08
+        },
+        {
+          "event": "survey_field_3",
+          "time": 28.88
+        },
+        {
+          "event": "survey_field_4",
+          "time": 29.68
+        },
+        {
+          "event": "survey_field_5",
+          "time": 30.48
+        },
+        {
+          "event": "survey_field_6",
+          "time": 31.28
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 31.36
+        },
+        {
+          "event": "survey_field_7",
+          "time": 32.08
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 32.08
+        },
+        {
+          "event": "captured_5x",
+          "time": 32.3
+        },
+        {
+          "event": "captured_100x",
+          "time": 37.08
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 38.34
+        },
+        {
+          "event": "clip_reopened",
+          "time": 40.8
+        },
+        {
+          "event": "slide_returned",
+          "time": 46.62
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 51.14
+        },
+        {
+          "event": "chip_returned",
+          "time": 53.6
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 10,
+      "auto": true,
+      "passed": true,
+      "duration_s": 57.54,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 55.08,
+          "defocus_um": -0.423
+        },
+        {
+          "mag": 100,
+          "center_um": 0.17,
+          "defocus_um": -0.221
+        }
+      ],
+      "audit": {
+        "substeps": 57540,
+        "peak_penetration_um": 48.24647301248324,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.74
+        },
+        {
+          "event": "chip_lifted",
+          "time": 4.06
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.92
+        },
+        {
+          "event": "clip_opened",
+          "time": 13.42
+        },
+        {
+          "event": "slide_inserted",
+          "time": 19.26
+        },
+        {
+          "event": "slide_clamped",
+          "time": 19.72
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 21.36
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 27.18
+        },
+        {
+          "event": "survey_field_1",
+          "time": 27.18
+        },
+        {
+          "event": "survey_field_2",
+          "time": 27.98
+        },
+        {
+          "event": "survey_field_3",
+          "time": 28.78
+        },
+        {
+          "event": "survey_field_4",
+          "time": 29.58
+        },
+        {
+          "event": "survey_field_5",
+          "time": 30.38
+        },
+        {
+          "event": "survey_field_6",
+          "time": 31.18
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 31.32
+        },
+        {
+          "event": "survey_field_7",
+          "time": 31.98
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 31.98
+        },
+        {
+          "event": "captured_5x",
+          "time": 32.34
+        },
+        {
+          "event": "captured_100x",
+          "time": 37.14
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 38.4
+        },
+        {
+          "event": "clip_reopened",
+          "time": 40.86
+        },
+        {
+          "event": "slide_returned",
+          "time": 46.72
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 51.76
+        },
+        {
+          "event": "chip_returned",
+          "time": 53.66
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 11,
+      "auto": true,
+      "passed": true,
+      "duration_s": 52.16,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 62.93,
+          "defocus_um": 0.045
+        },
+        {
+          "mag": 100,
+          "center_um": 0.19,
+          "defocus_um": -0.263
+        }
+      ],
+      "audit": {
+        "substeps": 52160,
+        "peak_penetration_um": 48.24898124455194,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.88
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.2
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.04
+        },
+        {
+          "event": "clip_opened",
+          "time": 9.88
+        },
+        {
+          "event": "slide_inserted",
+          "time": 15.92
+        },
+        {
+          "event": "slide_clamped",
+          "time": 16.38
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 18.02
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 23.84
+        },
+        {
+          "event": "survey_field_1",
+          "time": 23.84
+        },
+        {
+          "event": "survey_field_2",
+          "time": 24.64
+        },
+        {
+          "event": "survey_field_3",
+          "time": 25.44
+        },
+        {
+          "event": "survey_field_4",
+          "time": 26.24
+        },
+        {
+          "event": "survey_field_5",
+          "time": 27.04
+        },
+        {
+          "event": "survey_field_6",
+          "time": 27.84
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 27.94
+        },
+        {
+          "event": "survey_field_7",
+          "time": 28.64
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 28.64
+        },
+        {
+          "event": "captured_5x",
+          "time": 28.82
+        },
+        {
+          "event": "captured_100x",
+          "time": 33.6
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 34.86
+        },
+        {
+          "event": "clip_reopened",
+          "time": 37.32
+        },
+        {
+          "event": "slide_returned",
+          "time": 43.38
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 47.54
+        },
+        {
+          "event": "chip_returned",
+          "time": 49.44
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 19,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.94,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 60.93,
+          "defocus_um": -0.192
+        },
+        {
+          "mag": 100,
+          "center_um": 0.14,
+          "defocus_um": -0.344
+        }
+      ],
+      "audit": {
+        "substeps": 53940,
+        "peak_penetration_um": 48.311753211900765,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.2
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.52
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.26
+        },
+        {
+          "event": "clip_opened",
+          "time": 11.34
+        },
+        {
+          "event": "slide_inserted",
+          "time": 17.2
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.66
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 19.3
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 25.12
+        },
+        {
+          "event": "survey_field_1",
+          "time": 25.12
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.92
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.72
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.52
+        },
+        {
+          "event": "survey_field_5",
+          "time": 28.32
+        },
+        {
+          "event": "survey_field_6",
+          "time": 29.12
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 29.22
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.92
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.92
+        },
+        {
+          "event": "captured_5x",
+          "time": 30.1
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.88
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.14
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.6
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.48
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.88
+        },
+        {
+          "event": "chip_returned",
+          "time": 50.68
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 37,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.98,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 67.02,
+          "defocus_um": -0.458
+        },
+        {
+          "mag": 100,
+          "center_um": 0.21,
+          "defocus_um": -0.278
+        }
+      ],
+      "audit": {
+        "substeps": 53980,
+        "peak_penetration_um": 48.48378873797793,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.84
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.16
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.46
+        },
+        {
+          "event": "clip_opened",
+          "time": 10.9
+        },
+        {
+          "event": "slide_inserted",
+          "time": 16.8
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.26
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 18.9
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 24.72
+        },
+        {
+          "event": "survey_field_1",
+          "time": 24.72
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.52
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.32
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.12
+        },
+        {
+          "event": "survey_field_5",
+          "time": 27.92
+        },
+        {
+          "event": "survey_field_6",
+          "time": 28.72
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 28.82
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.52
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.52
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.74
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.54
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 35.8
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.26
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.18
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.8
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.16
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 54,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.54,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 67.5,
+          "defocus_um": -0.235
+        },
+        {
+          "mag": 100,
+          "center_um": 0.41,
+          "defocus_um": -0.286
+        }
+      ],
+      "audit": {
+        "substeps": 53540,
+        "peak_penetration_um": 48.465915780413056,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.64
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.96
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.2
+        },
+        {
+          "event": "clip_opened",
+          "time": 10.98
+        },
+        {
+          "event": "slide_inserted",
+          "time": 16.92
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.38
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 19.02
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 24.84
+        },
+        {
+          "event": "survey_field_1",
+          "time": 24.84
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.64
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.44
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.24
+        },
+        {
+          "event": "survey_field_5",
+          "time": 28.04
+        },
+        {
+          "event": "survey_field_6",
+          "time": 28.84
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 28.96
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.64
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.64
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.94
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.74
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.0
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.46
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.42
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.74
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.06
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 77,
+      "auto": true,
+      "passed": true,
+      "duration_s": 54.24,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 69.2,
+          "defocus_um": -0.131
+        },
+        {
+          "mag": 100,
+          "center_um": 0.14,
+          "defocus_um": -0.202
+        }
+      ],
+      "audit": {
+        "substeps": 54240,
+        "peak_penetration_um": 48.28002519819485,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.12
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.44
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.4
+        },
+        {
+          "event": "clip_opened",
+          "time": 11.06
+        },
+        {
+          "event": "slide_inserted",
+          "time": 17.0
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.46
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 19.1
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 24.92
+        },
+        {
+          "event": "survey_field_1",
+          "time": 24.92
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.72
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.52
+        },
+        {
+          "event": "survey_field_4",
+          "time": 27.32
+        },
+        {
+          "event": "survey_field_5",
+          "time": 28.12
+        },
+        {
+          "event": "survey_field_6",
+          "time": 28.92
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 29.04
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.72
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.72
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.98
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.78
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.04
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.5
+        },
+        {
+          "event": "slide_returned",
+          "time": 44.44
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 49.04
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.08
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 101,
+      "auto": true,
+      "passed": true,
+      "duration_s": 53.42,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 65.66,
+          "defocus_um": -0.48
+        },
+        {
+          "mag": 100,
+          "center_um": 0.26,
+          "defocus_um": -0.21
+        }
+      ],
+      "audit": {
+        "substeps": 53420,
+        "peak_penetration_um": 48.25448162516671,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.76
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.08
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.3
+        },
+        {
+          "event": "clip_opened",
+          "time": 10.42
+        },
+        {
+          "event": "slide_inserted",
+          "time": 16.3
+        },
+        {
+          "event": "slide_clamped",
+          "time": 16.76
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 18.4
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 24.22
+        },
+        {
+          "event": "survey_field_1",
+          "time": 24.22
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.02
+        },
+        {
+          "event": "survey_field_3",
+          "time": 25.82
+        },
+        {
+          "event": "survey_field_4",
+          "time": 26.62
+        },
+        {
+          "event": "survey_field_5",
+          "time": 27.42
+        },
+        {
+          "event": "survey_field_6",
+          "time": 28.22
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 28.32
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.02
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.02
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.2
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.0
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 35.26
+        },
+        {
+          "event": "clip_reopened",
+          "time": 37.72
+        },
+        {
+          "event": "slide_returned",
+          "time": 43.62
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.16
+        },
+        {
+          "event": "chip_returned",
+          "time": 50.44
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 148,
+      "auto": true,
+      "passed": true,
+      "duration_s": 54.4,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 67.55,
+          "defocus_um": -0.131
+        },
+        {
+          "mag": 100,
+          "center_um": 0.15,
+          "defocus_um": -0.362
+        }
+      ],
+      "audit": {
+        "substeps": 54400,
+        "peak_penetration_um": 48.253722947265295,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.5
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.82
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.1
+        },
+        {
+          "event": "clip_opened",
+          "time": 12.08
+        },
+        {
+          "event": "slide_inserted",
+          "time": 17.98
+        },
+        {
+          "event": "slide_clamped",
+          "time": 18.44
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 20.08
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 25.9
+        },
+        {
+          "event": "survey_field_1",
+          "time": 25.9
+        },
+        {
+          "event": "survey_field_2",
+          "time": 26.7
+        },
+        {
+          "event": "survey_field_3",
+          "time": 27.5
+        },
+        {
+          "event": "survey_field_4",
+          "time": 28.3
+        },
+        {
+          "event": "survey_field_5",
+          "time": 29.1
+        },
+        {
+          "event": "survey_field_6",
+          "time": 29.9
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 29.98
+        },
+        {
+          "event": "survey_field_7",
+          "time": 30.7
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 30.7
+        },
+        {
+          "event": "captured_5x",
+          "time": 30.86
+        },
+        {
+          "event": "captured_100x",
+          "time": 35.64
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 36.9
+        },
+        {
+          "event": "clip_reopened",
+          "time": 39.36
+        },
+        {
+          "event": "slide_returned",
+          "time": 45.28
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 49.54
+        },
+        {
+          "event": "chip_returned",
+          "time": 51.9
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 173,
+      "auto": true,
+      "passed": true,
+      "duration_s": 52.76,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 63.3,
+          "defocus_um": -0.49
+        },
+        {
+          "mag": 100,
+          "center_um": 0.3,
+          "defocus_um": -0.275
+        }
+      ],
+      "audit": {
+        "substeps": 52760,
+        "peak_penetration_um": 48.259107277545084,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.5
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.82
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 4.94
+        },
+        {
+          "event": "clip_opened",
+          "time": 10.62
+        },
+        {
+          "event": "slide_inserted",
+          "time": 16.54
+        },
+        {
+          "event": "slide_clamped",
+          "time": 17.0
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 18.64
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 24.46
+        },
+        {
+          "event": "survey_field_1",
+          "time": 24.46
+        },
+        {
+          "event": "survey_field_2",
+          "time": 25.26
+        },
+        {
+          "event": "survey_field_3",
+          "time": 26.06
+        },
+        {
+          "event": "survey_field_4",
+          "time": 26.86
+        },
+        {
+          "event": "survey_field_5",
+          "time": 27.66
+        },
+        {
+          "event": "survey_field_6",
+          "time": 28.46
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 28.58
+        },
+        {
+          "event": "survey_field_7",
+          "time": 29.26
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 29.26
+        },
+        {
+          "event": "captured_5x",
+          "time": 29.52
+        },
+        {
+          "event": "captured_100x",
+          "time": 34.32
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 35.58
+        },
+        {
+          "event": "clip_reopened",
+          "time": 38.04
+        },
+        {
+          "event": "slide_returned",
+          "time": 43.98
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 48.08
+        },
+        {
+          "event": "chip_returned",
+          "time": 50.28
+        }
+      ]
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 191,
+      "auto": true,
+      "passed": true,
+      "duration_s": 58.02,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 59.41,
+          "defocus_um": -0.214
+        },
+        {
+          "mag": 100,
+          "center_um": 0.17,
+          "defocus_um": -0.271
+        }
+      ],
+      "audit": {
+        "substeps": 58020,
+        "peak_penetration_um": 59.99615039366463,
+        "unexpected_contacts": []
+      },
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.54
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.32
+        },
+        {
+          "event": "chip_lifted",
+          "time": 3.64
+        },
+        {
+          "event": "chip_on_glass",
+          "time": 5.78
+        },
+        {
+          "event": "clip_opened",
+          "time": 14.26
+        },
+        {
+          "event": "slide_inserted",
+          "time": 20.18
+        },
+        {
+          "event": "slide_clamped",
+          "time": 20.64
+        },
+        {
+          "event": "meter_at_6v",
+          "time": 22.28
+        },
+        {
+          "event": "focused_on_pattern",
+          "time": 28.1
+        },
+        {
+          "event": "survey_field_1",
+          "time": 28.1
+        },
+        {
+          "event": "survey_field_2",
+          "time": 28.9
+        },
+        {
+          "event": "survey_field_3",
+          "time": 29.7
+        },
+        {
+          "event": "survey_field_4",
+          "time": 30.5
+        },
+        {
+          "event": "survey_field_5",
+          "time": 31.3
+        },
+        {
+          "event": "survey_field_6",
+          "time": 32.1
+        },
+        {
+          "event": "found_star_after_scan",
+          "time": 32.18
+        },
+        {
+          "event": "survey_field_7",
+          "time": 32.9
+        },
+        {
+          "event": "star_found_in_image",
+          "time": 32.9
+        },
+        {
+          "event": "captured_5x",
+          "time": 33.08
+        },
+        {
+          "event": "captured_100x",
+          "time": 37.88
+        },
+        {
+          "event": "lamp_turned_off",
+          "time": 39.14
+        },
+        {
+          "event": "clip_reopened",
+          "time": 41.6
+        },
+        {
+          "event": "slide_returned",
+          "time": 47.54
+        },
+        {
+          "event": "chip_lifted_off_glass",
+          "time": 52.52
+        },
+        {
+          "event": "chip_returned",
+          "time": 54.74
+        }
+      ]
+    },
+    {
+      "task": "zeiss.prepare_slide",
+      "seed": 0,
+      "auto": true,
+      "passed": true,
+      "duration_s": 6.2,
+      "images": []
+    },
+    {
+      "task": "zeiss.prepare_slide",
+      "seed": 1,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.86,
+      "images": []
+    },
+    {
+      "task": "zeiss.prepare_slide",
+      "seed": 2,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.86,
+      "images": []
+    },
+    {
+      "task": "zeiss.prepare_slide",
+      "seed": 3,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.86,
+      "images": []
+    },
+    {
+      "task": "zeiss.prepare_slide",
+      "seed": 4,
+      "auto": true,
+      "passed": true,
+      "duration_s": 6.54,
+      "images": []
+    },
+    {
+      "task": "zeiss.seat_slide",
+      "seed": 0,
+      "auto": true,
+      "passed": true,
+      "duration_s": 9.38,
+      "images": []
+    },
+    {
+      "task": "zeiss.seat_slide",
+      "seed": 1,
+      "auto": true,
+      "passed": true,
+      "duration_s": 9.18,
+      "images": []
+    },
+    {
+      "task": "zeiss.seat_slide",
+      "seed": 2,
+      "auto": true,
+      "passed": true,
+      "duration_s": 9.68,
+      "images": []
+    },
+    {
+      "task": "zeiss.seat_slide",
+      "seed": 3,
+      "auto": true,
+      "passed": true,
+      "duration_s": 8.96,
+      "images": []
+    },
+    {
+      "task": "zeiss.seat_slide",
+      "seed": 4,
+      "auto": true,
+      "passed": true,
+      "duration_s": 10.08,
+      "images": []
+    },
+    {
+      "task": "zeiss.illuminate",
+      "seed": 0,
+      "auto": true,
+      "passed": true,
+      "duration_s": 3.14,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 94.62,
+          "defocus_um": 0.31
+        }
+      ]
+    },
+    {
+      "task": "zeiss.illuminate",
+      "seed": 1,
+      "auto": true,
+      "passed": true,
+      "duration_s": 3.14,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 94.53,
+          "defocus_um": 0.221
+        }
+      ]
+    },
+    {
+      "task": "zeiss.illuminate",
+      "seed": 2,
+      "auto": true,
+      "passed": true,
+      "duration_s": 3.14,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 93.31,
+          "defocus_um": 0.247
+        }
+      ]
+    },
+    {
+      "task": "zeiss.illuminate",
+      "seed": 3,
+      "auto": true,
+      "passed": true,
+      "duration_s": 3.14,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 94.84,
+          "defocus_um": 0.219
+        }
+      ]
+    },
+    {
+      "task": "zeiss.illuminate",
+      "seed": 4,
+      "auto": true,
+      "passed": true,
+      "duration_s": 3.14,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 94.72,
+          "defocus_um": 0.213
+        }
+      ]
+    },
+    {
+      "task": "zeiss.find_star",
+      "seed": 0,
+      "auto": true,
+      "passed": true,
+      "duration_s": 6.74,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 63.3,
+          "defocus_um": -0.471
+        }
+      ]
+    },
+    {
+      "task": "zeiss.find_star",
+      "seed": 1,
+      "auto": true,
+      "passed": true,
+      "duration_s": 7.4,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 63.12,
+          "defocus_um": 0.083
+        }
+      ]
+    },
+    {
+      "task": "zeiss.find_star",
+      "seed": 2,
+      "auto": true,
+      "passed": true,
+      "duration_s": 6.54,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 66.18,
+          "defocus_um": -0.491
+        }
+      ]
+    },
+    {
+      "task": "zeiss.find_star",
+      "seed": 3,
+      "auto": true,
+      "passed": true,
+      "duration_s": 7.34,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 65.83,
+          "defocus_um": -0.494
+        }
+      ]
+    },
+    {
+      "task": "zeiss.find_star",
+      "seed": 4,
+      "auto": true,
+      "passed": true,
+      "duration_s": 6.58,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 65.28,
+          "defocus_um": -0.306
+        }
+      ]
+    },
+    {
+      "task": "zeiss.switch",
+      "seed": 0,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.18,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 45.81,
+          "defocus_um": 0.094
+        },
+        {
+          "mag": 100,
+          "center_um": 0.54,
+          "defocus_um": -0.275
+        }
+      ]
+    },
+    {
+      "task": "zeiss.switch",
+      "seed": 1,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.22,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 45.81,
+          "defocus_um": 0.099
+        },
+        {
+          "mag": 100,
+          "center_um": 0.61,
+          "defocus_um": -0.283
+        }
+      ]
+    },
+    {
+      "task": "zeiss.switch",
+      "seed": 2,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.18,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 45.15,
+          "defocus_um": 0.087
+        },
+        {
+          "mag": 100,
+          "center_um": 0.54,
+          "defocus_um": -0.282
+        }
+      ]
+    },
+    {
+      "task": "zeiss.switch",
+      "seed": 3,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.22,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 45.9,
+          "defocus_um": 0.099
+        },
+        {
+          "mag": 100,
+          "center_um": 0.58,
+          "defocus_um": -0.27
+        }
+      ]
+    },
+    {
+      "task": "zeiss.switch",
+      "seed": 4,
+      "auto": true,
+      "passed": true,
+      "duration_s": 5.22,
+      "images": [
+        {
+          "mag": 5,
+          "center_um": 45.87,
+          "defocus_um": 0.099
+        },
+        {
+          "mag": 100,
+          "center_um": 0.57,
+          "defocus_um": -0.287
+        }
+      ]
+    },
+    {
+      "task": "zeiss.unload",
+      "seed": 0,
+      "auto": true,
+      "passed": true,
+      "duration_s": 19.26,
+      "images": []
+    },
+    {
+      "task": "zeiss.unload",
+      "seed": 1,
+      "auto": true,
+      "passed": true,
+      "duration_s": 19.06,
+      "images": []
+    },
+    {
+      "task": "zeiss.unload",
+      "seed": 2,
+      "auto": true,
+      "passed": true,
+      "duration_s": 18.9,
+      "images": []
+    },
+    {
+      "task": "zeiss.unload",
+      "seed": 3,
+      "auto": true,
+      "passed": true,
+      "duration_s": 18.68,
+      "images": []
+    },
+    {
+      "task": "zeiss.unload",
+      "seed": 4,
+      "auto": true,
+      "passed": true,
+      "duration_s": 18.96,
+      "images": []
+    },
+    {
+      "task": "zeiss.star_pair",
+      "seed": 0,
+      "auto": false,
+      "passed": true,
+      "duration_s": 2.02,
+      "images": []
+    },
+    {
+      "task": "zeiss.prepare_slide",
+      "seed": 0,
+      "auto": false,
+      "passed": true,
+      "duration_s": 2.02,
+      "images": []
+    },
+    {
+      "task": "zeiss.seat_slide",
+      "seed": 0,
+      "auto": false,
+      "passed": true,
+      "duration_s": 2.02,
+      "images": []
+    },
+    {
+      "task": "zeiss.illuminate",
+      "seed": 0,
+      "auto": false,
+      "passed": true,
+      "duration_s": 2.02,
+      "images": []
+    },
+    {
+      "task": "zeiss.find_star",
+      "seed": 0,
+      "auto": false,
+      "passed": true,
+      "duration_s": 2.02,
+      "images": []
+    },
+    {
+      "task": "zeiss.switch",
+      "seed": 0,
+      "auto": false,
+      "passed": true,
+      "duration_s": 2.02,
+      "images": []
+    },
+    {
+      "task": "zeiss.unload",
+      "seed": 0,
+      "auto": false,
+      "passed": true,
+      "duration_s": 2.02,
+      "images": []
+    }
+  ],
+  "controls": [
+    {
+      "check": "unsafe_objective_change",
+      "passed": true,
+      "hit": {
+        "reason": "objective_collision",
+        "time": 0.19800000000000015,
+        "a": "stage_x__Specimen_clamp_screw_contact",
+        "b": "turret__Objective_front_shoulder_100"
+      }
+    },
+    {
+      "check": "touch_clean_face",
+      "passed": true,
+      "hit": {
+        "reason": "chip_face_touched",
+        "time": 3.197999999999759,
+        "a": "chip_geom",
+        "b": "tip_left_face"
+      }
+    },
+    {
+      "check": "passive_bench",
+      "passed": true
+    },
+    {
+      "check": "clip_spring_return",
+      "passed": true,
+      "opened_rad": 0.8114681124989568,
+      "released_rad": -0.2400521892756196
+    },
+    {
+      "check": "normal_5x",
+      "passed": true,
+      "working_mm": 17.288058195414262
+    },
+    {
+      "check": "normal_10x",
+      "passed": true,
+      "working_mm": 8.488058759578255
+    },
+    {
+      "check": "normal_20x",
+      "passed": true,
+      "working_mm": 3.0880590805523465
+    },
+    {
+      "check": "normal_100x",
+      "passed": true,
+      "working_mm": 1.0000040459775261
+    },
+    {
+      "check": "lamp_off",
+      "passed": true
+    },
+    {
+      "check": "adjust_lamp_to_6v",
+      "passed": true
+    },
+    {
+      "check": "r_filter",
+      "passed": true
+    },
+    {
+      "check": "g_filter",
+      "passed": true
+    },
+    {
+      "check": "b_filter",
+      "passed": true
+    },
+    {
+      "check": "filters_dim",
+      "passed": true
+    },
+    {
+      "check": "secure_slide_in_holder",
+      "passed": true
+    }
+  ]
+}

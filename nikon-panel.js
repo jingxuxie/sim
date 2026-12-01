@@ -1,4 +1,4 @@
-// Nikon bench controls and photographs. Actions always go to the worker;
+// Bench fixture controls and photographs. Actions always go to the worker;
 // sliders, image credit and downloads read back the measured state.
 const $=id=>document.getElementById(id);
 const tau=2*Math.PI;
@@ -18,7 +18,8 @@ const reasons={
 };
 export const readable=key=>reasons[key]||String(key||'').replaceAll('_',' ');
 
-export class NikonPanel {
+import {instrumentControls} from './instrument-controls.js?v=bench9';
+export class BenchPanel {
  constructor(item,{send,runtime,getThree,inspect}){
   this.item=item;this.runtime=runtime;this.sync=[];this.rev=0;this.imagesKey='';
   const act=action=>send('command',{action});
@@ -27,6 +28,12 @@ export class NikonPanel {
    const d=element(container,'details',{className:'nikon-group',open});
    element(d,'summary',{textContent:title});return d;
   }
+  if(item.id==='nikon')this.nikonControls(section,act,item);
+  else instrumentControls(this,section,act,element);
+  this.toolControls(section,act,getThree);
+  this.results(inspect,send);
+ }
+ nikonControls(section,act,item){
   const path=section('Illumination & camera',true);
   const shutter=element(path,'button',{id:'shutter-control',textContent:'Open shutter'});
   shutter.onclick=()=>act({shutter_travel:this.state?.q.shutter_travel>.0015?0:.003});
@@ -53,6 +60,14 @@ export class NikonPanel {
   const release=element(path,'button',{id:'release-splitter',textContent:'Release bar'});
   release.onclick=()=>act({release_splitter:true});
   element(path,'p',{className:'small',textContent:'Drag to hold between stops. Release the bar to let it settle.'});
+  const small=element(path,'details',{});
+  element(small,'summary',{textContent:'Hold or release individual stops'});
+  for(const k of ['shutter','nd4','nd8','nd16']){
+    const name=k+'_travel';
+    this.range(small,k.toUpperCase(),name,'mm',0,k==='shutter'?3:6,.01,
+      s=>s.q[name]*1000,x=>act({[name]:x*.001}),true);
+    element(small,'button',{textContent:'Release '+k.toUpperCase(),onclick:()=>act({release:name})});
+  }
   this.sync.push(s=>{
    setText(shutter,s.q.shutter_travel>.0015?'Close shutter':'Open shutter');
    shutter.setAttribute('aria-pressed',String(s.q.shutter_travel>.0015));
@@ -66,6 +81,7 @@ export class NikonPanel {
   for(const [i,lens] of ['20×','100×','Empty','Empty','Empty','5×','10×'].entries())
    element(lenses,'option',{value:i,textContent:(i+1)+' · '+lens});
   lenses.onchange=()=>act({turret:Number(lenses.value)});
+  element(stage,'button',{textContent:'Release turret',onclick:()=>act({release:'turret_angle'})});
   const xyz=element(stage,'p',{className:'small measured'});
   this.sync.push(s=>setText(xyz,['x','y','z'].map(a=>a.toUpperCase()+' '+(1000*s.q['stage_'+a]).toFixed(a==='z'?4:3)).join(' · ')+' mm'));
   element(stage,'p',{className:'small',textContent:'Lower the stage before turning toward a longer lens. Each turn moves X by 20 mm, Y by 16 mm, coarse focus by 5 mm and fine focus by 100 µm.'});
@@ -74,6 +90,8 @@ export class NikonPanel {
    ['Coarse focus','coarse_angle','coarse',-2.1,4.1],['Fine focus','fine_angle','fine',-2,2]
   ])this.range(stage,name,key,'turn',lo,hi,.0001,s=>s.q[key]/tau,x=>act({[j]:x*tau}));
 
+ }
+ toolControls(section,act,getThree){
   const tool=section('Tweezer fixture',false);
   this.tool=tool;
   element(tool,'p',{className:'small',textContent:'Open wider than the 10 mm chip, then relax the tips against its edges. Keep the marked face clear.'});
@@ -97,7 +115,7 @@ export class NikonPanel {
   this.range(tool,'Travel speed','tool_speed','mm/s',.1,100,.1,
    s=>s.tool_speed*1000,x=>act({tool_speed:x*.001}));
   for(const [i,a] of ['X','Y','Z'].entries()){
-   this.range(tool,'Handle '+a,'handle_'+i,'mm',[-360,-400,-1][i],[360,240,320][i],.01,s=>s.poses.tool.p[i]*1000,x=>{
+   this.range(tool,'Handle '+a,'handle_'+i,'mm',[-650,-600,-1][i],[650,600,650][i],.01,s=>s.poses.tool.p[i]*1000,x=>{
     const pos=[...this.state.poses.tool.p];pos[i]=x*.001;act({tool_position:pos});
    });
   }
@@ -110,8 +128,11 @@ export class NikonPanel {
      act({tool_quaternion:[r.w,r.x,r.y,r.z]});
     });
 
+ }
+ results(inspect,send){
   this.inspect=element($('detail').parentElement,'select',{id:'inspect-nikon',ariaLabel:'Inspect mechanism'});
-  for(const [value,textContent] of [['','Inspect…'],['bench','Table & tools'],['chip','Chip edges'],['head','Camera bar'],['filters','ND filters'],['objectives','Objectives']])
+  const views=this.item.id==='nikon'?[['head','Camera bar'],['filters','ND filters'],['objectives','Objectives']]:[['work','Work area']];
+  for(const [value,textContent] of [['','Inspect…'],['bench','Table & tools'],['chip','Chip edges'],...views])
    element(this.inspect,'option',{value,textContent});
   this.inspect.onchange=()=>{inspect(this.inspect.value);this.inspect.value='';};
   this.notes=element($('task').parentElement,'p',{className:'small'});$('task').after(this.notes);
@@ -157,7 +178,9 @@ export class NikonPanel {
  }
  selected(task){
   this.practiceRow.hidden=!task?.chip_task;
-  setText(this.notes,task?.description?task.description+' Keep the marked face clean. Time limit: '+task.seconds+' s.':'Calibration exercise · uses a reference specimen.');
+  const caution=['probe','bonder'].includes(this.item.id)?' Touch the top only with the instrument tip on its target pad.':
+     task?.chip_task==='cycle'||task?.chip_task==='access'?'':' Keep the top face clear.';
+  setText(this.notes,task?.description?task.description+caution+' Time limit: '+task.seconds+' s.':'Calibration exercise · uses a reference specimen.');
  }
  setPreview(frame){
   this.pin.hidden=false;this.previewImage.src=frame.image;
@@ -166,11 +189,13 @@ export class NikonPanel {
  }
  update(s,angles){
   this.state=s;
+  if(!s.events?.some(e=>e.event==='resistance_measured'))this.measured=null;
+  else if(s.extra?.resistance_ohm!=null)this.measured=s.extra.resistance_ohm;
   for(const sync of this.sync)sync(s,angles);
   const t=this.item.tasks.find(t=>t.id===s.task),m=s.metrics||{};
   this.panel.hidden=!t?.exposures?.length;
   this.capture.disabled=!!s.done||!t?.exposures?.length;
-  const message=m.ready_to_capture?'Ready · '+s.objective.magnification+'×':readable(m.capture_reasons?.[0]);
+  const message=m.ready_to_capture?'Ready to photograph':readable(m.capture_reasons?.[0]);
   setText(this.hint,s.success?'Images saved · select one to download':s.failure?readable(s.failure):
     m.last_exposure&&!m.last_exposure.accepted&&s.time-m.last_exposure.time_s<2?'Not saved: '+readable(m.last_exposure.reasons[0]):message);
   const key=m.exposures?.length?s.task+':'+m.exposures+':'+m.last_exposure?.time_s:'';
@@ -191,3 +216,4 @@ export class NikonPanel {
   this.rev++;this.inspect.remove();this.notes.remove();this.practiceRow.remove();this.panel.remove();this.pin.remove();this.preview.remove();
  }
 }
+export {BenchPanel as NikonPanel};

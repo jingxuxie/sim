@@ -174,6 +174,7 @@ export class ObjectiveReflections {
   this.captureMaterials.set(source,material);this.captureVersions.set(source,source.version);return material;
  }
  updateProbeTransforms(){
+  if(!this.assembly)return;
   this.assembly.updateMatrixWorld(true);
   for(const p of this.probes){p.seat.copy(p.seatLocal).applyMatrix4(this.assembly.matrixWorld);p.tip.copy(p.tipLocal).applyMatrix4(this.assembly.matrixWorld);p.center.copy(p.seat).lerp(p.tip,.5);p.axis.subVectors(p.tip,p.seat).normalize();}
  }

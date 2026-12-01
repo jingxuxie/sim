@@ -19,9 +19,16 @@ jobs:
       - name: Validate portable bundle
         run: python3 scripts/check_bundle.py
       - uses: actions/configure-pages@v5
+      - name: Stage the lab and current results
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/validation"
+          cp -a *.html *.css *.js *.json *.md assets vendor python robotics "$RUNNER_TEMP/site/"
+          cp -a validation/bench9 "$RUNNER_TEMP/site/validation/"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+          test "$(du -sb "$RUNNER_TEMP/site" | cut -f1)" -lt 1000000000
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ${{ runner.temp }}/site
   deploy:
     needs: build
     runs-on: ubuntu-latest

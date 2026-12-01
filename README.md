@@ -9,10 +9,31 @@ Seven detailed laboratory instruments with **live MuJoCo physics in your browser
 No Python server, account, or VS Code port forwarding is needed. Each visitor has
 their own simulation; this is not a shared remote desktop or a recorded animation.
 
+## Full tasks
+
+Choose **Run baseline** for a live demonstration, **Start manual** for the same
+starting pose, or **Watch this task’s demo** for annotated close-ups. Each full
+task ends with the chip back on the table. Each instrument also has shorter
+exercises that end at a particular step, such as reading the meter or securing a slide.
+
+| Open live | What counts as completing the experiment | Watch |
+| --- | --- | --- |
+| [Nikon](https://jingxuxie.com/sim/?task=nikon.star_pair&seed=11) | Focus on pads, search in XY, image the star at 5× and 100×, close the shutter. | [Video](https://jingxuxie.com/sim/assets/nikon/star_pair.mp4) |
+| [Zeiss](https://jingxuxie.com/sim/?task=zeiss.star_pair) | Load a glass slide under the spring clip, set the lamp near 6 V, clear the filters, search and image at both powers. Separate the slide and chip and turn off the lamp. | [Video](https://jingxuxie.com/sim/assets/zeiss/star_pair.mp4) |
+| [Transfer](https://jingxuxie.com/sim/?task=transfer.full) | Register two arrows at 20× within 10 µm and 0.25°. Verify focus on each plane without touching the glass. Vent the chuck and turn off the lamp. | [Video](https://jingxuxie.com/sim/assets/transfer/full.mp4) |
+| [Probe station](https://jingxuxie.com/sim/?task=probe.full) | Center the two 200 µm pads, land both probes and read the simulated 1 kΩ load. Off-pad contact fails. | [Video](https://jingxuxie.com/sim/assets/probe/full.mp4) |
+| [West·Bond](https://jingxuxie.com/sim/?task=bonder.full) | Hold 0.10–0.20 N at the handle for 40 ms at each pad. Lift to form an arc; stay below 10 mm/s during payout and 2 mm/s sideways during contact. | [Video](https://jingxuxie.com/sim/assets/bonder/full.mp4) |
+| [Cypher AFM](https://jingxuxie.com/sim/?task=afm.full) | Lower the platform before releasing the scanner. Load the puck, close and latch, then reopen, retrieve the chip and secure both releases. | [Video](https://jingxuxie.com/sim/assets/afm/full.mp4) |
+
+[Download all six native instruments](https://jingxuxie.com/sim/robotics/instruments.tar.gz).
+The archive contains contact geometry, optical models, tasks, robot integration
+examples and a command-line runner. **Benchmark downloads** in the viewer offers
+measured pose trajectories and selected camera images for each instrument.
+
 ## Nikon: photograph the same star at 5× and 100×
 
 [Open the full task, seed 11](https://jingxuxie.com/sim/?task=nikon.star_pair&seed=11) ·
-[Watch the 52-second demonstration](https://jingxuxie.com/sim/assets/nikon/star_pair.mp4) ·
+[Watch the demonstration](https://jingxuxie.com/sim/assets/nikon/star_pair.mp4) ·
 [Example 5×](assets/nikon/star-5x.png) and [100×](assets/nikon/star-100x.png) exposures
 
 **Run baseline** moves the instruments in live MuJoCo. The view follows the action until
@@ -24,7 +45,7 @@ link; the recordings slow down short movements and show the camera and tool from
 
 | Task (prefix `nikon.`) | Goal | Time limit |
 | --- | --- | ---: |
-| `star_pair` | Lift the chip from the table, load the stage and capture both magnifications. | 90 s |
+| `star_pair` | Load the stage, search for the star, capture both magnifications and return the chip. | 90 s |
 | `pick` | Spread the tips, grip the two edges and lift. | 28 s |
 | `place` | Set the chip on the black stage and withdraw the tips. | 48 s |
 | `nudge` | Push an unreachable chip inward by its edge and capture at 5×. | 48 s |
@@ -50,7 +71,8 @@ mirror fields clip the image. Inserted ND4, ND8 and ND16 transmit 10⁻⁴, 10�
 10⁻¹⁶ respectively. Their transmissions multiply. At 100× all three must be out.
 Lower the stage before rotating toward the longer 100× objective. At the rail
 origin the four focus heights are 0 mm (5×), −0.25 mm (10×), +0.25 mm (20×)
-and −4 mm (100×). Objective offsets shift the image. Stage slope changes focus
+and −4.76 mm (100×). The nominal 100× lens-to-chip clearance is 1 mm
+on both microscopes. Objective offsets shift the image. Stage slope changes focus
 as XY moves; the mechanical support remains flat.
 
 **Take camera image** saves a 512 × 512 PNG when the chip is flat, the tips are
@@ -69,8 +91,10 @@ python -m pip install -r requirements.txt
 python bench.py --task nikon.star_pair --seed 11 --out captures
 ```
 
-The chip baselines read simulator state, including the star coordinates and focus
-error. They establish reachability, not visual search or robot performance.
+The microscope baselines focus on the pad pattern, then scan overlapping fields
+and identify the hollow star and its inner island from camera pixels at 5×.
+They use privileged state for handling, focus and fine corrections at high power;
+the entire policy is neither vision-only nor an evaluation of a robot.
 For robot evaluation, compose a robot with the supplied MJCF and use
 `make_task(..., fixtures=False)` and `robot_step` as described in the archive.
 The camera observation excludes the scoring coordinates. Distances, contact
@@ -101,8 +125,9 @@ properties and optical response are estimates, not measurements of a particular 
    Switching the quality selector back releases an automatic photo pause; a
    pause you requested yourself is preserved.
 
-Existing task recordings show earlier reconstructions. Use the live viewer and
-current rendered stills to inspect the latest models.
+The 38 sample-task videos replay successful MuJoCo runs. The other seven tasks
+are calibration and standalone tweezer exercises. The separate gripper movie
+shows the earlier version of the transfer station.
 
 The gallery is lightweight and remains visible without JavaScript. Only the selected
 instrument is downloaded (about 7–60 MB including geometry and textures). The runtime adds about 23 MB when you open an instrument; task policies and optical
@@ -196,14 +221,14 @@ The [earlier lighting comparison](validation/lighting2/comparison.jpg) and
 | Instrument | Live mechanisms and tasks |
 | --- | --- |
 | Nikon Eclipse E1000 | Free chip, spring tweezers, geared XY knobs, coarse/fine focus, seven stations, shutter, camera/eye bar and ND filters; eight chip tasks and five calibration exercises |
-| Dry-transfer station | Screw-driven sample/stamp stages, coarse clamp and fine rotation micrometer, goniometer, external illuminator and light routing; alignment and contact/retraction |
+| Dry-transfer station | Sample and glass stages, clamp and fine rotation, vacuum line and illuminator; noncontact alignment |
 | Manual probe station | Chuck, two probe manipulators and microscope; pad alignment and measured two-tip contact/retraction |
-| Zeiss Axioskop | XY stage and connected controls, focus, objective turret and light routing; centering and focusing |
+| Zeiss Axioskop | Free slide, spring clip, XY and focus, four objectives, light routing, filter cassettes and lamp supply |
 | West·Bond 7700 | Separate hand lever and wedge head with an estimated 8:1 equivalent coupling; alignment and two-pad contact sequence |
 | Asylum Cypher S | Enclosure release, door, scanner release and drawer with interlocks; access and complete open/close cycle |
 | Spring tweezers | Two compliant jaws and a moving fixture; contact-based chip grasp, lift and tray placement |
 
-The 26 baselines are instrument-level fixture controllers, not learned robot policies.
+The 45 baselines are instrument-level fixture controllers, not learned robot policies.
 Success uses measured joint state, sites, contacts, force limits and held tolerances.
 The chip is a free body: contact and friction carry it, not a scripted position update.
 
@@ -228,12 +253,18 @@ optical-head and goniometer drift with drives disabled. The current gripper task
 checks passive holding for its target micrometer; it does not calibrate every
 instrument mechanism.
 
-Transfer and probe optical focus handwheels remain visual parts: the head slides
-have physics, but these wheels do not yet transmit robot contact to focus motion.
-The Nikon coarse/fine wheels use a powered encoder-to-focus abstraction. Flexible
-hoses follow measured joint motion visually; they do not simulate contact, strain,
-tension or fluid flow. Robot manipulation must be validated for each target and
-approach, rather than inferred from the appearance of its mesh.
+Transfer and probe focus wheels are coupled to the head slides. The Nikon
+coarse/fine wheels use a powered encoder-to-focus abstraction. Use the native
+runtime for interlocks, seal forces, detents and grading; loading an XML alone
+does not run these behaviors.
+
+For a stop with spacing `p`, offset `d` and peak load `A`, the restoring
+force (torque for hinges) is `-A sin(2πd/p)`. Potential energy is
+`Ap/(2π) × (1 − cos(2πd/p))`, approximately `½(2πA/p)d²` near a stop.
+Friction, damping and external loads affect where the mechanism settles.
+Use **Release** to disengage the fixture that holds the selected position.
+The Zeiss clip has a return spring. The AFM handle sags about 4.8° from
+upright under gravity. See [release measurements](validation/bench9/detents.json).
 
 [Run the parallel-gripper benchmark](robotics/README.md): a Panda gripper grasps
 the transfer station's sample-X micrometer, turns it −15°, releases and retracts.
@@ -244,28 +275,17 @@ arm and a browser-live robot controller are not included. The benchmark page
 links commands, licensed geometry, measured trajectories and validation; its
 downloadable archive contains the runtime and geometry.
 
-**Cable contact is not simulated.** Flexible cable meshes in the browser and
-Blender follow measured instrument motion through prescribed deformation. Native
-MuJoCo contains decorative cable meshes with `contype="0"`, `conaffinity="0"`
-and `density="0"`; the browser physics export removes those visual meshes.
-Native cable spans retain their rest shape relative to their owning rigid body.
-There are no flexible cable bodies, cable joints, independent cable mass, stiffness, damping,
-tension or collision response. A gripper or hand can pass through a cable even
-when nearby instrument housing proxies collide. Physical cable manipulation
-requires a separate articulated or flexible-body model, attachment constraints,
-and contact validation; the existing hose-clearance results below do not provide
-that capability.
+**The moving blue vacuum line responds to contact.** A chain of spring
+joints with mass, damping, collision capsules and anchored endpoints loads
+the unlocked transfer stage. The live mesh follows the measured hose. Pressure
+and contact friction hold the die while the port is covered. The permitted
+travel with the hose attached is ±90° coarse plus ±2.5° fine. See the
+[contact and drift measurements](validation/bench9/transfer-physical.json).
+Other cables have no independent contact mechanics. The bond wire follows
+the measured tip and pad anchors; the force and speed criteria model process
+success and breakage, not wire deformation or ultrasonic welding.
 
-The transfer vacuum and heater lines terminate in separate fittings and
-follow XY plus rotation. Their declared attached-service envelope is ±90° coarse
-rotation plus ±2.5° fine adjustment, with the stamp retracted. Larger rotations
-require rerouting or disconnecting services, which is outside the current cable
-model. [Current construction and geometry checks](validation/alignment6/assets.json) and
-[current gripper evidence](robotics/README.md) describe the measured coverage.
-The [earlier hose sweep](validation/transfer_hose/summary.json) remains available
-as historical evidence for the earlier model.
-
-## Optical alignment and moving-part fit
+## Earlier optical alignment and moving-part fit
 
 The AFM inspection objective is centered on the docked specimen and cantilever
 tip. The previous reconstruction missed the specimen by about 16.1 mm and its
@@ -441,12 +461,18 @@ circular-pupil point spread function. The Nikon chip tasks use a simpler Gaussia
 blur and render a patterned die at its measured position and orientation. Neither
 model can infer a specimen's unknown phase or 3D structure from one photograph.
 Probe images include measured needle projections with approximate depth blur;
-transfer images currently omit stamp occlusion. Bonding tasks test contact mechanics,
+transfer images project two separate focal planes without modeling all glass reflections.
+The Keithley reading represents a fixed test resistance. Bonding tasks test contact mechanics,
 not ultrasonic welding or metallurgical bond formation.
 
 ## Browser validation
 
-The current Nikon suite passed [78 native episodes](validation/nikon8/native.json)
+See the [current browser runs](validation/bench9/wasm), [contact audit](validation/bench9/contacts.json),
+[38 recordings](validation/bench9/demos.json), [working distances](validation/bench9/working_distance.json)
+and [native archive verification](validation/bench9/portable.json). The tests
+cover the stated seeds and contact shapes, not arbitrary actions or all visible surfaces.
+
+The earlier Nikon suite passed [78 native episodes](validation/nikon8/native.json)
 and [30 Chromium/MuJoCo WebAssembly episodes](validation/nikon8/live.json).
 Both engines ran all 13 Nikon tasks without actions to check for false positives,
 and the full task on seeds 0, 1, 2, 11, 17 and 37. See also the

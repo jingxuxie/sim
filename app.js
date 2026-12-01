@@ -1,11 +1,13 @@
 import {FlexibleDetails} from './flexible-details.js?v=speed7';
 import {ContactOverlay} from './contact-overlay.js?v=alignment6';
-import {BrowserRuntime} from './runtime.js?v=nikon8b';
-import {NikonPanel,readable} from './nikon-panel.js?v=nikon8';
+import {BrowserRuntime} from './runtime.js?v=bench9';
+import {BenchPanel,readable} from './nikon-panel.js?v=bench9';
+import {instrumentReadouts} from './instrument-controls.js?v=bench9';
+import {addPads} from './mounting-pads.js?v=bench9';
 window.viewerBooted=true;
 const $=id=>document.getElementById(id), fmt=(x,d=3)=>Number(x).toFixed(d);
 let instruments=[],current=null,renderer=null,scene,camera,orbit,model=null,ground=null,THREE,ready=false,selection=0,lastState=null,photograph=false;
-let flexibleDetails,contactOverlay,nikonPanel;
+let flexibleDetails,contactOverlay,nikonPanel,hose,paintPads;
 let sceneReflections=null,reflectionSetupError=null,poseRevision=0;
 let viewDirty=true,poseNodes={},inspectionLight,composer,occlusion,reflections,studio,renderFrames=0,modelAbort=null;const baseURL=new URL('./',location.href).href;
 let gpuFrame=null,completedFrame=0,gpuSyncSupported=true,modelLoading=false,modelReady=false;
@@ -237,15 +239,16 @@ async function send(op,extra={}){
     state(s);
     if(op==='task'&&nikonPanel){
      const spec=current.tasks.find(t=>t.id===s.task);
-     if(spec?.exposures?.length){$('optical-channel').value='camera';$('enable-camera').click();}
+     const imaging=current.specimen_camera&&(spec?.exposures?.length||['full','touch','first','two_bonds','inspect','align'].includes(spec?.chip_task));
+     if(imaging){$('optical-channel').value='camera';$('enable-camera').click();}
      nikonPanel.tool.open=!extra.run&&['pick','place','star_pair','nudge'].includes(spec?.chip_task);
      if(spec?.chip_task){
       const manualView={pick:'bench',place:'bench',star_pair:'bench',illuminate:'head',nudge:'chip'};
       if(extra.run){
        nikonPanel.followView='';
-       nikonPanel.showCamera=spec.exposures.length&&nikonPanel.preview.hidden;
+       nikonPanel.showCamera=imaging&&nikonPanel.preview.hidden;
       }
-      else inspectNikon(manualView[spec.chip_task]||'objectives');
+      else inspectNikon(current.id==='nikon'?(manualView[spec.chip_task]||'objectives'):'work');
      }
     }
    }
@@ -405,7 +408,7 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
  try{
   movingFrame=refiningFrame=fullFrameRequested=orbitActive=false;lastPoseTime=lastControlTime=-Infinity;
   checkDetailedFrame=true;
-  if(model){motionGlass?.dispose();softwareMotion?.dispose();sceneReflections?.disposeModel();scene.remove(model);disposeModel(model);model=null;poseNodes={};}
+  if(model){hose?.dispose();hose=paintPads=null;motionGlass?.dispose();softwareMotion?.dispose();sceneReflections?.disposeModel();scene.remove(model);disposeModel(model);model=null;poseNodes={};}
   threePromise??=setup3D();
   const [bytes,{GLTFLoader}]=await Promise.all([modelBytes(item.glb,token,item.size),import('./vendor/three/GLTFLoader.js'),threePromise]);
   if(token!==selection)return;
@@ -413,10 +416,17 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
   $('model-status').textContent='Preparing detailed geometry…';await new Promise(r=>setTimeout(r,0));
   if(token!==selection)return;
   const gltf=await new GLTFLoader().parseAsync(bytes,baseURL);if(token!==selection){disposeModel(gltf.scene);return;}
+  const overlay=item.id==='transfer'?await import('./transfer-hose.js?v=bench9'):
+    ['probe','bonder'].includes(item.id)?await import('./pads-view.js?v=bench9'):null;
+  if(token!==selection){disposeModel(gltf.scene);return;}
+  hose=overlay?.Hose?new overlay.Hose(THREE,gltf.scene,item):null;
+  paintPads=overlay?.paintPads;
+  addPads(THREE,gltf.scene,item.id);
   model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=![].concat(o.material).some(m=>(m.transmission||0)>.1||(m.transparent&&m.opacity<.45));o.receiveShadow=true;for(const m of [].concat(o.material)){for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[key])m[key].anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}}});scene.add(model);studio.areaShadows.apply(model);occlusion?.apply(model);flexibleDetails.attach(model);poseNodes={};model.traverse(o=>poseNodes[o.name]=o);studio.fit(new THREE.Box3().setFromObject(model));cameraView();if(lastState){applyPoses(lastState.poses);flexibleDetails.update(lastState.q);}$('poster').hidden=false;
   // Keep the preview visible until the initial GPU frame actually completes.
   if(gpuFrame&&!await finishFrame(gpuFrame.id,token))return;
   motionGlass=new MotionGlass(model);
+  updateFlexiblePose(true);
   if(SoftwareMotion)softwareMotion=new SoftwareMotion(model,ground);
   movingFrame=!!softwareMotion&&liveMode==='fast';
   studio.update(model,true,liveMode==='fast'?'fast':'motion');syncProjection();
@@ -521,8 +531,16 @@ function inspectNikon(name){
  if(!name||!modelReady||!lastState?.sites?.device_chip_center)return;
  photograph=false;$('poster').hidden=true;
  const chip=lastState.sites.device_chip_center;
+ const tool=lastState.poses.tool.p;
+ const work={zeiss:[0,.183,.070],transfer:[-.105,.164,.020],afm:[.008,.200,.106],probe:[0,.169,.028],bonder:[0,.093,.11]}[current.id];
  const [p,direction,distance]={
-  bench:[[.03,.005,.216],[.27,1,1],.51],
+  bench:[work?[tool[0]*.55,.015,-tool[1]]:[.03,.005,.216],[.27,1,1],.51],
+  work:[work,[.36,.24,1],.42],
+  door:[[.165,.21,.156],[.85,.26,1],.34],
+  enclosure:[[0,.22,.15],[.45,.41,1],1.36],
+  survey:[[.045,.118,.056],[.68,.23,1],.40],
+  receipt:[[chip[0],.013,-chip[1]],[.56,.92,1],.15],
+  transfer:[work?[work[0],work[1]*.6,(work[2]-tool[1])*.5]:[0,.092,.15],[.43,.34,1],.64],
   chip:[[chip[0],chip[2],-chip[1]],[.54,.38,1],.048],
   grip:[[chip[0],chip[2]+.003,-chip[1]],[.16,.9,1],.069],
   carry:[[.008,.09,.15],[-1,.28,.46],.55],
@@ -547,12 +565,20 @@ const benchShots={
 function followBench(s){
  if(!s.running||!s.metrics?.phase){stopFollowing();return;}
  if(nikonPanel.followView==null||!modelReady||s.paused)return;
- if(nikonPanel.showCamera&&s.q.shutter_travel>.0015&&!nikonPanel.pin.hidden){
+ const nikon=s.asset==='nikon';
+ if(nikonPanel.showCamera&&(!nikon||s.q.shutter_travel>.0015)&&!nikonPanel.pin.hidden){
   if(nikonPanel.preview.hidden&&camera.aspect>.9)nikonPanel.pin.click();
   nikonPanel.showCamera=false;
  }
- const phase=s.metrics.phase.replace('Tweezers · ','');
- const shot=benchShots[phase]||'objectives';
+ const phase=s.metrics.phase.split(' · ').at(-1);
+ const high=s.poses.chip.p[2]>.045;
+ const shot=nikon&&!s.metrics.phase.includes('Unload')?
+   (benchShots[phase]||(/Survey|pads|Center/.test(phase)?'survey':'objectives')):
+   /approach_edges|grasp_edges|release_chip|clear_chip/.test(phase)?(high?'chip':'grip'):
+   /lower_chip|carry_chip|lift_chip|open_and_align|withdraw|approach_stage/.test(phase)?'transfer':
+   /park|retract|tweezers|spread_tips/.test(phase)?(high?'transfer':'bench'):
+   nikon?'objectives':s.asset==='afm'&&/handle/.test(phase)?'door':
+   s.asset==='afm'&&/door|latched/.test(phase)?'enclosure':'work';
  if(shot!==nikonPanel.followView){nikonPanel.followView=shot;inspectNikon(shot);}
 }
 function controlText(input,value){return input.dataset.toggle==='true'?(value>(Number(input.min)+Number(input.max))/2?input.dataset.onLabel:input.dataset.offLabel):fmt(value)+' '+input.dataset.unit;}
@@ -589,10 +615,10 @@ function buildContactView(){
 function buildControls(item){
  nikonPanel?.dispose();nikonPanel=null;
  buildRenderViews(item);buildContactView();$('controls').replaceChildren();
- if(item.id==='nikon'){
-  nikonPanel=new NikonPanel(item,{send,runtime,getThree:()=>THREE,inspect:name=>{stopFollowing();inspectNikon(name);}});
+ if(item.id!=='tweezers'){
+  nikonPanel=new BenchPanel(item,{send,runtime,getThree:()=>THREE,inspect:name=>{stopFollowing();inspectNikon(name);}});
   const files=document.createElement('details');
-  files.innerHTML='<summary>Benchmark downloads</summary><p><a href="./robotics/nikon-bench.tar.gz?v=nikon8b" download>Native MuJoCo benchmark</a></p><p><a href="./robotics/nikon-examples.zip?v=nikon8b" download>Example trajectories and images</a></p>';
+  files.innerHTML='<summary>Benchmark downloads</summary><p><a href="./robotics/instruments.tar.gz?v=bench9" download>Native MuJoCo · all six instruments</a></p><p><a href="./robotics/'+item.id+'-examples.zip?v=bench9" download>Example trajectories for this instrument</a></p>';
   $('controls').append(files);
   return;
  }
@@ -604,6 +630,10 @@ function buildControls(item){
  for(const c of list){const row=document.createElement('div');row.className='control';const label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output');text.textContent=c.name;label.append(text,out);const input=document.createElement('input');input.type='range';input.min=c.limits[0]*c.scale;input.max=c.limits[1]*c.scale;input.step=(input.max-input.min)/(c.toggle?1:1500);input.value=0;input.dataset.toggle=String(!!c.toggle);input.dataset.offLabel=c.offLabel||'Off';input.dataset.onLabel=c.onLabel||'On';input.setAttribute('aria-label',c.name);input.dataset.read=c.read;input.dataset.scale=c.scale;input.dataset.unit=c.unit;if(c.axis!==undefined)input.dataset.fixtureAxis=c.axis;if(c.rotationAxis!==undefined)input.dataset.rotationAxis=c.rotationAxis;input.oninput=()=>{out.textContent=controlText(input,+input.value);};input.onchange=()=>{let action;if(c.rotationAxis!==undefined){const q=lastState?.poses?.tool?.q??[1,0,0,0];const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q[1],q[2],q[3],q[0]),'ZYX');e[['x','y','z'][c.rotationAxis]]=+input.value/c.scale;const result=new THREE.Quaternion().setFromEuler(e);action={tool_quaternion:[result.w,result.x,result.y,result.z]};}else if(c.axis!==undefined){const p=[...(lastState?.poses?.tool?.p??[0,0,.012])];p[c.axis]=+input.value/c.scale;action={tool_position:p};}else action={[c.joint]:+input.value/c.scale};send('command',{action});};row.append(label,input);$('controls').append(row);}
 }
 function updateFlexiblePose(settled=false){
+ if(lastState&&model){
+  if(hose?.update(lastState.poses))studio.dirty=true;
+  if(paintPads?.(current.id,model,lastState.poses,lastState.extra||{},THREE))studio.dirty=true;
+ }
  if(!lastState||!model||!flexibleDetails?.parts.length)return;
  // All flexible details follow measured rigid bodies. Deform once per drawn
  // frame, not per physics message. Ignore subpixel focus drift while orbiting;
@@ -634,6 +664,7 @@ function state(s){
  if(!current||s.asset!==current.id)return;
  if(renderMode==='photo'&&photoPaused&&!s.paused)stopPhoto();
  lastState=s;applyPoses(s.poses,s.paused);contactOverlay?.update(s.poses);
+ if((paintPads||hose)&&modelReady)updateFlexiblePose();
  if(s.paused)updateFlexiblePose(true);
  setText($('connection'),'Live MuJoCo · in your browser');
  const tool=s.poses?.tool,q=tool?.q;
@@ -664,14 +695,15 @@ function state(s){
  const m=s.metrics||{},guard=s.guard_events?.at(-1);
  let status=s.failure?'Stopped · '+s.failure:s.success?'Task completed':s.done?'Time limit reached':s.paused?'Paused':s.running?'Baseline running':s.task?'Manual task control':'Ready to explore';
  if(nikonPanel&&m.phase&&s.running)status='Baseline · '+readable(m.phase);
- if(nikonPanel&&s.nikon_fault)status=(s.failure?'Stopped':'Contact')+' · '+readable(s.nikon_fault.reason);
+ if(nikonPanel&&s.sample_fault)status=(s.failure?'Stopped':'Contact')+' · '+readable(s.sample_fault.reason);
  if(s.practice)status='Practice · '+status;
  if(guard&&s.time-guard.time<3&&!s.success)status=guard.reason;
  setText($('task-status'),status);
- const rows=[['Simulation time',fmt(s.time,2)+' s']];
+ const rows=[['Simulation time',fmt(s.time,2)+' s'],...instrumentReadouts(s)];
+ if(nikonPanel?.measured!=null&&s.extra?.resistance_ohm==null)rows.push(['Measured A–B',nikonPanel.measured+' Ω']);
  if(m.exposures?.length)rows.push(['Saved images',m.exposures.map(x=>x+'×').join(' · ')]);
  if(m.error_m!==undefined)rows.push(['Position error',fmt(m.error_m*1000)+' mm']);
- if(m.gap_m!==undefined)rows.push(['Tip clearance',fmt(m.gap_m*1000)+' mm']);
+ if(m.gap_m!==undefined)rows.push([s.asset==='transfer'?'Chip to glass':'Tip clearance',fmt(m.gap_m*1000)+' mm']);
  if(m.defocus_m!==undefined)rows.push(['Defocus',fmt(m.defocus_m*1e6,2)+' µm']);
  rows.push([m.peak_contact_N!==undefined?'Peak contact':'Contact force',fmt(m.peak_contact_N??Math.max(0,...s.contacts.map(c=>c.normal_N)))+' N']);
  updateReadouts(rows,s.events||[]);
