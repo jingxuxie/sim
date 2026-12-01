@@ -1,6 +1,6 @@
 <mujoco model="Nikon Eclipse E1000 - laboratory configuration">
   <compiler angle="radian" autolimits="true" inertiafromgeom="false" fusestatic="false" />
-  <option timestep=".001" integrator="implicitfast" gravity="0 0 -9.81" cone="elliptic" iterations="60" tolerance="1e-10" />
+  <option timestep=".001" integrator="implicitfast" gravity="0 0 -9.81" cone="elliptic" iterations="60" tolerance="1e-10" impratio="10" noslip_iterations="5" />
   <statistic center="0 0 .255" extent=".54" />
   <visual>
     <global azimuth="108" elevation="-14" offwidth="900" offheight="900" />
@@ -43,6 +43,32 @@
     <material name="led" rgba="0.2980392157 0.8980392157 0.5215686275 1" specular="0.296" shininess="0.710" />
     <material name="sleeve" rgba="0.8941176471 0.8745098039 0.8196078431 1" specular="0.155" shininess="0.423" />
     <material name="wire" rgba="0.2039215686 0.2196078431 0.2274509804 1" specular="0.160" shininess="0.437" />
+    <mesh name="blade_left_0" vertex="-0.000485 0 -0.0045 -0.000485 0 0.0045 0.000485 0 0.0045 0.000485 0 -0.0045 -0.00061 0.008 -0.0045 -0.00061 0.008 0.0045 0.00031 0.008 0.0045 0.00031 0.008 -0.0045" />
+    <mesh name="blade_left_1" vertex="-0.00061 0.008 -0.0045 -0.00061 0.008 0.0045 0.00031 0.008 0.0045 0.00031 0.008 -0.0045 -0.00127 0.023 -0.0045 -0.00127 0.023 0.0045 -0.00041 0.023 0.0045 -0.00041 0.023 -0.0045" />
+    <mesh name="blade_left_2" vertex="-0.00127 0.023 -0.0045 -0.00127 0.023 0.0045 -0.00041 0.023 0.0045 -0.00041 0.023 -0.0045 -0.00241 0.046 -0.0045 -0.00241 0.046 0.0045 -0.00159 0.046 0.0045 -0.00159 0.046 -0.0045" />
+    <mesh name="blade_left_3" vertex="-0.00241 0.046 -0.0045 -0.00241 0.046 0.0045 -0.00159 0.046 0.0045 -0.00159 0.046 -0.0045 -0.00317 0.061 -0.0045 -0.00317 0.061 0.0045 -0.00237 0.061 0.0045 -0.00237 0.061 -0.0045" />
+    <mesh name="blade_left_4" vertex="-0.00317 0.061 -0.0045 -0.00317 0.061 0.0045 -0.00237 0.061 0.0045 -0.00237 0.061 -0.0045 -0.00333 0.065 -0.00449 -0.00333 0.065 0.00449 -0.00255 0.065 0.00449 -0.00255 0.065 -0.00449" />
+    <mesh name="blade_left_5" vertex="-0.00333 0.065 -0.00449 -0.00333 0.065 0.00449 -0.00255 0.065 0.00449 -0.00255 0.065 -0.00449 -0.00338 0.0662 -0.0044 -0.00338 0.0662 0.0044 -0.00262 0.0662 0.0044 -0.00262 0.0662 -0.0044" />
+    <mesh name="blade_left_6" vertex="-0.00338 0.0662 -0.0044 -0.00338 0.0662 0.0044 -0.00262 0.0662 0.0044 -0.00262 0.0662 -0.0044 -0.00341 0.067 -0.004 -0.00341 0.067 0.004 -0.00267 0.067 0.004 -0.00267 0.067 -0.004" />
+    <mesh name="blade_left_7" vertex="-0.00341 0.067 -0.004 -0.00341 0.067 0.004 -0.00267 0.067 0.004 -0.00267 0.067 -0.004 -0.00344 0.068 -0.003625 -0.00344 0.068 0.003625 -0.00272 0.068 0.003625 -0.00272 0.068 -0.003625" />
+    <mesh name="blade_left_8" vertex="-0.00344 0.068 -0.003625 -0.00344 0.068 0.003625 -0.00272 0.068 0.003625 -0.00272 0.068 -0.003625 -0.003505 0.0705 -0.003175 -0.003505 0.0705 0.003175 -0.002835 0.0705 0.003175 -0.002835 0.0705 -0.003175" />
+    <mesh name="blade_left_9" vertex="-0.003505 0.0705 -0.003175 -0.003505 0.0705 0.003175 -0.002835 0.0705 0.003175 -0.002835 0.0705 -0.003175 -0.00361 0.078 -0.00235 -0.00361 0.078 0.00235 -0.00305 0.078 0.00235 -0.00305 0.078 -0.00235" />
+    <mesh name="blade_left_10" vertex="-0.00361 0.078 -0.00235 -0.00361 0.078 0.00235 -0.00305 0.078 0.00235 -0.00305 0.078 -0.00235 -0.00361 0.086 -0.0017 -0.00361 0.086 0.0017 -0.00317 0.086 0.0017 -0.00317 0.086 -0.0017" />
+    <mesh name="blade_left_11" vertex="-0.00361 0.086 -0.0017 -0.00361 0.086 0.0017 -0.00317 0.086 0.0017 -0.00317 0.086 -0.0017 -0.00348 0.093 -0.000865 -0.00348 0.093 0.000865 -0.00314 0.093 0.000865 -0.00314 0.093 -0.000865" />
+    <mesh name="blade_left_12" vertex="-0.00348 0.093 -0.000865 -0.00348 0.093 0.000865 -0.00314 0.093 0.000865 -0.00314 0.093 -0.000865 -0.00341636498209 0.096 -0.00065 -0.00341636498209 0.096 0.00065 -0.00313636498209 0.096 0.00065 -0.00313636498209 0.096 -0.00065" />
+    <mesh name="blade_right_0" vertex="-0.000485 0 -0.0045 -0.000485 0 0.0045 0.000485 0 0.0045 0.000485 0 -0.0045 -0.00031 0.008 -0.0045 -0.00031 0.008 0.0045 0.00061 0.008 0.0045 0.00061 0.008 -0.0045" />
+    <mesh name="blade_right_1" vertex="-0.00031 0.008 -0.0045 -0.00031 0.008 0.0045 0.00061 0.008 0.0045 0.00061 0.008 -0.0045 0.00041 0.023 -0.0045 0.00041 0.023 0.0045 0.00127 0.023 0.0045 0.00127 0.023 -0.0045" />
+    <mesh name="blade_right_2" vertex="0.00041 0.023 -0.0045 0.00041 0.023 0.0045 0.00127 0.023 0.0045 0.00127 0.023 -0.0045 0.00159 0.046 -0.0045 0.00159 0.046 0.0045 0.00241 0.046 0.0045 0.00241 0.046 -0.0045" />
+    <mesh name="blade_right_3" vertex="0.00159 0.046 -0.0045 0.00159 0.046 0.0045 0.00241 0.046 0.0045 0.00241 0.046 -0.0045 0.00237 0.061 -0.0045 0.00237 0.061 0.0045 0.00317 0.061 0.0045 0.00317 0.061 -0.0045" />
+    <mesh name="blade_right_4" vertex="0.00237 0.061 -0.0045 0.00237 0.061 0.0045 0.00317 0.061 0.0045 0.00317 0.061 -0.0045 0.00255 0.065 -0.00449 0.00255 0.065 0.00449 0.00333 0.065 0.00449 0.00333 0.065 -0.00449" />
+    <mesh name="blade_right_5" vertex="0.00255 0.065 -0.00449 0.00255 0.065 0.00449 0.00333 0.065 0.00449 0.00333 0.065 -0.00449 0.00262 0.0662 -0.0044 0.00262 0.0662 0.0044 0.00338 0.0662 0.0044 0.00338 0.0662 -0.0044" />
+    <mesh name="blade_right_6" vertex="0.00262 0.0662 -0.0044 0.00262 0.0662 0.0044 0.00338 0.0662 0.0044 0.00338 0.0662 -0.0044 0.00267 0.067 -0.004 0.00267 0.067 0.004 0.00341 0.067 0.004 0.00341 0.067 -0.004" />
+    <mesh name="blade_right_7" vertex="0.00267 0.067 -0.004 0.00267 0.067 0.004 0.00341 0.067 0.004 0.00341 0.067 -0.004 0.00272 0.068 -0.003625 0.00272 0.068 0.003625 0.00344 0.068 0.003625 0.00344 0.068 -0.003625" />
+    <mesh name="blade_right_8" vertex="0.00272 0.068 -0.003625 0.00272 0.068 0.003625 0.00344 0.068 0.003625 0.00344 0.068 -0.003625 0.002835 0.0705 -0.003175 0.002835 0.0705 0.003175 0.003505 0.0705 0.003175 0.003505 0.0705 -0.003175" />
+    <mesh name="blade_right_9" vertex="0.002835 0.0705 -0.003175 0.002835 0.0705 0.003175 0.003505 0.0705 0.003175 0.003505 0.0705 -0.003175 0.00305 0.078 -0.00235 0.00305 0.078 0.00235 0.00361 0.078 0.00235 0.00361 0.078 -0.00235" />
+    <mesh name="blade_right_10" vertex="0.00305 0.078 -0.00235 0.00305 0.078 0.00235 0.00361 0.078 0.00235 0.00361 0.078 -0.00235 0.00317 0.086 -0.0017 0.00317 0.086 0.0017 0.00361 0.086 0.0017 0.00361 0.086 -0.0017" />
+    <mesh name="blade_right_11" vertex="0.00317 0.086 -0.0017 0.00317 0.086 0.0017 0.00361 0.086 0.0017 0.00361 0.086 -0.0017 0.00314 0.093 -0.000865 0.00314 0.093 0.000865 0.00348 0.093 0.000865 0.00348 0.093 -0.000865" />
+    <mesh name="blade_right_12" vertex="0.00314 0.093 -0.000865 0.00314 0.093 0.000865 0.00348 0.093 0.000865 0.00348 0.093 -0.000865 0.00313636498209 0.096 -0.00065 0.00313636498209 0.096 0.00065 0.00341636498209 0.096 0.00065 0.00341636498209 0.096 -0.00065" />
     <mesh name="frame_section_0" vertex="-0.071 0.03 0.18 -0.071 0.03 0.043 -0.071 0.143 0.043 -0.071 0.147 0.069 -0.071 0.054 0.2 0.071 0.03 0.18 0.071 0.03 0.043 0.071 0.143 0.043 0.071 0.147 0.069 0.071 0.054 0.2" />
     <mesh name="frame_section_1" vertex="-0.071 0.147 0.069 -0.071 0.147 0.289 -0.071 0.14 0.29635 -0.071 0.04766666667 0.2393333333 -0.071 0.0504375 0.234375 0.071 0.147 0.069 0.071 0.147 0.289 0.071 0.14 0.29635 0.071 0.04766666667 0.2393333333 0.071 0.0504375 0.234375" />
     <mesh name="frame_section_2" vertex="-0.071 0.14 0.29635 -0.071 -0.106 0.29635 -0.071 -0.113 0.289 -0.071 -0.113 0.266 -0.071 -0.106 0.258 -0.071 -0.003 0.258 0.071 0.14 0.29635 0.071 -0.106 0.29635 0.071 -0.113 0.289 0.071 -0.113 0.266 0.071 -0.106 0.258 0.071 -0.003 0.258" />
@@ -62,11 +88,12 @@
   <worldbody>
     <light name="key" pos=".3 -.5 .88" dir="-.25 .5 -.85" diffuse=".65 .64 .62" castshadow="true" />
     <light name="fill" pos="-.4 .28 .64" dir=".52 -.52 -.68" diffuse=".34 .38 .45" castshadow="false" />
+    <geom name="bench" type="plane" size=".65 .60 .01" pos="0 0 -.001" contype="2" conaffinity="1" condim="3" friction=".52 .001 .0001" rgba=".39 .41 .42 1" solref=".002 1" solimp=".98 .998 .00007" />
     <camera name="lab_side" pos="0.82 -0.31 0.51" xyaxes="0.3536223923 0.9353882636 -0 -0.2659721431 0.1005504444 0.9587222889" fovy="38" />
     <camera name="controls_view" pos="0.4 -0.29 0.25" xyaxes="0.5547001962 0.8320502943 -0 -0.1785132371 0.1190088247 0.9767138393" fovy="37" />
     <body name="stand" pos="0 0 0" euler="0 0 0">
       <body name="lift" pos="0 0 0" euler="0 0 0" gravcomp="1">
-        <joint name="stage_z" type="slide" axis="0 0 1" range="-0.01 0.004" damping="20" frictionloss="0.35" />
+        <joint name="stage_z" type="slide" axis="0 0 1" range="-0.01 0.02" damping="20" frictionloss="0.035" />
         <inertial pos="0 -.05 .143" mass="0.82" diaginertia=".0011 .0012 .0014" />
         <body name="carriage_y" pos="0 0 0" euler="0 0 0" gravcomp="1">
           <joint name="stage_y" type="slide" axis="0 1 0" range="-0.027 0.027" damping="3" frictionloss="0.35" />
@@ -74,21 +101,16 @@
           <body name="carriage_x" pos="0 0 0" euler="0 0 0" gravcomp="1">
             <joint name="stage_x" type="slide" axis="1 0 0" range="-0.039 0.039" damping="3" frictionloss="0.35" />
             <inertial pos="0 -.05 .143" mass="0.41" diaginertia=".0011 .0012 .0014" />
-            <geom name="deck_side-1" type="box" pos="-0.080625 -0.062 0.151" size="0.025625 0.073 0.005" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="deck_end-1" type="box" pos="0 -0.11675 0.151" size="0.055 0.01825 0.005" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="deck_side1" type="box" pos="0.080625 -0.062 0.151" size="0.025625 0.073 0.005" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="deck_end1" type="box" pos="0 -0.00725 0.151" size="0.055 0.01825 0.005" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="carrier_side-1" type="box" pos="-0.04475 -0.062 0.15635" size="0.01175 0.039 0.00035" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="carrier_end-1" type="box" pos="0 -0.089 0.15635" size="0.033 0.012 0.00035" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="carrier_side1" type="box" pos="0.04475 -0.062 0.15635" size="0.01175 0.039 0.00035" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="carrier_end1" type="box" pos="0 -0.035 0.15635" size="0.033 0.012 0.00035" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="stepper_cover" type="box" pos="0.072 -0.094 0.142" size="0.017 0.028 0.0065" class="contact_proxy" />
-            <geom name="slide_glass" type="box" pos="0 -0.062 0.1572" size="0.0375 0.0125 0.0005" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="substrate" type="box" pos="0 -0.062 0.15785" size="0.0065 0.006 0.00015" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="clip_-1" type="box" pos="-0.038 -0.06 0.1584" size="0.0021 0.0115 0.0007" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="holder_pivot_-1" type="cylinder" pos="-0.038 -0.052 0.1593" size="0.0014 0.0005" class="contact_proxy" zaxis="0 0 1" contype="4" conaffinity="9" />
-            <geom name="clip_1" type="box" pos="0.038 -0.06 0.1584" size="0.0021 0.0115 0.0007" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="holder_pivot_1" type="cylinder" pos="0.038 -0.052 0.1593" size="0.0014 0.0005" class="contact_proxy" zaxis="0 0 1" contype="4" conaffinity="9" />
+            <geom name="deck_side-1" type="box" pos="-0.079125 -0.07 0.151" size="0.027125 0.065 0.005" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="deck_end-1" type="box" pos="0 -0.118 0.151" size="0.052 0.017 0.005" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="deck_side1" type="box" pos="0.079125 -0.07 0.151" size="0.027125 0.065 0.005" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="deck_end1" type="box" pos="0 -0.022 0.151" size="0.052 0.017 0.005" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="crossbar" type="box" pos="0 -0.011 0.1571" size="0.0585 0.004 0.0011" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="slide_glass" type="box" pos="0 -0.062 0.1565" size="0.055 0.04 0.0005" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="clip_-1" type="box" pos="-0.055 -0.06 0.15755" size="0.0021 0.0115 0.00055" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="holder_pivot_-1" type="cylinder" pos="-0.055 -0.052 0.15838" size="0.0014 0.0003" class="contact_proxy" zaxis="0 0 1" contype="4" conaffinity="9" />
+            <geom name="clip_1" type="box" pos="0.055 -0.06 0.15755" size="0.0021 0.0115 0.00055" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="holder_pivot_1" type="cylinder" pos="0.055 -0.052 0.15838" size="0.0014 0.0003" class="contact_proxy" zaxis="0 0 1" contype="4" conaffinity="9" />
             <site name="specimen" pos="0 -0.062 0.158" size=".0008" group="4" rgba=".1 .8 .4 .6" />
           </body>
           <geom name="bearing_side-1" type="box" pos="-0.07125 -0.062 0.142" size="0.01725 0.058 0.0035" class="contact_proxy" contype="4" conaffinity="9" />
@@ -110,14 +132,17 @@
         </body>
         <geom name="lift_guide" type="box" pos="0 0.025 0.13" size="0.043 0.0115 0.031" class="contact_proxy" />
         <geom name="stage_gearbox" type="box" pos="0.094 -0.06 0.118" size="0.0175 0.034 0.0135" class="contact_proxy" />
+        <geom name="stage_spindle_bridge" type="box" pos="0.077 -0.06 0.135" size="0.015 0.0365 0.0035" class="contact_proxy" />
+        <geom name="xy_spindle" type="cylinder" pos="0.109 -0.064 0.094" size="0.0073 0.0115" class="contact_proxy" zaxis="0 0 1" />
+        <geom name="xy_inner_shaft" type="cylinder" pos="0.109 -0.064 0.061" size="0.005 0.0025" class="contact_proxy" zaxis="0 0 1" />
         <geom name="fork_-1" type="box" pos="-0.06 -0.042 0.128" size="0.0075 0.0515 0.0095" class="contact_proxy" />
         <geom name="fork_1" type="box" pos="0.06 -0.042 0.128" size="0.0075 0.0515 0.0095" class="contact_proxy" />
-        <geom name="motor_module_0" type="box" pos="0.081 -0.111 0.126" size="0.02 0.018 0.0185" class="contact_proxy" />
+        <geom name="motor_module_0" type="box" pos="0.081 -0.111 0.1225" size="0.02 0.018 0.015" class="contact_proxy" />
         <geom name="motor_endcap_0" type="cylinder" pos="0.081 -0.111 0.107" size="0.013 0.006" class="contact_proxy" zaxis="0 0 1" />
-        <geom name="motor_module_1" type="box" pos="0.081 -0.015 0.126" size="0.02 0.018 0.0185" class="contact_proxy" />
+        <geom name="motor_module_1" type="box" pos="0.081 -0.015 0.1225" size="0.02 0.018 0.015" class="contact_proxy" />
         <geom name="motor_endcap_1" type="cylinder" pos="0.081 -0.015 0.107" size="0.013 0.006" class="contact_proxy" zaxis="0 0 1" />
-        <geom name="stage_connector" type="box" pos="0.107 -0.063 0.111" size="0.0035 0.0205 0.017" class="contact_proxy" />
-        <geom name="condenser" type="cylinder" pos="0 -0.062 0.105" size="0.019 0.0245" class="contact_proxy" zaxis="0 0 1" />
+        <geom name="stage_connector" type="box" pos="0.114 -0.062 0.118" size="0.003 0.018 0.0085" class="contact_proxy" />
+        <geom name="condenser" type="cylinder" pos="0 -0.062 0.1095" size="0.024 0.0225" class="contact_proxy" zaxis="0 0 1" />
         <site name="lift_datum" pos="0 -0.062 0.14" size=".0008" group="4" rgba=".1 .8 .4 .6" />
       </body>
       <body name="coarse" pos="0.083 0 0.056" euler="0 0 0">
@@ -150,12 +175,12 @@
         <geom name="objective_0_front_sleeve" type="cylinder" pos="0 -0.05433395088 -0.05036666401" size="0.0109 0.00235" class="contact_proxy" zaxis="0 -0.3583679495 -0.9335804265" contype="8" conaffinity="5" />
         <geom name="objective_0_front_glass" type="cylinder" pos="0 -0.05617237846 -0.0551559316" size="0.0044 0.00018" class="contact_proxy" zaxis="0 -0.3583679495 -0.9335804265" contype="8" conaffinity="5" />
         <site name="seat_1" pos="-0.02736410189 -0.02182214307 0" size=".0008" group="4" rgba=".1 .8 .4 .6" />
-        <site name="tip_1" pos="-0.04399298343 -0.03508323358 -0.05540799831" size=".0008" group="4" rgba=".1 .8 .4 .6" />
-        <geom name="objective_1_barrel" type="cylinder" pos="-0.0344177176 -0.02744721389 -0.02350288724" size="0.01235 0.025175" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
-        <geom name="objective_1_nose" type="cylinder" pos="-0.04273215837 -0.03407775915 -0.05120688639" size="0.00825 0.0045" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
-        <geom name="objective_1_front_shoulder" type="cylinder" pos="-0.04163944333 -0.03320634798 -0.04756592273" size="0.01185 0.0011" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
-        <geom name="objective_1_front_sleeve" type="cylinder" pos="-0.04257805753 -0.03395486783 -0.05069341716" size="0.0109 0.00235" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
-        <geom name="objective_1_front_glass" type="cylinder" pos="-0.0440153981 -0.03510110868 -0.05548268475" size="0.0044 0.00018" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
+        <site name="tip_1" pos="-0.045716111 -0.03645738197 -0.06114951794" size=".0008" group="4" rgba=".1 .8 .4 .6" />
+        <geom name="objective_1_barrel" type="cylinder" pos="-0.03527928139 -0.02813428809 -0.02637364705" size="0.01235 0.02825" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
+        <geom name="objective_1_nose" type="cylinder" pos="-0.04445528595 -0.03545190754 -0.05694840602" size="0.00825 0.0045" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
+        <geom name="objective_1_front_shoulder" type="cylinder" pos="-0.0433625709 -0.03458049637 -0.05330744235" size="0.01185 0.0011" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
+        <geom name="objective_1_front_sleeve" type="cylinder" pos="-0.04430118511 -0.03532901622 -0.05643493678" size="0.0109 0.00235" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
+        <geom name="objective_1_front_glass" type="cylinder" pos="-0.04573852567 -0.03647525707 -0.06122420437" size="0.0044 0.00018" class="contact_proxy" zaxis="-0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
         <site name="seat_2" pos="-0.03412247693 0.007788232688 0" size=".0008" group="4" rgba=".1 .8 .4 .6" />
         <site name="tip_2" pos="-0.03621877443 0.008266698913 -0.005601482559" size=".0008" group="4" rgba=".1 .8 .4 .6" />
         <geom name="cap_2" type="cylinder" pos="-0.03517062568 0.008027465801 -0.002800741279" size="0.0123 0.003" class="contact_proxy" zaxis="-0.3493829168 0.07974437083 -0.9335804265" />
@@ -181,10 +206,38 @@
         <geom name="objective_6_front_glass" type="cylinder" pos="0.04195605051 -0.03345883378 -0.04862086861" size="0.0044 0.00018" class="contact_proxy" zaxis="0.2801833453 -0.2234387619 -0.9335804265" contype="8" conaffinity="5" />
       </body>
       <body name="light_path_selector" pos="0.061 -0.065 0.355" euler="0 0 0">
-        <joint name="light_path_travel" type="slide" axis="1 0 0" range="0 .012" damping="2" frictionloss="0.15" />
-        <inertial pos="0 0 0" mass="0.012" diaginertia=".0000001 .0000002 .0000002" />
+        <joint name="light_path_travel" type="slide" axis="1 0 0" range="0 0.012" damping="2" frictionloss="0.018" />
+        <inertial pos="0 0 0" mass="0.012" diaginertia=".0000004 .0000012 .0000012" />
+        <geom name="light_path_stem" type="cylinder" pos="-0.0045 0 0" size="0.0027 0.0175" class="contact_proxy" zaxis="1 0 0" />
         <geom name="light_path_grip" type="cylinder" pos="0.016 0 0" size="0.0043 0.0045" class="contact_proxy" zaxis="1 0 0" />
         <site name="light_path_grip_site" pos="0.016 0 0" size=".0008" group="4" rgba=".1 .8 .4 .6" />
+      </body>
+      <body name="shutter" pos="-0.033 -0.158 0.273" euler="0 0 0">
+        <joint name="shutter_travel" type="slide" axis="0 1 0" range="0 0.003" damping="2" frictionloss="0.018" />
+        <inertial pos="0 0 0" mass="0.01" diaginertia=".0000004 .0000012 .0000012" />
+        <geom name="shutter_grip" type="cylinder" pos="0 -0.003 0" size="0.0027 0.0025" class="contact_proxy" zaxis="0 -1 0" />
+        <site name="shutter_grip_site" pos="0 -0.0055 0" size=".0008" group="4" rgba=".1 .8 .4 .6" />
+      </body>
+      <body name="nd4" pos="0.074 0.07 0.266" euler="0 0 0">
+        <joint name="nd4_travel" type="slide" axis="1 0 0" range="0 0.006" damping="2" frictionloss="0.018" />
+        <inertial pos="0 0 0" mass="0.016" diaginertia=".0000004 .0000012 .0000012" />
+        <geom name="nd4_paddle" type="box" pos="0.007 0 0" size="0.0135 0.0034 0.012" class="contact_proxy" />
+        <geom name="nd4_grip" type="box" pos="0.021 0 -0.0015" size="0.00225 0.0052 0.014" class="contact_proxy" />
+        <site name="nd4_grip_site" pos="0.021 0 0" size=".0008" group="4" rgba=".1 .8 .4 .6" />
+      </body>
+      <body name="nd8" pos="0.074 0.083 0.266" euler="0 0 0">
+        <joint name="nd8_travel" type="slide" axis="1 0 0" range="0 0.006" damping="2" frictionloss="0.018" />
+        <inertial pos="0 0 0" mass="0.016" diaginertia=".0000004 .0000012 .0000012" />
+        <geom name="nd8_paddle" type="box" pos="0.007 0 0" size="0.0135 0.0034 0.012" class="contact_proxy" />
+        <geom name="nd8_grip" type="box" pos="0.021 0 -0.0015" size="0.00225 0.0052 0.014" class="contact_proxy" />
+        <site name="nd8_grip_site" pos="0.021 0 0" size=".0008" group="4" rgba=".1 .8 .4 .6" />
+      </body>
+      <body name="nd16" pos="0.074 0.096 0.266" euler="0 0 0">
+        <joint name="nd16_travel" type="slide" axis="1 0 0" range="0 0.006" damping="2" frictionloss="0.018" />
+        <inertial pos="0 0 0" mass="0.016" diaginertia=".0000004 .0000012 .0000012" />
+        <geom name="nd16_paddle" type="box" pos="0.007 0 0" size="0.0135 0.0034 0.012" class="contact_proxy" />
+        <geom name="nd16_grip" type="box" pos="0.021 0 -0.0015" size="0.00225 0.0052 0.014" class="contact_proxy" />
+        <site name="nd16_grip_site" pos="0.021 0 0" size=".0008" group="4" rgba=".1 .8 .4 .6" />
       </body>
       <geom name="shell_base" type="box" pos="0 -0.001 0.026" size="0.0755 0.139 0.019" class="contact_proxy" />
       <geom name="shell_stabilizer" type="box" pos="0 0.102 0.024" size="0.115 0.0335 0.0175" class="contact_proxy" />
@@ -215,21 +268,95 @@
       <geom name="eyepiece_-1" type="cylinder" pos="-0.031 -0.1867083196 0.3389967654" size="0.02 0.037" class="contact_proxy" zaxis="0 -0.9396926208 0.3420201433" />
       <geom name="eyepiece_1" type="cylinder" pos="0.031 -0.1867083196 0.3389967654" size="0.02 0.037" class="contact_proxy" zaxis="0 -0.9396926208 0.3420201433" />
       <geom name="epi_coupler" type="cylinder" pos="0 0.175 0.273" size="0.021 0.03" class="contact_proxy" zaxis="0 1 0" />
-      <geom name="field_lens" type="cylinder" pos="0 -0.062 0.062" size="0.024 0.011" class="contact_proxy" zaxis="0 0 1" />
+      <geom name="field_lens" type="cylinder" pos="0 -0.062 0.063" size="0.026 0.01225" class="contact_proxy" zaxis="0 0 1" />
+      <geom name="foot_-57_-97" type="cylinder" pos="-0.057 -0.097 0.0035" size="0.011 0.0045" class="contact_proxy" zaxis="0 0 1" />
+      <geom name="foot_-57_117" type="cylinder" pos="-0.057 0.117 0.0035" size="0.011 0.0045" class="contact_proxy" zaxis="0 0 1" />
+      <geom name="foot_57_-97" type="cylinder" pos="0.057 -0.097 0.0035" size="0.011 0.0045" class="contact_proxy" zaxis="0 0 1" />
+      <geom name="foot_57_117" type="cylinder" pos="0.057 0.117 0.0035" size="0.011 0.0045" class="contact_proxy" zaxis="0 0 1" />
+      <geom name="selector_bush" type="cylinder" pos="0.059 -0.065 0.355" size="0.0046 0.004" class="contact_proxy" zaxis="1 0 0" />
+      <geom name="filter_guide_plate" type="box" pos="0.072 0.083 0.266" size="0.002 0.0195 0.013" class="contact_proxy" />
+      <geom name="front_filter_panel" type="box" pos="0 -0.15 0.276" size="0.048 0.0075 0.0135" class="contact_proxy" />
       <geom name="focus_bearing_boss_-1" type="cylinder" pos="-0.07 0 0.056" size="0.0265 0.0042" class="contact_proxy" zaxis="-1 0 0" />
       <geom name="focus_bearing_boss_1" type="cylinder" pos="0.07 0 0.056" size="0.0265 0.0042" class="contact_proxy" zaxis="1 0 0" />
       <site name="optical_axis" pos="0 -0.062 0.158" size=".0008" group="4" rgba=".1 .8 .4 .6" />
     </body>
+    <body name="chip" pos="-0.0012 -0.0628 0.1575">
+      <freejoint name="chip_free" />
+      <inertial pos="0 0 0" mass=".000233" diaginertia="1.961e-9 1.961e-9 3.883e-9" />
+      <geom name="chip_geom" type="box" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" condim="3" friction=".85 .00035 .00004" size="0.005 0.005 0.0005" />
+      <site name="device_chip_center" pos="0 0 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      <site name="chip_surface" pos="0 0 0.0005" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      <site name="star_marker" pos="0.0012 0.0008 0.0005" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+    </body>
+    <body name="tool" pos="0.165 -0.142 0.0035">
+      <freejoint name="tool_free" />
+      <body name="jaw_left" pos="-0.00052 -0.046 0">
+        <joint name="jaw_left_angle" type="hinge" axis="0 0 1" range="-.032 .045" damping=".00020" stiffness=".14" armature=".00001" />
+        <inertial mass=".00468" pos="-0.00163 0.0394 0" diaginertia="2.835e-6 3.4e-8 2.815e-6" />
+        <geom name="blade_left_0" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_0" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_1" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_1" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_2" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_2" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_3" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_3" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_4" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_4" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_5" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_5" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_6" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_6" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_7" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_7" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_8" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_8" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_9" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_9" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_10" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_10" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_11" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_11" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_left_12" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_left_12" friction=".85 .00035 .00004" condim="6" />
+        <geom name="tip_left_face" type="box" pos="-0.00321091070569 0.100675 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" euler="0 0 -0.014" friction=".85 .00035 .00004" condim="6" size="0.00014 0.00467545818742 0.00065" />
+        <geom name="tip_left_arc" type="cylinder" pos="-0.00314545642929 0.10535 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" zaxis="0.999902001601 -0.0139995426711 0" friction=".85 .00035 .00004" condim="6" size="0.00065 0.00014" />
+        <site name="jaw_left_tip" pos="-0.00313635583471 0.106 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+        <site name="jaw_left_squeeze" pos="-0.00241 0.046 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      </body>
+      <body name="jaw_right" pos="0.00052 -0.046 0">
+        <joint name="jaw_right_angle" type="hinge" axis="0 0 -1" range="-.032 .045" damping=".00020" stiffness=".14" armature=".00001" />
+        <inertial mass=".00468" pos="0.00163 0.0394 0" diaginertia="2.835e-6 3.4e-8 2.815e-6" />
+        <geom name="blade_right_0" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_0" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_1" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_1" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_2" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_2" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_3" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_3" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_4" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_4" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_5" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_5" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_6" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_6" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_7" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_7" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_8" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_8" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_9" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_9" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_10" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_10" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_11" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_11" friction=".85 .00035 .00004" condim="6" />
+        <geom name="blade_right_12" type="mesh" pos="0 0 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" mesh="blade_right_12" friction=".85 .00035 .00004" condim="6" />
+        <geom name="tip_right_face" type="box" pos="0.00321091070569 0.100675 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" euler="0 0 0.014" friction=".85 .00035 .00004" condim="6" size="0.00014 0.00467545818742 0.00065" />
+        <geom name="tip_right_arc" type="cylinder" pos="0.00314545642929 0.10535 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" zaxis="0.999902001601 0.0139995426711 0" friction=".85 .00035 .00004" condim="6" size="0.00065 0.00014" />
+        <site name="jaw_right_tip" pos="0.00313635583471 0.106 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+        <site name="jaw_right_squeeze" pos="0.00241 0.046 0" size=".0001" group="4" rgba=".8 .45 .05 .5" />
+      </body>
+      <inertial pos="0 -.052 0" mass=".00182" diaginertia="4e-8 1.25e-8 2.86e-8" />
+      <geom name="tool_heel" type="box" pos="0 -0.05075 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" friction=".85 .00035 .00004" condim="6" size="0.001 0.00475 0.0045" />
+      <geom name="tool_heel_arc" type="cylinder" pos="0 -0.0555 0" contype="1" conaffinity="1" group="3" solref=".002 1" solimp=".998 .9995 .00005" priority="2" zaxis="1 0 0" friction=".85 .00035 .00004" condim="6" size="0.0045 0.001" />
+    </body>
+    <body name="tool_fixture" mocap="true" pos="0.165 -0.142 0.0035" />
   </worldbody>
   <equality>
     <joint name="rack_x" joint1="stage_x" joint2="x_angle" polycoef="0 0.003183098862 0 0 0" solref=".002 1" solimp=".998 .9999 .0001" />
     <joint name="rack_y" joint1="stage_y" joint2="y_angle" polycoef="0 0.002546479089 0 0 0" solref=".002 1" solimp=".998 .9999 .0001" />
+    <weld name="tool_fixture_weld" body1="tool_fixture" body2="tool" active="false" solref=".003 1" solimp=".995 .999 .00005" />
   </equality>
   <actuator>
-    <position name="focus_drive" joint="stage_z" kp="160000" kv="850" ctrlrange="-0.01 0.004" forcerange="-130 130" />
+    <position name="focus_drive" joint="stage_z" kp="160000" kv="850" ctrlrange="-0.01 0.02" forcerange="-4 4" />
     <motor name="turret_index_motor" joint="turret_angle" ctrlrange="-.13 .13" />
-    <position name="light_path_travel_drive" joint="light_path_travel" kp="850" kv="5" ctrlrange="0 .012" forcerange="-2 2" />
+    <position name="light_path_travel_drive" joint="light_path_travel" kp="8000" kv="19.595917942265423" ctrlrange="0 0.012" forcerange="-3 3" />
+    <position name="shutter_travel_drive" joint="shutter_travel" kp="8000" kv="17.88854381999832" ctrlrange="0 0.003" forcerange="-3 3" />
+    <position name="nd4_travel_drive" joint="nd4_travel" kp="8000" kv="22.627416997969522" ctrlrange="0 0.006" forcerange="-3 3" />
+    <position name="nd8_travel_drive" joint="nd8_travel" kp="8000" kv="22.627416997969522" ctrlrange="0 0.006" forcerange="-3 3" />
+    <position name="nd16_travel_drive" joint="nd16_travel" kp="8000" kv="22.627416997969522" ctrlrange="0 0.006" forcerange="-3 3" />
+    <position name="jaw_left_angle_drive" joint="jaw_left_angle" ctrlrange="-.032 .045" forcerange="-.021 .021" kp=".45" kv=".005" />
+    <position name="jaw_right_angle_drive" joint="jaw_right_angle" ctrlrange="-.032 .045" forcerange="-.021 .021" kp=".45" kv=".005" />
   </actuator>
+  <contact>
+    <pair geom1="chip_geom" geom2="slide_glass" condim="3" friction=".85 .85 .00035 .00004 .00004" solimp=".978 .9995 .00005" solref=".002 1" />
+  </contact>
   <sensor>
     <jointpos name="read_stage_x" joint="stage_x" />
     <jointpos name="read_stage_y" joint="stage_y" />
@@ -240,6 +367,10 @@
     <jointpos name="read_y_angle" joint="y_angle" />
     <jointpos name="read_turret_angle" joint="turret_angle" />
     <jointpos name="read_light_path_travel" joint="light_path_travel" />
+    <jointpos name="read_shutter_travel" joint="shutter_travel" />
+    <jointpos name="read_nd4_travel" joint="nd4_travel" />
+    <jointpos name="read_nd8_travel" joint="nd8_travel" />
+    <jointpos name="read_nd16_travel" joint="nd16_travel" />
     <framepos name="specimen_world" objtype="site" objname="specimen" />
   </sensor>
 </mujoco>

@@ -17,3 +17,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .view-buttons select{width:auto;max-width:15rem;font-size:14px;background-color:#f7faf4ed}
 
 .render-quality{border-bottom:1px solid #d2dcd1;padding-bottom:14px;margin-bottom:20px}.render-quality .small{margin:8px 0 0}#render-quality-status{color:#315d48;min-height:1.5em}
+.nikon-group{padding:10px 0}.nikon-group summary{font-size:14px;color:#245a49}
+.nikon-group>button,.exposure-panel button{width:100%;margin-top:8px}
+.filters,.exposures{display:flex;gap:5px;margin:10px 0}
+.filters button{flex:1;padding:7px 2px;font-size:13px}
+.nikon-group [aria-pressed=true]{background:#d7e8d8;border-color:#739783}
+.nikon-range{display:grid;grid-template-columns:1fr 98px;align-items:center;gap:4px}
+.nikon-range input[type=range]{grid-column:1/-1}
+.nikon-range input[type=number]{width:100%;border:1px solid #becabe;border-radius:4px;padding:4px 5px;text-align:right;background:white;font-size:14px}
+.measured,.nikon-range{font-variant-numeric:tabular-nums}
+.exposures a{width:49%;font-size:14px;text-align:center;color:#245a49;font-weight:600}
+.exposures img{display:block;width:100%;border-radius:5px}
+.preview-nikon{position:absolute;left:24px;top:166px;width:clamp(104px,min(24%,23vh),256px);padding:4px;font-size:12px;background:#fafbf8f5;z-index:3}
+.preview-nikon img{display:block;width:100%}
+.practice-row{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;margin-top:12px;cursor:pointer}
+.practice-row input{accent-color:#245a49}

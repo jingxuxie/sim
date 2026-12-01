@@ -1,10 +1,11 @@
 import {FlexibleDetails} from './flexible-details.js?v=speed7';
 import {ContactOverlay} from './contact-overlay.js?v=alignment6';
-import {BrowserRuntime} from './runtime.js?v=speed7';
+import {BrowserRuntime} from './runtime.js?v=nikon8';
+import {NikonPanel,readable} from './nikon-panel.js?v=nikon8';
 window.viewerBooted=true;
 const $=id=>document.getElementById(id), fmt=(x,d=3)=>Number(x).toFixed(d);
 let instruments=[],current=null,renderer=null,scene,camera,orbit,model=null,ground=null,THREE,ready=false,selection=0,lastState=null,photograph=false;
-let flexibleDetails,contactOverlay;
+let flexibleDetails,contactOverlay,nikonPanel;
 let sceneReflections=null,reflectionSetupError=null,poseRevision=0;
 let viewDirty=true,poseNodes={},inspectionLight,composer,occlusion,reflections,studio,renderFrames=0,modelAbort=null;const baseURL=new URL('./',location.href).href;
 let gpuFrame=null,completedFrame=0,gpuSyncSupported=true,modelLoading=false,modelReady=false;
@@ -213,6 +214,9 @@ async function finishFrame(id,token){
 }
 async function send(op,extra={}){
  if(!current||!physicsReady)return;
+ if(op==='task'&&!$('seed').reportValidity())return;
+ if(op==='task'&&nikonPanel&&!extra.run)
+   extra.practice=!nikonPanel.practiceRow.hidden&&nikonPanel.practice.checked;
  const key=current.id,token=selection,pauseTarget=op==='pause'?!lastState?.paused:null;
  const cancelled=renderMode==='photo'?stopPhoto():null;
  const valid=()=>currentSelection(token,key);
@@ -229,7 +233,22 @@ async function send(op,extra={}){
    // blind toggle after an automatic photo-pause reply arrives.
    if(op==='pause'&&lastState?.paused===pauseTarget)return;
    if(op==='command'||op==='task'||op==='reset')lastControlTime=performance.now();
-   const s=await runtime.request(op,extra);if(valid())state(s);
+   const s=await runtime.request(op,extra);if(valid()){
+    state(s);
+    if(op==='task'&&nikonPanel){
+     const spec=current.tasks.find(t=>t.id===s.task);
+     if(spec?.exposures?.length){$('optical-channel').value='camera';$('enable-camera').click();}
+     nikonPanel.tool.open=!extra.run&&['pick','place','star_pair','nudge'].includes(spec?.chip_task);
+     if(spec?.chip_task){
+      const manualView={pick:'bench',place:'bench',star_pair:'bench',illuminate:'head',nudge:'chip'};
+      if(extra.run){
+       nikonPanel.followView='';
+       nikonPanel.showCamera=spec.exposures.length&&nikonPanel.preview.hidden;
+      }
+      else inspectNikon(manualView[spec.chip_task]||'objectives');
+     }
+    }
+   }
   },token,key);
   if(valid())error('');
  }catch(e){if(valid())error('Control failed: '+e.message);}
@@ -250,7 +269,7 @@ async function setup3D(){
  environmentReady=(async()=>{const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);try{const {RGBELoader}=await import('./vendor/three/RGBELoader.js');const response=await fetch('./assets/lighting/studio_small_09_1k.hdr',{signal:abort.signal});if(!response.ok)throw Error(response.status);const data=new RGBELoader().parse(await response.arrayBuffer());const texture=new THREE.DataTexture(data.data,data.width,data.height,THREE.RGBAFormat,data.type);texture.colorSpace=THREE.LinearSRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.flipY=true;texture.needsUpdate=true;studio.setEnvironment(texture);viewDirty=true;}catch(e){console.warn('Room reflections unavailable; using built-in studio lighting.',e);}finally{clearTimeout(timer);}})();
  inspectionLight=new THREE.PointLight(0x80ff5a,.025,.35,2);inspectionLight.position.set(0,.24,-.05);inspectionLight.visible=false;scene.add(inspectionLight);
  orbit=new mods[1].OrbitControls(camera,renderer.domElement);orbit.minDistance=.025;orbit.maxDistance=3;orbit.enableDamping=true;orbit.dampingFactor=.2;
- orbit.addEventListener('start',()=>{orbitActive=true;viewDirty=true;});
+ orbit.addEventListener('start',()=>{stopFollowing();orbitActive=true;viewDirty=true;});
  orbit.addEventListener('end',()=>{orbitActive=false;lastOrbitTime=performance.now();viewDirty=true;});
  let acceptedOrbitPose=null;
  orbit.addEventListener('change',()=>{
@@ -369,9 +388,13 @@ async function modelBytes(url,token,size){
   return count===bytes.length?bytes.buffer:bytes.buffer.slice(0,count);
  }finally{clearTimeout(timer);if(modelAbort===c)modelAbort=null;}
 }
-function updateDemo(){const task=current?.tasks.find(t=>t.id===$('task').value),url=task?.demo||current?.demo;$('recorded-demo').hidden=!url;if(url)$('recorded-demo').href=url;$('recorded-demo').textContent=task?.demo?'Watch this task’s recording ↗':'Watch instrument demonstration ↗';$('confirm-focus').hidden=!task?.requires_finish;}
+function updateDemo(){const task=current?.tasks.find(t=>t.id===$('task').value),url=task?.demo||current?.demo;nikonPanel?.selected(task);$('recorded-demo').hidden=!url;if(url)$('recorded-demo').href=url;$('recorded-demo').textContent=task?.demo?'Watch this task’s demo ↗':'Watch instrument demonstration ↗';$('confirm-focus').hidden=!task?.requires_finish;}
 async function openInstrument(item){stopPhoto();const token=++selection;physicsActions=Promise.resolve();modelReady=false;modelLoading=true;contactOverlay?.dispose();contactOverlay=null;modelAbort?.abort();current=item;physicsReady=false;cameraEnabled=false;operationBusy=false;$('enable-camera').hidden=false;$('specimen-image').hidden=true;lastState=null;photograph=false;$('gallery').hidden=true;$('workspace').hidden=false;$('title').textContent=item.title;$('poster').src=item.preview;$('full-render').href=item.render;$('poster').hidden=false;$('model-status').textContent='Starting 3D view…';$('task-status').textContent='Ready to explore';error('');buildControls(item);$('specimen-panel').hidden=!item.specimen_camera;$('specimen-image').removeAttribute('src');$('specimen-caption').textContent='Enable the image to load the optical simulator. Synthetic specimen; estimated optics.';
- $('task').replaceChildren(...item.tasks.map(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.title;return o;}));
+ $('task').replaceChildren(...item.tasks.map(t=>{
+  const o=document.createElement('option');o.value=t.id;
+  o.textContent=t.chip_task==='star_pair'?'Full task · star at 5× & 100×':t.title;
+  return o;
+ }));
  updateDemo();
  for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=true;
  $('physics-status').textContent='Starting live physics…';
@@ -491,7 +514,47 @@ function applyPoses(poses,paused=false){
   if(!drift){lastPoseTime=now;viewDirty=true;}
  }
 }
-const nikonControls=[['X stage wheel','kx','x_angle',-12.2,12.2],['Y stage wheel','ky','y_angle',-10.6,10.6],['Coarse focus','coarse','coarse_angle',-12.56,5],['Fine focus','fine','fine_angle',-12.56,12.56]];
+function stopFollowing(){if(nikonPanel)nikonPanel.followView=null;}
+document.querySelector('.view-buttons').addEventListener('pointerdown',stopFollowing);
+document.querySelector('.view-buttons').addEventListener('keydown',stopFollowing);
+function inspectNikon(name){
+ if(!name||!modelReady||!lastState?.sites?.device_chip_center)return;
+ photograph=false;$('poster').hidden=true;
+ const chip=lastState.sites.device_chip_center;
+ const [p,direction,distance]={
+  bench:[[.03,.005,.216],[.27,1,1],.51],
+  chip:[[chip[0],chip[2],-chip[1]],[.54,.38,1],.048],
+  grip:[[chip[0],chip[2]+.003,-chip[1]],[.16,.9,1],.069],
+  carry:[[.008,.09,.15],[-1,.28,.46],.55],
+  load:[[chip[0],.152,.081],[-.44,.37,1],.107],
+  shutter:[[-.014,.278,.158],[.45,.2,1],.19],
+  head:[[.068,.355,.065],[.64,.28,1],.26],
+  filters:[[.073,.266,-.083],[1,.24,.58],.18],
+  objectives:[[0,.174,.062],[.55,.14,1],.27]
+ }[name];
+ orbit.target.set(...p);camera.position.copy(orbit.target).addScaledVector(new THREE.Vector3(...direction).normalize(),distance*Math.max(1,1/camera.aspect));
+ orbit.update();viewDirty=true;
+}
+// Cut between fixed close-ups (never continuously chase a moving chip).
+// A drag, zoom or manual view selection hands the camera back to the viewer.
+const benchShots={
+ lift_tweezers:'bench',open_and_align:'bench',approach_edges:'grip',grasp_edges:'grip',
+ lift_chip:'carry',move_over_slide:'carry',lower_chip:'load',release_chip:'load',
+ clear_chip:'load',raise_to_slide:'carry',approach_front_edge:'load',lower_to_edge:'load',
+ push_edge:'load',clear_edge:'load',retract_tweezers:'carry',park_tweezers:'carry',
+ 'Open shutter':'shutter','Withdraw ND filters':'filters','Pull camera selector':'head'
+};
+function followBench(s){
+ if(!s.running||!s.metrics?.phase){stopFollowing();return;}
+ if(nikonPanel.followView==null||!modelReady||s.paused)return;
+ if(nikonPanel.showCamera&&s.q.shutter_travel>.0015&&!nikonPanel.pin.hidden){
+  if(nikonPanel.preview.hidden&&camera.aspect>.9)nikonPanel.pin.click();
+  nikonPanel.showCamera=false;
+ }
+ const phase=s.metrics.phase.replace('Tweezers · ','');
+ const shot=benchShots[phase]||'objectives';
+ if(shot!==nikonPanel.followView){nikonPanel.followView=shot;inspectNikon(shot);}
+}
 function controlText(input,value){return input.dataset.toggle==='true'?(value>(Number(input.min)+Number(input.max))/2?input.dataset.onLabel:input.dataset.offLabel):fmt(value)+' '+input.dataset.unit;}
 function buildRenderViews(item){
  let select=$('render-view');
@@ -523,8 +586,17 @@ function buildContactView(){
   finally{if(token===selection)button.disabled=false;}
  };
 }
-function buildControls(item){buildRenderViews(item);buildContactView();$('controls').replaceChildren();let list=item.controls.map(c=>({name:c.name,joint:item.links[c.link].joint.name,read:item.links[c.link].joint.name,limits:c.operating_limits||item.links[c.link].joint.range||[-6.283,6.283],scale:c.display_scale??(c.units==='m'?1000:180/Math.PI),unit:c.display_unit??(c.units==='m'?'mm':'°'),toggle:c.ui==='toggle',offLabel:c.off_label,onLabel:c.on_label}));if(item.id==='nikon')list=nikonControls.map(([name,joint,read,lo,hi])=>({name,joint,read,limits:[lo,hi],scale:1/(2*Math.PI),unit:'turn'}));
- if(item.id==='nikon'){const row=document.createElement('div');row.className='control';const label=document.createElement('label');label.textContent='Objective turret';label.htmlFor='objective-select';const select=document.createElement('select');select.id='objective-select';for(const [i,mag] of ['20×','40×','Empty port','Empty port','Empty port','4×','10×'].entries()){const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+mag;select.append(o);}select.onchange=()=>send('command',{action:{turret:+select.value}});row.append(label,select);$('controls').append(row);}
+function buildControls(item){
+ nikonPanel?.dispose();nikonPanel=null;
+ buildRenderViews(item);buildContactView();$('controls').replaceChildren();
+ if(item.id==='nikon'){
+  nikonPanel=new NikonPanel(item,{send,runtime,getThree:()=>THREE,inspect:name=>{stopFollowing();inspectNikon(name);}});
+  const files=document.createElement('details');
+  files.innerHTML='<summary>Benchmark downloads</summary><p><a href="./robotics/nikon-bench.tar.gz" download>Native MuJoCo benchmark</a></p><p><a href="./robotics/nikon-examples.zip" download>Example trajectories and images</a></p>';
+  $('controls').append(files);
+  return;
+ }
+ let list=item.controls.map(c=>({name:c.name,joint:item.links[c.link].joint.name,read:item.links[c.link].joint.name,limits:c.operating_limits||item.links[c.link].joint.range||[-6.283,6.283],scale:c.display_scale??(c.units==='m'?1000:180/Math.PI),unit:c.display_unit??(c.units==='m'?'mm':'°'),toggle:c.ui==='toggle',offLabel:c.off_label,onLabel:c.on_label}));
  list=list.filter(c=>c.joint!=='light_path_travel');
  if(item.light_path){const row=document.createElement('div');row.className='control';const label=document.createElement('label');label.textContent='Camera / eyepiece split';label.htmlFor='light-path-select';const select=document.createElement('select');select.id='light-path-select';for(const [i,fraction] of item.light_path.camera_fractions.entries()){const option=document.createElement('option');option.value=item.light_path.positions_m[i];option.textContent=Math.round(fraction*100)+'% camera · '+Math.round((1-fraction)*100)+'% eye';select.append(option);}select.value=.012;select.title=item.light_path.calibration;select.onchange=()=>send('command',{action:{light_path_travel:+select.value}});row.append(label,select);$('controls').append(row);}
  if(item.id==='tweezers')for(const [i,axis] of ['X','Y','Z'].entries())list.push({name:'Handle '+axis,read:'handle_'+i,axis:i,limits:i===2?[.005,.08]:[-.14,.14],scale:1000,unit:'mm'});
@@ -566,7 +638,9 @@ function state(s){
  setText($('connection'),'Live MuJoCo · in your browser');
  const tool=s.poses?.tool,q=tool?.q;
  const angles=q&&THREE?new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q[1],q[2],q[3],q[0]),'ZYX'):null;
- for(const input of $('controls').querySelectorAll('input')){
+ nikonPanel?.update(s,angles);
+ if(nikonPanel)followBench(s);
+ for(const input of $('controls').querySelectorAll('input[data-scale]')){
   const {fixtureAxis,rotationAxis,read,scale}=input.dataset;
   let val=fixtureAxis!==undefined?tool?.p[+fixtureAxis]:s.q[read];
   if(rotationAxis!==undefined&&angles)val=angles[['x','y','z'][+rotationAxis]];
@@ -580,7 +654,7 @@ function state(s){
  const objective=$('objective-select');
  if(s.objective?.indexed&&objective&&document.activeElement!==objective&&objective.value!==String(s.objective.station-1))objective.value=s.objective.station-1;
  const splitter=$('light-path-select');
- if(splitter&&document.activeElement!==splitter){
+ if(splitter&&!nikonPanel&&document.activeElement!==splitter){
   const travel=s.q.light_path_travel;
   const nearest=current.light_path.positions_m.reduce((a,b)=>Math.abs(b-travel)<Math.abs(a-travel)?b:a);
   const value=Math.abs(nearest-travel)<.0005?String(nearest):'';
@@ -589,22 +663,73 @@ function state(s){
  setText($('pause'),s.paused?'Resume':'Pause');
  const m=s.metrics||{},guard=s.guard_events?.at(-1);
  let status=s.failure?'Stopped · '+s.failure:s.success?'Task completed':s.done?'Time limit reached':s.paused?'Paused':s.running?'Baseline running':s.task?'Manual task control':'Ready to explore';
+ if(nikonPanel&&m.phase&&s.running)status='Baseline · '+readable(m.phase);
+ if(nikonPanel&&s.nikon_fault)status=(s.failure?'Stopped':'Contact')+' · '+readable(s.nikon_fault.reason);
+ if(s.practice)status='Practice · '+status;
  if(guard&&s.time-guard.time<3&&!s.success)status=guard.reason;
  setText($('task-status'),status);
  const rows=[['Simulation time',fmt(s.time,2)+' s']];
+ if(m.exposures?.length)rows.push(['Saved images',m.exposures.map(x=>x+'×').join(' · ')]);
  if(m.error_m!==undefined)rows.push(['Position error',fmt(m.error_m*1000)+' mm']);
  if(m.gap_m!==undefined)rows.push(['Tip clearance',fmt(m.gap_m*1000)+' mm']);
  if(m.defocus_m!==undefined)rows.push(['Defocus',fmt(m.defocus_m*1e6,2)+' µm']);
  rows.push([m.peak_contact_N!==undefined?'Peak contact':'Contact force',fmt(m.peak_contact_N??Math.max(0,...s.contacts.map(c=>c.normal_N)))+' N']);
  updateReadouts(rows,s.events||[]);
 }
-$('back').onclick=()=>{stopPhoto();sceneReflections?.disposeModel();$('workspace').hidden=true;$('gallery').hidden=false;selection++;physicsActions=Promise.resolve();modelReady=false;modelLoading=false;modelAbort?.abort();current=null;physicsReady=false;cameraEnabled=false;qualityAvailability();runtime.close();$('connection').textContent='Gallery ready · runs in your browser';error('');};$('brand').onclick=ev=>{ev.preventDefault();$('back').click();};$('run').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:true});$('manual').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:false});$('pause').onclick=()=>send('pause');$('reset').onclick=()=>send('reset');$('overview').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(false);};$('detail').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(true);};$('still').onclick=()=>{if(renderMode==='photo')setRenderQuality(liveMode);const same=$('poster').getAttribute('src')===current.render&&!$('poster').hidden;photograph=!same;$('poster').src=current.render;$('full-render').href=current.render;$('poster').alt='Static Blender render; live state is available in Full instrument';$('poster').hidden=!photograph;};
+$('back').onclick=()=>{nikonPanel?.dispose();nikonPanel=null;stopPhoto();sceneReflections?.disposeModel();$('workspace').hidden=true;$('gallery').hidden=false;selection++;physicsActions=Promise.resolve();modelReady=false;modelLoading=false;modelAbort?.abort();current=null;physicsReady=false;cameraEnabled=false;qualityAvailability();runtime.close();$('connection').textContent='Gallery ready · runs in your browser';error('');};$('brand').onclick=ev=>{ev.preventDefault();$('back').click();};$('run').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:true});$('manual').onclick=()=>send('task',{task:$('task').value,seed:+$('seed').value,run:false});$('pause').onclick=()=>send('pause');$('reset').onclick=()=>send('reset');$('overview').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(false);};$('detail').onclick=()=>{photograph=false;$('poster').hidden=true;cameraView(true);};$('still').onclick=()=>{if(renderMode==='photo')setRenderQuality(liveMode);const same=$('poster').getAttribute('src')===current.render&&!$('poster').hidden;photograph=!same;$('poster').src=current.render;$('full-render').href=current.render;$('poster').alt='Static Blender render; live state is available in Full instrument';$('poster').hidden=!photograph;};
 $('detail-still').onclick=()=>{if(renderMode==='photo')setRenderQuality(liveMode);photograph=true;$('poster').src=current.detail_render;$('poster').alt='Blender detail render';$('poster').hidden=false;$('full-render').href=current.detail_render;};
 $('task').onchange=updateDemo;
 $('render-quality').onchange=()=>setRenderQuality($('render-quality').value);
 $('confirm-focus').onclick=()=>send('finish');
+// Bookmarks select an exercise and repeat its seed. Only the operator
+// starts the clock, even when the model takes a while to download.
+function taskAddress(){
+ const url=new URL(location.href);
+ if(current){
+  url.searchParams.set('task',$('task').value);
+  if(+$('seed').value>0&&$('seed').validity.valid)url.searchParams.set('seed',$('seed').value);
+  else url.searchParams.delete('seed');
+ }else{
+  url.searchParams.delete('task');url.searchParams.delete('seed');
+ }
+ history.replaceState(null,'',url);
+}
+for(const id of ['back','cards'])$(id).addEventListener('click',taskAddress);
+for(const id of ['task','seed'])$(id).addEventListener('change',taskAddress);
 try{const embedded=$('instrument-catalog');const r=embedded?JSON.parse(embedded.textContent):await (await fetch('./catalog.json')).json();instruments=r.instruments;$('connection').textContent=r.host+' · ready';for(const item of instruments){let card=$('cards').querySelector('[data-asset="'+item.id+'"]');if(!card){card=document.createElement('button');card.className='card';card.innerHTML='<img loading="lazy" alt=""><div class="caption"><div class="tag"></div><h2></h2><p></p></div>';card.querySelector('img').src=item.preview;card.querySelector('img').alt=item.title;card.querySelector('h2').textContent=item.title;card.querySelector('.tag').textContent='Interactive instrument';card.querySelector('p').textContent=item.tasks.length+' tasks · explore mechanisms';$('cards').append(card);}card.onclick=event=>{event.preventDefault();openInstrument(item);};}window.viewerReady=true;}catch(e){$('connection').textContent='Interactive controls unavailable';error('The render gallery remains available. Reload to retry interactive controls: '+e.message);}
 
-async function pollSpecimen(){for(;;){if(physicsReady&&cameraEnabled&&!operationBusy&&current?.specimen_camera&&!document.hidden&&!$('workspace').hidden){const key=current.id;try{const frame=await runtime.request('specimen',{channel:$('optical-channel').value});if(current?.id===key&&cameraEnabled){$('specimen-image').hidden=false;$('specimen-image').src=frame.image;$('specimen-caption').textContent=frame.throughput>0?frame.magnification+'× · '+fmt(frame.field_width_m*1e6,0)+' µm field · '+Math.round(frame.throughput*100)+'% light · '+(frame.display_role==='latest controller exposure'?'Controller exposure at '+fmt(frame.time_s,2)+' s':key==='probe'?'Measured needle motion; estimated optics':'Simulated specimen; estimated optics'):(frame.optical_status||'Optical path blocked').replaceAll('_',' ');}}catch(e){if(current?.id===key){cameraEnabled=false;$('enable-camera').hidden=false;$('specimen-caption').textContent='Image stopped: '+e.message;}}}await new Promise(r=>setTimeout(r,1000));}}
+function specimenCaption(frame,key){
+ if(!frame.throughput)return (frame.optical_status||'optical path blocked').replaceAll('_',' ');
+ const percent=frame.throughput*100;
+ const fraction=percent<1?percent.toExponential(1):Math.round(percent);
+ const role=frame.display_role==='live star chip'?readable(frame.optical_status):
+   frame.display_role==='latest controller exposure'?'Controller exposure at '+fmt(frame.time_s,2)+' s':
+   key==='probe'?'Measured needle motion; estimated optics':'Simulated specimen; estimated optics';
+ return frame.magnification+'× · '+fmt(frame.field_width_m*1e6,0)+' µm field · '+fraction+'% light · '+role;
+}
+async function pollSpecimen(){
+ for(;;){
+  if(physicsReady&&cameraEnabled&&!operationBusy&&current?.specimen_camera&&!document.hidden&&!$('workspace').hidden){
+   const key=current.id,token=selection,channel=$('optical-channel').value;
+   try{
+    const frame=await runtime.request('specimen',{channel});
+    if(token===selection&&channel===$('optical-channel').value&&cameraEnabled){
+     $('specimen-image').hidden=false;$('specimen-image').src=frame.image;
+     $('specimen-caption').textContent=specimenCaption(frame,key);
+     nikonPanel?.setPreview(frame);
+    }
+   }catch(e){if(token===selection){cameraEnabled=false;$('enable-camera').hidden=false;$('specimen-caption').textContent='Image stopped: '+e.message;}}
+  }
+  await new Promise(r=>setTimeout(r,nikonPanel?350:1000));
+ }
+}
 $('enable-camera').onclick=()=>{cameraEnabled=true;$('enable-camera').hidden=true;$('specimen-caption').textContent='Loading optical simulator…';};
 pollSpecimen();
+const bookmark=new URL(location.href).searchParams;
+const bookmarked=instruments.find(item=>item.tasks.some(t=>t.id===bookmark.get('task')));
+if(bookmarked){
+ const seed=Number(bookmark.get('seed'));
+ if(Number.isInteger(seed)&&seed>=0&&seed<=4294967295)$('seed').value=seed;
+ openInstrument(bookmarked);
+ $('task').value=bookmark.get('task');updateDemo();
+}

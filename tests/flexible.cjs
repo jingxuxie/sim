@@ -20,7 +20,12 @@ const save=()=>fs.writeFileSync(out+'/flexible.json',JSON.stringify(report,null,
     const item=catalog.find(x=>x.id===key);
     const [bytes,meta,xml]=await Promise.all([fetch(item.glb).then(r=>r.arrayBuffer()),fetch(item.metadata).then(r=>r.json()),fetch(item.physics).then(r=>r.text())]);
     const scene=(await new GLTFLoader().parseAsync(bytes,location.href)).scene,flex=new FlexibleDetails(T);flex.attach(scene);
-    const count={nikon:1,transfer:4,probe:2}[key];if(flex.parts.length!==count)throw Error(key+' expected '+count+' flexible meshes');
+    if(key==='nikon'){
+     results.push({check:'Nikon bench has no flexible cables',passed:flex.parts.length===0,flexible_meshes:flex.parts.length});
+     scene.traverse(o=>o.geometry?.dispose());
+     continue;
+    }
+    const count={transfer:4,probe:2}[key];if(flex.parts.length!==count)throw Error(key+' expected '+count+' flexible meshes');
     const m=mj.MjModel.from_xml_string(xml),d=new mj.MjData(m),bodies=names(m,'body',m.nbody),jids=names(m,'jnt',m.njnt);
     const joints=Object.fromEntries(Object.entries(jids).map(([name,id])=>[name,{range:Array.from(m.jnt_range.slice(2*id,2*id+2))}]));
     const zero=Object.fromEntries(flex.parts.flatMap(p=>[...p.inputs.map(i=>i.joint),...(p.rotation?.joints||[])].map(n=>[n,0])));
@@ -58,7 +63,7 @@ const save=()=>fs.writeFileSync(out+'/flexible.json',JSON.stringify(report,null,
        const expected=toThree(data.flex_path_m.at(-1)).sub(pivot).applyAxisAngle(axis,angle).add(pivot).add(delta);
        endpointError=expected.distanceTo(toThree(native.toArray()));
       }else if(part.rotation)throw Error('Rotating hose lacks native endpoint metadata');
-      results.push({check:key+' '+part.mesh.name+' translation '+translation+' rotation '+rotation,passed:fixedCount>0&&movingCount>0&&maxError<2e-7&&maxFixed<2e-7&&endpointError<2e-7&&(key!=='nikon'||minHeight>0),max_vertex_error_m:maxError,native_attachment_error_m:endpointError,fixed_vertices:fixedCount,moving_vertices:movingCount,minimum_world_height_m:minHeight});
+      results.push({check:key+' '+part.mesh.name+' translation '+translation+' rotation '+rotation,passed:fixedCount>0&&movingCount>0&&maxError<2e-7&&maxFixed<2e-7&&endpointError<2e-7,max_vertex_error_m:maxError,native_attachment_error_m:endpointError,fixed_vertices:fixedCount,moving_vertices:movingCount,minimum_world_height_m:minHeight});
      }
     }
     flex.update(zero);let maxRest=0;

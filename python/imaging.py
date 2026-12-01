@@ -43,6 +43,9 @@ def optical_path_state(sim, channel='camera'):
     with ``camera_throughput + eyepiece_throughput + blocked_fraction == 1``.
     """
     if channel not in ('camera','eyepiece'):raise ValueError('Channel must be camera or eyepiece')
+    if sim.asset=='nikon':
+        from nikon_optics import optical_path_state as nikon_path
+        return nikon_path(sim,channel)
     meta=sim.meta.get('imaging',{})
     fractions=([0.,.8,1.] if sim.asset=='nikon' else meta.get('camera_fractions',[0.,.5,1.]))
     positions=meta.get('light_path_positions_m',meta.get('splitter_travel_m',[0.,.006,.012]))
@@ -316,7 +319,10 @@ class MicroscopeCamera:
             meta['probe_model']='measured top-down tapered-shank projection; segmented Gaussian geometric defocus and alpha occlusion'
             meta['probe_model_limits']='estimated NA and reflectance; Gaussian disc-moment blur; no coherent scattering, calibrated illumination or stereo parallax'
         elif self.asset=='transfer':meta['scene_layers']='thin specimen only; stamp occlusion is not modeled'
-        out=np.maximum(out,0)*float(route['throughput'])
+        if 'mirror_coverage' in route:
+            from nikon_optics import _port_mask
+            out=np.maximum(out,0)*route['illumination_fraction']*_port_mask(route,size)[:,:,None]
+        else:out=np.maximum(out,0)*float(route['throughput'])
         if self.noise:
             out=self.rng.poisson(out*self.photons)/self.photons+self.rng.normal(0,.0005,out.shape)
         rgb=encode(out)

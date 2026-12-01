@@ -9,6 +9,69 @@ Seven detailed laboratory instruments with **live MuJoCo physics in your browser
 No Python server, account, or VS Code port forwarding is needed. Each visitor has
 their own simulation; this is not a shared remote desktop or a recorded animation.
 
+## Nikon: photograph the same star at 5× and 100×
+
+[Open the full task, seed 11](https://jingxuxie.com/sim/?task=nikon.star_pair&seed=11) ·
+[Watch the 52-second demonstration](https://jingxuxie.com/sim/assets/nikon/star_pair.mp4) ·
+[Example 5×](assets/nikon/star-5x.png) and [100×](assets/nikon/star-100x.png) exposures
+
+**Run baseline** moves the instruments in live MuJoCo. The view follows the action until
+you orbit or select a close-up under **Inspect…**. **Start manual** gives you the same
+starting state. Select **Untimed manual practice** first to learn without a deadline.
+Practice still checks collisions, face contact and image quality. Copy the address bar
+to share a starting task and seed. Each chip task has its own **Watch this task’s demo**
+link; the recordings slow down short movements and show the camera and tool from up close.
+
+| Task (prefix `nikon.`) | Goal | Time limit |
+| --- | --- | ---: |
+| `star_pair` | Lift the chip from the table, load the stage and capture both magnifications. | 90 s |
+| `pick` | Spread the tips, grip the two edges and lift. | 28 s |
+| `place` | Load the chip on the glass carrier and withdraw the tips. | 48 s |
+| `nudge` | Push an unreachable chip inward by its edge and capture at 5×. | 48 s |
+| `illuminate` | Restore a dark, prealigned 100× camera and take an image. | 25 s |
+| `find_star` | Find the star among the other pads and capture at 5×. | 35 s |
+| `switch` | Capture at 5×, change lenses safely and capture at 100×. | 40 s |
+| `clearance` | Lower the raised stage before leaving an empty socket for 5×. | 25 s |
+
+The marked face must stay clean. In the full task, the tool and 10 mm chip start
+separately on the table. The relaxed opening is about 7 mm. The tool resembles
+[TDI 2A-SA tweezers](https://tdiinternational.com/products/2a-style-high-precision-tweezers).
+The fixture moves the handle and opens the spring-loaded jaws. Friction
+carries the free chip. Objective strikes and upper-face contact
+fail the task on the first detected physics step (1 ms).
+
+Open the shutter, seat the eye/camera bar and withdraw the filters. Camera shares
+at the three stops are 0%, 80% and 100%; between stops, the two adjacent circular
+mirror fields clip the image. Inserted ND4, ND8 and ND16 transmit 10⁻⁴, 10⁻⁸ and
+10⁻¹⁶ respectively. Their transmissions multiply. At 100× all three must be out.
+Lower the stage before rotating toward the longer 100× objective. At the rail
+origin the four focus heights are 0 mm (5×), −0.25 mm (10×), +0.25 mm (20×)
+and −4 mm (100×). Objective offsets shift the image. Stage slope changes focus
+as XY moves; the mechanical support remains flat.
+
+**Take camera image** saves a 512 × 512 PNG when the chip is flat, the tips are
+clear and the star is illuminated, centered and in focus for at least 100 ms.
+Center/focus tolerances are 150/30 µm at 5× and 14/1 µm at 100×. A rejected
+exposure gives a reason and can be retried. Select an accepted thumbnail to download it.
+
+[Download the native MuJoCo benchmark](https://jingxuxie.com/sim/robotics/nikon-bench.tar.gz) ·
+[Download eight measured pose trajectories and accepted images](https://jingxuxie.com/sim/robotics/nikon-examples.zip)
+
+The native package contains contact geometry and imaging code; the web viewer
+supplies textured artwork. In the extracted `nikon-bench/` folder, use Python 3.11:
+
+```sh
+python -m pip install -r requirements.txt
+python bench.py --task nikon.star_pair --seed 11 --out captures
+```
+
+The chip baselines read simulator state, including the star coordinates and focus
+error. They establish reachability, not visual search or robot performance.
+For robot evaluation, compose a robot with the supplied MJCF and use
+`make_task(..., fixtures=False)` and `robot_step` as described in the archive.
+The camera observation excludes the scoring coordinates. Distances, contact
+properties and optical response are estimates, not measurements of a particular E1000.
+
 ## Use it
 
 1. Choose an instrument. Its preview appears immediately while the 3D model and
@@ -128,7 +191,7 @@ The [earlier lighting comparison](validation/lighting2/comparison.jpg) and
 
 | Instrument | Live mechanisms and tasks |
 | --- | --- |
-| Nikon Eclipse E1000 | Geared XY knobs, coarse/fine focus, seven objective stations, camera/eye selector; centering, focusing, indexing and image-feedback tasks |
+| Nikon Eclipse E1000 | Free chip, spring tweezers, geared XY knobs, coarse/fine focus, seven stations, shutter, camera/eye bar and ND filters; eight chip tasks and five calibration exercises |
 | Dry-transfer station | Screw-driven sample/stamp stages, coarse clamp and fine rotation micrometer, goniometer, external illuminator and light routing; alignment and contact/retraction |
 | Manual probe station | Chuck, two probe manipulators and microscope; pad alignment and measured two-tip contact/retraction |
 | Zeiss Axioskop | XY stage and connected controls, focus, objective turret and light routing; centering and focusing |
@@ -136,7 +199,7 @@ The [earlier lighting comparison](validation/lighting2/comparison.jpg) and
 | Asylum Cypher S | Enclosure release, door, scanner release and drawer with interlocks; access and complete open/close cycle |
 | Spring tweezers | Two compliant jaws and a moving fixture; contact-based chip grasp, lift and tray placement |
 
-The 18 baselines are instrument-level fixture controllers, not learned robot policies.
+The 26 baselines are instrument-level fixture controllers, not learned robot policies.
 Success uses measured joint state, sites, contacts, force limits and held tolerances.
 The chip is a free body: contact and friction carry it, not a scripted position update.
 
@@ -286,7 +349,7 @@ replaced by the reference-supported assembly described above.
 The earlier clearance revision corrected visible interference and the associated
 contact coverage. The transfer handwheel mount, horizontal thrust pads, vertical
 drive support, lift-lid bores and camera cable routing were revised.
-The Nikon camera cables and stage loom stay above the bench, and its stage
+The Nikon chip bench now omits the cables and stage loom. Its stage
 clears the fixed motor blocks. The Zeiss stage clears its gearbox. Probe
 micrometers have barrel graduations and contact shapes covering their grips.
 The bonder's heater leads clear the work platform, and its reconstructed handle
@@ -369,15 +432,25 @@ The transfer source power and dimmer affect microscope images. The dimmer repres
 
 Models are photo-referenced reconstructions. Unmeasured dimensions, material
 properties, optical parameters and provisional instrument identities are estimates.
-The image model convolves a thin intensity specimen with a scalar circular-pupil
-PSF. It cannot infer a specimen's unknown phase or 3D structure from one photograph.
+The calibration image model convolves a thin intensity specimen with a scalar
+circular-pupil point spread function. The Nikon chip tasks use a simpler Gaussian
+blur and render a patterned die at its measured position and orientation. Neither
+model can infer a specimen's unknown phase or 3D structure from one photograph.
 Probe images include measured needle projections with approximate depth blur;
 transfer images currently omit stamp occlusion. Bonding tasks test contact mechanics,
 not ultrasonic welding or metallurgical bond formation.
 
 ## Browser validation
 
-The browser port was revalidated independently of the native 3.3.7 engine:
+The current Nikon suite passed [78 native episodes](validation/nikon8/native.json)
+and [30 Chromium/MuJoCo WebAssembly episodes](validation/nikon8/live.json).
+Both engines ran all 13 Nikon tasks without actions to check for false positives,
+and the full task on seeds 0, 1, 2, 11, 17 and 37. See also the
+[optical measurements](validation/nikon8/optics.json),
+[recording manifest](validation/nikon8/demos.json) and
+[native download verification](validation/nikon8/portable.json).
+
+The earlier 18-task suite was validated before the Nikon chip rebuild:
 54/54 positive episodes across seeds 0, 1 and 2; 18 no-action controls with zero
 false positives; 73 mechanism checks; 24 objective-contact/retraction cases
 sampled every millisecond; 32 flexible-cable geometry checks;
@@ -387,14 +460,14 @@ every 1 ms step: 20,000 steps, zero unintended tool/work-surface contacts.
 
 [Recorded results](validation/summary.json) include links by filename to the full
 physics, mechanism, cable and browser reports alongside it. The native engine
-also passes 54/54 episodes across seeds 0, 11 and 37, with 18 no-action controls.
+also passed 54/54 episodes across seeds 0, 11 and 37, with 18 no-action controls.
 These are fixture benchmark checks on estimated instrument models, not
 physical-lab calibration results.
 Four of the optical cases check the bonder with its existing workfield, an
 explicit temporary contact probe, a moved probe and disabled optical contacts.
 The temporary probe is test equipment, not part of the delivered bonder.
 
-Current rendering evidence includes [browser and Photo-mode checks](validation/speed7/browser/rendering.json),
+Rendering evidence preceding the Nikon chip rebuild includes [browser and Photo-mode checks](validation/speed7/browser/rendering.json),
 [all-seven-instrument checks](validation/speed7/browser/all-models.json),
 [AFM handle stow/deploy and door operation](validation/speed7/browser/afm-pocket.json), and
 [AFM optical alignment and holder service](validation/speed7/browser/afm-alignment.json).

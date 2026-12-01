@@ -11,17 +11,21 @@ camera = None
 display_sim = None
 
 
-def start(name, seed=0):
+def start(name, seed=0, practice=False):
     global task, camera
     task = InstrumentTask(name, seed, record_images=True)
+    if practice and task.chip_task:
+        # Do not mutate the shared benchmark specification.
+        task.spec = dict(task.spec, practice=True, seconds=float('inf'))
     camera = None
     return result()
 
 
-def result():
+def result(refresh=True):
     if task is None: return call('snapshot')
-    task.sim.refresh(call('snapshot'))
+    if refresh: task.sim.refresh(call('snapshot'))
     return dict(**task.observe(), success=task.success, failure=task.failure,
+                practice=task.spec.get('practice', False),
                 done=bool(task.success or task.failure or task.sim.d.time >= task.spec['seconds']))
 
 
@@ -32,7 +36,25 @@ def tick(auto):
     task.step(action)
     # Display needs only the latest exposure, not the entire episode's RGB arrays.
     if len(task.camera_frames) > 1: task.camera_frames[:] = task.camera_frames[-1:]
-    return result()
+    return result(refresh=False)
+
+
+def expose():
+    if task is None or not task.spec.get('exposures'):
+        raise ValueError('Start a star imaging task first')
+    task.step({'capture':True})
+    return result(refresh=False)
+
+
+def exposures():
+    frames=[]
+    if task and task.chip_task:
+        for mag,frame in task.chip_task.exposures.items():
+            buf=io.BytesIO()
+            Image.fromarray(frame['rgb']).save(buf, format='PNG')
+            frames.append(dict(mag=mag, time=frame['time_s'],image='data:image/png;base64,'+
+                               base64.b64encode(buf.getvalue()).decode()))
+    return frames
 
 
 def finish():
@@ -48,12 +70,17 @@ def reset():
 
 def specimen(asset, channel='camera', auto=False):
     global camera, display_sim
-    if camera is None: camera = MicroscopeCamera(asset, seed=5483)
+    chip=asset=='nikon' and (task is None or task.chip_task)
+    if camera is None and not chip: camera = MicroscopeCamera(asset, seed=5483)
     if display_sim is None: display_sim = Simulation(asset)
     display_sim.refresh(call('snapshot'))
     plane = task.focus_goal if task and 'focus' in task.name else 0.
     target = task.goal if task and 'center' in task.name else (0., 0.)
-    if auto and channel == 'camera' and task and task.camera_frames:
+    if chip:
+        from nikon_optics import capture
+        frame = capture(display_sim,channel)
+        frame['display_role'] = 'live star chip'
+    elif auto and channel == 'camera' and task and task.camera_frames:
         frame = task.camera_frames[-1]['observation'].copy()
         frame['display_role'] = 'latest controller exposure'
     else:

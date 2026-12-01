@@ -59,6 +59,7 @@ class Simulation:
         self.mocap_target = np.array(state['mocap_target'])
         self.mocap_quat_target = np.array(state['mocap_quat_target'])
         self.guard_events = state['guard_events']
+        self.nikon_fault = state.get('nikon_fault')
 
     def reset(self, seed=0):
         self.rng = np.random.default_rng(seed)

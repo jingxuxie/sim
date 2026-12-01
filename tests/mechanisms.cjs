@@ -47,6 +47,11 @@ fs.mkdirSync(out,{recursive:true});
    }
    for(const asset of ['nikon','zeiss','transfer','probe']){
     await open(asset);
+    if(asset==='nikon'){
+     const dark=await rt.request('specimen',{channel:'eyepiece'});
+     check('Nikon shutter initially blocks the eyepiece',dark.optical_status==='shutter_closed'&&dark.throughput===0);
+     await step({shutter_travel:.003,nd4_travel:.006,nd8_travel:.006,nd16_travel:.006},.6);
+    }
     for(const position of [0,.006,.012]){
      await step({light_path_travel:position},.6);
      const cam=await rt.request('specimen',{channel:'camera'}),eye=await rt.request('specimen',{channel:'eyepiece'});
@@ -63,15 +68,24 @@ fs.mkdirSync(out,{recursive:true});
     }
     await step({light_path_travel:.003},.5);
     const transit=await rt.request('specimen',{channel:'camera'});
-    check(asset+' selector transit blocks image',transit.optical_status==='splitter_in_transit'&&transit.throughput===0);
     if(asset==='nikon'){
+     check('Nikon selector transit partially blocks the camera',transit.optical_status==='splitter_in_transit'&&
+       !transit.indexed&&transit.throughput>0&&transit.throughput<.8&&transit.blocked_fraction>0,
+       {throughput:transit.throughput,blocked_fraction:transit.blocked_fraction});
+     await step({coarse:-1.6*2*Math.PI},2);
      await step({light_path_travel:.012,turret:2},2);
-     let frame=await rt.request('specimen',{channel:'camera'});
+     const frame=await rt.request('specimen',{channel:'camera'});
      check('Nikon empty objective socket is dark',frame.optical_status==='empty_objective_port'&&frame.throughput===0);
-     await step({turret:0,coarse:0},2);const focused=await rt.request('specimen',{channel:'camera'});
-     await step({coarse:.0001/.005*2*Math.PI},2);const defocused=await rt.request('specimen',{channel:'camera'});
-     check('Measured Nikon focus changes specimen sharpness',focused.sharpness>defocused.sharpness*2,{focused:focused.sharpness,defocused:defocused.sharpness});
-    }
+     // Start with the loaded, aligned star and move 0.5 mm below the
+     // measured 5× focus. Rail zero need not coincide with best focus.
+     await rt.request('task',{task:'nikon.switch',seed:0,run:false,paused:true});
+     const atFocus=await step({},.5),focused=await rt.request('specimen',{channel:'camera'});
+     await step({coarse:atFocus.q.coarse_angle-.1*2*Math.PI});
+     const defocused=await rt.request('specimen',{channel:'camera'});
+     check('Measured Nikon focus changes star sharpness',focused.star_visible&&focused.accepted&&
+       defocused.reasons.includes('out_of_focus')&&focused.sharpness>defocused.sharpness*2,
+       {focused:focused.sharpness,defocused:defocused.sharpness});
+    }else check(asset+' selector transit blocks image',transit.optical_status==='splitter_in_transit'&&transit.throughput===0);
    }
    await open('transfer');
    await rt.request('command',{action:{sample_theta_angle:Math.PI}});

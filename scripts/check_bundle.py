@@ -24,9 +24,21 @@ def bundled_file(folder, name):
 
 
 catalog = json.loads((ROOT / 'catalog.json').read_text())
+embedded = re.search(r'id="instrument-catalog">(.*?)</script>',
+                     (ROOT / 'index.html').read_text(), flags=re.S)
+assert embedded and json.loads(embedded.group(1)) == catalog, 'Gallery catalog is stale'
 assert len(catalog['instruments']) == 7
-assert sum(len(x['tasks']) for x in catalog['instruments']) == 18
+task_ids = [t['id'] for i in catalog['instruments'] for t in i['tasks']]
+assert len(task_ids) == len(set(task_ids)) == 26
+nikon_demos = json.loads((ROOT/'validation/nikon8/demos.json').read_text())
+assert len(nikon_demos['films']) == 8
 for item in catalog['instruments']:
+    for task in item['tasks']:
+        if 'chip_task' in task:
+            video = bundled_file(ROOT, task['demo'])
+            with video.open('rb') as stream:
+                assert stream.read(8)[4:] == b'ftyp', video
+            assert hashlib.sha256(video.read_bytes()).hexdigest() == nikon_demos['films'][task['id']]['video_sha256']
     for key in ('glb', 'preview', 'render', 'detail_render', 'physics', 'metadata', 'collision'):
         assert item[key].startswith('./'), (item['id'], key)
         assert (ROOT/urlsplit(item[key]).path).is_file(), (item['id'], key)
@@ -61,7 +73,7 @@ for item in catalog['instruments']:
                 image = gltf['images'][gltf['textures'][texture['index']]['source']]
                 assert 'bufferView' in image and 'uri' not in image, (item['id'], 'external texture')
             assert not material['extras'].get('realism3_map_metadata', '').startswith('/'), item['id']
-runtime_files = ('index.html', 'app.js', 'runtime.js', 'worker.js', 'physics.js',
+runtime_files = ('index.html', 'app.js', 'nikon-panel.js', 'runtime.js', 'worker.js', 'physics.js',
                  'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js', 'software-motion.js',
                  'progressive-renderer.js', 'area-shadows.js', 'cavity-lighting.js',
                  'screen-reflections.js', 'color-grade.js', 'scene-reflections.js',
@@ -124,6 +136,13 @@ for name in ('numpy', 'scipy', 'pillow', 'libopenblas'):
     data = (ROOT/'vendor/pyodide'/pkg['file_name']).read_bytes()
     assert hashlib.sha256(data).hexdigest() == pkg['sha256'], name
 robot = ROOT/'robotics'
+assert hashlib.sha256((robot/'nikon-examples.zip').read_bytes()).hexdigest() == nikon_demos['examples_sha256']
+portable = json.loads((ROOT/'validation/nikon8/portable.json').read_text())
+assert portable['passed'] and hashlib.sha256((robot/'nikon-bench.tar.gz').read_bytes()).hexdigest() == portable['sha256']
+with tarfile.open(robot/'nikon-bench.tar.gz') as archive:
+    assert archive.extractfile('nikon-bench/000/e1000.xml').read() == (ROOT/'assets/nikon/physics.xml').read_bytes()
+    for module in ('nikon_handling','nikon_optics','nikon_tasks'):
+        assert archive.extractfile('nikon-bench/benchmarks/'+module+'.py').read() == (ROOT/'python'/(module+'.py')).read_bytes()
 manifest = json.loads((robot/'manifest.json').read_text())
 for name, record in manifest['files'].items():
     assert not Path(name).is_absolute() and '..' not in Path(name).parts, name
@@ -138,4 +157,4 @@ assert json.loads((robot/'validation/portable_verification.json').read_text())['
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
         assert path.stat().st_size < 100*1024*1024, path
-print('Complete static bundle: seven models, 18 fixture tasks, native contact-gripper package, portable scene-reflection imports, verified display LUTs and dependency notices.')
+print(f'Complete static bundle: seven models, {len(task_ids)} tasks, Nikon recordings, native benchmark packages, display LUTs and dependency notices.')

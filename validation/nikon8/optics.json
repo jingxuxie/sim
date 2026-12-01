@@ -1,0 +1,148 @@
+{
+  "measurements": {
+    "cut": {
+      "throughput": 0.6851194003662844,
+      "sharpness": 0.001464757020585239,
+      "accepted": false,
+      "reasons": [
+        "splitter_in_transit"
+      ],
+      "optical_status": "splitter_in_transit",
+      "magnification": 5,
+      "star_offset_m": [
+        -5.262057751925098e-12,
+        5.027082916608805e-12
+      ],
+      "defocus_m": 0.0,
+      "nd_transmission": 1.0
+    },
+    "cut-eye": {
+      "throughput": 0.456746266910856,
+      "sharpness": 0.0009313267655670643,
+      "accepted": false,
+      "reasons": [
+        "camera_required",
+        "splitter_in_transit"
+      ],
+      "optical_status": "splitter_in_transit",
+      "magnification": 5,
+      "star_offset_m": [
+        -5.262057751925098e-12,
+        5.027082916608805e-12
+      ],
+      "defocus_m": 0.0,
+      "nd_transmission": 1.0
+    },
+    "5x": {
+      "throughput": 1.0,
+      "sharpness": 0.003187426133081317,
+      "accepted": true,
+      "reasons": [],
+      "optical_status": "image_available",
+      "magnification": 5,
+      "star_offset_m": [
+        -5.262057751925098e-12,
+        5.027082916608805e-12
+      ],
+      "defocus_m": 0.0,
+      "nd_transmission": 1.0
+    },
+    "100x": {
+      "throughput": 1.0,
+      "sharpness": 0.0016346711199730635,
+      "accepted": true,
+      "reasons": [],
+      "optical_status": "image_available",
+      "magnification": 100,
+      "star_offset_m": [
+        5.421010862427522e-20,
+        0.0
+      ],
+      "defocus_m": 1.4200000528208356e-07,
+      "nd_transmission": 1.0
+    },
+    "100x-z": {
+      "throughput": 1.0,
+      "sharpness": 3.196604666300118e-05,
+      "accepted": false,
+      "reasons": [
+        "out_of_focus"
+      ],
+      "optical_status": "image_available",
+      "magnification": 100,
+      "star_offset_m": [
+        5.421010862427522e-20,
+        0.0
+      ],
+      "defocus_m": 1.0142000005292084e-05,
+      "nd_transmission": 1.0
+    },
+    "100x-nd4": {
+      "throughput": 0.0001,
+      "sharpness": 1.3352365613172879e-07,
+      "accepted": false,
+      "reasons": [
+        "filters_dim"
+      ],
+      "optical_status": "filters_dim",
+      "magnification": 100,
+      "star_offset_m": [
+        5.421010862427522e-20,
+        0.0
+      ],
+      "defocus_m": 1.4200000528208356e-07,
+      "nd_transmission": 0.0001
+    },
+    "100x-nd8": {
+      "throughput": 1e-08,
+      "sharpness": 1.3251555230908707e-07,
+      "accepted": false,
+      "reasons": [
+        "filters_dim"
+      ],
+      "optical_status": "filters_dim",
+      "magnification": 100,
+      "star_offset_m": [
+        5.421010862427522e-20,
+        0.0
+      ],
+      "defocus_m": 1.4200000528208356e-07,
+      "nd_transmission": 1e-08
+    },
+    "100x-nd16": {
+      "throughput": 1e-16,
+      "sharpness": 1.3251543862224935e-07,
+      "accepted": false,
+      "reasons": [
+        "filters_dim"
+      ],
+      "optical_status": "filters_dim",
+      "magnification": 100,
+      "star_offset_m": [
+        5.421010862427522e-20,
+        0.0
+      ],
+      "defocus_m": 1.4200000528208356e-07,
+      "nd_transmission": 1e-16
+    },
+    "100x-rotated": {
+      "throughput": 1.0,
+      "sharpness": 0.0016310180071741343,
+      "accepted": true,
+      "reasons": [],
+      "optical_status": "image_available",
+      "magnification": 100,
+      "star_offset_m": [
+        1.6263032587282567e-19,
+        0.0
+      ],
+      "defocus_m": 1.4200000528208356e-07,
+      "nd_transmission": 1.0
+    }
+  },
+  "passed": true,
+  "sources": {
+    "benchmarks/nikon_optics.py": "516474a76594edf251934440b94f1b1a3864871dd9d94536461efba897b940bd",
+    "000/e1000.xml": "e4167bc582577e84bd264c38f473676d7e9db3e62351c86ed9bd8a40f2e1ec64"
+  }
+}

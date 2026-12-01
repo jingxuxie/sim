@@ -5,7 +5,9 @@ These are fixture baselines, not robot or learned-policy demonstrations.
 import math
 import numpy as np
 from sim import Simulation
+from nikon_tasks import NIKON_TASKS,ChipTask,ILLUMINATED
 TASKS={
+ **NIKON_TASKS,
  'nikon.center':dict(asset='nikon',title='Center a specimen',seconds=8,tolerance_m=.00015),
  'nikon.focus':dict(asset='nikon',title='Focus a specimen',seconds=8,tolerance_m=.000005),
  'nikon.objective':dict(asset='nikon',title='Index an objective',seconds=8,tolerance_rad=.013),
@@ -34,9 +36,16 @@ class InstrumentTask:
         self.sim.reset(seed);self.seed=seed;self.steps=0;self.visited=set();self.hold=0;self.success=False;self.failure=None;self.events=[];self.phase=0
         self._camera=None;self._image_controller=None;self.camera_frames=[]
         self.finish_requested=False
+        self.chip_task=ChipTask(self) if 'chip_task' in self.spec else None
         rng=np.random.default_rng(seed);self.goal=rng.uniform([- .006,-.004],[.006,.004]);self.focus_goal=float(rng.uniform(-.0006,.0006));self.objective=int(rng.choice([1,5,6]));self.max_force=0
         if self.name=='nikon.image_center':self.goal=rng.uniform(-.00012,.00012,2)
         seeded_pose={}
+        if self.chip_task:
+            seeded_pose=self.chip_task.initial(np.random.default_rng(seed))
+        elif self.sim.asset=='nikon':
+            seeded_pose=dict(ILLUMINATED)
+            if self.name=='nikon.objective':
+                seeded_pose.update(stage_z=-.007,coarse_angle=-.007*math.tau/.005)
         if self.name.startswith('transfer'):
             for key,val in zip(['sample_x_travel','sample_y_travel'],rng.uniform(-.002,.002,2)):
                 seeded_pose[key]=float(val)
@@ -59,21 +68,27 @@ class InstrumentTask:
                 if other not in seeded_pose:seeded_pose[other]=value;pending.append(other)
                 elif not math.isclose(seeded_pose[other],value,rel_tol=1e-10,abs_tol=1e-12):raise ValueError('Inconsistent coupled reset pose')
         for name,value in seeded_pose.items():
-            self.sim.d.qpos[self.sim.m.joint(name).qposadr[0]]=value
+            addr=self.sim.m.joint(name).qposadr[0]
+            if name.endswith('_free'):
+                self.sim.d.qpos[addr:addr+7]=value;continue
+            self.sim.d.qpos[addr]=value
             if name in self.sim.drives:
+                if name=='turret_angle':continue  # motor receives torque, not position
                 self.sim.targets[name]=value;self.sim.d.ctrl[self.sim.drives[name]]=value
         import mujoco as mj
         mj.mj_forward(self.sim.m,self.sim.d)
+        if self.sim.asset=='nikon' and hasattr(self.sim,'sync_nikon_reset'):self.sim.sync_nikon_reset()
         self.initial_chip_z=self.sim.site('device_chip_center')[2] if self.sim.asset=='tweezers' else 0
         if self.sim.asset=='tweezers':
             self._tweezer_release=None;self._tweezer_had_bilateral=False
         self.result={};return self.observe()
     def event(self,name):
         if name not in self.visited:self.visited.add(name);self.events.append(dict(event=name,time=round(float(self.sim.d.time),4)))
-    def metrics(self):
+    def metrics(self,capture=False):
         s=self.sim;n=self.name;contacts=s.contact_info();force=max([c['normal_N'] for c in contacts]+[0]);self.max_force=max(self.max_force,force)
         result=dict(success=False,failure=None,peak_contact_N=self.max_force)
         if not np.all(np.isfinite(s.d.qpos)) or np.any(s.d.warning.number):result['failure']='simulation_warning';return result
+        if self.chip_task:return self.chip_task.grade(result,contacts,capture)
         if n in ('nikon.center','zeiss.center','nikon.image_center'):
             v=np.array([s.q(k) for k in (('stage_x','stage_y') if s.asset=='nikon' else ('stage_x_travel','stage_y_travel'))]);err=np.linalg.norm(v-self.goal)
             result.update(error_m=float(err),success=err<self.spec['tolerance_m'])
@@ -150,11 +165,20 @@ class InstrumentTask:
     def step(self,action=None):
         action=dict(action or {})
         if 'finish' in action:self.request_finish(action.pop('finish'))
-        self.sim.step(action);self.steps+=1;result=self.metrics();self.hold=self.hold+1 if result['success'] and not result['failure'] else 0
+        capture=action.pop('capture',False)
+        if not isinstance(capture,(bool,np.bool_)) or (capture and not self.spec.get('exposures')):
+            raise ValueError('Capture requires an imaging task and a boolean trigger')
+        self.sim.step(action);self.steps+=1;result=self.metrics(capture);self.hold=self.hold+1 if result['success'] and not result['failure'] else 0
         self.success=self.hold>=15;self.failure=result['failure'];self.result=result
         truncated=self.sim.d.time>=self.spec['seconds'];terminated=self.success or bool(self.failure)
         return self.observe(),(1.0 if self.success else -result.get('error_m',result.get('defocus_m',0))),terminated,truncated,result
     def observe(self):return {**self.sim.observe(), 'task':self.name,'goal_xy_m':self.goal.tolist(),'focus_goal_m':self.focus_goal,'objective_index':self.objective,'events':self.events,'metrics':self.result}
+    def record_chip_frame(self,frame,role):
+        image={k:frame[k] for k in ('rgb','time_s','magnification','field_width_m','throughput','channel','sharpness')}
+        if self._record_images:
+            self.camera_frames.append(dict(observation=image,role=role,
+                evaluation={k:v for k,v in frame.items() if k!='rgb'}))
+        return image
     def camera_observation(self):
         """Image policy input; excludes focal-plane and target-position ground truth.
 
@@ -162,6 +186,9 @@ class InstrumentTask:
         grading/debugging. Camera pixels are requested explicitly, not at every
         physics step. Configure a supplied micrograph through camera_options.
         """
+        if self.chip_task:
+            from nikon_optics import capture
+            return self.record_chip_frame(capture(self.sim),'preview')
         from imaging import MicroscopeCamera
         if self._camera is None:self._camera=MicroscopeCamera(self.sim.asset,**{'seed':self.seed,**self._camera_options})
         result=self._camera.capture(self.sim,focal_plane_m=self.focus_goal if 'focus' in self.name else 0.,target_stage_xy=self.goal if 'center' in self.name else (0.,0.))
@@ -169,6 +196,7 @@ class InstrumentTask:
         if self._record_images:self.camera_frames.append(dict(observation=result.copy(),evaluation=dict(defocus_m=oracle,error_m=self.metrics().get('error_m'),ground_truth=ground_truth)))
         return result
     def baseline_action(self):
+        if self.chip_task:return self.chip_task.baseline()
         s=self.sim;n=self.name;t=s.d.time
         if '.image_' in n:
             from imaging import AutofocusController,ImageCenterController

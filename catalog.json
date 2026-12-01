@@ -6,12 +6,112 @@
       "title": "Nikon Eclipse E1000",
       "folder": "000",
       "model": "e1000",
-      "glb": "./assets/nikon/model.glb?v=alignment6",
-      "preview": "./assets/nikon/preview.jpg?v=alignment6",
-      "size": 23793256,
+      "glb": "./assets/nikon/model.glb?v=nikon8",
+      "preview": "./assets/nikon/preview.jpg?v=nikon8",
+      "size": 21700032,
       "controls": [],
       "links": {},
       "tasks": [
+        {
+          "id": "nikon.star_pair",
+          "asset": "nikon",
+          "title": "Full task \u00b7 image the star at 5\u00d7 and 100\u00d7",
+          "seconds": 90,
+          "chip_task": "star_pair",
+          "description": "Pick up the chip from the table. Take a 5\u00d7 and a 100\u00d7 image of the star.",
+          "exposures": [
+            5,
+            100
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/star_pair.mp4?v=nikon8"
+        },
+        {
+          "id": "nikon.pick",
+          "asset": "nikon",
+          "title": "Grip and lift",
+          "seconds": 28,
+          "chip_task": "pick",
+          "description": "Spread the tweezers, grip the edges and lift the chip clear of the table.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/pick.mp4?v=nikon8"
+        },
+        {
+          "id": "nikon.place",
+          "asset": "nikon",
+          "title": "Load the microscope",
+          "seconds": 48,
+          "chip_task": "place",
+          "description": "Lift the chip from the table, release it flat on the stage and withdraw the tips.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/place.mp4?v=nikon8"
+        },
+        {
+          "id": "nikon.nudge",
+          "asset": "nikon",
+          "title": "Recover an out-of-range chip",
+          "seconds": 48,
+          "chip_task": "nudge",
+          "description": "Push the chip by its edge to bring the star within stage travel. Take a 5\u00d7 image.",
+          "exposures": [
+            5
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/nudge.mp4?v=nikon8"
+        },
+        {
+          "id": "nikon.illuminate",
+          "asset": "nikon",
+          "title": "Open the camera path",
+          "seconds": 25,
+          "chip_task": "illuminate",
+          "description": "The star is aligned at 100\u00d7. Open the shutter, seat the bar and withdraw all three filters. Take an image.",
+          "exposures": [
+            100
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/illuminate.mp4?v=nikon8"
+        },
+        {
+          "id": "nikon.find_star",
+          "asset": "nikon",
+          "title": "Find and focus at 5\u00d7",
+          "seconds": 35,
+          "chip_task": "find_star",
+          "description": "The chip is loaded. Locate the star, refocus the stage and take a 5\u00d7 image.",
+          "exposures": [
+            5
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/find_star.mp4?v=nikon8"
+        },
+        {
+          "id": "nikon.switch",
+          "asset": "nikon",
+          "title": "Change from 5\u00d7 to 100\u00d7",
+          "seconds": 40,
+          "chip_task": "switch",
+          "description": "Take the 5\u00d7 image, then switch safely, recenter, refocus and take a 100\u00d7 image.",
+          "exposures": [
+            5,
+            100
+          ],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/switch.mp4?v=nikon8"
+        },
+        {
+          "id": "nikon.clearance",
+          "asset": "nikon",
+          "title": "Leave a raised empty port",
+          "seconds": 25,
+          "chip_task": "clearance",
+          "description": "Lower the sample and index the 5\u00d7 objective without hitting the slide or chip.",
+          "exposures": [],
+          "baseline": "state-informed bench fixture",
+          "demo": "./assets/nikon/clearance.mp4?v=nikon8"
+        },
         {
           "id": "nikon.center",
           "asset": "nikon",
@@ -51,8 +151,8 @@
           "baseline": "image fiducial feedback"
         }
       ],
-      "render": "./assets/nikon/render.png?v=alignment6",
-      "detail_render": "./assets/nikon/detail.png?v=alignment6",
+      "render": "./assets/nikon/render.png?v=nikon8",
+      "detail_render": "./assets/nikon/detail.png?v=nikon8",
       "specimen_camera": true,
       "light_path": {
         "positions_m": [
@@ -70,20 +170,20 @@
       "render_views": [
         {
           "label": "Operator view",
-          "url": "./assets/nikon/operator_view.png?v=alignment6"
+          "url": "./assets/nikon/operator_view.png?v=nikon8"
         },
         {
           "label": "Optical head",
-          "url": "./assets/nikon/optical_head.png?v=alignment6"
+          "url": "./assets/nikon/optical_head.png?v=nikon8"
         },
         {
           "label": "Left focus controls",
-          "url": "./assets/nikon/construction_focus.png?v=alignment6"
+          "url": "./assets/nikon/construction_focus.png?v=nikon8"
         }
       ],
-      "physics": "./assets/nikon/physics.xml?v=alignment6",
-      "metadata": "./assets/nikon/metadata.json?v=alignment6",
-      "collision": "./assets/nikon/collision.json?v=alignment6"
+      "physics": "./assets/nikon/physics.xml?v=nikon8",
+      "metadata": "./assets/nikon/metadata.json?v=nikon8",
+      "collision": "./assets/nikon/collision.json?v=nikon8"
     },
     {
       "id": "transfer",

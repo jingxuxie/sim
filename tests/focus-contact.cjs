@@ -9,7 +9,7 @@ const save=()=>fs.writeFileSync(path.join(out,'focus-contact.json'),JSON.stringi
  try{
   const page=await browser.newPage();await page.goto(url,{waitUntil:'domcontentloaded'});
   const result=await page.evaluate(async()=>{
-   const {default:load}=await import('./vendor/mujoco/mujoco.js'),{Simulation}=await import('./physics.js?v=alignment6');
+   const {default:load}=await import('./vendor/mujoco/mujoco.js'),{Simulation}=await import('./physics.js?v=nikon8');
    const mj=await load(),catalog=JSON.parse(document.getElementById('instrument-catalog').textContent).instruments;
    const sources={},cases=[],cache={};
    async function fetched(name){const r=await fetch(name);if(!r.ok)throw Error(name+' '+r.status);const bytes=await r.arrayBuffer();
@@ -98,17 +98,30 @@ const save=()=>fs.writeFileSync(path.join(out,'focus-contact.json'),JSON.stringi
      &&Math.abs(end)<.0001&&!sim.contacts().some(optical);
     complete(sim,{asset:'probe',chuck_x_y_m:[x,y],theta_rad:theta,rate_declared:rateDeclared,setup,approach,release,stopped_focus_m:stopped,retracted_focus_m:end},passed);
    }
-   for(const [station,magnification] of [[0,20],[1,40]])for(const x of [0,.039]){
-    const sim=await create('nikon'),setup=[drive(sim,{coarse:-2*Math.PI},2.5),drive(sim,{turret:station},2),
-     drive(sim,{kx:x/.020*2*Math.PI,ky:0},3)];
+   // The free chip sits 1 mm above the glass. At the X limit the glass
+   // alone is beneath the active lens. The parked 100× nose can hit a
+   // retaining clip first when 20× is active. Keep stepping through
+   // contact to test the physical stop and retraction independently of
+   // the task-level abort (tested separately in nikon-live.cjs).
+   for(const [station,magnification,x,y,obstacle,front,expectedStop] of [
+    [0,20,0,0,'chip_geom','objective_0_front_glass',.00274],
+    [0,20,.039,0,'slide_glass','objective_0_front_glass',.00374],
+    [1,100,0,0,'chip_geom','objective_1_front_glass',-.00376],
+    [1,100,.039,0,'slide_glass','objective_1_front_glass',-.00276],
+    [0,20,.015,.020,'clip_-1','objective_1_nose',.00176]]){
+    const sim=await create('nikon'),setup=[drive(sim,{coarse:-1.6*2*Math.PI},2.5),drive(sim,{turret:station},2),
+     drive(sim,{kx:x/.020*2*Math.PI,ky:y/.016*2*Math.PI},3)];
+    const indexed=sim.objective().magnification===magnification;
     const approach=drive(sim,{coarse:.8*2*Math.PI},30),stopped=sim.q('stage_z'),terminal=sim.contacts().filter(optical);
     const release=drive(sim,{coarse:-2*Math.PI},3),end=sim.q('stage_z');
-    const obstacle=x===0?'substrate':'clip_-1',front='objective_'+station+'_front_glass';
-    const passed=approach.contact_samples>100&&approach.pairs.some(x=>x.includes(front)&&x.includes(obstacle))
-     &&approach.pairs.every(x=>x.includes('substrate')||x.includes('clip_'))&&terminal.length>0&&stopped<.0035
+    const pair=[obstacle,front].sort().join(' | ');
+    const passed=indexed&&setup.every(p=>p.contact_samples===0)&&approach.contact_samples>100
+     &&approach.pairs.includes(pair)&&approach.pairs.every(x=>x.includes(obstacle))
+     &&terminal.length>0&&Math.abs(stopped-expectedStop)<.0002
      &&[...setup,approach,release].every(p=>p.maximum_penetration_m<.0001&&p.peak_normal_force_N<200&&p.actuator_force_limits_respected)
      &&end<-.0045&&!sim.contacts().some(optical);
-    complete(sim,{asset:'nikon',case:obstacle,station,magnification,stage_x_m:x,setup,approach,release,stopped_focus_m:stopped,retracted_focus_m:end},passed);
+    complete(sim,{asset:'nikon',case:obstacle,station,magnification,stage_x_m:x,stage_y_m:y,
+     expected_stop_m:expectedStop,expected_contact:pair,setup,approach,release,stopped_focus_m:stopped,retracted_focus_m:end},passed);
    }
    for(const [station,magnification] of [[0,20],[1,50]]){
     const sim=await create('zeiss'),setup=[drive(sim,{focus_travel:-.005},8),
@@ -157,7 +170,7 @@ const save=()=>fs.writeFileSync(path.join(out,'focus-contact.json'),JSON.stringi
    }
    return {cases,sources};
   });
-  Object.assign(report,result);report.passed=report.cases.length===24&&report.cases.every(x=>x.passed);save();
+  Object.assign(report,result);report.passed=report.cases.length===25&&report.cases.every(x=>x.passed);save();
   console.log(JSON.stringify(report,null,2));assert.equal(report.passed,true);
  }catch(error){report.error=error.stack;throw error;}finally{save();await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

@@ -1,0 +1,1508 @@
+{
+  "revision": "nikon8",
+  "started_utc": "2026-12-01T09:09:47.282Z",
+  "inputs_sha256": {
+    "runtime.js": "ad110168579f11df87f88c4ba8b40d17776992b4e4c15eba4d8aaadd8c27f2e7",
+    "worker.js": "58b5471032c14c5d25b4100598106611f088d583e41f09355ee82d59236aacbf",
+    "physics.js": "8385ae868e34a29eb8393b82b4b8182e5af177be4cce619be94e085491676c44",
+    "assets/nikon/metadata.json": "77931188d2ae0aaa3451993ffa140eb692a9fc7846415ca3ced9de9dbc91f7a6",
+    "assets/nikon/physics.xml": "eb576899a612bd08e4100011697d02d7f54ae1df9d990110df46aa0d4aa2796d",
+    "tests/nikon-live.cjs": "84fde0c762b76f90d7458429ca1a3a2ed93755c01815f677951d7e0b5d274a32",
+    "vendor/mujoco/mujoco.js": "6ab204c4c51d0a5f68a5c96e56f607314551b7b1e2770603d84c7a1318e70070",
+    "vendor/mujoco/mujoco.wasm": "904645316cfe464162473b063550e9c0f5c15e06fba77a7b9dd6fdd1c47b3f7c",
+    "python/imaging.py": "3a25692c7fc78f74a572436715da16593053ee52920bf1a8b7b4180cc372dd81",
+    "python/nikon_handling.py": "e1fb24e7241c5d5d01f5229635c75d861a5ff976728166f4973070580498f6ab",
+    "python/nikon_optics.py": "516474a76594edf251934440b94f1b1a3864871dd9d94536461efba897b940bd",
+    "python/nikon_tasks.py": "5e5c666039cf2e577ad67ccc2494c5cd655684e1620013fc1d3820a57dffdaf5",
+    "python/optics.py": "d2db3d8195f7e5e540e364e7d87cb76bcb26bdafb53d14903c21452aa06151c0",
+    "python/session.py": "c903da19935374e918bd6ef302a7a3da513dc9f0543abb2e7b76f74f94830b70",
+    "python/sim.py": "2d819be7a6deec6a6a6c7c1ee781701188c368dda53f2b0f53336aa43a842725",
+    "python/tasks.py": "60d52aa006ddd7e1fba2b824fd3d781e742f6228bcd144431ed20ef3d54663e4"
+  },
+  "note": "Chromium instrument worker. Bench fixture, not a robot. No-action runs use the entire time limit.",
+  "positive": [
+    {
+      "task": "nikon.center",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.52,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.center",
+      "seed": 1,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.56,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.clearance",
+      "seed": 0,
+      "initial_station": 5,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 3.48,
+      "events": [
+        {
+          "event": "stage_lowered",
+          "time": 0.42
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.clearance",
+      "seed": 1,
+      "initial_station": 5,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 3.46,
+      "events": [
+        {
+          "event": "stage_lowered",
+          "time": 0.42
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.find_star",
+      "seed": 0,
+      "initial_station": 6,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 2.44,
+      "events": [
+        {
+          "event": "captured_5x",
+          "time": 2.16
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 2.16,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 23.07,
+          "png_sha256": "b4c035a3243258ad76b914d85ad5c31424aa4b108378222d8b5789a282e1b371"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.find_star",
+      "seed": 1,
+      "initial_station": 6,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 2.12,
+      "events": [
+        {
+          "event": "captured_5x",
+          "time": 1.84
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 1.84,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 23.05,
+          "png_sha256": "25515831e9f537ed352eafea3a40a458e757744c0c36c99ef22fbf1bd251f5b6"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.focus",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.7,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.focus",
+      "seed": 1,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.66,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.illuminate",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 3.54,
+      "events": [
+        {
+          "event": "captured_100x",
+          "time": 3.26
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 100,
+          "time_s": 3.26,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.57,
+          "png_sha256": "c23a818bc80b640430a2d0e2310727c17e9c62f08e4daf9d99db82a0b5076944"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.illuminate",
+      "seed": 1,
+      "initial_station": 2,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 3.54,
+      "events": [
+        {
+          "event": "captured_100x",
+          "time": 3.26
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 100,
+          "time_s": 3.26,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.58,
+          "png_sha256": "99a46b84168c9fdea163ca0cdfeebb8f3493904760b095c0fcdbf1c2588cf76a"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.image_center",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.92,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.image_center",
+      "seed": 1,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.56,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.image_focus",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 14.9,
+      "events": [
+        {
+          "event": "image_focus_scan_1_complete",
+          "time": 7.06
+        },
+        {
+          "event": "image_focus_scan_2_complete",
+          "time": 10.46
+        },
+        {
+          "event": "image_focus_scan_3_complete",
+          "time": 13.12
+        },
+        {
+          "event": "image_focus_scan_4_complete",
+          "time": 14.54
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.image_focus",
+      "seed": 1,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 14.82,
+      "events": [
+        {
+          "event": "image_focus_scan_1_complete",
+          "time": 7.06
+        },
+        {
+          "event": "image_focus_scan_2_complete",
+          "time": 10.44
+        },
+        {
+          "event": "image_focus_scan_3_complete",
+          "time": 13.08
+        },
+        {
+          "event": "image_focus_scan_4_complete",
+          "time": 14.52
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.nudge",
+      "seed": 0,
+      "initial_station": 6,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 11.2,
+      "events": [
+        {
+          "event": "edge_push",
+          "time": 3.98
+        },
+        {
+          "event": "star_in_reach",
+          "time": 5.46
+        },
+        {
+          "event": "captured_5x",
+          "time": 10.92
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 10.92,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 26.97,
+          "png_sha256": "a0875ea2d0963af147975aff4c890b8dc9affd1cf399bce978786c2bdb4c2af8"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.nudge",
+      "seed": 1,
+      "initial_station": 6,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 10.86,
+      "events": [
+        {
+          "event": "edge_push",
+          "time": 4.56
+        },
+        {
+          "event": "star_in_reach",
+          "time": 5.44
+        },
+        {
+          "event": "captured_5x",
+          "time": 10.58
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 10.58,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 26.95,
+          "png_sha256": "52d81c9281ba05020cac44573e5534073a549d7ccbbfbd2b6e9e849ffb40c09c"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.objective",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.46,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.objective",
+      "seed": 1,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 0.46,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.pick",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 2.38,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.48
+        },
+        {
+          "event": "edge_grip",
+          "time": 1.68
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.1
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.pick",
+      "seed": 1,
+      "initial_station": 7,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 3.04,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 0.48
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.34
+        },
+        {
+          "event": "chip_lifted",
+          "time": 2.76
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.place",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 8.74,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 2.76
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.96
+        },
+        {
+          "event": "chip_lifted",
+          "time": 4.36
+        },
+        {
+          "event": "chip_placed",
+          "time": 8.24
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.place",
+      "seed": 1,
+      "initial_station": 7,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 10.04,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 3.38
+        },
+        {
+          "event": "edge_grip",
+          "time": 5.2
+        },
+        {
+          "event": "chip_lifted",
+          "time": 5.6
+        },
+        {
+          "event": "chip_placed",
+          "time": 9.52
+        }
+      ],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.star_pair",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 21.64,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 2.76
+        },
+        {
+          "event": "edge_grip",
+          "time": 3.96
+        },
+        {
+          "event": "chip_lifted",
+          "time": 4.36
+        },
+        {
+          "event": "chip_placed",
+          "time": 8.24
+        },
+        {
+          "event": "captured_5x",
+          "time": 16.76
+        },
+        {
+          "event": "captured_100x",
+          "time": 21.36
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 16.76,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 25.81,
+          "png_sha256": "96dc78d66e9edb80a65f79a6d9ec335d490ece6776b819a507e6d8bd0bc17291"
+        },
+        {
+          "magnification": 100,
+          "time_s": 21.36,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.39,
+          "png_sha256": "9ad9e0177179917a06ef11be790522a3c0912f2556b5eb504e7a95c8415b522d"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.star_pair",
+      "seed": 1,
+      "initial_station": 7,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 22.82,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 3.38
+        },
+        {
+          "event": "edge_grip",
+          "time": 5.2
+        },
+        {
+          "event": "chip_lifted",
+          "time": 5.6
+        },
+        {
+          "event": "chip_placed",
+          "time": 9.52
+        },
+        {
+          "event": "captured_5x",
+          "time": 17.94
+        },
+        {
+          "event": "captured_100x",
+          "time": 22.54
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 17.94,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 26.84,
+          "png_sha256": "711aa358503dc8be3393a0f2d7efd0792848e7945258621a204bc158e4e62563"
+        },
+        {
+          "magnification": 100,
+          "time_s": 22.54,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.48,
+          "png_sha256": "fa14d32d7bbd46240c56c45fb1913f454e8d3b713b19582b4bd4eeddf53546a9"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.star_pair",
+      "seed": 2,
+      "initial_station": 2,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 23,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 2.64
+        },
+        {
+          "event": "edge_grip",
+          "time": 4.68
+        },
+        {
+          "event": "chip_lifted",
+          "time": 5.08
+        },
+        {
+          "event": "chip_placed",
+          "time": 9.12
+        },
+        {
+          "event": "captured_5x",
+          "time": 18.12
+        },
+        {
+          "event": "captured_100x",
+          "time": 22.72
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 18.12,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 23.47,
+          "png_sha256": "d8c80f5868779ec7659e1211d0d46c647b86237a1428bd020830092408f6761f"
+        },
+        {
+          "magnification": 100,
+          "time_s": 22.72,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.54,
+          "png_sha256": "96bd097b2fc2be876edb392a66e61223bcb52a3b258c24cfd4bafe9fc7491dfa"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.star_pair",
+      "seed": 11,
+      "initial_station": 5,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 25.2,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 5.28
+        },
+        {
+          "event": "edge_grip",
+          "time": 6.98
+        },
+        {
+          "event": "chip_lifted",
+          "time": 7.38
+        },
+        {
+          "event": "chip_placed",
+          "time": 11.48
+        },
+        {
+          "event": "captured_5x",
+          "time": 20.32
+        },
+        {
+          "event": "captured_100x",
+          "time": 24.92
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 20.32,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 24.25,
+          "png_sha256": "0386a8371663edca93cd82138e4e3f261638e3b878165a884f77d02a86d81b69"
+        },
+        {
+          "magnification": 100,
+          "time_s": 24.92,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.58,
+          "png_sha256": "251f91a54e24153862ff07e7decf689f4905f71f0d01a18d1b95e0da679018aa"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.star_pair",
+      "seed": 17,
+      "initial_station": 1,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 22.66,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 2.62
+        },
+        {
+          "event": "edge_grip",
+          "time": 4.68
+        },
+        {
+          "event": "chip_lifted",
+          "time": 5.08
+        },
+        {
+          "event": "chip_placed",
+          "time": 9.1
+        },
+        {
+          "event": "captured_5x",
+          "time": 17.78
+        },
+        {
+          "event": "captured_100x",
+          "time": 22.38
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 17.78,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 26.76,
+          "png_sha256": "410faae7fbf12ad2ad250c7ebd9d49af809b98c4af5e189297e899affa218c8f"
+        },
+        {
+          "magnification": 100,
+          "time_s": 22.38,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.4,
+          "png_sha256": "1de4e40b235509f4b90bbcb9778c2c7fc2bf446a365fdb2645df40c90b2369c1"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.star_pair",
+      "seed": 37,
+      "initial_station": 6,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 23.56,
+      "events": [
+        {
+          "event": "tips_opened",
+          "time": 4.1
+        },
+        {
+          "event": "edge_grip",
+          "time": 5.92
+        },
+        {
+          "event": "chip_lifted",
+          "time": 6.32
+        },
+        {
+          "event": "chip_placed",
+          "time": 10.18
+        },
+        {
+          "event": "captured_5x",
+          "time": 18.68
+        },
+        {
+          "event": "captured_100x",
+          "time": 23.28
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 18.68,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 23.54,
+          "png_sha256": "c9a426ef6b6d3c105a9fdc2b60afde72ee5fc1f0ccaca7a9f36dc85f77c7036d"
+        },
+        {
+          "magnification": 100,
+          "time_s": 23.28,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.54,
+          "png_sha256": "39a5f3b2d2dc1f3664e9980c858d05550a34fd369f17ba49db2b1712d2db7f62"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.switch",
+      "seed": 0,
+      "initial_station": 6,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 5,
+      "events": [
+        {
+          "event": "captured_5x",
+          "time": 0.14
+        },
+        {
+          "event": "captured_100x",
+          "time": 4.72
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 0.14,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 23.11,
+          "png_sha256": "0da1bfd935f8979141b42dc773791a094ceebb141fe9f75843c8a689fd73be67"
+        },
+        {
+          "magnification": 100,
+          "time_s": 4.72,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.33,
+          "png_sha256": "82baab763b8f14cc09a1444d8ede050e9621e689cb959bcf81a5cc708c6e2d80"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.switch",
+      "seed": 1,
+      "initial_station": 6,
+      "passed": true,
+      "success": true,
+      "failure": null,
+      "duration_s": 5,
+      "events": [
+        {
+          "event": "captured_5x",
+          "time": 0.14
+        },
+        {
+          "event": "captured_100x",
+          "time": 4.72
+        }
+      ],
+      "exposures": [
+        {
+          "magnification": 5,
+          "time_s": 0.14,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 23.1,
+          "png_sha256": "65ab3f35b750b2aea08c5591e57e38f5517fe2cf6b23e524c6e4ab500aa1a4df"
+        },
+        {
+          "magnification": 100,
+          "time_s": 4.72,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.29,
+          "png_sha256": "2a72986cd0bffb77413f5714ab76033e7aa9b31e93effa50ca41b3e1fa67bd43"
+        }
+      ],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "negative": [
+    {
+      "task": "nikon.center",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 8,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.clearance",
+      "seed": 0,
+      "initial_station": 5,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 25,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.find_star",
+      "seed": 0,
+      "initial_station": 6,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 35,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.focus",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 8,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.illuminate",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 25,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.image_center",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 12.02,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.image_focus",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 60.02,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.nudge",
+      "seed": 0,
+      "initial_station": 6,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 48.02,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.objective",
+      "seed": 0,
+      "initial_station": 1,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 8,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.pick",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 28,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.place",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 48.02,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.star_pair",
+      "seed": 0,
+      "initial_station": 2,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 90,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "nikon.switch",
+      "seed": 0,
+      "initial_station": 6,
+      "passed": true,
+      "success": false,
+      "failure": null,
+      "duration_s": 40.02,
+      "events": [],
+      "exposures": [],
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "check": "unsafe_switch",
+      "passed": true,
+      "contact": {
+        "reason": "objective_collision",
+        "time": 0.17200000000000013,
+        "a": "objective_1_nose",
+        "b": "slide_glass"
+      }
+    },
+    {
+      "check": "unsafe_clearance",
+      "passed": true,
+      "contact": {
+        "reason": "objective_collision",
+        "time": 0.08900000000000007,
+        "a": "objective_5_nose",
+        "b": "chip_geom"
+      }
+    },
+    {
+      "check": "unspread_tips_touch_positive_face",
+      "passed": true,
+      "contact": {
+        "reason": "chip_face_touched",
+        "time": 3.4379999999997324,
+        "a": "chip_geom",
+        "b": "tip_left_face"
+      }
+    },
+    {
+      "check": "closed_shutter",
+      "passed": true,
+      "reasons": [
+        "shutter_closed"
+      ]
+    },
+    {
+      "check": "camera_blocked",
+      "passed": true,
+      "reasons": [
+        "camera_port_dark"
+      ]
+    },
+    {
+      "check": "mixed_mirrors",
+      "passed": true,
+      "reasons": [
+        "splitter_in_transit"
+      ],
+      "column_means": [
+        85.71,
+        0.07,
+        91.41
+      ]
+    },
+    {
+      "check": "filter_4",
+      "passed": true,
+      "reasons": [
+        "filters_dim"
+      ],
+      "mean_gray": 4.315,
+      "transmission": 0.0001
+    },
+    {
+      "check": "filter_8",
+      "passed": true,
+      "reasons": [
+        "filters_dim"
+      ],
+      "mean_gray": 4.257,
+      "transmission": 1e-8
+    },
+    {
+      "check": "filter_16",
+      "passed": true,
+      "reasons": [
+        "filters_dim"
+      ],
+      "mean_gray": 4.26,
+      "transmission": 1e-16
+    },
+    {
+      "check": "no_implicit_capture",
+      "passed": true
+    },
+    {
+      "check": "manual_exposure",
+      "passed": true,
+      "exposures": [
+        {
+          "magnification": 100,
+          "time_s": 3.72,
+          "width": 512,
+          "height": 512,
+          "grayscale_sd": 29.57,
+          "png_sha256": "7e019a1dc4bb50d979a25fbf37f40d3d0811852b8dcf3488682674c0165281d7"
+        }
+      ]
+    },
+    {
+      "check": "practice_waives_only_timeout",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "chromium": "134.0.6998.35",
+  "engine": "MuJoCo 4.0.1 · WebAssembly",
+  "completed_utc": "2026-12-01T09:11:47.371Z",
+  "inputs_unchanged": true,
+  "passed": true
+}

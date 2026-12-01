@@ -1,5 +1,5 @@
 import loadMuJoCo from './vendor/mujoco/mujoco.js';
-import {Simulation} from './physics.js?v=alignment6';
+import {Simulation} from './physics.js?v=nikon8';
 import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
 
 let sim, py, pythonCore, pythonLoading, task=false, auto=false, paused=false, lastTick=performance.now(), lastPost=0, lastState;
@@ -61,7 +61,9 @@ async function loadPython(){
     status('Loading task and optical simulator (first use, about 20 MB)…');
     const runtime=await loadPythonCore();
     await runtime.loadPackage(['numpy','scipy','pillow'],{messageCallback:message=>status(message)});
-    const sources=await Promise.all(['sim.py','tasks.py','imaging.py','optics.py','session.py'].map(async name=>[name,await fetchText(new URL('./python/'+name+'?v=contact1',import.meta.url))]));
+    const modules=['sim','tasks','imaging','optics','session','nikon_tasks'];
+    if(sim.asset==='nikon')modules.push('nikon_handling','nikon_optics');
+    const sources=await Promise.all(modules.map(async name=>[name+'.py',await fetchText(new URL('./python/'+name+'.py?v=nikon8',import.meta.url))]));
     runtime.FS.mkdirTree('/app');for(const [name,source] of sources)runtime.FS.writeFile('/app/'+name,source);
     runtime.runPython("import sys\nsys.path.insert(0, '/app')\nimport session");py=runtime;
     status('Task and optical simulator ready');
@@ -123,10 +125,16 @@ self.onmessage=({data:{id,op,...p}})=>{
         auto=false;paused=false;task=false;lastCommand=-Infinity;if(py)python('reset');result=sim.reset();publish(result);break;
       case 'task':
         paused=true;auto=false;await loadPython();
-        result=python('start',{name:p.task,seed:p.seed??0});task=true;auto=p.run!==false;paused=p.paused===true;lastTick=performance.now();publish(result);break;
+        result=python('start',{name:p.task,seed:p.seed??0,practice:p.run===false&&p.practice===true});
+        task=true;auto=p.run!==false;paused=p.paused===true;lastTick=performance.now();publish(result);break;
       case 'finish':
         if(!task)throw Error('Start the focus task before submitting focus');
         auto=false;paused=false;result=python('finish');publish(result);break;
+      case 'capture':
+        if(!task||lastState?.done)throw Error('Start a star imaging task first');
+        auto=false;paused=false;result=python('expose');publish(result);break;
+      case 'exposures':
+        result=task?python('exposures'):[];break;
       case 'specimen':
         await loadPython();result=python('specimen',{asset:sim.asset,channel:p.channel||'camera',auto});
         lastTick=performance.now();break;
@@ -137,6 +145,6 @@ self.onmessage=({data:{id,op,...p}})=>{
         paused=true;result=python('tick',{auto:p.auto!==false});publish(result);break;
       default:throw Error('Unknown worker operation: '+op);
     }
-    postMessage({type:'reply',id,result:['snapshot','specimen','startAudit','audit'].includes(op)?result:publicState(result)});
+    postMessage({type:'reply',id,result:['snapshot','specimen','exposures','startAudit','audit'].includes(op)?result:publicState(result)});
   }).catch(e=>{postMessage({type:'reply',id,error:e.message});status('Operation stopped: '+e.message);});
 };
