@@ -237,7 +237,9 @@ def _rect(x, y):
 _CIRCLE = [(200*math.cos(t), 200*math.sin(t)) for t in np.arange(96)*math.tau/96]
 _SQUARE = _rect(200, 200)
 _STAR = (_star(220, 102), _star(.84*220, .84*102), _star(46, 21))
-_SI, _AU, _SLIDE = (35, 26, 61), (218, 168, 71), (20, 22, 24)
+# Linear reflected light from silicon, patterned metal, and the opaque
+# matte-black stage, respectively. No light comes through the support.
+_SI, _AU, _STAGE = (35, 26, 61), (218, 168, 71), (1, 1, 1)
 
 
 def _wafer(chip, state, size, sigma):
@@ -248,7 +250,7 @@ def _wafer(chip, state, size, sigma):
     pitch = max(field / min(3*size, 1536), sigma/9)
     n = 2*math.ceil((.5*field + 3.5*sigma)/pitch)
     width = field/pitch
-    image = Image.new('RGB', (n, n), _SLIDE)
+    image = Image.new('RGB', (n, n), _STAGE)
     draw = ImageDraw.Draw(image)
     rot = np.reshape(chip.xmat, (3, 3))
     a, b = -1e-6*rot[0, :2]/pitch
@@ -321,8 +323,8 @@ def capture(sim, channel='camera', size=256):
     """Sensor image of the physical marker grid under the measured lens.
 
     Gaussian PSF approximates the diffraction core and matches the second
-    moment of a geometric defocus disc. It is a thin-object, fixed-exposure
-    bright-field model. No auto gain compensates for inserted ND filters.
+    moment of a geometric defocus disc. Illumination and collection are
+    from above (reflected bright field). No auto gain compensates for ND.
     """
     size = int(size)
     if not 64 <= size <= 1024:
@@ -337,11 +339,23 @@ def capture(sim, channel='camera', size=256):
     sigma = math.hypot(.21*550e-9/na, .5*state['defocus_m']*na/math.sqrt(1-na*na),
                        state['motion_blur_m']/math.sqrt(12))
     chip = sim.d.site('chip_surface')
-    linear = _wafer(chip, state, size, sigma)
     u, v = _sensor(size)
     port = _port_mask(state, size)
     illumination = (1. - .24*(u*u + v*v)) * lens.exposure * state['nd_transmission']
-    linear *= ((1. + _grain(chip, state, size, sigma))*illumination*port)[:, :, None]
+    # Skip the chip raster and grain when it is occluded by the stage
+    # or too far to contribute even through the tails of the blur kernel.
+    radius = CHIP_WIDTH / math.sqrt(2)
+    reach = radius + .5*state['field_width_m'] + 4*sigma
+    tilt = .5*CHIP_WIDTH*sum(abs(z) for z in np.ravel(chip.xmat)[6:8])
+    under = chip.xpos[2] + tilt < .157 + sim.q('stage_z')
+    outside = any(abs(chip.xpos[i] - state['axis_xy_m'][i]) > reach for i in (0, 1))
+    if under or outside:
+        linear = np.empty((size, size, 3), dtype=np.float32)
+        linear[:] = np.asarray(_STAGE, dtype=np.float32)/255.
+        linear *= (illumination*port)[:, :, None]
+    else:
+        linear = _wafer(chip, state, size, sigma)
+        linear *= ((1. + _grain(chip, state, size, sigma))*illumination*port)[:, :, None]
     # Fixed black level and approximate read/shot noise. An attenuated
     # open beam retains this floor; fully blocked mirror pixels are black.
     rng = np.random.default_rng(417 + round(state['time_s']*1000))

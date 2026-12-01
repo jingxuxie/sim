@@ -1,7 +1,7 @@
 {
   "units": "SI",
   "coordinates": "MuJoCo Z-up; local to named body",
-  "physics_sha256": "eb576899a612bd08e4100011697d02d7f54ae1df9d990110df46aa0d4aa2796d",
+  "physics_sha256": "23c40a0fdcc56a44c6027f9266ed04bbe6eeddced630f5d23d7dd6f795b6b70b",
   "shapes": [
     {
       "name": "bench",
@@ -3114,7 +3114,7 @@
       "pos": [
         0.0,
         -0.011,
-        0.1571
+        0.1581
       ],
       "quat": [
         1.0,
@@ -3137,12 +3137,12 @@
       "condim": 4
     },
     {
-      "name": "slide_glass",
+      "name": "stage_surface",
       "body": "carriage_x",
       "type": "box",
       "pos": [
         0.0,
-        -0.062,
+        -0.07,
         0.1565
       ],
       "quat": [
@@ -3152,8 +3152,8 @@
         0.0
       ],
       "size": [
-        0.055,
-        0.04,
+        0.10625,
+        0.065,
         0.0005
       ],
       "friction": [
@@ -8540,5 +8540,5 @@
       "anchored_to_world": false
     }
   },
-  "note": "The Nikon stand is anchored. Bench, slide, chip, tweezers and accessible controls have contact surfaces; cables are omitted."
+  "note": "The Nikon stand is anchored. Bench, opaque stage, chip, tweezers and accessible controls have contact surfaces; cables are omitted."
 }

@@ -23,6 +23,7 @@
     <material name="charcoal" rgba="0.1882352941 0.1921568627 0.2156862745 1" specular="0.316" shininess="0.619" />
     <material name="black" rgba="0.09019607843 0.09803921569 0.1137254902 1" specular="0.233" shininess="0.591" />
     <material name="rubber" rgba="0.1254901961 0.1294117647 0.1490196078 1" specular="0.166" shininess="0.472" />
+    <material name="stage_black" rgba="0.0431372549 0.0431372549 0.0431372549 1" specular="0.150" shininess="0.374" />
     <material name="metal" rgba="0.7333333333 0.7647058824 0.7764705882 1" specular="0.582" shininess="0.682" />
     <material name="bright" rgba="0.8784313725 0.8941176471 0.9019607843 1" specular="0.608" shininess="0.724" />
     <material name="gun" rgba="0.3843137255 0.4078431373 0.4509803922 1" specular="0.535" shininess="0.640" />
@@ -105,8 +106,8 @@
             <geom name="deck_end-1" type="box" pos="0 -0.118 0.151" size="0.052 0.017 0.005" class="contact_proxy" contype="4" conaffinity="9" />
             <geom name="deck_side1" type="box" pos="0.079125 -0.07 0.151" size="0.027125 0.065 0.005" class="contact_proxy" contype="4" conaffinity="9" />
             <geom name="deck_end1" type="box" pos="0 -0.022 0.151" size="0.052 0.017 0.005" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="crossbar" type="box" pos="0 -0.011 0.1571" size="0.0585 0.004 0.0011" class="contact_proxy" contype="4" conaffinity="9" />
-            <geom name="slide_glass" type="box" pos="0 -0.062 0.1565" size="0.055 0.04 0.0005" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="crossbar" type="box" pos="0 -0.011 0.1581" size="0.0585 0.004 0.0011" class="contact_proxy" contype="4" conaffinity="9" />
+            <geom name="stage_surface" type="box" pos="0 -0.07 0.1565" size="0.10625 0.065 0.0005" class="contact_proxy" contype="4" conaffinity="9" />
             <geom name="clip_-1" type="box" pos="-0.055 -0.06 0.15755" size="0.0021 0.0115 0.00055" class="contact_proxy" contype="4" conaffinity="9" />
             <geom name="holder_pivot_-1" type="cylinder" pos="-0.055 -0.052 0.15838" size="0.0014 0.0003" class="contact_proxy" zaxis="0 0 1" contype="4" conaffinity="9" />
             <geom name="clip_1" type="box" pos="0.055 -0.06 0.15755" size="0.0021 0.0115 0.00055" class="contact_proxy" contype="4" conaffinity="9" />
@@ -355,7 +356,7 @@
     <position name="jaw_right_angle_drive" joint="jaw_right_angle" ctrlrange="-.032 .045" forcerange="-.021 .021" kp=".45" kv=".005" />
   </actuator>
   <contact>
-    <pair geom1="chip_geom" geom2="slide_glass" condim="3" friction=".85 .85 .00035 .00004 .00004" solimp=".978 .9995 .00005" solref=".002 1" />
+    <pair geom1="chip_geom" geom2="stage_surface" condim="3" friction=".85 .85 .00035 .00004 .00004" solimp=".978 .9995 .00005" solref=".002 1" />
   </contact>
   <sensor>
     <jointpos name="read_stage_x" joint="stage_x" />

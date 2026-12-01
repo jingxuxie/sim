@@ -1,6 +1,6 @@
 import {FlexibleDetails} from './flexible-details.js?v=speed7';
 import {ContactOverlay} from './contact-overlay.js?v=alignment6';
-import {BrowserRuntime} from './runtime.js?v=nikon8';
+import {BrowserRuntime} from './runtime.js?v=nikon8b';
 import {NikonPanel,readable} from './nikon-panel.js?v=nikon8';
 window.viewerBooted=true;
 const $=id=>document.getElementById(id), fmt=(x,d=3)=>Number(x).toFixed(d);
@@ -539,8 +539,8 @@ function inspectNikon(name){
 // A drag, zoom or manual view selection hands the camera back to the viewer.
 const benchShots={
  lift_tweezers:'bench',open_and_align:'bench',approach_edges:'grip',grasp_edges:'grip',
- lift_chip:'carry',move_over_slide:'carry',lower_chip:'load',release_chip:'load',
- clear_chip:'load',raise_to_slide:'carry',approach_front_edge:'load',lower_to_edge:'load',
+ lift_chip:'carry',move_over_stage:'carry',lower_chip:'load',release_chip:'load',
+ clear_chip:'load',raise_to_stage:'carry',approach_front_edge:'load',lower_to_edge:'load',
  push_edge:'load',clear_edge:'load',retract_tweezers:'carry',park_tweezers:'carry',
  'Open shutter':'shutter','Withdraw ND filters':'filters','Pull camera selector':'head'
 };
@@ -592,7 +592,7 @@ function buildControls(item){
  if(item.id==='nikon'){
   nikonPanel=new NikonPanel(item,{send,runtime,getThree:()=>THREE,inspect:name=>{stopFollowing();inspectNikon(name);}});
   const files=document.createElement('details');
-  files.innerHTML='<summary>Benchmark downloads</summary><p><a href="./robotics/nikon-bench.tar.gz" download>Native MuJoCo benchmark</a></p><p><a href="./robotics/nikon-examples.zip" download>Example trajectories and images</a></p>';
+  files.innerHTML='<summary>Benchmark downloads</summary><p><a href="./robotics/nikon-bench.tar.gz?v=nikon8b" download>Native MuJoCo benchmark</a></p><p><a href="./robotics/nikon-examples.zip?v=nikon8b" download>Example trajectories and images</a></p>';
   $('controls').append(files);
   return;
  }

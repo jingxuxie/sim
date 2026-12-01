@@ -9,7 +9,7 @@ const save=()=>fs.writeFileSync(path.join(out,'focus-contact.json'),JSON.stringi
  try{
   const page=await browser.newPage();await page.goto(url,{waitUntil:'domcontentloaded'});
   const result=await page.evaluate(async()=>{
-   const {default:load}=await import('./vendor/mujoco/mujoco.js'),{Simulation}=await import('./physics.js?v=nikon8');
+   const {default:load}=await import('./vendor/mujoco/mujoco.js'),{Simulation}=await import('./physics.js');
    const mj=await load(),catalog=JSON.parse(document.getElementById('instrument-catalog').textContent).instruments;
    const sources={},cases=[],cache={};
    async function fetched(name){const r=await fetch(name);if(!r.ok)throw Error(name+' '+r.status);const bytes=await r.arrayBuffer();
@@ -98,16 +98,16 @@ const save=()=>fs.writeFileSync(path.join(out,'focus-contact.json'),JSON.stringi
      &&Math.abs(end)<.0001&&!sim.contacts().some(optical);
     complete(sim,{asset:'probe',chuck_x_y_m:[x,y],theta_rad:theta,rate_declared:rateDeclared,setup,approach,release,stopped_focus_m:stopped,retracted_focus_m:end},passed);
    }
-   // The free chip sits 1 mm above the glass. At the X limit the glass
-   // alone is beneath the active lens. The parked 100× nose can hit a
-   // retaining clip first when 20× is active. Keep stepping through
+   // The chip face sits 1 mm above the stage. With 20× active and the
+   // chip off axis, the parked 100× nose can reach the broad stage or a
+   // retaining clip before the active lens. Keep stepping through
    // contact to test the physical stop and retraction independently of
    // the task-level abort (tested separately in nikon-live.cjs).
    for(const [station,magnification,x,y,obstacle,front,expectedStop] of [
     [0,20,0,0,'chip_geom','objective_0_front_glass',.00274],
-    [0,20,.039,0,'slide_glass','objective_0_front_glass',.00374],
+    [0,20,.039,0,'stage_surface','objective_1_nose',.00286],
     [1,100,0,0,'chip_geom','objective_1_front_glass',-.00376],
-    [1,100,.039,0,'slide_glass','objective_1_front_glass',-.00276],
+    [1,100,.039,0,'stage_surface','objective_1_front_glass',-.00276],
     [0,20,.015,.020,'clip_-1','objective_1_nose',.00176]]){
     const sim=await create('nikon'),setup=[drive(sim,{coarse:-1.6*2*Math.PI},2.5),drive(sim,{turret:station},2),
      drive(sim,{kx:x/.020*2*Math.PI,ky:y/.016*2*Math.PI},3)];

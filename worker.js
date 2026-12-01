@@ -63,7 +63,7 @@ async function loadPython(){
     await runtime.loadPackage(['numpy','scipy','pillow'],{messageCallback:message=>status(message)});
     const modules=['sim','tasks','imaging','optics','session','nikon_tasks'];
     if(sim.asset==='nikon')modules.push('nikon_handling','nikon_optics');
-    const sources=await Promise.all(modules.map(async name=>[name+'.py',await fetchText(new URL('./python/'+name+'.py?v=nikon8',import.meta.url))]));
+    const sources=await Promise.all(modules.map(async name=>[name+'.py',await fetchText(new URL('./python/'+name+'.py?v=nikon8b',import.meta.url))]));
     runtime.FS.mkdirTree('/app');for(const [name,source] of sources)runtime.FS.writeFile('/app/'+name,source);
     runtime.runPython("import sys\nsys.path.insert(0, '/app')\nimport session");py=runtime;
     status('Task and optical simulator ready');

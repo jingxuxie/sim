@@ -9,23 +9,23 @@
     17,
     37
   ],
-  "started_utc": "2026-12-01T08:46:47.068809+00:00",
+  "started_utc": "2026-12-01T09:38:49.008402+00:00",
   "inputs_sha256": {
-    "000/e1000.xml": "e4167bc582577e84bd264c38f473676d7e9db3e62351c86ed9bd8a40f2e1ec64",
-    "000/asset.json": "77931188d2ae0aaa3451993ffa140eb692a9fc7846415ca3ced9de9dbc91f7a6",
-    "000/src/design.py": "69ac53a68af6ea7c9b14faafdfa87ba83b811ddf8f352a06368d037fe6ff3fda",
+    "000/e1000.xml": "cec29c6fea615e641658a836d17ba565e6460e264dbd9dad9511ec152c5d60f2",
+    "000/asset.json": "486539866f0d7cd3e7eeb22c4196950c66b17e580e89bcafb8cf320f927a81ca",
+    "000/src/design.py": "4b7fba33764428b1c60b42cd7b7cdd035d75ea3d892aca154f36ced067fec734",
     "000/src/microscope.py": "f1f89139efe9c051d9fc62ecce3b6c60ec02f623796bab78c01f72bccd979a19",
-    "000/src/handling.py": "7819f0946902683c52a79bcbbc5e6af8ca7e0ae475e10697a75b8fba84fc66cc",
-    "000/src/build_physics.py": "e67059b9a0f7c26005bd58153a3e105c9958966fc55353605aba948e453d272f",
+    "000/src/handling.py": "0dd56c3f5481485e0123c5b1e73f48cbf35f25a2d193b4492a3bac8a88acaca3",
+    "000/src/build_physics.py": "a01bab25816f0f96731a975c800fabf4c378c0c0c1a7a89ccb4144d4c4a19572",
     "benchmarks/sim.py": "bc70465cecd364bec471339c9cb2866af38b69077c3001be1ecc44551428dc6f",
     "benchmarks/tasks.py": "60d52aa006ddd7e1fba2b824fd3d781e742f6228bcd144431ed20ef3d54663e4",
     "benchmarks/fixture_control.py": "1180cf8b9e7d5785650c5ecb0bf4189a444fe0c16c6029607145f221ccf90c44",
     "benchmarks/imaging.py": "3a25692c7fc78f74a572436715da16593053ee52920bf1a8b7b4180cc372dd81",
     "benchmarks/optics.py": "d2db3d8195f7e5e540e364e7d87cb76bcb26bdafb53d14903c21452aa06151c0",
-    "benchmarks/nikon_handling.py": "e1fb24e7241c5d5d01f5229635c75d861a5ff976728166f4973070580498f6ab",
-    "benchmarks/nikon_optics.py": "516474a76594edf251934440b94f1b1a3864871dd9d94536461efba897b940bd",
-    "benchmarks/nikon_tasks.py": "5e5c666039cf2e577ad67ccc2494c5cd655684e1620013fc1d3820a57dffdaf5",
-    "benchmarks/validate_nikon.py": "5d45a1873eecda145ceaf5f6f9f11772737fb5da1442ec8e40a694427a611fdb"
+    "benchmarks/nikon_handling.py": "d31082bcaa8f910b501de07baaf88f38633d4e25741a23022f0bc03ea86a5f71",
+    "benchmarks/nikon_optics.py": "a3248ad77b69650a121df9755b07f6b1dd23d8384fe8ca3b97dd14920a7f6493",
+    "benchmarks/nikon_tasks.py": "1f692755c19051dddacb3de7dcf4aad243be443698074992464c97dd9377b12d",
+    "benchmarks/validate_nikon.py": "bb3a04ed87b6152aec476819d0b14ad3d45c428a9a447594e1273b08649a7e57"
   },
   "note": "Native instrument fixture checks. Successful policies use measured state. No robot arm was used. No-action episodes run the entire time limit.",
   "positive": [
@@ -690,15 +690,15 @@
       "audit": {
         "steps": 11200,
         "unexpected_pairs": [],
-        "peak_chip_penetration_um": 31.701
+        "peak_chip_penetration_um": 29.717
       },
       "exposures": [
         {
           "magnification": 5,
           "time_s": 10.92,
-          "center_error_um": 6.4414,
-          "defocus_um": -14.3338,
-          "rgb_sha256": "9432dc646dd75451e8de4e054b1a4d05d5bb2e98922f15a62b907759315e34ef"
+          "center_error_um": 6.4412,
+          "defocus_um": -14.3949,
+          "rgb_sha256": "267661588cb80afe16f9b01b264915b35c6e819d0e823033b8d569ecb4ad56a4"
         }
       ],
       "success": true,
@@ -728,15 +728,15 @@
       "audit": {
         "steps": 10860,
         "unexpected_pairs": [],
-        "peak_chip_penetration_um": 31.701
+        "peak_chip_penetration_um": 28.137
       },
       "exposures": [
         {
           "magnification": 5,
           "time_s": 10.58,
-          "center_error_um": 8.8206,
-          "defocus_um": -14.461,
-          "rgb_sha256": "ccb98f351457c815857a13e41b25ee1cb30db6093856234daf8806c8ca525812"
+          "center_error_um": 8.8289,
+          "defocus_um": -14.5577,
+          "rgb_sha256": "6e0904f0c85fc8805052e97440ebb5e3027234526c0cdb589595b50482a8d37a"
         }
       ],
       "success": true,
@@ -766,15 +766,15 @@
       "audit": {
         "steps": 11900,
         "unexpected_pairs": [],
-        "peak_chip_penetration_um": 28.088
+        "peak_chip_penetration_um": 31.702
       },
       "exposures": [
         {
           "magnification": 5,
           "time_s": 11.62,
           "center_error_um": 6.4531,
-          "defocus_um": -16.7815,
-          "rgb_sha256": "d709461cc7e4cc74442ad61650ea894cb2a590e9e08f504615e363824de6821c"
+          "defocus_um": -16.7325,
+          "rgb_sha256": "7652631b7850435f8585ff8979ae4e925d76c41705c3a80b04c4960ad0da818e"
         }
       ],
       "success": true,
@@ -804,15 +804,15 @@
       "audit": {
         "steps": 11740,
         "unexpected_pairs": [],
-        "peak_chip_penetration_um": 28.082
+        "peak_chip_penetration_um": 31.702
       },
       "exposures": [
         {
           "magnification": 5,
           "time_s": 11.46,
-          "center_error_um": 6.4412,
-          "defocus_um": -13.9432,
-          "rgb_sha256": "d749d4a40db3abf992bf8dcf5bbce6cfdc6a091c1b8d90b2be06eb74a64ff51d"
+          "center_error_um": 6.4413,
+          "defocus_um": -13.9245,
+          "rgb_sha256": "92aa49e4407a866d452eeabae439c9258c9eb5e176c8e17e4c7ec23070f77eb5"
         }
       ],
       "success": true,
@@ -842,15 +842,15 @@
       "audit": {
         "steps": 11500,
         "unexpected_pairs": [],
-        "peak_chip_penetration_um": 28.085
+        "peak_chip_penetration_um": 28.081
       },
       "exposures": [
         {
           "magnification": 5,
           "time_s": 11.22,
-          "center_error_um": 12.5317,
-          "defocus_um": -13.2488,
-          "rgb_sha256": "de4915103b78a42643c077c69e2ff8c76bbf55beca8149e6d7e4157ac64b2a6a"
+          "center_error_um": 12.9986,
+          "defocus_um": -13.2367,
+          "rgb_sha256": "a61336b1cd689794a7947692b4ff9a20438e7897cae9426300eaceeadab7f14e"
         }
       ],
       "success": true,
@@ -880,15 +880,15 @@
       "audit": {
         "steps": 10860,
         "unexpected_pairs": [],
-        "peak_chip_penetration_um": 28.128
+        "peak_chip_penetration_um": 27.184
       },
       "exposures": [
         {
           "magnification": 5,
           "time_s": 10.58,
-          "center_error_um": 8.8262,
-          "defocus_um": -15.7821,
-          "rgb_sha256": "325d5b426087b655e825825a33fabd0a349feff14d7a032bdb62a7c3fae835fa"
+          "center_error_um": 8.8112,
+          "defocus_um": -15.6803,
+          "rgb_sha256": "b229917d710f7801ecba7cb715965efde7116d636156b3ee4dbec4a1d7801d9f"
         }
       ],
       "success": true,
@@ -2109,7 +2109,7 @@
         "reason": "objective_collision",
         "time": 0.17200000000000013,
         "a": "objective_1_nose",
-        "b": "slide_glass"
+        "b": "stage_surface"
       }
     },
     {
@@ -2287,6 +2287,6 @@
     }
   ],
   "passed": true,
-  "completed_utc": "2026-12-01T08:48:20.357958+00:00",
+  "completed_utc": "2026-12-01T09:40:28.408841+00:00",
   "inputs_unchanged": true
 }

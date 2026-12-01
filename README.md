@@ -26,7 +26,7 @@ link; the recordings slow down short movements and show the camera and tool from
 | --- | --- | ---: |
 | `star_pair` | Lift the chip from the table, load the stage and capture both magnifications. | 90 s |
 | `pick` | Spread the tips, grip the two edges and lift. | 28 s |
-| `place` | Load the chip on the glass carrier and withdraw the tips. | 48 s |
+| `place` | Set the chip on the black stage and withdraw the tips. | 48 s |
 | `nudge` | Push an unreachable chip inward by its edge and capture at 5×. | 48 s |
 | `illuminate` | Restore a dark, prealigned 100× camera and take an image. | 25 s |
 | `find_star` | Find the star among the other pads and capture at 5×. | 35 s |
@@ -39,6 +39,10 @@ separately on the table. The relaxed opening is about 7 mm. The tool resembles
 The fixture moves the handle and opens the spring-loaded jaws. Friction
 carries the free chip. Objective strikes and upper-face contact
 fail the task on the first detected physics step (1 ms).
+
+The chip sits directly on a continuous, opaque black stage. Light reaches the
+patterned face from above through the objective. The camera sees reflected
+light, so there is no window under the chip.
 
 Open the shutter, seat the eye/camera bar and withdraw the filters. Camera shares
 at the three stops are 0%, 80% and 100%; between stops, the two adjacent circular
@@ -282,8 +286,8 @@ the engage encoder is not yet coupled to a coarse-approach or nanoscanning model
 The same review found and repaired construction issues on other instruments:
 
 - **Nikon:** the inner stand throat and inclined nosepiece bearing housing clear
-  the rear objectives during indexing. The slide carrier and clips fit around
-  the glass, with contact coverage for the objective front and holder details.
+  the rear objectives during indexing. MuJoCo models contact with the solid
+  stage, holder clips and front surfaces of the objectives.
 - **Zeiss:** the specimen holder sits below the slide, its screws seat on the
   plate and its pivot connects to the stage. Compound contacts preserve the
   holder opening while covering its plate, retaining arm and fasteners.

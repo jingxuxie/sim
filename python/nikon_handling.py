@@ -2,7 +2,7 @@
 
 Only reset poses the free chip. The privileged demonstrator uses observed
 body/site coordinates to move the tool, pressing the edges with spring tips.
-Nothing constrains the chip to the jaws, slide or stage.
+Nothing constrains the chip to the jaws or stage.
 """
 import math
 import numpy as np
@@ -62,9 +62,9 @@ class Handling:
             yield 'grasp_edges',pickup,aim,0.,.44
             carry=pickup+up*(support+.011)
             yield 'lift_chip',carry,aim,0.,.07
-            on_slide=np.array([s.q('stage_x'),-.076+s.q('stage_y'),support+.0005])
-            place=on_slide-forward*.0570+up*(height-.0005)
-            yield 'move_over_slide',place+up*.010,aim,0.,.10
+            on_stage=np.array([s.q('stage_x'),-.076+s.q('stage_y'),support+.0005])
+            place=on_stage-forward*.0570+up*(height-.0005)
+            yield 'move_over_stage',place+up*.010,aim,0.,.10
             # Release less than 0.1 mm above the support. Gravity seats it.
             yield 'lower_chip',place+up*.00008,aim,0.,.10
             yield 'release_chip',place+up*.00008,aim,open_jaws,.44
@@ -73,7 +73,7 @@ class Handling:
             # Both relaxed tips meet the front side. The star starts outside
             # the Y rack's travel: slide the die relative to the carriage.
             push=chip-forward*.067+up*(height-.0005)
-            yield 'raise_to_slide',home+up*(push[2]+.010-home[2]),aim,0.,.07
+            yield 'raise_to_stage',home+up*(push[2]+.010-home[2]),aim,0.,.07
             yield 'approach_front_edge',push+up*.010,aim,0.,.06
             yield 'lower_to_edge',push,aim,0.,.06
             yield 'push_edge',push+.019*forward,aim,0.,.14

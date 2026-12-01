@@ -1,19 +1,19 @@
 {
   "revision": "nikon8",
-  "started_utc": "2026-12-01T09:09:47.282Z",
+  "started_utc": "2026-12-01T09:38:48.910Z",
   "inputs_sha256": {
-    "runtime.js": "ad110168579f11df87f88c4ba8b40d17776992b4e4c15eba4d8aaadd8c27f2e7",
-    "worker.js": "58b5471032c14c5d25b4100598106611f088d583e41f09355ee82d59236aacbf",
+    "runtime.js": "3e11778ffea59a2d78fada92236f437b07a28bf4c40e3aa63dc051b34ea1e247",
+    "worker.js": "b9d2030d85e17ee70130ef23ea3d754a6f3d387b2aa3b0cb6bfcd96c939fd132",
     "physics.js": "8385ae868e34a29eb8393b82b4b8182e5af177be4cce619be94e085491676c44",
-    "assets/nikon/metadata.json": "77931188d2ae0aaa3451993ffa140eb692a9fc7846415ca3ced9de9dbc91f7a6",
-    "assets/nikon/physics.xml": "eb576899a612bd08e4100011697d02d7f54ae1df9d990110df46aa0d4aa2796d",
+    "assets/nikon/metadata.json": "486539866f0d7cd3e7eeb22c4196950c66b17e580e89bcafb8cf320f927a81ca",
+    "assets/nikon/physics.xml": "23c40a0fdcc56a44c6027f9266ed04bbe6eeddced630f5d23d7dd6f795b6b70b",
     "tests/nikon-live.cjs": "84fde0c762b76f90d7458429ca1a3a2ed93755c01815f677951d7e0b5d274a32",
     "vendor/mujoco/mujoco.js": "6ab204c4c51d0a5f68a5c96e56f607314551b7b1e2770603d84c7a1318e70070",
     "vendor/mujoco/mujoco.wasm": "904645316cfe464162473b063550e9c0f5c15e06fba77a7b9dd6fdd1c47b3f7c",
     "python/imaging.py": "3a25692c7fc78f74a572436715da16593053ee52920bf1a8b7b4180cc372dd81",
-    "python/nikon_handling.py": "e1fb24e7241c5d5d01f5229635c75d861a5ff976728166f4973070580498f6ab",
-    "python/nikon_optics.py": "516474a76594edf251934440b94f1b1a3864871dd9d94536461efba897b940bd",
-    "python/nikon_tasks.py": "5e5c666039cf2e577ad67ccc2494c5cd655684e1620013fc1d3820a57dffdaf5",
+    "python/nikon_handling.py": "d31082bcaa8f910b501de07baaf88f38633d4e25741a23022f0bc03ea86a5f71",
+    "python/nikon_optics.py": "a3248ad77b69650a121df9755b07f6b1dd23d8384fe8ca3b97dd14920a7f6493",
+    "python/nikon_tasks.py": "1f692755c19051dddacb3de7dcf4aad243be443698074992464c97dd9377b12d",
     "python/optics.py": "d2db3d8195f7e5e540e364e7d87cb76bcb26bdafb53d14903c21452aa06151c0",
     "python/session.py": "c903da19935374e918bd6ef302a7a3da513dc9f0543abb2e7b76f74f94830b70",
     "python/sim.py": "2d819be7a6deec6a6a6c7c1ee781701188c368dda53f2b0f53336aa43a842725",
@@ -430,7 +430,7 @@
           "width": 512,
           "height": 512,
           "grayscale_sd": 26.97,
-          "png_sha256": "a0875ea2d0963af147975aff4c890b8dc9affd1cf399bce978786c2bdb4c2af8"
+          "png_sha256": "0f26e0a68801f61e5ca6dffbf475ac24231b1aa4c6bb353f0bdf496d9ae0c171"
         }
       ],
       "warnings": [
@@ -454,7 +454,7 @@
       "events": [
         {
           "event": "edge_push",
-          "time": 4.56
+          "time": 4.1
         },
         {
           "event": "star_in_reach",
@@ -471,8 +471,8 @@
           "time_s": 10.58,
           "width": 512,
           "height": 512,
-          "grayscale_sd": 26.95,
-          "png_sha256": "52d81c9281ba05020cac44573e5534073a549d7ccbbfbd2b6e9e849ffb40c09c"
+          "grayscale_sd": 26.97,
+          "png_sha256": "4976c3fb39d77d54d52bb8fb03b5ddbeddae65775edbc597d7ce89a0fc0a28bc"
         }
       ],
       "warnings": [
@@ -1400,7 +1400,7 @@
         "reason": "objective_collision",
         "time": 0.17200000000000013,
         "a": "objective_1_nose",
-        "b": "slide_glass"
+        "b": "stage_surface"
       }
     },
     {
@@ -1473,7 +1473,7 @@
       "reasons": [
         "filters_dim"
       ],
-      "mean_gray": 4.26,
+      "mean_gray": 4.262,
       "transmission": 1e-16
     },
     {
@@ -1486,11 +1486,11 @@
       "exposures": [
         {
           "magnification": 100,
-          "time_s": 3.72,
+          "time_s": 3.7,
           "width": 512,
           "height": 512,
           "grayscale_sd": 29.57,
-          "png_sha256": "7e019a1dc4bb50d979a25fbf37f40d3d0811852b8dcf3488682674c0165281d7"
+          "png_sha256": "924c3a9a8641503ad9817546d5b0301d255f473b58b50e1c326e1220628e730c"
         }
       ]
     },
@@ -1502,7 +1502,7 @@
   "errors": [],
   "chromium": "134.0.6998.35",
   "engine": "MuJoCo 4.0.1 · WebAssembly",
-  "completed_utc": "2026-12-01T09:11:47.371Z",
+  "completed_utc": "2026-12-01T09:40:45.447Z",
   "inputs_unchanged": true,
   "passed": true
 }

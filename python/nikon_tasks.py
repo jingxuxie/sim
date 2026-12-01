@@ -24,7 +24,7 @@ NIKON_TASKS = {
         ('switch','Change from 5× to 100×',40,
          'Take the 5× image, then switch safely, recenter, refocus and take a 100× image.',[5,100]),
         ('clearance','Leave a raised empty port',25,
-         'Lower the sample and index the 5× objective without hitting the slide or chip.',[]),
+         'Lower the sample and index the 5× objective without hitting the stage or chip.',[]),
     ]
 }
 
@@ -106,7 +106,7 @@ class ChipTask:
         if both and 'tips_opened' in t.visited:t.event('edge_grip')
         lifted=both and 'edge_grip' in t.visited and center[2]>.012
         if lifted:t.event('chip_lifted')
-        supported='slide_glass' in edges
+        supported='stage_surface' in edges
         clear=min(math.dist(tip,center) for tip in tips)>.012 and not any(e.startswith('tip_') for e in edges)
         flat=s.d.xmat[s.m.body('chip').id].reshape(3,3)[2,2]>.995
         loaded=supported and clear and flat
