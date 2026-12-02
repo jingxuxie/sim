@@ -1,6 +1,7 @@
 // Contact-driven robot trials at 50 Hz. The arms and the passive lab
 // mechanisms share one MuJoCo model and are audited every physics step.
 import {Simulation,clamp} from './physics.js?v=stand1';
+import {ForceMonitor} from './robot-tactile.js?v=force1';
 const dt=.02;
 
 function home(spec,seed,jitter,armJoints) {
@@ -86,7 +87,7 @@ class Arm {
   measure(sim){
     const {d}=sim,{mask,stats}=this,s=this.spec.score;
     stats.steps++;
-    stats.peak_force_N=Math.max(stats.peak_force_N,...this.loads);
+    stats.peak_force_N=sim.tactile?sim.tactile.peak_N[this.side]:Math.max(stats.peak_force_N,...this.loads);
     const q=s?d.qpos[this.control]:0;
     if(mask){
       this.lastContact=d.site_xpos.slice(this.tcp,this.tcp+3);
@@ -99,7 +100,7 @@ class Arm {
     }
     this.previous=q;
     if(stats.peak_force_N>(s?.max_force??35))sim.failure??='excess_force';
-    if(stats.peak_penetration_m>(s?.max_penetration??.001))sim.failure??='excess_penetration';
+    if(!sim.tactile&&stats.peak_penetration_m>(s?.max_penetration??.001))sim.failure??='excess_penetration';
   }
   grade(sim,state){
     const {sites,extra}=state,s=this.spec.score;
@@ -166,7 +167,10 @@ export class ArmPhysics extends Simulation {
   get arm(){return this.forSide().arm;}
   get target(){return this.forSide().target;}
   get tcp(){return this.forSide().tcp;}
-  setTarget(q,side=this.primary){this.forSide(side).setTarget(q);}
+  setTarget(q,side=this.primary){
+    this.forSide(side).setTarget(q);
+    this.tactile?.beginMove();
+  }
   command(action){
     if(Object.keys(action).length)throw Error('Only the arm joints and grippers are controllable.');
   }
@@ -175,6 +179,8 @@ export class ArmPhysics extends Simulation {
     if(!this.robots)this.setup(spec.hardware);
     if(spec.asset!==this.asset||(this.spec&&this.spec.model!==spec.model))
       throw Error('Select the workcell for this robot task.');
+    if(spec.force_only&&(this.asset!=='afm'||!spec.workflow||spec.score||spec.companion?.score))
+      throw Error('Force-only scoring requires a Cypher instrument workflow.');
     this.primary=spec.primary||'robot';
     this.forSide(); // Refuse a task from a different robot layout.
     const disabled=new Set(disableContact.map(side=>this.forSide(side)));
@@ -185,6 +191,8 @@ export class ArmPhysics extends Simulation {
     });
     super.reset();
     this.spec=spec;this.seed=seed;this.practice=practice;
+    this.tactile=spec.force_only?new ForceMonitor(this):null;
+    this.incidents={};
     this.instrument=null;
     if(spec.workflow)this.challenge.reset(spec,seed);
     const pose={...spec.initial},couplings=this.meta.couplings||[];
@@ -231,7 +239,15 @@ export class ArmPhysics extends Simulation {
   }
   checkNikonContacts(){
     super.checkNikonContacts();
-    const {d,stats}=this;
+    const {d,stats,tactile}=this;
+    if(tactile){
+      // Keep the vertical pinch detector and record sample incidents, but
+      // do not let the legacy sample guard interrupt a force-only trial.
+      if(this.sample_fault&&!this.settling)this.incidents[this.sample_fault.reason]??=this.sample_fault;
+      this.nikonFault=this.sample_fault=null;
+      if(this.settling)return;
+      tactile.beginStep();
+    }
     stats.steps++;
     for(const r of this.robots){r.mask=0;r.loads.fill(0);}
     const cs=d.contact;
@@ -244,7 +260,20 @@ export class ArmPhysics extends Simulation {
         const r=this.geomArm[a];
         if(!r)continue;
         this.mj.mj_contactForce(this.m,d,i,this.force);
-        const n=Math.max(0,this.force.GetView()[0]);
+        const wrench=this.force.GetView(),n=Math.max(0,wrench[0]);
+        if(tactile){
+          tactile.contact(c,wrench);
+          for(const id of [a,b]){
+            const arm=this.geomArm[id],pad=this.pad[id];
+            if(!arm)continue;
+            arm.stats.peak_penetration_m=Math.max(arm.stats.peak_penetration_m,depth);
+            if(pad){
+              arm.loads[pad-1]+=n;
+              if(n>1e-5)arm.mask|=pad;
+            }
+          }
+          continue;
+        }
         r.stats.peak_penetration_m=Math.max(r.stats.peak_penetration_m,depth);
         if(n<1e-5&&depth<1e-5)continue;
         const pad=this.pad[a];
@@ -260,10 +289,18 @@ export class ArmPhysics extends Simulation {
         r.stats.peak_force_N=Math.max(r.stats.peak_force_N,n);
       }finally{c.delete();}
     }}finally{cs.delete();}
+    tactile?.endStep();
     for(const r of this.robots){
       r.measure(this);
       stats.peak_force_N=Math.max(stats.peak_force_N,r.stats.peak_force_N);
       stats.peak_penetration_m=Math.max(stats.peak_penetration_m,r.stats.peak_penetration_m);
+    }
+    if(tactile&&this.failure){
+      // Stop the solver loop on this substep. Update poses and cameras
+      // from the integrated qpos without replacing the measured forces.
+      this.sample_fault={reason:this.failure,time:d.time};
+      this.mj.mj_kinematics(this.m,d);
+      this.mj.mj_camlight(this.m,d);
     }
     if(this.robots.some(r=>r.mask))stats.contact_steps++;
     if(this.robots.some(r=>r.mask===3))stats.bilateral_steps++;
@@ -279,7 +316,11 @@ export class ArmPhysics extends Simulation {
   }
   update(state){
     if(state.sample_fault)this.failure??=state.sample_fault.reason;
-    if(state.warnings.some(Boolean)||!state.arrays.qpos.every(Number.isFinite))this.failure='simulation_warning';
+    if(state.warnings.some(Boolean)||!state.arrays.qpos.every(Number.isFinite)
+      ||(this.tactile&&!state.arrays.qvel.every(Number.isFinite))){
+      if(this.tactile)throw Error('Invalid MuJoCo simulation; cannot grade this episode.');
+      this.failure='simulation_warning';
+    }
     const concurrent=this.concurrentSteps*this.opt.timestep;
     let ok=!this.failure&&concurrent>=(this.spec.concurrent_s||0);
     for(const r of this.robots){
@@ -295,16 +336,17 @@ export class ArmPhysics extends Simulation {
     this.metrics=this.forSide().metrics;
     if(this.spec.workflow){
       this.failure??=this.instrument?.failure||null;
-      ok=!!(this.instrument?.success&&!this.failure&&this.robots.some(r=>r.engaged));
+      ok=!!(this.instrument?.success&&!this.failure&&(this.tactile||this.robots.some(r=>r.engaged)));
     }
     this.success=ok;
-    this.done=!!this.failure||this.success||(!this.practice&&state.time>=this.spec.seconds-1e-8);
+    this.done=!!this.failure||this.success||(!this.tactile&&!this.practice&&state.time>=this.spec.seconds-1e-8);
     this.latest=state;
   }
   tick(auto,event){
     if(this.done)return;
     if(auto)for(const r of this.robots)r.setTarget(this.baseline(r.side));
     const state=this.step({},dt);
+    if(this.tactile)this.sample_fault=state.sample_fault=null;
     if(this.spec.workflow)this.instrument=this.challenge.grade(state,event);
     this.update(state);
   }

@@ -4,7 +4,36 @@ import json
 task = None
 
 
-def start(name, seed):
+def _cypher_task(name, seed):
+    # Imported only for instrument rigs (the open bench loads less Python).
+    from tasks import InstrumentTask
+
+    class ForceAFM(InstrumentTask):
+        def accessible(self):
+            q = self.sim.q
+            return (q('door_angle') < -1.1 and q('approach_z') < -.00125
+                    and q('scanner_latch_angle') > .65 and q('drawer_travel') > .092)
+
+        def event(self, name):
+            if name in ('drawer_out', 'chip_lifted', 'chip_on_puck', 'retrieved') and not self.accessible():
+                return
+            super().event(name)
+
+        def metrics(self, capture=False):
+            # WASM checks the force limit every physics substep. Preserve
+            # the original two-tip grasp, placement, closure and dwell tests.
+            result = self.chip_task.grade(self.sim.latest['force_grade'],
+                                          self.sim.contact_info(), capture)
+            if self.name == 'afm.access' and not self.accessible():
+                result['success'] = False
+            return result
+
+    trial = ForceAFM(name, seed=seed)
+    trial.spec = dict(trial.spec, seconds=float('inf'))
+    return trial
+
+
+def start(name, seed, force_only=False):
     global task
     if name == 'bench.pick':
         from sim import Simulation
@@ -16,7 +45,8 @@ def start(name, seed):
     import session
     from tasks import InstrumentTask
     session.reset()
-    task = session.task = InstrumentTask(name, seed=seed, record_images=False)
+    task = session.task = (_cypher_task(name, seed) if force_only else
+                           InstrumentTask(name, seed=seed, record_images=False))
     task.sim.fixtures = False
     if name == 'nikon.objective':
         return task.objective + 1

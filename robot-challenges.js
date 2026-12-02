@@ -17,18 +17,20 @@ export async function loadChallenges(sim,py,read,status){
     ...(bench?['bench_pick']:['tasks','session','imaging','optics','survey','nikon_tasks',
       'nikon_optics',sim.asset+'_tasks',...(sim.meta.python_modules||[])])]);
   await Promise.all([py.loadPackage(bench?['numpy']:['numpy','scipy','pillow']),
-    ...Array.from(modules,async name=>py.FS.writeFile(name+'.py',await read('./python/'+name+'.py?v=bridge1')))]);
+    ...Array.from(modules,async name=>py.FS.writeFile(name+'.py',await read('./python/'+name+'.py?v='+
+      (name==='robot_challenge'?'force1':'bridge1'))))]);
   py.runPython('from robot_challenge import start, grade');
   const start=py.globals.get('start'),grade=py.globals.get('grade');
   const rpc=bench?null:py.runPython('from session import rpc\nrpc');
   return {
     reset(spec,seed){
       resetting=true;
-      try{sim.station=start(spec.workflow,seed);}
+      try{sim.station=start(spec.workflow,seed,!!spec.force_only);}
       finally{resetting=false;}
     },
     grade(state,event){
-      snapshot=state;
+      snapshot=sim.tactile?{...state,force_grade:{peak_contact_N:sim.stats.peak_force_N,
+        failure:sim.failure,incidents:sim.incidents}}:state;
       try{return JSON.parse(grade(event||''));}
       finally{snapshot=null;}
     },

@@ -32,7 +32,8 @@ The first six open facing the robot. Select **Mast camera** to look down
 from between its shoulders.
 **Full setup** shows the floor anchors; **Chip & edge** centers the view
 on the die. Expand **Measurements** to see the tip spacing, overhang and
-grip type. Uncheck **Untimed manual practice** and start again for a timed
+grip type. Cypher AFM trials allow all contacts up to 35 N. On other
+instruments, uncheck **Untimed manual practice** and start again for a timed
 trial. These setups have no autoplay policy.
 
 | Profile | Live setup | Mount |
@@ -113,9 +114,8 @@ to test clearance and contact on both hands. The hulls can still fill concavitie
 
 In Cypher robot workcells the folding handle sits in a 16 × 112 mm recess.
 Separate convex surfaces follow the rounded cheek and pocket ends, leaving
-the shaft bore open. **Contact shapes** shows these same surfaces. Only
-the specified controls and trim are legal contact targets; the walls of
-the recess are not. The pocket is narrower than many parts of the hand.
+the shaft bore open. **Contact shapes** shows these same surfaces.
+The pocket is narrower than many parts of the hand.
 
 See the [native resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-native.json),
 [browser resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-browser.json)
@@ -323,13 +323,50 @@ stepping across all 43. **There is no end-to-end robot reference for the
 six full experiments.** The instrument gallery runs the original fixture
 demonstrations.
 
-The robot time limit is 20 times the fixture limit to allow repeated grasps
+Under the original grading rules, the robot time limit is 20 times the fixture limit to allow repeated grasps
 on fine screws. Instrument dwell times, optical tolerances and speed limits
 stay in simulated seconds. Bench drives and tool welds are disabled. Only
 listed controls, the slide and tool handle may be touched by robot pads.
 The full Nikon and Zeiss workflows accept `{"capture": True}` to
 submit an exposure; `nikon.image_focus` accepts `{"finish": True}`.
 Reading a frame does not submit it.
+
+### Cypher AFM: force limit and tactile readings
+
+The six Cypher tasks on [all floor stands](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.access)
+allow the robot to contact any surface. On each physics step, sum the
+compressive normal forces separately on each rigid robot part. The attempt
+stops on the first reading **above 35 N**. Touching the door recess,
+self-contact, penetration, touching the chip face and dropping the chip
+do not independently stop a trial. Task goals still require the appropriate
+sequence, two-tip pickup where applicable, and 0.30 s in the final state.
+There is no simulated time limit. Use **Reset** to retry.
+
+To select these rules in Python, use `force_only=True`. Omitting the
+flag retains the previous grader for reproducing earlier work.
+
+```python
+from robotics.workcells.dual import DualCell
+
+cell = DualCell("afm.access", profile="yam7-sharpa", seed=0, force_only=True)
+cell.tactile.begin_move()  # clear command peaks; episode peaks persist
+obs, reward, done, truncated, info = cell.step({})  # hold position for 20 ms
+touch = obs["right"]["tactile"]
+print(touch["normal_N"], touch["peak_N"], touch["peak_part"], touch["pads"])
+```
+
+Share `obs` with a policy; keep `info` and other grader data private.
+Call `begin_move()` once per action, even if the action spans several steps.
+On overload, send the last readings and the reason, then call
+`cell.reset(seed)` and resume the same policy within its original wall-time budget.
+Record first-attempt and eventual success separately.
+
+Sharpa and Wuji also report normal load, peak, net force, shear and the
+load-weighted contact center for each loaded pad. Vectors use pad-local
+axes; `R_hand` maps them into the hand frame. An omitted pad had no load
+during the command. Readings are ideal simulated sensors, not hardware
+pressure maps. Run `python -m robotics.workcells.check_tactile` and
+`python -m robotics.workcells.check_afm_force` to check both hand models.
 
 ### Gripping the 10 × 10 × 1 mm chip
 
@@ -340,7 +377,7 @@ supports it. The grader requires at least 0.25 mm of outward travel near
 the edge, 0.5–4 mm overhang and the center at least 0.5 mm inboard.
 Roll the tool onto its side and pinch the exposed strip from above and
 below. Only precision tips may touch the top within 1.5 mm of that edge.
-The protected center and the drop check remain active. These distances
+The protected center and the drop check stop trials under the original rules. These distances
 are benchmark tolerances. Both tips must bear load; the chip is free.
 
 The central spring is approximated by two damped hinges. In handling

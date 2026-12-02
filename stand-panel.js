@@ -29,12 +29,12 @@ export async function openBench(path){
 }
 
 export function workflows(config,profile,item){
-  const model=config.models[item.id];
+  const model=config.models[item.id],force_only=item.id==='afm';
   return item.tasks.map(t=>({...model,hardware:config.hardware,robots:config.robots,point:config.point,
     id:'stand.'+profile+'.'+t.id,workflow:t.id,title:t.title,asset:item.id,
-    seconds:20*t.seconds,chip_task:t.chip_task,exposures:t.exposures,requires_finish:t.requires_finish,
+    force_only,seconds:force_only?null:20*t.seconds,chip_task:t.chip_task,exposures:t.exposures,requires_finish:t.requires_finish,
     description:t.id==='nikon.pick'?'Use the tweezers to lift the chip more than 12 mm from the bench.':
-      t.description||t.title}));
+      (t.description||t.title)+(force_only?' All contacts are allowed. A load over 35 N on any one robot part stops the attempt. Reset to retry.':'')}));
 }
 
 export function gallery(configs,instruments,open,path){
@@ -115,17 +115,19 @@ export function prepare(cells,change,inspect,send){
   $('confirm-focus').after(capture);
   const help=document.createElement('details');
   help.innerHTML='<summary>How to grip the chip</summary><p>The spring tips rest about 7.3 mm apart. Spread them past 10.5 mm to grip the two sides of the 10 mm chip.</p>'+
-    '<p>Alternatively, push with a tweezer tip until 0.5–4 mm of chip overhangs the bench. Keep its center supported. When Chip overhang reads “ready,” turn the tweezers sideways and pinch the exposed rim from above and below. Only the tips may touch the top within 1.5 mm of that edge. Dropping the chip or touching the center fails the trial.</p>';
+    '<p>Alternatively, push with a tweezer tip until 0.5–4 mm of chip overhangs the bench. Keep its center supported. When Chip overhang reads “ready,” turn the tweezers sideways and pinch the exposed rim from above and below. Grip within 1.5 mm of that edge. <span id="drop-rule">Dropping the chip or touching the center fails the trial.</span></p>';
   $('robot-description').after(help);
   $('events').parentElement.hidden=false;
   $('events').parentElement.previousElementSibling.querySelector('p').textContent=
-    'The floor supports are anchored outside a 1.20 × 0.80 m table. Stand dimensions and hand adapters are estimates. Only the robot motors receive commands. Use finger pads on controls and on the tool handle. Contact outlines and camera views follow the live simulation.';
+    'The floor supports are anchored outside a 1.20 × 0.80 m table. Stand dimensions and hand adapters are estimates. Only the robot motors receive commands. Contact outlines and camera views follow the live simulation.';
 }
 
 export function identify(t){
   $('stand-profile').value=t.profile;
   $('stand-instrument').value=t.asset;
   $('arm-side').value=t.primary;
+  $('drop-rule').hidden=!!t.force_only;
+  $('practice-arm').parentElement.hidden=!!t.force_only;
   document.querySelector('aside > .eyebrow').textContent=mount(t);
   $('overview').textContent=t.asset==='bench'?'Front view':'Arms & bench';
   $('robot-expose').hidden=!t.exposures?.length;
@@ -159,13 +161,14 @@ export function readouts(s,spec,status){
   const edge=extra.edge_pinch||{}, metrics=s.instrument?.metrics;
   const gap=Math.hypot(...sites.jaw_left_tip.map((x,i)=>x-sites.jaw_right_tip[i]));
   const rows=[
+    ...(spec.force_only?contactReadings(s,side):[]),
     ['Tip spacing',mm(gap)],
     ['Chip overhang',mm(edge.overhang_m||0)+(edge.ready?' · ready':'')],
     ['Chip grip',metrics?.grip_type||'None'],
     ...(spec.asset==='bench'?[
       ['Chip lift',mm(Math.max(0,metrics?.rise_m||0))+' / 12 mm'],
       ['Lift held',(metrics?.hold_s||0).toFixed(2)+' / 0.30 s']]:[]),
-    ['Peak '+side+' load',m.peak_force_N.toFixed(2)+' N'],
+    ...(!spec.force_only?[['Peak '+side+' load',m.peak_force_N.toFixed(2)+' N']]:[]),
     ...instrumentReadouts({...s,metrics})];
   if(s.station)rows.push(['Requested station',s.station]);
   $('robot-expose').disabled=$('confirm-focus').disabled=s.done;
@@ -175,5 +178,21 @@ export function readouts(s,spec,status){
   const badge=$('robot-phase');badge.hidden=!s.done;
   badge.dataset.outcome=s.success?'success':'failure';
   badge.textContent=status;
+  return rows;
+}
+
+function contactReadings(s,side){
+  const force=n=>n.toFixed(2)+' N',rows=[];
+  for(const name of ['left','right']){
+    const {metrics,tactile}=s.arms[name];
+    if(!tactile)continue;
+    rows.push([name==='left'?'Left · load / peak':'Right · load / peak',
+      force(tactile.normal_N)+' / '+force(metrics.peak_force_N)]);
+    if(tactile.peak_N>35)rows.push(['Over 35 N',name+' '+tactile.peak_part.replaceAll('_',' ')]);
+  }
+  const pads=s.arms[side].tactile?.pads||{};
+  for(const [digit,pad] of Object.entries(pads)){
+    rows.push([side+' '+digit,force(pad.normal_N)+' · shear '+force(Math.hypot(...pad.shear_N))]);
+  }
   return rows;
 }

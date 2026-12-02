@@ -2,7 +2,7 @@
 // are optional except for the two camera tasks, which grade optical state.
 import loadMuJoCo from './vendor/mujoco/mujoco.js';
 import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
-import {ArmPhysics} from './robot-physics.js?v=stand1';
+import {ArmPhysics} from './robot-physics.js?v=force1';
 let sim,specs,py,auto=false,paused=true,last=0,waiting=false;
 const status=message=>postMessage({type:'status',message});
 async function read(url){
@@ -63,6 +63,7 @@ function view(){
   const {arrays,targets,mocap_target,mocap_quat_target,...visible}=sim.latest;
   const arms=Object.fromEntries(sim.robots.map(r=>[r.side,{
     metrics:r.metrics,armTarget:r.target.slice(0,r.n),armLimits:r.arm.slice(0,r.n).map(x=>[x.lo,x.hi]),
+    ...(sim.tactile?{tactile:sim.tactile.observe(r.side)}:{}),
     wristCamera:r.wristCamera(sim)
   }]));
   return {...visible,task:sim.spec.id,seed:sim.seed,running:auto,paused,practice:sim.practice,
@@ -103,7 +104,7 @@ async function handle(op,p){
       sim=new ArmPhysics(mj,p.asset,xml,meta,mechanism);
       specs=p.tasks;
       if(specs[0].workflow){
-        const {loadChallenges}=await import('./robot-challenges.js?v=bridge1');
+        const {loadChallenges}=await import('./robot-challenges.js?v=force1');
         sim.challenge=await loadChallenges(sim,py,read,status);
       }
       status('Live MuJoCo · instrument fixtures off');
@@ -130,7 +131,7 @@ async function handle(op,p){
       if(sim.spec.score?.condition==='image')await loadOptics();
       const arm=sim.forSide(p.side);
       const q=p.jog?(await import('./robot-ik.js?v=stand1')).jog(sim,p.jog[0],p.jog[1],arm.side):p.action;
-      arm.setTarget(q);arm.phase='Manual';auto=paused=false;last=performance.now();return publish();
+      sim.setTarget(q,arm.side);arm.phase='Manual';auto=paused=false;last=performance.now();return publish();
     }
     case 'specimen':
       if(sim.challenge)return sim.challenge.specimen(p.channel||'camera');

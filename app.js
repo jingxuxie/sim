@@ -232,7 +232,7 @@ async function send(op,extra={}){
    extra.practice=!nikonPanel.practiceRow.hidden&&nikonPanel.practice.checked;
  if(current.robot){
    if(op==='reset'){extra.task=current.robot.id;extra.seed=+$('seed').value;}
-   if(op==='task'||op==='reset')extra.practice=!extra.run&&$('practice-arm').checked;
+   if(op==='task'||op==='reset')extra.practice=!current.robot.force_only&&!extra.run&&$('practice-arm').checked;
  }
  const key=current.id,token=selection,pauseTarget=op==='pause'?!lastState?.paused:null;
  const cancelled=renderMode==='photo'?stopPhoto():null;
@@ -791,13 +791,14 @@ function state(s){
  setText($('connection'),'Live MuJoCo · in your browser');
  if(current.robot){
   if(s.task!==current.robot.id)return;
-  const detail=s.unexpected?' · '+s.unexpected.replaceAll('_',' '):'';
+  const detail=current.robot.force_only&&s.failure==='excess_force'?' · Reset to retry':
+    s.unexpected?' · '+s.unexpected.replaceAll('_',' '):'';
   const label=s.failure?'Stopped · '+readable(s.failure):s.success?'Task completed':s.done?'Time limit reached':
     s.time===0&&s.paused?'Ready':s.paused?'Paused':s.running?
       (current.robot.companion?.score?s.arms[$('arm-side').value].metrics.phase:s.metrics.phase):'Manual';
   setText($('pause'),s.paused?'Resume':'Pause');$('pause').disabled=s.done;
   setText($('task-status'),(s.practice?'Practice · ':'')+label+detail);
-  const time=fmt(s.time,2)+(s.practice?'':' / '+current.robot.seconds)+' s';
+  const time=fmt(s.time,2)+(s.practice||current.robot.force_only?'':' / '+current.robot.seconds)+' s';
   updateReadouts([['Simulation time',time],...robotUI.readouts(s,current.robot,label)],s.instrument?.events||[]);
   updateArm(s);return;
  }
@@ -910,7 +911,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=d415c'),import('./robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=force1'),import('./robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);

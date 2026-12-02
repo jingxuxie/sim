@@ -1,11 +1,11 @@
 import {BrowserRuntime} from './runtime.js?v=stand1';
-import * as stands from './stand-panel.js?v=d415a';
+import * as stands from './stand-panel.js?v=force1';
 export {stands};
 const $=id=>document.getElementById(id);
 const sensorFilesRE=/^(stands\.json|starts\.json\.gz|models\/|sensors|hardware\/(yam|.*sharpa.*\.json)|overhead|stands\/(duo-head|bridge-head)|.*\.jpg$)/;
 const pocketFiles=/^(contact\.json|models\/.*afm\.xml)/;
-const shoulderFiles=/^(panda-lab\.tar\.gz|models\/stand-yam7-|hardware\/yam7_.*\.json$)/;
-export const path=name=>'./robotics/workcells/'+name+(shoulderFiles.test(name)?'?v=d415c':
+const shoulderFiles=/^(models\/stand-yam7-|hardware\/yam7_.*\.json$)/;
+export const path=name=>'./robotics/workcells/'+name+(name==='panda-lab.tar.gz'?'?v=force1':shoulderFiles.test(name)?'?v=d415c':
   pocketFiles.test(name)?'?v=d415b':sensorFilesRE.test(name)?'?v=d415a':'?v=live2');
 const modelKey=t=>t.model||((t.primary?'dual-':'')+t.asset);
 function robotAsset(t,side){
@@ -317,7 +317,7 @@ export function readouts(s,spec,status){
 export class RobotRuntime extends BrowserRuntime {
   open(item){
     this.close();
-    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=bridge1',import.meta.url),{type:'module'});
+    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=force1',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(this.worker!==worker)return;
       if(data.type==='state'){
@@ -335,6 +335,7 @@ export class RobotRuntime extends BrowserRuntime {
     worker.onerror=e=>{this.close(e.message);this.onError(e.message);};
     const name=modelKey(item.robot);
     return this.request('init',{asset:item.id,physics:path('models/'+name+(item.robot.compressed?'.xml.gz':'.xml')),
-      metadata:item.metadata,tasks:item.tasks,task:item.robot.id,seed:item.seed||0,practice:$('practice-arm')?.checked});
+      metadata:item.metadata,tasks:item.tasks,task:item.robot.id,seed:item.seed||0,
+      practice:!item.robot.force_only&&$('practice-arm')?.checked});
   }
 }
