@@ -194,6 +194,24 @@ wrists={}
 def xyz(node,attr,default=''):
     return tuple(map(float,node.get(attr,default).split()))
 
+def check_pocket(model):
+    # The robot overlay replaces the fixture's boxes by name. A missing part
+    # here silently restores a square corner in the inspector or in physics.
+    pocket=('door__Door_pocket_','door__Door_shaft_bore_')
+    shapes=json.loads((cells/'contact.json').read_text())['overrides']['afm']
+    overlay={s['name']:s.get('mesh_name') for s in shapes if s['name'].startswith(pocket)}
+    door=model.find(".//body[@name='door']")
+    walls={g.get('name'):g.get('mesh') for g in door.findall('geom') if g.get('name','').startswith(pocket)}
+    assert 'door__Door_pocket_front_wall' in walls and all(walls.values()) and walls==overlay
+    for name,mesh in walls.items():
+        pos=xyz(door.find(f"geom[@name='{name}']"),'pos')
+        verts=xyz(model.find(f".//mesh[@name='{mesh}']"),'vertex')
+        for i in range(0,len(verts),3):
+            x,y=pos[0]+verts[i],pos[1]+verts[i+1]
+            # Distance outside the core rectangle may not exceed the
+            # casting's 9 mm fillet. The old boxes protruded by up to 3.7 mm.
+            assert math.hypot(max(0,x-.313),max(0,abs(y+.005)-.004))<=.009001,name
+
 @lru_cache(None)
 def wrist_parts(path):
     """Check the display mesh in camera-body coordinates, before world poses."""
@@ -225,6 +243,7 @@ def wrist_parts(path):
     return parts,overlay['bodies']['wrist_camera']['mass_kg']
 
 def check_wrists(name,model,pairs,fixed=None):
+    if name.endswith('afm'):check_pocket(model)
     overhead,=model.findall(".//camera[@name='overhead']")
     assert float(overhead.get('fovy'))==42.5,name
     if name.startswith('stand-yam7'):

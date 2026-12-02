@@ -106,6 +106,12 @@ report little–ring finger contact while the shells were still several
 millimetres apart. Run `python -m robotics.workcells.embodiments.check_sharpa`
 to test clearance and contact on both hands. The hulls can still fill concavities.
 
+In Cypher robot workcells the folding handle sits in a 16 × 112 mm recess.
+Separate convex surfaces follow the rounded cheek and pocket ends, leaving
+the shaft bore open. **Contact shapes** shows these same surfaces. Only
+the specified controls and trim are legal contact targets; the walls of
+the recess are not. The pocket is narrower than many parts of the hand.
+
 See the [native resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-native.json),
 [browser resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-browser.json)
 and [chip contact checks](https://jingxuxie.com/sim/robotics/workcells/validation/edge-pinch.json).

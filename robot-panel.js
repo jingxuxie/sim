@@ -2,8 +2,9 @@ import {BrowserRuntime} from './runtime.js?v=stand1';
 import * as stands from './stand-panel.js?v=d415a';
 export {stands};
 const $=id=>document.getElementById(id);
-const newFiles=/^(stands\.json|starts\.json\.gz|panda-lab\.tar\.gz|models\/|sensors|hardware\/(yam|.*sharpa.*\.json)|overhead|stands\/(duo-head|bridge-head)|.*\.jpg$)/;
-export const path=name=>'./robotics/workcells/'+name+(newFiles.test(name)?'?v=d415a':'?v=live2');
+const sensorFilesRE=/^(stands\.json|starts\.json\.gz|models\/|sensors|hardware\/(yam|.*sharpa.*\.json)|overhead|stands\/(duo-head|bridge-head)|.*\.jpg$)/;
+const pocketFiles=/^(contact\.json|panda-lab\.tar\.gz|models\/.*afm\.xml)/;
+export const path=name=>'./robotics/workcells/'+name+(pocketFiles.test(name)?'?v=d415b':sensorFilesRE.test(name)?'?v=d415a':'?v=live2');
 const modelKey=t=>t.model||((t.primary?'dual-':'')+t.asset);
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
