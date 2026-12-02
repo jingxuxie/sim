@@ -1,9 +1,9 @@
 import {BrowserRuntime} from './runtime.js?v=stand1';
-import * as stands from './stand-panel.js?v=bridge1';
+import * as stands from './stand-panel.js?v=d415a';
 export {stands};
 const $=id=>document.getElementById(id);
-const newFiles=/^(stands\.json|starts\.json\.gz|panda-lab\.tar\.gz|models\/stand-yam7|stands\/(duo-head|yam7))/;
-export const path=name=>'./robotics/workcells/'+name+(newFiles.test(name)?'?v=duo2':'?v=live2');
+const newFiles=/^(stands\.json|starts\.json\.gz|panda-lab\.tar\.gz|models\/|sensors|hardware\/(yam|.*sharpa.*\.json)|overhead|stands\/(duo-head|bridge-head)|.*\.jpg$)/;
+export const path=name=>'./robotics/workcells/'+name+(newFiles.test(name)?'?v=d415a':'?v=live2');
 const modelKey=t=>t.model||((t.primary?'dual-':'')+t.asset);
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
@@ -99,7 +99,6 @@ async function assetMap(spec,read,also=[]){
 }
 export async function robotMeshes(loader,spec){
   const furniture=spec.furniture?.items||[{file:'table',body:'worktable'}];
-  // The YAM Linear gripper already includes its D405 in the arm mesh.
   const read=n=>loader.loadAsync(path(n+'.glb'));
   const [meshes,modules]=await Promise.all([
     assetMap(spec,read,furniture.map(item=>item.file)),

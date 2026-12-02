@@ -32,14 +32,13 @@ other subtasks run with a second arm present or on
 [single-arm benches](https://jingxuxie.com/sim/?mode=robot).
 **Run robot** executes the reference through physical contact.
 **Start manual** lets you switch arms and command the gripper or fingers.
-Every live robot wrist has a camera. Under **Camera · Free orbit**, choose
+Every robot wrist, overhead and mast camera models a RealSense D415. Under **Camera · Free orbit**, choose
 [Right wrist](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=right_wrist)
 to see through the lens, or
 [Right wrist mount](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=right_mount)
 to orbit the housing as the hand moves. Both wrists have these options.
 On single-arm benches choose **Wrist camera** or **Wrist mount**.
-Panda, Wuji and Sharpa modules sit close to the wrist on a short plate;
-YAM Linear grippers have an integrated D405. Choose
+All hands use a fitted wrist bracket, including YAM Linear grippers. Choose
 [Above shoulders](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.access&view=overhead)
 on a YAM-7 Duo to see across the worktop or
 [Shoulder camera mount](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.access&view=overhead_mount)
@@ -49,7 +48,14 @@ to look straight down from 2.10 m above the worktop or **Overhead mount**
 to inspect the fixed housing and ceiling bracket. Turn on **Contact shapes**
 to see the collision surfaces of the cameras, arms, table and instrument.
 
-[![The camera under a Wuji hand and its view of the tabletop Nikon](robotics/workcells/wuji-wrist.jpg)](https://jingxuxie.com/sim/?task=dex.nikon.wuji&view=left_wrist)
+Select **RGB**, [**2D depth**](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.place&view=overhead&output=depth)
+or [**3D cloud**](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.place&view=overhead&output=cloud).
+Save a PNG, depth in metres (.npy), or colored points in world coordinates (.ply).
+Simulated depth uses visible geometry in the overlapping stereo fields at
+0.45–10 m. Black pixels have no depth measurement; this is common near
+the fingers. **Ideal depth** is a separate inspection mode for all visible surfaces.
+
+[![D415 mount, RGB, depth and colored point cloud on the Cypher AFM](robotics/workcells/d415-views.jpg)](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.place&view=overhead&output=cloud)
 
 Python agents can select a tabletop, pedestal or floor stand, position and yaw
 for each arm and receive synchronized RGB-D. The 43 longer instrument

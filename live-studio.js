@@ -283,7 +283,7 @@ export class LiveStudio {
    u.mirroring.value=false;u.mirrorMap.value=this.mirror.texture;u.mirrorReady.value=true;
   }
  }
- render(renderer,scene,camera,revision,moving){
+ render(renderer,scene,camera,revision,moving,sensorTarget=null){
   const contact=this.studio.contact,visible=contact.visible,env=scene.environment;
   for(const e of this.entries){e.original=e.o.material;e.o.material=e.mat;}
   // No screen-space normal/depth prepass. Geometry moves invalidate shadows;
@@ -297,8 +297,10 @@ export class LiveStudio {
    if(this.deck)this.uniforms.mirrorY.value=this.deck.body.matrixWorld.elements[13]+this.deck.top;
    if(this.canReflect&&(!moving||now-this.lastMirror>85))
       this.capture(renderer,scene,camera);
-   renderer.setRenderTarget(null);
-   this.meshes.render(camera,renderer.domElement.height,()=>renderer.render(scene,camera));
+   renderer.setRenderTarget(sensorTarget);
+   // A registered camera pair needs the same full geometry in RGB and depth.
+   if(sensorTarget)renderer.render(scene,camera);
+   else this.meshes.render(camera,renderer.domElement.height,()=>renderer.render(scene,camera));
   }finally{
    scene.environment=env;contact.visible=visible;
    for(const e of this.entries)e.o.material=e.original;

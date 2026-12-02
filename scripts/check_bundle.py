@@ -92,7 +92,7 @@ for item in catalog['instruments']:
                 assert 'bufferView' in image and 'uri' not in image, (item['id'], 'external texture')
             assert not material['extras'].get('realism3_map_metadata', '').startswith('/'), item['id']
 runtime_files = ('index.html', 'app.js', 'nikon-panel.js', 'runtime.js', 'worker.js', 'physics.js',
-                 'robot-panel.js','robot-physics.js','robot-worker.js','robot-ik.js','robot-controls.js','robot-controls.css','robot-cameras.js',
+                 'robot-panel.js','robot-physics.js','robot-worker.js','robot-ik.js','robot-controls.js','robot-controls.css','robot-cameras.js','camera-depth.js',
                  'robot-challenges.js','stand-panel.js','python/robot_challenge.py',
                  'instrument-controls.js','pads-view.js','transfer-hose.js','mounting-pads.js',
                  'transfer-mechanics.js','probe-mechanics.js','bonder-mechanics.js','pads-mechanics.js','zeiss-mechanics.js',
@@ -195,22 +195,16 @@ def xyz(node,attr,default=''):
     return tuple(map(float,node.get(attr,default).split()))
 
 @lru_cache(None)
-def wrist_parts(path,integrated):
+def wrist_parts(path):
     """Check the display mesh in camera-body coordinates, before world poses."""
     overlay=json.loads(bundled_file(cells,path+'.json').read_text())
     parts={s['name']:s for s in overlay['shapes'] if s['body']=='wrist_camera'}
     data=bundled_file(cells,path+'.glb').read_bytes()
     assert data[:4]==b'glTF',path
     gltf=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
-    nodes=gltf['nodes']
-    if integrated:
-        assert {'d405','bracket_base','bracket_arm','bracket_clamp'}<=parts.keys(),path
-        pivot,=[n for n in nodes if n['name']=='wrist_camera']
-        shell,=[nodes[i] for i in pivot['children'] if 'mesh' in nodes[i]]
-    else:
-        assert {'sensor_module','sensor_end0','sensor_end1','sensor_foot',
-                'sensor_bracket0','sensor_back'}<=parts.keys(),path
-        shell,=nodes
+    assert {'d415_body','d415_end0','d415_end1','d415_step','sensor_foot',
+            'sensor_bracket0','sensor_back'}<=parts.keys(),path
+    shell,=gltf['nodes']
     assert not {'matrix','translation','rotation','scale'}.intersection(shell),path
     primitives=gltf['meshes'][shell['mesh']]['primitives']
     bounds=[gltf['accessors'][p['attributes']['POSITION']] for p in primitives]
@@ -221,29 +215,23 @@ def wrist_parts(path,integrated):
     low,high=(lo[0],-hi[2],lo[1]),(hi[0],-lo[2],hi[1])
     for g in parts.values():
         assert all(a-1e-5<=v<=b+1e-5 for a,v,b in zip(low,g['pos'],high)),(path,g['name'])
-    if integrated:  # D405 faces +Z in its housing frame.
-        assert abs(high[2])<1e-4 and .04<high[0]-low[0]<.07,path
-    else:
-        finishes={gltf['materials'][p['material']]['name'].split(' | ')[-1]:b
-                  for p,b in zip(primitives,bounds)}
-        # The RGB pinhole is at the centre of the front glass. The CAD
-        # shell should align with the box and its two cylindrical ends.
-        lens,case=finishes['rgb'],finishes['shell']
-        assert 0<lens['min'][1]<.001 and all(lens['min'][i]<0<lens['max'][i] for i in (0,2)),path
-        half_x,half_y,_=parts['sensor_module']['size']
-        assert math.isclose(case['max'][0],half_x+half_y,abs_tol=.0002),path
-        assert math.isclose(case['max'][2],half_y,abs_tol=.0002),path
-        assert math.dist(parts['sensor_foot']['pos'],parts['sensor_back']['pos'])<.070,path
+    finishes={gltf['materials'][p['material']]['name']:b for p,b in zip(primitives,bounds)}
+    lens,case=finishes['D415 | glass'],finishes['D415 | silver']
+    # The RGB lens is at x=0, 35 mm left of the centre of the 99 mm case.
+    assert 0<lens['min'][1]<.001 and all(lens['min'][i]<0<lens['max'][i] for i in (0,2)),path
+    assert math.dist(case['min'],(-.0145,.0001,-.0115))<.0002,path
+    assert math.dist(case['max'],(.0845,.02015,.0115))<.0002,path
+    assert math.dist(parts['sensor_foot']['pos'],parts['sensor_back']['pos'])<.070,path
     return parts,overlay['bodies']['wrist_camera']['mass_kg']
 
 def check_wrists(name,model,pairs,fixed=None):
     overhead,=model.findall(".//camera[@name='overhead']")
-    assert 0<float(overhead.get('fovy'))<180,name
+    assert float(overhead.get('fovy'))==42.5,name
     if name.startswith('stand-yam7'):
         chest=model.find("worldbody/body[@name='duo_head']")
         assert overhead in list(chest) and xyz(chest,'quat')==(1,0,0,0),name
         assert not model.findall(".//body[@name='overhead_mount']"),name
-        assert chest.find("geom[@name='head_housing']").get('contype')=='2',name
+        assert chest.find("geom[@name='head_d415_body']").get('contype')=='2',name
         pos=[a+b for a,b in zip(xyz(chest,'pos'),xyz(overhead,'pos'))]
         assert math.dist(pos,fixed['pos'])<1e-8 and fixed['fov']==float(overhead.get('fovy')),name
         axes=xyz(overhead,'xyaxes')
@@ -251,26 +239,28 @@ def check_wrists(name,model,pairs,fixed=None):
         assert math.dist((0,axes[5],-axes[4]),fixed['forward'])<1e-8,name
     else:
         assert overhead in list(model.find("worldbody/body[@name='overhead_mount']")),name
+        assert model.find(".//geom[@name='overhead_d415_body']").get('contype')=='2',name
         assert xyz(overhead,'quat')==(1,0,0,0) and xyz(overhead,'pos')==(0,0,0),name
     mapping=sensors[name]
-    assert set(mapping)=={s for s,(_,hand) in pairs.items() if hand!='yam'},name
+    assert set(mapping)==set(pairs),name
+    assert not any('d405' in g.get('name','') for g in model.iter('geom')),name
     for side,(arm,hand) in pairs.items():
         tag=(name,side)
         prefix=side+'_'
+        if hand=='sharpa':
+            for digit in ('index','middle','ring','pinky'):
+                for segment in ('PP','MP'):
+                    shape=model.find(f".//geom[@name='{prefix}{digit}_{segment}_fit']")
+                    assert shape.get('type')=='mesh' and shape.get('mesh'),tag
         body=model.find(f".//body[@name='{prefix}hand']/body[@name='{prefix}wrist_camera']")
         assert body is not None and body.find('joint') is None,tag
         camera,=model.findall(f".//camera[@name='{prefix}wrist_cam']")
         assert camera in list(body) and xyz(camera,'pos','0 0 0')==(0,0,0),tag
-        if hand=='yam':
-            path='hardware/'+(f'yam7_yam_{side}' if arm=='yam7' else 'yam')
-            assert xyz(camera,'quat')==(0,1,0,0) and xyz(camera,'resolution')==(1280,720),tag
-            assert xyz(camera,'focal')==(.00193,.00193) and xyz(camera,'sensorsize')==(.003896,.002140),tag
-        else:
-            path=mapping[side]
-            assert path.startswith('sensors/') and xyz(camera,'quat')==(1,0,0,0),tag
-            assert 0<float(camera.get('fovy'))<180,tag
-        parts,mass=wrist_parts(path,hand=='yam')
-        assert mass>0 and math.isclose(float(body.find('inertial').get('mass')),mass),tag
+        path=mapping[side]
+        assert path.startswith('sensors/d415-') and xyz(camera,'quat')==(1,0,0,0),tag
+        assert float(camera.get('fovy'))==42.5,tag
+        parts,mass=wrist_parts(path)
+        assert .072<mass<.10 and math.isclose(float(body.find('inertial').get('mass')),mass),tag
         geoms={g.get('name').removeprefix(prefix):g for g in body.findall('geom')}
         assert geoms.keys()==parts.keys(),tag
         for part,g in geoms.items():
@@ -302,7 +292,7 @@ for name in ('arm','table','overhead'):
 assert {g['body'] for g in json.loads((cells/'overhead.json').read_text())['shapes']}=={'overhead_mount'}
 with tarfile.open(cells/'panda-lab.tar.gz') as tar, zipfile.ZipFile(cells/'examples.zip') as examples:
     assert examples.testzip() is None
-    for name in ('wrist','wrist_housing','panda_wrist','dex_wrist','overhead'):
+    for name in ('wrist','wrist_housing','panda_wrist','dex_wrist','overhead','d415','sensors'):
         assert tar.getmember('panda-lab/robotics/workcells/'+name+'.py').size>0
     for t in specs:
         key=t['id']
@@ -403,6 +393,8 @@ for profile,setup in stands.items():
         if profile in bridges:
             assert t['furniture']['head']
             assert {'head','left_wrist_cam','right_wrist_cam'}<={c.get('name') for c in model.iter('camera')}
+            assert float(model.find(".//camera[@name='head']").get('fovy'))==42.5
+            assert model.find(".//geom[@name='head_d415_body']").get('contype')=='2'
         assert set(t['allowed'])<={g.get('name') for g in model.iter('geom')}
         for item in t['furniture']['items']:
             assert model.find(f"worldbody/body[@name='{item['body']}']") is not None

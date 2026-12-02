@@ -26,7 +26,7 @@ function frameMount(THREE,model,lens,forward,up,hand,camera,orbit){
   model.updateWorldMatrix(true,true);
   const ray=new THREE.Raycaster();
   const right=forward.clone().cross(up);
-  const face=[lens,lens.clone().addScaledVector(right,.025),lens.clone().addScaledVector(right,-.025),
+  const face=[lens,lens.clone().addScaledVector(right,.035),lens.clone().addScaledVector(right,.070),
     lens.clone().addScaledVector(up,.009),lens.clone().addScaledVector(up,-.009)];
   candidates.sort((a,b)=>b.score-a.score);
   let best=-1;
@@ -42,7 +42,7 @@ function frameMount(THREE,model,lens,forward,up,hand,camera,orbit){
     if(visible>best){camera.position.copy(eye);best=visible;}
     if(best===face.length)break;
   }
-  orbit.target.copy(lens).addScaledVector(reach,-.32);
+  orbit.target.copy(lens).addScaledVector(right,.025).addScaledVector(reach,-.12);
 }
 
 export class RobotCameras {
@@ -68,8 +68,9 @@ export class RobotCameras {
       const mounts=spec.primary
         ? [['Left wrist mount','left_mount'],['Right wrist mount','right_mount']]
         : [['Wrist mount','mount']];
+      if(mast.length)mounts.push(['Mast camera mount','head_mount']);
       select.replaceChildren(new Option('Camera · Free orbit',''),
-        group('Look through camera',[[shoulder?'Above shoulders':'Overhead','overhead'],...mast,...wrists]),
+        group('Look through D415',[[shoulder?'Above shoulders':'Overhead','overhead'],...mast,...wrists]),
         group('Inspect mount · drag to orbit',[...mounts,[shoulder?'Shoulder camera mount':'Overhead mount','overhead_mount']]));
     }
     select.hidden=false;
@@ -95,21 +96,20 @@ export class RobotCameras {
     const world=([x,y,z])=>new THREE.Vector3(x,z,-y);
     const fixed=this.spec.furniture?.overhead;
     const shoulder=fixed?.pos;
-    if(view==='overhead_mount'){
+    if(view==='overhead_mount'||view==='head_mount'){
       if(!this.anchor){
-        this.anchor=world(shoulder||state.poses.overhead_mount.p);
+        const mast=view==='head_mount'?this.spec.furniture.head.pos:shoulder;
+        this.anchor=world(mast||state.poses.overhead_mount.p);
         camera.fov=this.savedFov;camera.up.set(0,1,0);
-        orbit.target.copy(this.anchor);orbit.target.y+=shoulder?-.050:.095;
-        const offset=shoulder?world([.30,.38,-.09]):new THREE.Vector3(.31,-.26,.36);
+        orbit.target.copy(this.anchor);orbit.target.x+=.025;orbit.target.y+=mast?-.022:.030;
+        const offset=mast?world([.12,.21,-.18]):new THREE.Vector3(.12,-.20,.21);
         camera.position.copy(orbit.target).addScaledVector(offset,Math.max(1,1/camera.aspect));
         orbit.update();
       }
     }else if(view==='overhead'&&!shoulder){
-      const footprint=fixed||{size:[.90,.71],center:[0,-.22,-.001]};
-      const span=1.08*Math.max(footprint.size[1],footprint.size[0]/camera.aspect);
-      camera.fov=2*Math.atan(span/2.1)*180/Math.PI;
-      orbit.target.copy(world(footprint.center));
+      camera.fov=42.5;
       camera.position.copy(world(state.poses.overhead_mount.p));
+      orbit.target.copy(camera.position);orbit.target.y-=.10;
       camera.up.set(0,0,-1);
     }else{
       const side=this.spec.primary?view.split('_')[0]:'robot';
@@ -128,8 +128,6 @@ export class RobotCameras {
         this.anchor=lens;
       }else{
         camera.fov=mount.fov;
-        if(view==='overhead'&&camera.aspect<4/3)
-          camera.fov=360/Math.PI*Math.atan(Math.tan(mount.fov*Math.PI/360)*4/(3*camera.aspect));
         camera.position.copy(lens);
         camera.up.copy(up);
         orbit.target.copy(lens).addScaledVector(forward,view==='head'?1:.10);

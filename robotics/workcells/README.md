@@ -81,7 +81,7 @@ different mounting points.
 The compact worktop is 1.20 × 0.80 m, 0.90 m high. The
 [LingBot-Touch](https://technology.robbyant.com/lingbot-touch) style
 stand has one floor anchor, a crossbar with 45° outward-tilted base
-axes 670 mm apart and a central camera aimed down at 57°. The flanges
+axes 670 mm apart and a central camera aimed down at 62°. The flanges
 are 190 mm behind the front edge. They sit 1.151 m above the floor on
 the open bench to make the tools easier to reach and 1.331 m at the
 instruments for clearance. The reference photo guided the stand geometry.
@@ -100,6 +100,12 @@ Hand adapters, missing wrist inertia and custom wrist camera mounts are modeled
 estimates. The drives use ideal bias compensation. This setup is inspired by
 LingBot-Touch; the hand combinations are simulations, not verified hardware kits.
 
+On both Sharpa hands the proximal and middle links of the four non-thumb
+fingers use convex hulls of their CAD surfaces. Previous capsule fits could
+report little–ring finger contact while the shells were still several
+millimetres apart. Run `python -m robotics.workcells.embodiments.check_sharpa`
+to test clearance and contact on both hands. The hulls can still fill concavities.
+
 See the [native resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-native.json),
 [browser resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-browser.json)
 and [chip contact checks](https://jingxuxie.com/sim/robotics/workcells/validation/edge-pinch.json).
@@ -109,8 +115,9 @@ Recheck the native starting configurations with
 moves both arms above the open-bench chip and the tweezer handle, simultaneously,
 at seed 0. Run `python -m robotics.workcells.embodiments.check_bridge`.
 The check stops at z = 26 mm; it does not grasp the tool. In the full CAD
-workspace, add `--visual` to test sight lines from the mast and both wrists
-to the chip and shaft at reset. The [position sweep](https://jingxuxie.com/sim/robotics/workcells/validation/bridge-grid.json)
+workspace, add `--visual` to test sight lines from the mast to the chip
+and shaft, and from the wrists to the fingertips at reset. The report also
+lists tabletop targets outside a wrist's view. The [position sweep](https://jingxuxie.com/sim/robotics/workcells/validation/bridge-grid.json)
 samples pairs of targets across the chip and handle reset areas, holding
 their yaw fixed. It checks 11 postures along each approach without simulating
 motion. Reproduce it with `python -m robotics.workcells.embodiments.check_bridge_grid`.
@@ -186,31 +193,41 @@ RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
 Linux with EGL. `capture_all()` returns synchronized `overhead`,
 `left_wrist` and `right_wrist` frames, plus `head` on the crossbar.
 Each includes RGB, depth in metres, intrinsics and the camera-to-world
-transform. RGB-D uses an ideal pinhole; depth comes from scene geometry.
+transform. All wrists, overhead and mast cameras model the
+[RealSense D415](https://www.realsenseai.com/products/d415-family/).
+The 99 × 23 × 20 mm housing, 72 g before its bracket, has a 55 mm stereo
+baseline. Each wrist mount moves with the hand and can collide. On YAM
+Linear grippers the D415 replaces the stock D405.
 
-Each wrist camera looks toward the fingers. The housing and support move
-with the hand and can collide. YAM and YAM-7 Linear grippers have integrated
-D405 housings. The other hands use a rounded camera on a short plate tucked
-against the underside of the gripper or the palm side of the wrist. These
-are the estimated dimensions and masses of the custom modules:
+In the viewer, select a camera, then **RGB**, [**2D depth**](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.place&view=overhead&output=depth),
+or [**3D cloud**](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.place&view=overhead&output=cloud).
+Hover for metres, drag to orbit the cloud and save PNG, float32 NPY, or
+colored PLY. PLY uses world XYZ in metres (+Z up) and embeds the calibration.
+`lab.captureRGBD()` returns a single 960 × 540 frame with packed RGB bytes
+and float32 `depth_m` in top-to-bottom row order, `K`, `T_world_camera`,
+`time_s`, `view`, `width`, `height` and `ideal`.
 
-| Hand | Housing | Mass with mount | Vertical field of view |
-|---|---|---:|---:|
-| Panda gripper, including on UR5e | 52 × 18 × 16 mm | 20 g | 68° |
-| Wuji | 72 × 20 × 18 mm | 33 g | 88° |
-| Sharpa Wave | 72 × 20 × 18 mm | 34 g | 88° |
+This is a geometric sensor approximation. The RGB pinhole has an estimated
+42.5° vertical field at 16:9. Depth is aligned to RGB, measured along the
+optical axis. We retain 0.45–10 m within both nominal 65° × 40° IR fields.
+A value of zero (black) means no return. An entire wrist frame may lack
+depth near a control. The model does not simulate disparity estimation,
+stereo occlusions, glass transmission, noise or factory calibration.
+**Ideal depth** (`ideal=True` in Python) bypasses the range and coverage
+limits for inspection. Do not use it, `overview` or `control` for
+sensor-only evaluations.
 
-On the YAM-7 Duo the `overhead` lens sits on a short mast between the
-shoulders, 285 mm above their axes and 59 mm forward. It looks down 42°
-from horizontal with a 70° vertical field of view at 4:3. The housing,
+On the YAM-7 Duo the `overhead` lens sits on a mast between the
+shoulders, 407 mm above their axes and 59 mm forward. It looks down 57.5°
+from horizontal. The housing,
 bracket and cable are fixed to the collidable chest. Native camera renders
 use fixed room lights and share the same camera pose as the browser.
 
 On other robots, the `overhead` camera sits 2.10 m above the worktop, centered over
 the table and any floor stands. Its housing and short ceiling bracket form
 a fixed, collidable body named `overhead_mount`. The image looks down the
-world Z axis with +X to the right and +Y up. The field of view fits the
-workcell footprint at the requested image aspect ratio.
+world Z axis with +X to the right and +Y up. Native resolutions with a
+different aspect ratio crop the 16:9 field, retaining square pixels.
 
 The browser uses detailed visual geometry. For detailed native rendering use
 `visual=True` in the original workspace; the small Python download renders
@@ -393,11 +410,12 @@ The portable download renders its collision geometry; `frame["geometry"]`
 labels the source. These MuJoCo views are separate from the microscope image.
 
 ```python
-from robotics.workcells.sensors import RGBD
+from robotics.workcells.sensors import RGBD, point_cloud
 
 with RGBD(env) as sensor:
     frame = sensor.capture("wrist")       # also "overhead", "overview", "control"
     rgb, depth = frame["rgb"], frame["depth_m"]
+    xyz_m, colors = point_cloud(frame)    # N×3 world XYZ and RGB, valid pixels only
 ```
 
 Depth is axial distance in metres, zero for no return. `K` and

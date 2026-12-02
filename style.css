@@ -52,6 +52,15 @@ a.card{display:block;text-decoration:none;color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #307b65;outline-offset:3px}
 
 .view-buttons select{width:auto;max-width:15rem;font-size:14px;background-color:#f7faf4ed}
+/* Keep titles and controls off calibrated images, even when the toolbar wraps. */
+.viewport.sensor-feed{display:flex;flex-direction:column;background:#1a2325;color:#f0f6f3}
+.sensor-feed .view-heading{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px}
+.sensor-feed .view-heading h1,.sensor-feed .view-heading p{background:none;margin:0;padding:0;color:inherit}
+.sensor-feed .view-heading h1{font-size:19px}.sensor-feed .view-heading p{margin-left:auto;color:#c1d6d0}
+.sensor-feed #canvas{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.sensor-feed .view-buttons{position:static;transform:none;align-self:center;padding:6px 0}
+.sensor-feed #sensor-hint{color:#e1efeb;font-size:13px;line-height:18px;text-align:center;min-height:24px;padding:0 10px 6px}
+@media(max-width:880px){.sensor-feed #sensor-hint{min-height:44px}.sensor-feed .view-heading p{display:none}}
 
 .render-quality{border-bottom:1px solid #d2dcd1;padding-bottom:14px;margin-bottom:20px}.render-quality .small{margin:8px 0 0}#render-quality-status{color:#315d48;min-height:1.5em}
 .nikon-group{padding:10px 0}.nikon-group summary{font-size:14px;color:#245a49}

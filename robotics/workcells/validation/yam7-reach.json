@@ -50,11 +50,11 @@
             0.026
           ],
           "reached_m": [
-            0.020010651236015076,
-            -0.3149932908052657,
-            0.02599665726286307
+            0.020009941088433444,
+            -0.3149937154087787,
+            0.025996888107243266
           ],
-          "error_m": 1.3024439112603257e-05,
+          "error_m": 1.2165738883850014e-05,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -77,11 +77,11 @@
             0.026
           ],
           "reached_m": [
-            0.016382791398781845,
-            -0.21961554293709434,
-            0.025990551836043374
+            0.01638430425139563,
+            -0.21961507012031695,
+            0.02599012731527242
           ],
-          "error_m": 2.273397832283407e-05,
+          "error_m": 2.4352272618693553e-05,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -104,11 +104,11 @@
             0.159
           ],
           "reached_m": [
-            1.3441123320746158e-07,
-            -0.17000212136023218,
-            0.1589871667224441
+            -3.05872760333616e-07,
+            -0.17000212603137968,
+            0.15898743526937
           ],
-          "error_m": 1.3008122402612119e-05,
+          "error_m": 1.2747000563942353e-05,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -131,47 +131,111 @@
             0.273
           ],
           "reached_m": [
-            -0.032908268476444215,
-            -0.17999828976964988,
-            0.2729391705847509
+            -0.03290850311819653,
+            -0.17999838371484594,
+            0.27294064478114327
           ],
-          "error_m": 0.00011008094776692023,
+          "error_m": 0.00010907489978446313,
           "contacts": 0,
           "failure": null,
           "passed": true
         }
       },
       "camera": {
-        "left": {
+        "overhead": {
           "chip": {
             "view_xy": [
-              -0.07602267838705903,
-              0.19809877235843687
+              0.027405912387507513,
+              -0.4329880551282885
             ],
-            "hit": "vis_chip_wafer"
+            "hit": "vis_chip_brass",
+            "visible": true,
+            "required": true
           },
           "tip": {
             "view_xy": [
-              -0.09836396081137046,
-              0.055814520564270775
+              0.13659102353617672,
+              -0.3746505598755127
             ],
-            "hit": "vis_jaw_right_metal"
+            "hit": "vis_jaw_right_metal",
+            "visible": true,
+            "required": true
           }
         },
-        "right": {
+        "left_wrist_cam": {
           "chip": {
             "view_xy": [
-              0.029917196270339112,
-              0.26092323443272064
+              -0.23836631095242816,
+              0.6497473609642908
             ],
-            "hit": "vis_chip_wafer"
+            "hit": "vis_chip_wafer",
+            "visible": true,
+            "required": false
           },
           "tip": {
             "view_xy": [
-              -0.16277018851248123,
-              0.35891873672514857
+              -0.27154279997709996,
+              0.4387997064263749
             ],
-            "hit": "vis_jaw_right_metal"
+            "hit": "vis_jaw_right_metal",
+            "visible": true,
+            "required": false
+          },
+          "left_pad": {
+            "view_xy": [
+              -0.4090354744304474,
+              -0.4649992549605374
+            ],
+            "hit": "left_visual_22",
+            "visible": true,
+            "required": true
+          },
+          "right_pad": {
+            "view_xy": [
+              0.4116661567392288,
+              -0.4263149324829626
+            ],
+            "hit": "left_visual_37",
+            "visible": true,
+            "required": true
+          }
+        },
+        "right_wrist_cam": {
+          "chip": {
+            "view_xy": [
+              -0.11969808362798988,
+              0.7357993386686258
+            ],
+            "hit": "vis_chip_wafer",
+            "visible": true,
+            "required": false
+          },
+          "tip": {
+            "view_xy": [
+              -0.3157216816947412,
+              0.9032403671422794
+            ],
+            "hit": "vis_jaw_right_metal",
+            "visible": true,
+            "required": false
+          },
+          "left_pad": {
+            "view_xy": [
+              -0.40903427344417914,
+              -0.4649991983519027
+            ],
+            "hit": "right_visual_22",
+            "visible": true,
+            "required": true
+          },
+          "right_pad": {
+            "view_xy": [
+              0.4116661556060391,
+              -0.4263149325363772
+            ],
+            "hit": "right_visual_37",
+            "visible": true,
+            "required": true
           }
         }
       }
@@ -242,11 +306,11 @@
             0.026
           ],
           "reached_m": [
-            0.020001081844214147,
-            -0.31499865506555774,
-            0.025999881810354345
+            0.02000125530442182,
+            -0.3149984762603101,
+            0.025999863680843678
           ],
-          "error_m": 1.7300879601914177e-06,
+          "error_m": 1.9789276759065382e-06,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -288,11 +352,11 @@
             0.026
           ],
           "reached_m": [
-            0.01637225990957748,
-            -0.2196174911633947,
-            0.025996319381079595
+            0.01637271287891495,
+            -0.2196173492982007,
+            0.02599611181616986
           ],
-          "error_m": 1.0685086898173292e-05,
+          "error_m": 1.120196573358788e-05,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -334,11 +398,11 @@
             0.159
           ],
           "reached_m": [
-            -1.7046849014211093e-06,
-            -0.17000048503531728,
-            0.1590003125366122
+            -1.6721605158309671e-06,
+            -0.17000048562992975,
+            0.1590002136459399
           ],
-          "error_m": 1.7996913641233074e-06,
+          "error_m": 1.7543094957828635e-06,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -380,47 +444,147 @@
             0.273
           ],
           "reached_m": [
-            -0.033001683051242,
-            -0.18000015727448673,
-            0.27299508588190213
+            -0.03300165690075623,
+            -0.1800000885623693,
+            0.2729944979111485
           ],
-          "error_m": 5.196725259945693e-06,
+          "error_m": 5.746837838268574e-06,
           "contacts": 0,
           "failure": null,
           "passed": true
         }
       },
       "camera": {
-        "left": {
+        "overhead": {
           "chip": {
             "view_xy": [
-              -0.09500558158061732,
-              -0.17234653449269005
+              0.027405912387507513,
+              -0.4329880551282885
             ],
-            "hit": "vis_chip_wafer"
+            "hit": "vis_chip_brass",
+            "visible": true,
+            "required": true
           },
           "tip": {
             "view_xy": [
-              -0.010453545393104119,
-              -0.21625176526480172
+              0.13659102353602368,
+              -0.37465055987648316
             ],
-            "hit": "vis_jaw_right_metal"
+            "hit": "vis_jaw_right_metal",
+            "visible": true,
+            "required": true
           }
         },
-        "right": {
+        "left_wrist_cam": {
           "chip": {
             "view_xy": [
-              0.13112911989444306,
-              -0.12508732890588542
+              -0.2983237095785397,
+              -1.3702708797891947
             ],
-            "hit": "vis_chip_wafer"
+            "hit": "vis_chip_wafer",
+            "visible": false,
+            "required": false
           },
           "tip": {
             "view_xy": [
-              0.1852865273561102,
-              0.03357563054974408
+              -0.127762593389599,
+              -1.485795784939099
             ],
-            "hit": "vis_jaw_right_metal"
+            "hit": "vis_jaw_right_metal",
+            "visible": false,
+            "required": false
+          },
+          "pad_index": {
+            "view_xy": [
+              0.3502279586762872,
+              0.6900784404993399
+            ],
+            "hit": "left_visual_77",
+            "visible": true,
+            "required": true
+          },
+          "pad_middle": {
+            "view_xy": [
+              0.0862361004241018,
+              0.8360567727862247
+            ],
+            "hit": "left_visual_86",
+            "visible": true,
+            "required": true
+          },
+          "pad_ring": {
+            "view_xy": [
+              -0.15690741140482403,
+              0.8448955906164393
+            ],
+            "hit": "left_visual_95",
+            "visible": true,
+            "required": true
+          },
+          "pad_pinky": {
+            "view_xy": [
+              -0.4481157535862147,
+              0.849288972739794
+            ],
+            "hit": "left_visual_104",
+            "visible": true,
+            "required": true
+          }
+        },
+        "right_wrist_cam": {
+          "chip": {
+            "view_xy": [
+              0.20316314520733272,
+              -1.1694224751065951
+            ],
+            "hit": "vis_chip_wafer",
+            "visible": false,
+            "required": false
+          },
+          "tip": {
+            "view_xy": [
+              0.2973595829736752,
+              -0.7236475552134789
+            ],
+            "hit": "vis_jaw_right_metal",
+            "visible": true,
+            "required": false
+          },
+          "pad_index": {
+            "view_xy": [
+              -0.3179200008838704,
+              0.7338149267105605
+            ],
+            "hit": "right_visual_77",
+            "visible": true,
+            "required": true
+          },
+          "pad_middle": {
+            "view_xy": [
+              -0.03271565389439665,
+              0.8452619140741926
+            ],
+            "hit": "right_visual_86",
+            "visible": true,
+            "required": true
+          },
+          "pad_ring": {
+            "view_xy": [
+              0.21990337437869342,
+              0.8161333530776721
+            ],
+            "hit": "right_visual_95",
+            "visible": true,
+            "required": true
+          },
+          "pad_pinky": {
+            "view_xy": [
+              0.5102904133522855,
+              0.7772915511115355
+            ],
+            "hit": "right_visual_104",
+            "visible": true,
+            "required": true
           }
         }
       }
@@ -493,11 +657,11 @@
             0.026
           ],
           "reached_m": [
-            0.020005580733992626,
-            -0.314994554226253,
-            0.02599987306200825
+            0.020005335014131584,
+            -0.3149946998062073,
+            0.02599995024318544
           ],
-          "error_m": 7.798535558279301e-06,
+          "error_m": 7.520432551712671e-06,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -541,11 +705,11 @@
             0.026
           ],
           "reached_m": [
-            0.01633526958056696,
-            -0.21962232443350846,
-            0.026010960143745883
+            0.016332070021250242,
+            -0.21962313540440884,
+            0.02601249695640013
           ],
-          "error_m": 2.9671339504133866e-05,
+          "error_m": 3.325558448648003e-05,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -589,11 +753,11 @@
             0.159
           ],
           "reached_m": [
-            7.881887034433266e-07,
-            -0.17000080227410438,
-            0.15897691466720482
+            8.678160934409707e-07,
+            -0.17000094945800306,
+            0.15897592809900024
           ],
-          "error_m": 2.311271242055521e-05,
+          "error_m": 2.410624385950474e-05,
           "contacts": 0,
           "failure": null,
           "passed": true
@@ -637,47 +801,147 @@
             0.273
           ],
           "reached_m": [
-            -0.032990133833804156,
-            -0.1799960379186744,
-            0.27301143204918804
+            -0.03298933280959202,
+            -0.17999654099356677,
+            0.27301529876989017
           ],
-          "error_m": 1.561188881820179e-05,
+          "error_m": 1.8968553894720514e-05,
           "contacts": 0,
           "failure": null,
           "passed": true
         }
       },
       "camera": {
-        "left": {
+        "overhead": {
           "chip": {
             "view_xy": [
-              -0.1257590780020767,
-              -0.1568329290582337
+              0.027405912387507513,
+              -0.4329880551282885
             ],
-            "hit": "vis_chip_wafer"
+            "hit": "vis_chip_brass",
+            "visible": true,
+            "required": true
           },
           "tip": {
             "view_xy": [
-              -0.03858742463943066,
-              -0.20694892868689435
+              0.13659102353522296,
+              -0.3746505598860872
             ],
-            "hit": "vis_jaw_right_metal"
+            "hit": "vis_jaw_right_metal",
+            "visible": true,
+            "required": true
           }
         },
-        "right": {
+        "left_wrist_cam": {
           "chip": {
             "view_xy": [
-              0.16295053710284915,
-              -0.10661699104905252
+              -0.2977176265763254,
+              -1.3576492465622105
             ],
-            "hit": "vis_chip_wafer"
+            "hit": "vis_chip_wafer",
+            "visible": false,
+            "required": false
           },
           "tip": {
             "view_xy": [
-              0.2185141817678889,
-              0.056156121724166674
+              -0.12564957841570706,
+              -1.490992238016311
             ],
-            "hit": "vis_jaw_right_metal"
+            "hit": "vis_jaw_right_metal",
+            "visible": false,
+            "required": false
+          },
+          "pad_index": {
+            "view_xy": [
+              0.2506893446450626,
+              0.5774810895749909
+            ],
+            "hit": "left_visual_111",
+            "visible": true,
+            "required": true
+          },
+          "pad_middle": {
+            "view_xy": [
+              0.0934875194306589,
+              0.5810048089586748
+            ],
+            "hit": "left_visual_120",
+            "visible": true,
+            "required": true
+          },
+          "pad_ring": {
+            "view_xy": [
+              -0.05641550325012909,
+              0.6058849914856452
+            ],
+            "hit": "left_visual_129",
+            "visible": true,
+            "required": true
+          },
+          "pad_pinky": {
+            "view_xy": [
+              -0.22599233518453657,
+              0.6333927508193566
+            ],
+            "hit": "left_visual_140",
+            "visible": true,
+            "required": true
+          }
+        },
+        "right_wrist_cam": {
+          "chip": {
+            "view_xy": [
+              0.20651603973554172,
+              -1.1485398509000848
+            ],
+            "hit": "vis_chip_wafer",
+            "visible": false,
+            "required": false
+          },
+          "tip": {
+            "view_xy": [
+              0.29763773455972875,
+              -0.6891825607809614
+            ],
+            "hit": "vis_jaw_right_metal",
+            "visible": true,
+            "required": false
+          },
+          "pad_index": {
+            "view_xy": [
+              -0.21765970383984234,
+              0.6027637292569368
+            ],
+            "hit": "right_visual_111",
+            "visible": true,
+            "required": true
+          },
+          "pad_middle": {
+            "view_xy": [
+              -0.05851292006574875,
+              0.589140678708308
+            ],
+            "hit": "right_visual_120",
+            "visible": true,
+            "required": true
+          },
+          "pad_ring": {
+            "view_xy": [
+              0.10531011971514513,
+              0.5969808376036733
+            ],
+            "hit": "right_visual_129",
+            "visible": true,
+            "required": true
+          },
+          "pad_pinky": {
+            "view_xy": [
+              0.27943356653077706,
+              0.6047436108712543
+            ],
+            "hit": "right_visual_140",
+            "visible": true,
+            "required": true
           }
         }
       }
@@ -685,5 +949,5 @@
   ],
   "passed": true,
   "scope": "Independent 5.3 s reaches from rest using right joint servos while left holds. Goals: hover above bench edge and chip, approach 108 mm in front of optical axis, and approach 16.5 mm in front of shutter. No contact, tool grasp or workflow score.",
-  "view": "If present: initial wrist rays in 4:3 frame with x right, y up, edges at \u00b11."
+  "view": "If present: initial 16:9 rays through full visual CAD; x right, y up, edges \u00b11. The mast must see the tabletop targets, and each wrist must see its own fingertips. Wrist visibility of the more distant tabletop targets is reported separately."
 }
