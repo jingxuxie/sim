@@ -1,13 +1,60 @@
-// Pinhole views matching workcells/sensors.py. Use the measured model
-// camera when present, otherwise a virtual mount on the Panda gripper.
+// Wrist views use the same optical centres and axes as workcells/sensors.py.
+// A mount view orbits the outside of the camera, following its position.
+function group(label,entries){
+  const section=document.createElement('optgroup');
+  section.label=label;
+  section.append(...entries.map(([name,id])=>new Option(name,id)));
+  return section;
+}
+
+// A wrist can start pressed up against an instrument. Pick a clear view of
+// the lens on entry, then let the operator orbit it without further raycasts.
+function frameMount(THREE,model,lens,forward,up,hand,camera,orbit){
+  const reach=lens.clone().sub(hand);
+  const outward=reach.clone().projectOnPlane(forward).normalize();
+  if(!outward.lengthSq())outward.copy(up);
+  const extended=reach.length()>.16;
+  const distance=(extended?2.2*reach.length():.17)*Math.max(1,1/camera.aspect);
+  const candidates=[];
+  for(const along of [.61,.34,.08]){
+    for(const angle of [.75,-.75,0,1.45,-1.45,2.25,-2.25]){
+      const dir=outward.clone().applyAxisAngle(forward,angle)
+        .multiplyScalar(Math.sqrt(1-along*along)).addScaledVector(forward,along);
+      const score=along+dir.y*.34-.15*Math.abs(Math.abs(angle)-.75);
+      candidates.push({dir,score});
+    }
+  }
+  model.updateWorldMatrix(true,true);
+  const ray=new THREE.Raycaster();
+  const right=forward.clone().cross(up);
+  const face=[lens,lens.clone().addScaledVector(right,.016),lens.clone().addScaledVector(right,-.016),
+    lens.clone().addScaledVector(up,.009),lens.clone().addScaledVector(up,-.009)];
+  candidates.sort((a,b)=>b.score-a.score);
+  let best=-1;
+  for(const {dir} of candidates){
+    const eye=lens.clone().addScaledVector(dir,distance);
+    let visible=0;
+    for(const p of face){
+      ray.set(eye,p.clone().sub(eye).normalize());
+      ray.far=eye.distanceTo(p)-.004;
+      if(!ray.intersectObject(model,true).length)visible++;
+      else if(p===lens)break;
+    }
+    if(visible>best){camera.position.copy(eye);best=visible;}
+    if(best===face.length)break;
+  }
+  // Include the wrist end of a long bracket so its attachment is clear.
+  orbit.target.copy(lens).addScaledVector(reach,extended?-.46:-.20);
+}
+
 export class RobotCameras {
   constructor(onChange){
     const select=this.select=document.createElement('select');
     select.id='robot-camera';
     select.setAttribute('aria-label','Robot camera');
-    select.title='Choose a live camera or return to free orbit';
+    select.title='Look through a camera or orbit its wrist mount';
     select.hidden=true;
-    select.onchange=()=>onChange(select.value);
+    select.onchange=()=>{this.anchor=null;onChange(select.value);};
     document.getElementById('detail').after(select);
   }
 
@@ -19,11 +66,16 @@ export class RobotCameras {
         ? [['Left wrist','left_wrist'],['Right wrist','right_wrist']]
         : [['Wrist camera','wrist']];
       const mast=spec.furniture?.head?[['Mast camera','head']]:[];
-      select.replaceChildren(...[['Free orbit',''],['Overhead','overhead'],...mast,...wrists]
-        .map(([name,id])=>new Option(name,id)));
+      const mounts=spec.primary
+        ? [['Left wrist mount','left_mount'],['Right wrist mount','right_mount']]
+        : [['Wrist mount','mount']];
+      select.replaceChildren(new Option('Camera · Free orbit',''),
+        group('Look through camera',[['Overhead','overhead'],...mast,...wrists]),
+        group('Inspect mount · drag to orbit',mounts));
     }
     select.hidden=false;
     select.value='';
+    this.anchor=null;
     if(this.savedFov!=null){
       camera.fov=this.savedFov;this.savedFov=null;
       camera.up.set(0,1,0);
@@ -33,12 +85,13 @@ export class RobotCameras {
   }
 
   get active(){return !!this.select.value;}
+  get inspecting(){return this.select.value.endsWith('mount');}
 
-  apply(THREE,state,camera,orbit){
+  apply(THREE,state,camera,orbit,model){
     const view=this.select.value;
     if(!view||!state)return;
     this.savedFov??=camera.fov;
-    orbit.enabled=false;
+    orbit.enabled=this.inspecting;
     // Convert MuJoCo Z-up into the viewer's Y-up coordinates.
     const world=([x,y,z])=>new THREE.Vector3(x,z,-y);
     if(view==='overhead'){
@@ -49,25 +102,25 @@ export class RobotCameras {
       camera.position.copy(orbit.target);camera.position.y+=2.1;
       camera.up.set(0,0,-1);
     }else{
-      const side=view==='wrist'?'robot':view.split('_')[0];
+      const side=this.spec.primary?view.split('_')[0]:'robot';
       const mount=view==='head'?this.spec.furniture.head:state.arms[side].wristCamera;
-      if(mount){
-        camera.fov=mount.fov;
-        camera.position.copy(world(mount.pos));
-        camera.up.copy(world(mount.up));
-        orbit.target.copy(camera.position).add(world(mount.forward));
+      const lens=world(mount.pos),forward=world(mount.forward),up=world(mount.up);
+      if(this.inspecting){
+        camera.fov=this.savedFov;
+        camera.up.set(0,1,0);
+        if(!this.anchor){
+          frameMount(THREE,model,lens,forward,up,world(state.poses[side+'_hand'].p),camera,orbit);
+          orbit.update();
+        }else{
+          const delta=lens.clone().sub(this.anchor);
+          orbit.target.add(delta);camera.position.add(delta);
+        }
+        this.anchor=lens;
       }else{
-        const p=world(state.sites[side+'_tcp']);
-        const [w,x,y,z]=state.poses[side+'_hand'].q;
-        const rotation=new THREE.Quaternion(x,z,-y,w);
-        const local=v=>world(v).applyQuaternion(rotation);
-        const sign=['afm','bonder'].includes(this.spec.asset)?-1:1;
-        const aim=['probe','nikon'].includes(this.spec.asset) ? .034 : .012;
-        const below=this.spec.asset==='nikon'&&side==='left';
-        camera.fov=65;
-        camera.position.copy(p).add(local(below?[-.082,-.020,.004]:[.071*sign,0,-.048]));
-        camera.up.copy(local([0,0,-1]));
-        orbit.target.copy(p).add(local(below?[0,.025,.050]:[0,0,aim]));
+        camera.fov=mount.fov;
+        camera.position.copy(lens);
+        camera.up.copy(up);
+        orbit.target.copy(lens).addScaledVector(forward,view==='head'?1:.10);
       }
     }
     camera.lookAt(orbit.target);

@@ -2,7 +2,8 @@ import {BrowserRuntime} from './runtime.js?v=stand1';
 import * as stands from './stand-panel.js?v=bridge1';
 export {stands};
 const $=id=>document.getElementById(id);
-export const path=name=>'./robotics/workcells/'+name+'?v=mount2';
+export const path=name=>'./robotics/workcells/'+name+'?v=wrist1';
+const modelKey=t=>t.model||((t.primary?'dual-':'')+t.asset);
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
   if(arm==='yam7'||arm==='rm75')return 'hardware/'+arm+'_'+hand+'_'+side;
@@ -66,13 +67,25 @@ function sides(t){
   return t.primary?['left','right'].map(k=>[k,k===t.primary?t:t.companion]):[['robot',t]];
 }
 const named=(name,side)=>side+'_'+name.replace(/^robot_/,'');
+let sensorFiles;
+async function wrists(spec){
+  if(!sensorFiles){
+    const res=await fetch(path('sensors.json'),{signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw Error('Could not load wrist camera mounts');
+    sensorFiles=await res.json();
+  }
+  return Object.entries(sensorFiles[modelKey(spec)]);
+}
 async function assetMap(spec,read,also=[]){
   const names=new Set([...also,...sides(spec).map(([side])=>robotAsset(spec,side))]);
   return Object.fromEntries(await Promise.all(Array.from(names,async name=>[name,await read(name)])));
 }
 export async function addRobot(gltf,loader,spec){
   const furniture=spec.furniture?.items||[{file:'table',body:'worktable'}];
-  const meshes=await assetMap(spec,n=>loader.loadAsync(path(n+'.glb')),furniture.map(item=>item.file));
+  // The YAM Linear gripper already includes its D405 in the arm mesh.
+  const cameras=await wrists(spec);
+  const meshes=await assetMap(spec,n=>loader.loadAsync(path(n+'.glb')),
+    [...furniture.map(item=>item.file),...cameras.map(([,file])=>file)]);
   for(const [side,t] of sides(spec)){
     const clone=meshes[robotAsset(spec,side)].scene.clone();
     clone.traverse(n=>{n.name=named(n.name,side)});
@@ -82,6 +95,11 @@ export async function addRobot(gltf,loader,spec){
       riser.position.y*=scale;riser.scale.y*=scale;
     }
     gltf.scene.add(clone);
+  }
+  for(const [side,file] of cameras){
+    const housing=meshes[file].scene.clone();
+    housing.name=side+'_wrist_camera'; // updated from the measured MuJoCo body
+    gltf.scene.add(housing);
   }
   for(const item of furniture){
     const object=meshes[item.file].scene.clone();
@@ -94,11 +112,13 @@ export async function addRobot(gltf,loader,spec){
 }
 
 export async function contacts(data,spec){
+  const cameras=await wrists(spec);
   const overlays=await assetMap(spec,async key=>{
     const res=await fetch(path((key==='arm'?'contact':key)+'.json'),{signal:AbortSignal.timeout(15000)});
     if(!res.ok)throw Error('Could not load robot contacts');
     return res.json();
-  },['arm',...(spec.furniture?['stands/flexure',...spec.furniture.items.map(i=>i.file)]:[])]);
+  },['arm',...cameras.map(([,file])=>file),
+    ...(spec.furniture?['stands/flexure',...spec.furniture.items.map(i=>i.file)]:[])]);
   const robot=overlays.arm;
   const extra=[...robot.shapes.filter(g=>spec.furniture?g.name==='lab_floor':!g.body.startsWith('robot_')),
     ...(robot.overrides[spec.asset]||[]),...(overlays['stands/flexure']?.shapes||[])];
@@ -122,6 +142,11 @@ export async function contacts(data,spec){
       extra.push(shape);
     }
     for(const [key,v] of Object.entries(arm.bodies||{}))data.bodies[named(key,side)]=v;
+  }
+  for(const [side,file] of cameras){
+    const body=side+'_wrist_camera',sensor=overlays[file];
+    data.bodies[body]=sensor.bodies.wrist_camera;
+    for(const g of sensor.shapes)extra.push({...g,name:side+'_'+g.name,body});
   }
   const replace=new Set(extra.map(g=>g.name));
   data.shapes=data.shapes.filter(g=>!replace.has(g.name)).concat(extra);
@@ -274,7 +299,7 @@ export class RobotRuntime extends BrowserRuntime {
       }
     };
     worker.onerror=e=>{this.close(e.message);this.onError(e.message);};
-    const name=item.robot.model||((item.robot.primary?'dual-':'')+item.id);
+    const name=modelKey(item.robot);
     return this.request('init',{asset:item.id,physics:path('models/'+name+(item.robot.compressed?'.xml.gz':'.xml')),
       metadata:item.metadata,tasks:item.tasks,task:item.robot.id,seed:item.seed||0,practice:$('practice-arm')?.checked});
   }

@@ -32,8 +32,15 @@ other subtasks run with a second arm present or on
 [single-arm benches](https://jingxuxie.com/sim/?mode=robot).
 **Run robot** executes the reference through physical contact.
 **Start manual** lets you switch arms and command the gripper or fingers.
-Choose an overhead or wrist view and turn on **Contact shapes** to inspect
-the approach.
+Every live robot wrist has a camera. Under **Camera · Free orbit**, choose
+[Right wrist](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=right_wrist)
+to see through the lens, or
+[Right wrist mount](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=right_mount)
+to orbit the housing and bracket. Both wrists have these options.
+On single-arm benches choose **Wrist camera** or **Wrist mount**.
+Turn on **Contact shapes** to see what collides.
+
+[![Wuji wrist mount and view of the fingertip pressing the Nikon shutter](robotics/workcells/wuji-wrist.jpg)](https://jingxuxie.com/sim/?task=dex.nikon.wuji&view=left_wrist)
 
 Python agents can select a tabletop, pedestal or floor stand, position and yaw
 for each arm and receive synchronized RGB-D. The 43 longer instrument

@@ -329,7 +329,7 @@ async function setup3D(){
  function draw(){
   requestAnimationFrame(draw);
   if(document.hidden||$('workspace').hidden||photograph||!modelReady)return;
-  if(!robotCameras?.active)orbit.update();
+  if(orbit.enabled)orbit.update();
   if(!frameReady())return;
   const now=performance.now(),force=fullFrameRequested,photo=renderMode==='photo';
   const software=softwareMotion&&liveMode==='fast';
@@ -364,7 +364,7 @@ async function setup3D(){
 }
 let threePromise;
 function syncProjection(){
- if(current?.robot&&robotCameras?.active)robotCameras.apply(THREE,lastState,camera,orbit);
+ if(current?.robot&&robotCameras?.active)robotCameras.apply(THREE,lastState,camera,orbit,model);
  // Millimetre-scale near planes at metre viewing distances lose depth
  // precision on the bench. Keep the frustum fitted as the user zooms.
  camera.near=Math.max(.0001,camera.position.distanceTo(orbit.target)*.01);camera.updateProjectionMatrix();
@@ -375,6 +375,7 @@ function cameraView(detail=false){if(!model)return;const box=new THREE.Box3().se
  if(current.robot){
   robotDetail=detail===true;
   robotCameras?.reset(current.robot,camera,orbit);
+  if(modelReady)taskAddress();
   robotUI.frame(current.robot,detail,THREE,camera,orbit,lastState);viewDirty=true;
   if(occlusion)occlusion.kernelRadius=detail ? .006 : .018;
   return;
@@ -468,6 +469,12 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
   if(item.robot)bounds.min.y=-.001;
   studio.fit(bounds,model.getObjectByName('worktable'),item.robot?.furniture);
   cameraView(item.robot?.furniture&&item.id!=='bench'?'table':false);
+  if(item.robot){
+    const select=robotCameras.select;
+    if(item.initialView&&Array.from(select.options).some(o=>o.value===item.initialView))select.value=item.initialView;
+    if(select.value&&occlusion)occlusion.kernelRadius=select.value==='overhead'?.018:.004;
+    delete item.initialView;taskAddress();
+  }
   if(lastState){applyPoses(lastState.poses);flexibleDetails.update(lastState.q);}$('poster').hidden=false;
   // Keep the preview visible until the initial GPU frame actually completes.
   if(gpuFrame&&!await finishFrame(gpuFrame.id,token))return;
@@ -785,6 +792,9 @@ $('confirm-focus').onclick=()=>send('finish');
 // starts the clock, even when the model takes a while to download.
 function taskAddress(){
  const url=new URL(location.href);
+ const view=current?.robot&&robotCameras?.spec===current.robot&&robotCameras.select.value;
+ if(view)url.searchParams.set('view',view);
+ else url.searchParams.delete('view');
  if(current){
   url.searchParams.set('task',$('task').value);
   if(+$('seed').value>0&&$('seed').validity.valid)url.searchParams.set('seed',$('seed').value);
@@ -836,7 +846,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=mount2'),import('./robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=wrist1'),import('./robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);
@@ -855,12 +865,13 @@ if(robotMode){
       if(modelReady&&robotDetail&&!robotCameras.active)cameraView(true);
     };
   }
-  const {RobotCameras}=await import('./robot-cameras.js?v=bridge1');
+  const {RobotCameras}=await import('./robot-cameras.js?v=wrist1');
   robotCameras=new RobotCameras(view=>{
     if(!modelReady)return;
     photograph=false;$('poster').hidden=true;
     if(!view)cameraView(false);
     else if(occlusion)occlusion.kernelRadius=view==='overhead'?.018:.004;
+    taskAddress();
     photoCameraDirty=true;viewDirty=true;
   });
   $('task').onchange=()=>{
@@ -880,7 +891,7 @@ if(robotMode){
   if(initial){
     const seed=Number(bookmark.get('seed'));
     if(Number.isInteger(seed)&&seed>=0&&seed<=4294967295)$('seed').value=seed;
-    openInstrument({...initial});
+    openInstrument({...initial,initialView:bookmark.get('view')});
   }
  }catch(e){error('Robot gallery could not start: '+e.message);}
 }else if(bookmarked){

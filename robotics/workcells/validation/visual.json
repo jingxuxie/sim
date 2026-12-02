@@ -3,7 +3,7 @@
   "mujoco": "3.3.7",
   "python_fcl": "0.7.0.11",
   "sample_hz": 50,
-  "scope": "Settled pose and every policy step through termination. Panda CAD surfaces vs. detailed local instrument meshes and visible primitives, including the table and mounts. Independent minimum vertex height bound above the tabletop for all moving links. Not continuous collision detection or a test of arbitrary trajectories. Excludes render-only effects absent from MJCF and triangle mesh containment.",
+  "scope": "Settled pose and every policy step through termination. Panda CAD surfaces vs. detailed local instrument meshes and visible primitives, including the table and mounts. Tabletop clearance bound using mesh vertices and primitive bounds, including the wrist camera. Not continuous collision detection or a test of arbitrary trajectories. Excludes render-only effects absent from MJCF and triangle mesh containment.",
   "target_rule": "Only rubber pad intersections with triangles whose extents overlap a named target proxy in proxy coordinates are listed as intended. The 1 kHz physics audit independently requires contact with that exact proxy. While both fingers carry load, any visual separation between either pad and the target must be <0.5 mm.",
   "passed": true,
   "runs": [
@@ -14,17 +14,17 @@
       "poses": 497,
       "triangles": 668890,
       "target_triangles": 266,
-      "primitives": 25,
+      "primitives": 52,
       "spec_sha256": "a185559a2a5c5bd57bf6fdaeea5de0dc059e5b39798b768b52c749c59d6639c7",
       "allowed_proxies": [
         "drawer__Drawer_grip_strap"
       ],
       "unsupported": [],
-      "min_moving_arm_height_above_bench_m": 0.0702593909362172,
-      "min_hand_height_above_bench_m": 0.0702593909362172,
+      "min_moving_arm_height_above_bench_m": 0.07025939105841626,
+      "min_hand_height_above_bench_m": 0.07025939105841626,
       "max_pad_gap_while_gripping_m": {
-        "robot_left_finger:pad": 0.0002672841149570247,
-        "robot_right_finger:pad": 0.00025643340855943165
+        "robot_left_finger:pad": 0.00026728327426251455,
+        "robot_right_finger:pad": 0.00025643304954970356
       },
       "target_pad_intersections": {},
       "unexpected_intersections": {},
@@ -38,17 +38,17 @@
       "poses": 340,
       "triangles": 693888,
       "target_triangles": 2053,
-      "primitives": 25,
+      "primitives": 52,
       "spec_sha256": "db676422d4ad071924d90b6d56f7c4826a3ce7b0d9e5184ff55fc9402b996731",
       "allowed_proxies": [
         "handle_z__Manual_ball_handle"
       ],
       "unsupported": [],
-      "min_moving_arm_height_above_bench_m": 0.0694197087090562,
-      "min_hand_height_above_bench_m": 0.0694197087090562,
+      "min_moving_arm_height_above_bench_m": 0.06941970674715055,
+      "min_hand_height_above_bench_m": 0.06941970674715055,
       "max_pad_gap_while_gripping_m": {
-        "robot_left_finger:pad": 0.00010198370734955011,
-        "robot_right_finger:pad": 0.00010210397469296457
+        "robot_left_finger:pad": 0.00010198401375044373,
+        "robot_right_finger:pad": 0.00010210440099793612
       },
       "target_pad_intersections": {},
       "unexpected_intersections": {},
@@ -62,14 +62,14 @@
       "poses": 351,
       "triangles": 642220,
       "target_triangles": 1738,
-      "primitives": 25,
+      "primitives": 52,
       "spec_sha256": "86c743fb7a49223c34ff20921455258adfd49037f3fb9e43dc388cb12d996448",
       "allowed_proxies": [
         "light_path_grip"
       ],
       "unsupported": [],
       "min_moving_arm_height_above_bench_m": 0.16099999164431025,
-      "min_hand_height_above_bench_m": 0.32897924672328926,
+      "min_hand_height_above_bench_m": 0.328979271400415,
       "max_pad_gap_while_gripping_m": {
         "robot_left_finger:pad": 0.0,
         "robot_right_finger:pad": 0.0
@@ -97,7 +97,7 @@
       "poses": 346,
       "triangles": 642220,
       "target_triangles": 3110,
-      "primitives": 25,
+      "primitives": 52,
       "spec_sha256": "98c5b489f98b5f2ceb71bf66d1beaeb0d13c973eb3d53fa0f74b8974d26ddede",
       "allowed_proxies": [
         "blade_left_1",
@@ -106,8 +106,8 @@
         "blade_right_2"
       ],
       "unsupported": [],
-      "min_moving_arm_height_above_bench_m": 0.0014015989788034163,
-      "min_hand_height_above_bench_m": 0.0014015989788034163,
+      "min_moving_arm_height_above_bench_m": 0.0014015972225567474,
+      "min_hand_height_above_bench_m": 0.0014015972225567474,
       "max_pad_gap_while_gripping_m": {
         "robot_left_finger:pad": 0.0,
         "robot_right_finger:pad": 0.0
@@ -135,17 +135,17 @@
       "poses": 341,
       "triangles": 816512,
       "target_triangles": 24242,
-      "primitives": 25,
+      "primitives": 52,
       "spec_sha256": "2631f96a673bbfb51f8cd7b3480d546572c31e67470d38c22adfb97fa4af795a",
       "allowed_proxies": [
         "left_z_knob__left_z_grip"
       ],
       "unsupported": [],
       "min_moving_arm_height_above_bench_m": 0.1609999916443103,
-      "min_hand_height_above_bench_m": 0.2510999122728545,
+      "min_hand_height_above_bench_m": 0.25109977301031217,
       "max_pad_gap_while_gripping_m": {
-        "robot_left_finger:pad": 1.409338415883247e-05,
-        "robot_right_finger:pad": 1.3999777259822442e-05
+        "robot_left_finger:pad": 1.419871097170592e-05,
+        "robot_right_finger:pad": 1.411531966370471e-05
       },
       "target_pad_intersections": {},
       "unexpected_intersections": {},
@@ -159,14 +159,14 @@
       "poses": 340,
       "triangles": 1034409,
       "target_triangles": 7587,
-      "primitives": 53,
+      "primitives": 80,
       "spec_sha256": "ba183051fdd682f4a8d1f06fbc8ab1c59a885570851288c89b5a3f178c1c83a7",
       "allowed_proxies": [
         "sample_x_knob__sample_x_grip"
       ],
       "unsupported": [],
-      "min_moving_arm_height_above_bench_m": 0.03132404889038932,
-      "min_hand_height_above_bench_m": 0.03132404889038932,
+      "min_moving_arm_height_above_bench_m": 0.03132405519217795,
+      "min_hand_height_above_bench_m": 0.03132405519217795,
       "max_pad_gap_while_gripping_m": {
         "robot_left_finger:pad": 0.0,
         "robot_right_finger:pad": 0.0
@@ -194,14 +194,14 @@
       "poses": 351,
       "triangles": 703834,
       "target_triangles": 1770,
-      "primitives": 25,
+      "primitives": 52,
       "spec_sha256": "7eb3bbe9ae934c049ada3f30f25074201b963dde7c9cb0ef5804df2d9033a453",
       "allowed_proxies": [
         "light_path_selector__Phototube_beam_selector_grip"
       ],
       "unsupported": [],
       "min_moving_arm_height_above_bench_m": 0.16099999164431025,
-      "min_hand_height_above_bench_m": 0.3389788163415567,
+      "min_hand_height_above_bench_m": 0.3389788269607967,
       "max_pad_gap_while_gripping_m": {
         "robot_left_finger:pad": 0.0,
         "robot_right_finger:pad": 0.0

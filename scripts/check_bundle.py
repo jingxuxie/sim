@@ -7,6 +7,7 @@ import re
 import struct
 import tarfile
 import zipfile
+from functools import lru_cache
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
@@ -186,6 +187,83 @@ with tarfile.open(robot/'portable.tar.gz') as archive:
 assert json.loads((robot/'validation/summary.json').read_text())['passed']
 assert json.loads((robot/'validation/portable_verification.json').read_text())['all_metrics_identical']
 cells=robot/'workcells'
+sensors=json.loads((cells/'sensors.json').read_text())
+wrists={}
+
+def xyz(node,attr,default=''):
+    return tuple(map(float,node.get(attr,default).split()))
+
+@lru_cache(None)
+def wrist_parts(path,integrated):
+    """Check the display mesh in camera-body coordinates, before world poses."""
+    overlay=json.loads(bundled_file(cells,path+'.json').read_text())
+    parts={s['name']:s for s in overlay['shapes'] if s['body']=='wrist_camera'}
+    data=bundled_file(cells,path+'.glb').read_bytes()
+    assert data[:4]==b'glTF',path
+    gltf=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+    nodes=gltf['nodes']
+    if integrated:
+        assert {'d405','bracket_base','bracket_arm','bracket_clamp'}<=parts.keys(),path
+        pivot,=[n for n in nodes if n['name']=='wrist_camera']
+        shell,=[nodes[i] for i in pivot['children'] if 'mesh' in nodes[i]]
+    else:
+        assert {'sensor_module','sensor_foot','sensor_socket','sensor_strut0','sensor_pivot'}<=parts.keys(),path
+        shell,=nodes
+    assert not {'matrix','translation','rotation','scale'}.intersection(shell),path
+    primitives=gltf['meshes'][shell['mesh']]['primitives']
+    bounds=[gltf['accessors'][p['attributes']['POSITION']] for p in primitives]
+    # Convert glTF Y-up to MuJoCo Z-up. Detect wrong scale, mirrored
+    # brackets and misplaced lens planes rather than checking filenames only.
+    lo=[min(b['min'][i] for b in bounds) for i in range(3)]
+    hi=[max(b['max'][i] for b in bounds) for i in range(3)]
+    low,high=(lo[0],-hi[2],lo[1]),(hi[0],-lo[2],hi[1])
+    for g in parts.values():
+        assert all(a-1e-5<=v<=b+1e-5 for a,v,b in zip(low,g['pos'],high)),(path,g['name'])
+    if integrated:  # D405 faces +Z in its housing frame.
+        assert abs(high[2])<1e-4 and .04<high[0]-low[0]<.07,path
+    else:
+        optics,=[b for p,b in zip(primitives,bounds)
+                 if gltf['materials'][p['material']]['name'].endswith('optics')]
+        assert 0<optics['min'][1]<.001 and .020<optics['max'][0]-optics['min'][0]<.032,path
+    return parts,overlay['bodies']['wrist_camera']['mass_kg']
+
+def check_wrists(name,model,pairs):
+    mapping=sensors[name]
+    assert set(mapping)=={s for s,(_,hand) in pairs.items() if hand!='yam'},name
+    for side,(arm,hand) in pairs.items():
+        tag=(name,side)
+        prefix=side+'_'
+        body=model.find(f".//body[@name='{prefix}hand']/body[@name='{prefix}wrist_camera']")
+        assert body is not None and body.find('joint') is None,tag
+        camera,=model.findall(f".//camera[@name='{prefix}wrist_cam']")
+        assert camera in list(body) and xyz(camera,'pos','0 0 0')==(0,0,0),tag
+        if hand=='yam':
+            path='hardware/'+(f'yam7_yam_{side}' if arm=='yam7' else 'yam')
+            assert xyz(camera,'quat')==(0,1,0,0) and xyz(camera,'resolution')==(1280,720),tag
+            assert xyz(camera,'focal')==(.00193,.00193) and xyz(camera,'sensorsize')==(.003896,.002140),tag
+        else:
+            path=mapping[side]
+            assert path.startswith('sensors/') and xyz(camera,'quat')==(1,0,0,0),tag
+            assert 0<float(camera.get('fovy'))<180,tag
+        parts,mass=wrist_parts(path,hand=='yam')
+        assert mass>0 and math.isclose(float(body.find('inertial').get('mass')),mass),tag
+        geoms={g.get('name').removeprefix(prefix):g for g in body.findall('geom')}
+        assert geoms.keys()==parts.keys(),tag
+        for part,g in geoms.items():
+            s=parts[part]
+            assert (g.get('type'),int(g.get('contype')),int(g.get('conaffinity')))==(s['type'],1,127),tag
+            assert s['contype']==1 and s['conaffinity']==127,tag
+            assert math.dist(xyz(g,'pos'),s['pos'])<1e-8,tag
+            size=xyz(g,'size')
+            assert math.dist(size+(0,)*(3-len(size)),s['size'])<1e-8,tag
+            if g.get('zaxis'):
+                w,x,y,z=s['quat']
+                assert math.dist(xyz(g,'zaxis'),(2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)))<1e-8,tag
+            else:
+                q=xyz(g,'quat','1 0 0 0')
+                assert math.dist([x/math.hypot(*q) for x in q],s['quat'])<1e-8,tag
+        wrists[tag]=path
+
 specs=json.loads((cells/'tasks.json').read_text())
 ids={t['id'] for t in specs}
 assert len(ids)==len(specs)==7
@@ -197,6 +275,8 @@ for name in ('arm','table'):
     assert (cells/(name+'.glb')).read_bytes()[:4]==b'glTF'
 with tarfile.open(cells/'panda-lab.tar.gz') as tar, zipfile.ZipFile(cells/'examples.zip') as examples:
     assert examples.testzip() is None
+    for name in ('wrist','wrist_housing','panda_wrist','dex_wrist'):
+        assert tar.getmember('panda-lab/robotics/workcells/'+name+'.py').size>0
     for t in specs:
         key=t['id']
         assert key+'/episode.npz' in examples.namelist()
@@ -204,6 +284,7 @@ with tarfile.open(cells/'panda-lab.tar.gz') as tar, zipfile.ZipFile(cells/'examp
         assert json.loads(spec)==t and hashlib.sha256(spec).hexdigest()==hashes[key]
         model='models/'+t['asset']+'.xml'
         assert tar.extractfile('panda-lab/robotics/workcells/'+model).read()==(cells/model).read_bytes()
+        check_wrists(t['asset'],ET.parse(cells/model),{'robot':('panda','panda')})
         stem='nikon-tweezers' if t['score'].get('condition')=='lift' else t['asset']
         assert (cells/(stem+'.jpg')).is_file() and (cells/(stem+'.mp4')).read_bytes()[4:8]==b'ftyp'
 
@@ -248,7 +329,9 @@ with zipfile.ZipFile(cells/'dual-examples.zip') as z:
     for t in dual:
         key=t['id']
         assert hashlib.sha256(z.read(key+'/episode.npz')).hexdigest()==cad[key],key
-        model=ET.parse(cells/'models'/(t.get('model','dual-'+t['asset'])+'.xml'))
+        name=t.get('model','dual-'+t['asset'])
+        model=ET.parse(cells/'models'/(name+'.xml'))
+        check_wrists(name,model,t.get('robots',dict.fromkeys(('left','right'),('panda','panda'))))
         for side in ('left','right'):
             assert model.find(f"worldbody/body[@name='{side}_link0']") is not None,key
         assert (cells/(key+'.jpg')).is_file()
@@ -288,6 +371,7 @@ for profile,setup in stands.items():
         else:
             model=ET.parse(bundled_file(cells,path))
         assert model.find(".//*[@file]") is None
+        check_wrists(t['model'],model,setup['robots'])
         if asset=='bench':assert model.find(".//body[@name='stand']") is None
         if profile in bridges:
             assert t['furniture']['head']
@@ -302,6 +386,8 @@ for name in parts:
 assert (cells/'hardware/yam7.LICENSE').is_file()
 assert (cells/'hardware/rm75.LICENSE').is_file()
 assert json.loads((cells/'stands/flexure.json').read_text())['shapes']
+assert {name for name,side in wrists}==sensors.keys()
+print(f'{len(wrists)} wrist cameras verified in {len(sensors)} assembled robot models.')
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
         assert path.stat().st_size < 100*1024*1024, path

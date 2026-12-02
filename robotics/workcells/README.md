@@ -11,8 +11,11 @@ On prepared tabletop tasks, **Run robot** executes reference joint commands.
 On any setup, **Start manual** lets
 you select an arm, jog in lab coordinates, rotate in tool coordinates or
 command joints. Both arms continue to hold their targets when you switch.
-Use the selector under the model for **Overhead**, **Left wrist** or
-**Right wrist**. **Contact shapes** shows the geometry used by the solver.
+Open **Camera · Free orbit** under the model. Choose **Left wrist** or
+**Right wrist** to look through a lens, or **Left wrist mount** or
+**Right wrist mount** to orbit the housing as it moves. On single-arm benches
+these are **Wrist camera** and **Wrist mount**. The URL saves your choice.
+**Contact shapes** shows the geometry used by the solver.
 The Python interface also lets agents choose where to bolt down the arms.
 
 ## Dual arms outside the table
@@ -87,7 +90,7 @@ Independent Panda bases are 0.92 m above the floor, 160 mm back. The bench,
 posts, baseplates and arms have contact geometry. The posts are fixed.
 The mirrored 7-axis arms follow [I2RT's model](https://github.com/i2rt-robotics/i2rt/tree/efd1e43186abfc5a9659d8d50823dbc900198447).
 The chest and posts are estimates from [YAM-7 photos](https://i2rt.com/products/yam-7).
-Hand adapters, missing wrist inertia and virtual camera locations are modeled
+Hand adapters, missing wrist inertia and custom wrist camera mounts are modeled
 estimates. The drives use ideal bias compensation. This setup is inspired by
 LingBot-Touch; the hand combinations are simulations, not verified hardware kits.
 
@@ -177,8 +180,14 @@ RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
 Linux with EGL. `capture_all()` returns synchronized `overhead`,
 `left_wrist` and `right_wrist` frames, plus `head` on the crossbar.
 Each includes RGB, depth in metres, intrinsics and the camera-to-world
-transform. YAM and YAM-7 with Linear grippers use D405 mounts. Other wrists use
-virtual cameras. The overhead view is 2.10 m above the table. The browser
+transform. Each wrist has one MuJoCo camera rigidly mounted to the hand.
+YAM and YAM-7 with Linear grippers use their integrated D405 housings.
+Panda grippers (including those on UR5e), Wuji and Sharpa hands use
+custom 32 × 16 × 14 mm modules with collidable brackets. Estimated mass
+including the support is 17–26 g. The tabletop Nikon dexterous hands
+use a longer bracket for a side view of the fingertip and shutter.
+RGB-D uses an ideal pinhole; depth comes from scene geometry, not stereo.
+The overhead view is virtual, 2.10 m above the table. The browser
 uses detailed visual geometry. For detailed native rendering use
 `visual=True` in the original workspace; the small Python download renders
 only the collision shapes. `env.camera()` gives a separate synthetic
