@@ -1,14 +1,32 @@
-// Floor setups use the ordinary instrument tasks, with motor controls only.
+// Floor setups share the instrument graders, with a separate open chip bench.
 import {instrumentReadouts} from './instrument-controls.js?v=bench9';
 const $=id=>document.getElementById(id);
 const labels={
+  'bridge-rm75':'RealMan RM75-B · Sharpa Wave',
+  'bridge-sharpa':'Franka Panda · Sharpa Wave',
+  'bridge-wuji':'Franka Panda · Wuji hands',
+  'bridge-ur5e':'UR5e · Panda grippers',
+  'bridge-panda':'Franka Panda · Parallel grippers',
+  'bridge-yam':'YAM · Linear grippers',
   yam7:'YAM-7 Duo · Linear grippers',
   'yam7-wuji':'YAM-7 Duo · Wuji hands',
   'yam7-sharpa':'YAM-7 Duo · Sharpa Wave hands',
   panda:'Franka Panda · Parallel grippers'
 };
-const mount=t=>t.profile==='panda'?'Two independent floor posts':'Shared chest on a floor stand';
-const defaults={nikon:'pick',transfer:'load',probe:'touch',zeiss:'prepare_slide',afm:'access',bonder:'align'};
+const mount=t=>t.furniture.head?'Tilted shoulder mounts · Camera mast':
+  t.profile==='panda'?'Two independent floor posts':'Shared chest on a floor stand';
+const defaults={bench:'pick',nikon:'pick',transfer:'load',probe:'touch',zeiss:'prepare_slide',afm:'access',bonder:'align'};
+const crossbar=p=>p.startsWith('bridge-');
+const group=p=>crossbar(p)?'Shared crossbar':p==='panda'?'Separate posts':'YAM-7 Duo';
+
+export async function openBench(path){
+  const metadata=path('stands/pickup.json');
+  const res=await fetch(metadata,{signal:AbortSignal.timeout(15000)});
+  if(!res.ok)throw Error('Open bench unavailable (HTTP '+res.status+')');
+  const {task}=await res.json();
+  return {id:'bench',title:'Open bench',tasks:[task],metadata,
+    glb:path('stands/pickup.glb'),collision:path('stands/pickup-contact.json')};
+}
 
 export function workflows(config,profile,item){
   const model=config.models[item.id];
@@ -23,28 +41,39 @@ export function gallery(configs,instruments,open,path){
   const intro=document.querySelector('.intro'),cards=$('cards'),cells=[];
   intro.querySelector('.eyebrow').textContent='TWO ARMS · FLOOR MOUNTS';
   intro.querySelector('h1').textContent='Floor stands';
-  intro.querySelector('h1 + p').textContent='Choose a pair of arms. Start with the Nikon, then switch instruments or tasks in the control panel.';
-  cards.classList.add('floor-cards');
+  intro.querySelector('h1 + p').textContent='Choose a setup, then use the Workbench menu to switch between a chip and tweezers on an open table and six lab instruments.';
+  cards.className='floor-gallery';
   cards.replaceChildren();
-  for(const [profile,config] of Object.entries(configs)){
+  const makeGroup=(title,description,cls)=>{
+    const heading=document.createElement('h2'), info=document.createElement('p'),row=document.createElement('div');
+    heading.textContent=title;info.textContent=description;row.className='cards '+cls;
+    cards.append(heading,info,row);return row;
+  };
+  const shared=makeGroup('LingBot-Touch style · shared crossbar',
+    'Two arms tilt outward from a single floor post. A camera above the shoulders looks down between the hands.','crossbar-cards');
+  const other=makeGroup('Side mounts and independent posts',
+    'The YAM-7 arms share a narrow chest. The Panda arms sit on separate floor posts.','floor-cards');
+  for(const profile of Object.keys(labels).filter(p=>p in configs)){
+    const config=configs[profile],bridge=crossbar(profile),start=bridge?'bench':'nikon';
     const preview=path('stands/'+profile+'.jpg');
     for(const item of instruments.filter(i=>i.id in config.models)){
       const tasks=workflows(config,profile,item);
       for(const robot of tasks)cells.push({...item,tasks,robot,demo:null,render_views:[],
-        preview:item.id==='nikon'?preview:item.preview,render:preview});
+        preview:item.id===start||item.id==='bench'?preview:item.preview,render:preview});
     }
-    const first=cells.find(c=>c.robot.profile===profile&&c.robot.workflow==='nikon.pick');
+    const first=cells.find(c=>c.robot.profile===profile&&c.robot.workflow===start+'.pick');
     const card=document.createElement('a');
     card.className='card';card.dataset.robot=first.robot.id;card.href='?task='+first.robot.id;
     card.innerHTML='<img width="600" height="480" alt=""><div class="caption"><div class="tag"></div><h2></h2><p></p></div>';
     card.querySelector('img').src=preview;
-    card.querySelector('.tag').textContent=mount(first.robot);
+    card.querySelector('img').alt='Two '+labels[profile].replace(' · ',' arms with ')+' outside the table';
+    card.querySelector('.tag').textContent=bridge?'Open bench':mount(first.robot);
     card.querySelector('h2').textContent=labels[profile];
     const h=config.hardware.left;
     card.querySelector('p').textContent=h.arm_joints.length+' joints per arm · '+
-      (h.parallel?(profile==='panda'?'80':'95')+' mm jaw opening':h.hand_joints.length+' joints per hand');
+      (h.parallel?(config.robots.left[1]==='yam'?'95':'80')+' mm jaw opening':h.hand_joints.length+' joints per hand');
     card.onclick=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();open({...first});}};
-    cards.append(card);
+    (bridge?shared:other).append(card);
   }
   return cells;
 }
@@ -53,11 +82,19 @@ export function prepare(cells,change,inspect,send){
   const options=document.createElement('div');
   options.className='stand-options';
   options.innerHTML='<label for="stand-profile">Arms and hands</label><select id="stand-profile"></select>'+
-    '<label for="stand-instrument">Instrument</label><select id="stand-instrument"></select>';
+    '<label for="stand-instrument">Workbench</label><select id="stand-instrument"></select>';
   document.querySelector('[for=task]').before(options);
   const byId=new Map(cells.map(c=>[c.id,c]));
   for(const c of byId.values())$('stand-instrument').add(new Option(c.title,c.id));
-  for(const p of new Set(cells.map(c=>c.robot.profile)))$('stand-profile').add(new Option(labels[p],p));
+  const groups=new Map();
+  for(const p of new Set(cells.map(c=>c.robot.profile))){
+    const key=group(p);
+    if(!groups.has(key)){
+      const section=document.createElement('optgroup');section.label=key;
+      $('stand-profile').append(section);groups.set(key,section);
+    }
+    groups.get(key).append(new Option(labels[p],p));
+  }
   options.onchange=()=>{
     const profile=$('stand-profile').value, id=$('stand-instrument').value;
     const previous=cells.find(c=>c.robot.id===$('task').value);
@@ -90,6 +127,7 @@ export function identify(t){
   $('stand-instrument').value=t.asset;
   $('arm-side').value=t.primary;
   document.querySelector('aside > .eyebrow').textContent=mount(t);
+  $('overview').textContent=t.asset==='bench'?'Front view':'Arms & bench';
   $('robot-expose').hidden=!t.exposures?.length;
 }
 
@@ -99,14 +137,19 @@ export function frame(spec,detail,THREE,camera,orbit,state){
   const side=$('arm-side').value,sgn=side==='left'?-1:1;
   const chip=state.sites.device_chip_center;
   // Aim across the front edge so the stand is visible beside the desk.
-  const panda=spec.profile==='panda',full=panda?[.19,-1,.72]:[.93,-.24,.80];
-  const [at,from,distance]=detail==='table'?[[0,edge+.17,-.22],full,panda?4.45:4.20]:
+  const mast=spec.furniture.head,bridge=!!mast,panda=spec.profile==='panda';
+  const yam=spec.profile==='bridge-yam',narrow=yam||spec.profile==='bridge-rm75';
+  const full=bridge?[.84,-1,.54]:panda?[.19,-1,.72]:[.93,-.24,.80];
+  const [at,from,distance]=detail==='table'?[[0,edge+.12,bridge?.01:-.22],full,bridge?5.1:panda?4.45:4.20]:
     detail==='chip'?[chip,[.74,-.53,.72],Math.min(.51,Math.max(.115,Math.abs(chip[1]-edge)*3.25))]:
     detail?[state.sites[side+'_tcp'],[sgn,.51,.33],.63]:
+    spec.asset==='bench'?[[0,edge,mast?mast.pos[2]*.43:.30],[0,1,yam ? .44 : .18],narrow?2.6:2.8]:
+    bridge?[[0,edge+.1,.3],[.57,-1,.88],3.40]:
     [[0,edge+.09,.24],[1,-.42,.78],2.52];
   orbit.maxDistance=9;
   orbit.target.copy(world(at));
-  camera.position.copy(orbit.target).addScaledVector(world(from).normalize(),distance*Math.max(1,1/camera.aspect));
+  const aspect=bridge&&!detail?(narrow?1.12:1.28):1;
+  camera.position.copy(orbit.target).addScaledVector(world(from).normalize(),distance*Math.max(1,aspect/camera.aspect));
   orbit.update();
 }
 
@@ -119,6 +162,9 @@ export function readouts(s,spec,status){
     ['Tip spacing',mm(gap)],
     ['Chip overhang',mm(edge.overhang_m||0)+(edge.ready?' · ready':'')],
     ['Chip grip',metrics?.grip_type||'None'],
+    ...(spec.asset==='bench'?[
+      ['Chip lift',mm(Math.max(0,metrics?.rise_m||0))+' / 12 mm'],
+      ['Lift held',(metrics?.hold_s||0).toFixed(2)+' / 0.30 s']]:[]),
     ['Peak '+side+' load',m.peak_force_N.toFixed(2)+' N'],
     ...instrumentReadouts({...s,metrics})];
   if(s.station)rows.push(['Requested station',s.station]);

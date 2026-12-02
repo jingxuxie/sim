@@ -1,13 +1,13 @@
 import {BrowserRuntime} from './runtime.js?v=stand1';
-import * as stands from './stand-panel.js?v=stand1';
+import * as stands from './stand-panel.js?v=bridge1';
 export {stands};
 const $=id=>document.getElementById(id);
-export const path=name=>'./robotics/workcells/'+name+'?v=stand1';
+export const path=name=>'./robotics/workcells/'+name+'?v=bridge1';
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
-  if(arm==='yam7')return 'hardware/yam7_'+hand+'_'+side;
+  if(arm==='yam7'||arm==='rm75')return 'hardware/'+arm+'_'+hand+'_'+side;
   if(arm!=='panda')return 'hardware/'+arm;
-  return hand==='panda'?'arm':'hardware/'+hand;
+  return hand==='panda'?'arm':'hardware/'+hand+(side==='right'?'_right':'');
 }
 const hardware=t=>({'hardware/ur5e':'UR5e','hardware/yam':'YAM',
   'hardware/wuji':'Panda + Wuji','hardware/sharpa':'Panda + Sharpa'}[robotAsset(t,'left')]||'Panda');
@@ -22,7 +22,7 @@ export async function gallery(instruments,open,dual=false,floor=false){
   if(dual&&!floor){
     const link=document.createElement('a');
     link.href='?mode=stand';
-    link.textContent='Try YAM-7 Duo and Panda on floor stands →';
+    link.textContent='Explore LingBot-Touch style stands and the YAM-7 Duo →';
     intro.querySelector('h1 + p').append(document.createElement('br'),link);
   }
   intro.querySelector('.side-note').innerHTML='<a href="https://github.com/jingxuxie/sim/tree/main/robotics/workcells#readme">Agent guide ↗</a><br><a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a><br><a href="'+path(dual?'dual-examples.zip':'examples.zip')+'">Recorded episodes ↓</a>';
@@ -30,7 +30,7 @@ export async function gallery(instruments,open,dual=false,floor=false){
   const data=await fetch(path(floor?'stands.json':dual?'dual.json':'tasks.json'),{signal:AbortSignal.timeout(15000)});
   if(!data.ok)throw Error('Robot tasks unavailable (HTTP '+data.status+')');
   const tasks=await data.json();
-  if(floor)return stands.gallery(tasks,instruments,open,path);
+  if(floor)return stands.gallery(tasks,[await stands.openBench(path),...instruments],open,path);
   const cells=[],paired=[];
   $('cards').replaceChildren();
   for(const item of instruments){
@@ -256,7 +256,7 @@ export function readouts(s,spec,status){
 export class RobotRuntime extends BrowserRuntime {
   open(item){
     this.close();
-    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=stand1',import.meta.url),{type:'module'});
+    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=bridge1',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(this.worker!==worker)return;
       if(data.type==='state'){
@@ -273,7 +273,7 @@ export class RobotRuntime extends BrowserRuntime {
     };
     worker.onerror=e=>{this.close(e.message);this.onError(e.message);};
     const name=item.robot.model||((item.robot.primary?'dual-':'')+item.id);
-    return this.request('init',{asset:item.id,physics:path('models/'+name+'.xml'),
+    return this.request('init',{asset:item.id,physics:path('models/'+name+(item.robot.compressed?'.xml.gz':'.xml')),
       metadata:item.metadata,tasks:item.tasks,task:item.robot.id,seed:item.seed||0,practice:$('practice-arm')?.checked});
   }
 }

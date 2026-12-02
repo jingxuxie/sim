@@ -18,7 +18,8 @@ export class RobotCameras {
       const wrists=spec.primary
         ? [['Left wrist','left_wrist'],['Right wrist','right_wrist']]
         : [['Wrist camera','wrist']];
-      select.replaceChildren(...[['Free orbit',''],['Overhead','overhead'],...wrists]
+      const mast=spec.furniture?.head?[['Mast camera','head']]:[];
+      select.replaceChildren(...[['Free orbit',''],['Overhead','overhead'],...mast,...wrists]
         .map(([name,id])=>new Option(name,id)));
     }
     select.hidden=false;
@@ -49,7 +50,7 @@ export class RobotCameras {
       camera.up.set(0,0,-1);
     }else{
       const side=view==='wrist'?'robot':view.split('_')[0];
-      const mount=state.arms[side].wristCamera;
+      const mount=view==='head'?this.spec.furniture.head:state.arms[side].wristCamera;
       if(mount){
         camera.fov=mount.fov;
         camera.position.copy(world(mount.pos));

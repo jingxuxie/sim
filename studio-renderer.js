@@ -134,9 +134,10 @@ export class LabStudio {
    legs.value.set(...(furniture?[.506,.306]:[.76,.57]));
    for(const plate of plates.value)plate.set(0,0,0,0);
    const bases=furniture?.items.filter(i=>i.file.endsWith('-base'))||[];
-   bases.forEach(({file,pose:[x,y]},i)=>{
-    // The preset posts face along Y, while the shared chest faces along X.
-    plates.value[i].set(x,y-cy,...(file==='stands/post-base'?[.170,.195]:[.230,.190]));
+   bases.forEach(({file,pose:[x,y,,yaw]},i)=>{
+    const size=file==='stands/post-base'?[.195,.170]:[.230,.190];
+    if(Math.abs(Math.sin(yaw))>.5)size.reverse();
+    plates.value[i].set(x,y-cy,...size);
    });
   }
   const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());this.extent=Math.max(size.x,size.y,size.z);

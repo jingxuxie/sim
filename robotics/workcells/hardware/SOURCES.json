@@ -334,5 +334,22 @@
       "i2rt/robots/config/yam_7dof_left_v1.yml": "b7a8eb353ece5cfcb36c16fe00524137d9e0f848dc41ac1332decc7c7a748e55",
       "i2rt/robots/config/yam_7dof_right_v1.yml": "748a1628c3fa3eb6f3494257b8a568d03ca05950a538db2d2ac3e6f51da956a4"
     }
+  },
+  {
+    "brand": "rm75",
+    "source": "https://github.com/RealManRobot/rm_models/tree/cff49bb40f5ed0728505c03bff0e521a0dc21acd/RM75/urdf/RM75-B",
+    "changes": "RM75-B SolidWorks URDF converted to MuJoCo. Joint frames, ranges, torque limits and inertias from source. Estimated servos and reflected rotor inertia, ideal bias compensation, 1 rad/s setpoint limit, convex contact hulls. Partitioned and recolored STL bands. Estimated Sharpa adapter and short wrist lead. Rigid loop with contact; no independent cable motion or mass.",
+    "sha256": {
+      "LICENSE": "3b90eff737214780f85c57b20a69ae29abe05fc0b7053125c938367732776116",
+      "RM75/urdf/RM75-B/meshes/base_link.STL": "1518ff4c95ec501172756540cc40f6a072a47ad84249259cb4c98c35d12cc37e",
+      "RM75/urdf/RM75-B/meshes/link_1.STL": "cde9bb9c6755ed79ab6b85476f3c9e1cda3176268ba7c96c14d65e07e7bac171",
+      "RM75/urdf/RM75-B/meshes/link_2.STL": "ad12b9f2fc80edbfbba9e12049c58a36aedddb78d58694f558b6b5ef7331faba",
+      "RM75/urdf/RM75-B/meshes/link_3.STL": "4a0b2f1193c05a2846fdd9b6c2333070b6b90957134bb3f22b3e3a67e305e227",
+      "RM75/urdf/RM75-B/meshes/link_4.STL": "5d903745e9369009ac064bc24c080d03f503b3386b8e14325a318cf8fde0959d",
+      "RM75/urdf/RM75-B/meshes/link_5.STL": "2fc93b2bc970eadca950afa3120129766e2bead60234c6d8752d3b223e407046",
+      "RM75/urdf/RM75-B/meshes/link_6.STL": "f9d0216056f7e1512858033163b0415973e1db573a1fee5af1609171967c043f",
+      "RM75/urdf/RM75-B/meshes/link_7.STL": "a491f4471cf587b0a64c9c25424fd2b096b14f0028b67d0909233bf6f6a947df",
+      "RM75/urdf/RM75-B/urdf/RM75-B.urdf": "4a5ea3978135602209cda328ab87a11e238e337d74eac022dcd862e7c29cffa1"
+    }
   }
 ]

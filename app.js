@@ -271,8 +271,10 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=stand1'),import('./motion-glass.js?v=speed7')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=bridge1'),import('./motion-glass.js?v=speed7')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
+ // Blend the far edge of the studio floor into the backdrop behind the arms.
+ if(floorMode)scene.fog=new THREE.Fog(scene.background,6.5,17);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=Math.pow(2,-.15);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;$('canvas').append(renderer.domElement);
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  if(debug&&/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))){
@@ -464,7 +466,8 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
   if(item.robot)applyPoses(lastState.poses,true);
   const bounds=new THREE.Box3().setFromObject(model);
   if(item.robot)bounds.min.y=-.001;
-  studio.fit(bounds,model.getObjectByName('worktable'),item.robot?.furniture);cameraView(item.robot?.furniture?'table':false);
+  studio.fit(bounds,model.getObjectByName('worktable'),item.robot?.furniture);
+  cameraView(item.robot?.furniture&&item.id!=='bench'?'table':false);
   if(lastState){applyPoses(lastState.poses);flexibleDetails.update(lastState.q);}$('poster').hidden=false;
   // Keep the preview visible until the initial GPU frame actually completes.
   if(gpuFrame&&!await finishFrame(gpuFrame.id,token))return;
@@ -645,7 +648,7 @@ function buildContactView(){
    if(!contactOverlay){
     const response=await fetch(current.collision,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('HTTP '+response.status);
     const data=await response.json();if(token!==selection)return;
-    if(current.id!=='tweezers'){
+    if(!['tweezers','bench'].includes(current.id)){
       const res=await fetch('./robotics/workcells/surfaces/'+current.id+'.json?v=stand1',{signal:AbortSignal.timeout(15000)});
       if(!res.ok)throw Error('Missing instrument housings');
       data.shapes.push(...(await res.json()).shapes);if(token!==selection)return;
@@ -833,7 +836,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=stand1'),import('./robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=bridge1'),import('./robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);
@@ -852,7 +855,7 @@ if(robotMode){
       if(modelReady&&robotDetail&&!robotCameras.active)cameraView(true);
     };
   }
-  const {RobotCameras}=await import('./robot-cameras.js?v=stand1');
+  const {RobotCameras}=await import('./robot-cameras.js?v=bridge1');
   robotCameras=new RobotCameras(view=>{
     if(!modelReady)return;
     photograph=false;$('poster').hidden=true;

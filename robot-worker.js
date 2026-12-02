@@ -8,6 +8,13 @@ const status=message=>postMessage({type:'status',message});
 async function read(url){
   const response=await fetch(url,{signal:AbortSignal.timeout(60000)});
   if(!response.ok)throw Error('Could not load '+url+' ('+response.status+')');
+  // A static server may already have decoded gzip via Content-Encoding.
+  if(url.split('?')[0].endsWith('.gz')){
+    const bytes=await response.arrayBuffer();
+    if(new Uint8Array(bytes)[0]!==0x1f)return new TextDecoder().decode(bytes);
+    const xml=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(xml).text();
+  }
   return response.text();
 }
 
@@ -91,12 +98,12 @@ async function handle(op,p){
       const [xml,meta,core]=await Promise.all([read(p.physics),read(p.metadata).then(JSON.parse),
         loadPyodide({indexURL:new URL('./vendor/pyodide/',import.meta.url).href,stdout:()=>{}})]);
       py=core;
-      const mj=await loadMuJoCo(),mechanism=meta.sample_support&&p.asset!=='afm'
+      const mj=await loadMuJoCo(),mechanism=meta.sample_support&&!['afm','bench'].includes(p.asset)
         ?(await import('./'+p.asset+'-mechanics.js?v=bench9')).Mechanism:null;
       sim=new ArmPhysics(mj,p.asset,xml,meta,mechanism);
       specs=p.tasks;
       if(specs[0].workflow){
-        const {loadChallenges}=await import('./robot-challenges.js?v=stand1');
+        const {loadChallenges}=await import('./robot-challenges.js?v=bridge1');
         sim.challenge=await loadChallenges(sim,py,read,status);
       }
       status('Live MuJoCo · instrument fixtures off');

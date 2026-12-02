@@ -8,9 +8,10 @@ async function main(){
     const page=await browser.newPage(),report=[];
     await page.goto(process.env.LAB_TEST_URL||'http://localhost:8000/');
     const keys=await page.evaluate(async()=>{
-      const {RobotRuntime,stands,path}=await import('./robot-panel.js?v=stand1');
+      const {RobotRuntime,stands,path}=await import('./robot-panel.js?v=bridge1');
       const setups=await (await fetch(path('stands.json'))).json();
       const instruments=JSON.parse(document.getElementById('instrument-catalog').textContent).instruments;
+      instruments.push(await stands.openBench(path));
       window.rig=new RobotRuntime(()=>{},()=>{},err=>{throw Error(err);});
       window.openRig=async (name,asset)=>{
         const item=instruments.find(s=>s.id===asset);
@@ -22,6 +23,7 @@ async function main(){
     });
     for(const [name,asset] of keys){
       if(process.env.TEST_ONLY&&!process.env.TEST_ONLY.split(',').includes(name))continue;
+      if(process.env.TEST_ASSET&&process.env.TEST_ASSET!==asset)continue;
       console.log(name,asset);
       const tasks=await page.evaluate(([n,a])=>openRig(n,a),[name,asset]);
       for(const task of tasks){

@@ -11,12 +11,16 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Robot tasks
 
-Open [Floor stands](https://jingxuxie.com/sim/?mode=stand) to operate a
-[YAM-7 Duo with two Wuji hands](https://jingxuxie.com/sim/?task=stand.yam7-wuji.nikon.pick),
-two Sharpa Wave hands or two Linear 4310 grippers. The YAM-7 shoulders
-share a floor stand; the Panda pair uses two separate posts. Both layouts
-leave the 1.20 × 0.80 m tabletop clear of robot bases. Choose any of 43
-instrument tasks in the panel. **Full setup** shows the anchors. **Chip & edge**
+Open [Floor stands](https://jingxuxie.com/sim/?mode=stand) for ten dual-arm
+setups outside a 1.20 × 0.80 m table. Start with
+[two RealMan RM75-B arms and Sharpa Wave hands](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick)
+on a LingBot-Touch style crossbar. The same post, angled shoulder plates and
+central **Mast camera** are available with Franka Panda, UR5e and YAM arms.
+Other mounts include a [YAM-7 Duo with Wuji hands](https://jingxuxie.com/sim/?task=stand.yam7-wuji.nikon.pick),
+Sharpa hands or Linear grippers, and two Pandas on independent posts.
+
+Use **Workbench** to choose an open-table pickup or one of six instruments
+with 43 tasks between them. **Full setup** shows the anchors. **Chip & edge**
 shows the workpiece. For pickup, spread the spring tips to grip the two sides
 or push the chip partly over the edge and pinch its rim from above and below.
 These tasks use manual controls or a Python policy.

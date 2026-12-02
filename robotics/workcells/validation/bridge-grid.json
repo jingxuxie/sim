@@ -1,0 +1,78 @@
+{
+  "task": "bench.pick",
+  "mujoco": "3.3.7",
+  "xy_grid_m": {
+    "left": [
+      [
+        -0.074,
+        0.025,
+        11
+      ],
+      [
+        -0.236,
+        -0.209,
+        4
+      ]
+    ],
+    "right": [
+      [
+        0.0915,
+        0.158,
+        8
+      ],
+      [
+        -0.2611,
+        -0.2299,
+        4
+      ]
+    ]
+  },
+  "z_m": 0.026,
+  "steps": 11,
+  "trials": [
+    {
+      "profile": "bridge-rm75",
+      "combinations": 1408,
+      "collisions": 0,
+      "max_error_m": 9.149157193901945e-06,
+      "passed": true
+    },
+    {
+      "profile": "bridge-sharpa",
+      "combinations": 1408,
+      "collisions": 0,
+      "max_error_m": 6.717638227276199e-06,
+      "passed": true
+    },
+    {
+      "profile": "bridge-wuji",
+      "combinations": 1408,
+      "collisions": 0,
+      "max_error_m": 6.681364782236606e-06,
+      "passed": true
+    },
+    {
+      "profile": "bridge-panda",
+      "combinations": 1408,
+      "collisions": 0,
+      "max_error_m": 3.3642011743116646e-05,
+      "passed": true
+    },
+    {
+      "profile": "bridge-ur5e",
+      "combinations": 1408,
+      "collisions": 0,
+      "max_error_m": 3.3663513730255382e-06,
+      "passed": true
+    },
+    {
+      "profile": "bridge-yam",
+      "combinations": 1408,
+      "collisions": 0,
+      "max_error_m": 8.958034639012514e-06,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "scope": "Simultaneous kinematic approaches to above the chip and tweezer squeeze site. Grid axes are [min, max, count]. Objects retain seed-zero yaw. Check robot contacts at evenly spaced joint positions. No dynamics, continuous clearance guarantee, grasp or workflow score."
+}

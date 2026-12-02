@@ -17,31 +17,41 @@ The Python interface also lets agents choose where to bolt down the arms.
 
 ## Dual arms outside the table
 
-[Floor stands](https://jingxuxie.com/sim/?mode=stand) opens four manual
-setups in live physics. Select the instrument, task and arm in the panel.
+[Floor stands](https://jingxuxie.com/sim/?mode=stand) opens ten setups
+in live physics. Select the arms, workbench and task in the panel.
+The first six open facing the robot. Select **Mast camera** to look down
+from between its shoulders.
 **Full setup** shows the floor anchors; **Chip & edge** centers the view
 on the die. Expand **Measurements** to see the tip spacing, overhang and
 grip type. Uncheck **Untimed manual practice** and start again for a timed
 trial. These setups have no autoplay policy.
 
-| Profile | Open the Nikon pickup | Mount |
+| Profile | Live setup | Mount |
 |---|---|---|
+| `bridge-rm75` | [RealMan RM75-B · Sharpa Wave](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick) | Shared crossbar |
+| `bridge-sharpa` | [Franka Panda · Sharpa Wave](https://jingxuxie.com/sim/?task=stand.bridge-sharpa.bench.pick) | Shared crossbar |
+| `bridge-wuji` | [Franka Panda · Wuji](https://jingxuxie.com/sim/?task=stand.bridge-wuji.bench.pick) | Shared crossbar |
+| `bridge-panda` | [Franka Panda · parallel grippers](https://jingxuxie.com/sim/?task=stand.bridge-panda.bench.pick) | Shared crossbar |
+| `bridge-ur5e` | [UR5e · Panda grippers](https://jingxuxie.com/sim/?task=stand.bridge-ur5e.bench.pick) | Shared crossbar |
+| `bridge-yam` | [YAM (6-axis) · Linear 4310](https://jingxuxie.com/sim/?task=stand.bridge-yam.bench.pick) | Shared crossbar |
 | `yam7` | [YAM-7 Duo · two Linear 4310 grippers](https://jingxuxie.com/sim/?task=stand.yam7.nikon.pick) | Shared chest |
 | `yam7-wuji` | [YAM-7 Duo · two Wuji hands](https://jingxuxie.com/sim/?task=stand.yam7-wuji.nikon.pick) | Shared chest |
 | `yam7-sharpa` | [YAM-7 Duo · two Sharpa Wave hands](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.nikon.pick) | Shared chest |
 | `panda` | [Two Pandas · parallel grippers](https://jingxuxie.com/sim/?task=stand.panda.nikon.pick) | Two separate posts |
 
-Each profile accepts the same 43 tasks across six instruments. Prefix
-any instrument task ID with `stand.<profile>.` in a URL or Python:
+Each profile offers **Open bench** (`bench.pick`) and the same 43 tasks
+across six instruments. On the open bench the microscope and its collisions
+are absent. Lift the chip more than 12 mm with the tweezers and hold a valid
+grip for 0.30 s. Prefix a task ID with `stand.<profile>.` in a URL or Python:
 
 ```python
 from robotics.workcells.dual import DualCell
 from robotics.workcells.floor import presets
 
-mounts = presets("nikon", "yam7")
-for mount in mounts.values():  # move the shared chest 20 mm farther from the bench
+mounts = presets("bench", "rm75", "bridge")
+for mount in mounts.values():  # move the shared support 20 mm farther from the bench
     mount["y"] -= .020
-env = DualCell("stand.yam7-wuji.nikon.pick", seed=11, mounts=mounts)
+env = DualCell("stand.bridge-rm75.bench.pick", seed=11, mounts=mounts)
 obs, reward, terminated, truncated, info = env.step({})  # hold both arms
 ```
 
@@ -55,13 +65,25 @@ env = DualCell("nikon.pick", robots={"left": pair, "right": pair},
 ```
 
 The same seed-zero setup also initializes with `("yam", "yam")` (6-axis),
-`("panda", "wuji")` and `("panda", "sharpa")`. These extra floor
-configurations are Python-only. Other tasks or starting postures may need
+`("panda", "wuji")` and `("panda", "sharpa")`. These independent-post
+variants are Python-only. Other tasks or starting postures may need
 different mounting points.
 
-The compact worktop is 1.20 × 0.80 m, 0.90 m high. Default YAM-7
+The compact worktop is 1.20 × 0.80 m, 0.90 m high. The
+[LingBot-Touch](https://technology.robbyant.com/lingbot-touch) style
+stand has one floor anchor, a crossbar with 45° outward-tilted base
+axes 670 mm apart and a central camera aimed down at 57°. The flanges
+are 190 mm behind the front edge. They sit 1.151 m above the floor on
+the open bench to make the tools easier to reach and 1.331 m at the
+instruments for clearance. The reference photo guided the stand geometry.
+We chose the [RM75-B](https://github.com/RealManRobot/rm_models/tree/cff49bb40f5ed0728505c03bff0e521a0dc21acd/RM75/urdf/RM75-B)
+for visual similarity; the pictured arm has not been identified. Its
+wrist cable follows the hand. Both that loop and the mast cable have
+rigid contact surfaces and do not bend.
+
+Default YAM-7
 shoulders are 1.30 m above the floor, 270 mm back from the table.
-Panda bases are 0.92 m above the floor, 160 mm back. The bench,
+Independent Panda bases are 0.92 m above the floor, 160 mm back. The bench,
 posts, baseplates and arms have contact geometry. The posts are fixed.
 The mirrored 7-axis arms follow [I2RT's model](https://github.com/i2rt-robotics/i2rt/tree/efd1e43186abfc5a9659d8d50823dbc900198447).
 The chest and posts are estimates from [YAM-7 photos](https://i2rt.com/products/yam-7).
@@ -73,7 +95,17 @@ See the [native resets](https://jingxuxie.com/sim/robotics/workcells/validation/
 [browser resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-browser.json)
 and [chip contact checks](https://jingxuxie.com/sim/robotics/workcells/validation/edge-pinch.json).
 Recheck the native starting configurations with
-`python -m robotics.workcells.check_stands --jobs 4`. The separate
+`python -m robotics.workcells.check_stands --jobs 4`. The
+[crossbar approach check](https://jingxuxie.com/sim/robotics/workcells/validation/bridge-reach.json)
+moves both arms above the open-bench chip and the tweezer handle, simultaneously,
+at seed 0. Run `python -m robotics.workcells.embodiments.check_bridge`.
+The check stops at z = 26 mm; it does not grasp the tool. In the full CAD
+workspace, add `--visual` to test sight lines from the mast and both wrists
+to the chip and shaft at reset. The [position sweep](https://jingxuxie.com/sim/robotics/workcells/validation/bridge-grid.json)
+samples pairs of targets across the chip and handle reset areas, holding
+their yaw fixed. It checks 11 postures along each approach without simulating
+motion. Reproduce it with `python -m robotics.workcells.embodiments.check_bridge_grid`.
+The separate
 [Nikon reach check](https://jingxuxie.com/sim/robotics/workcells/validation/yam7-reach.json)
 tests right-arm approaches to the chip, edge, stage and shutter with all three
 YAM-7 hand types; run `python -m robotics.workcells.embodiments.check_yam7`.
@@ -137,14 +169,15 @@ outside the policy: they include ground truth.
 | `("panda","panda")` | 7 angles (rad) + one jaw half-opening (m) |
 | `("ur5e","panda")` or `("yam","yam")` | 6 angles + one jaw half-opening |
 | `("panda","wuji")` | 7 arm + 20 finger angles |
-| `("panda","sharpa")` | 7 arm + 22 finger angles |
+| `("panda","sharpa")` or `("rm75","sharpa")` | 7 arm + 22 finger angles |
 | `("yam7","yam")` | 7 angles + one jaw half-opening (up to 47.5 mm) |
 | `("yam7","wuji")` or `("yam7","sharpa")` | 7 arm + 20 or 22 finger angles, respectively |
 
 RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
 Linux with EGL. `capture_all()` returns synchronized `overhead`,
-`left_wrist` and `right_wrist` frames with RGB, depth in metres, intrinsics
-and camera-to-world transforms. YAM and YAM-7 with Linear grippers use D405 mounts. Other wrists use
+`left_wrist` and `right_wrist` frames, plus `head` on the crossbar.
+Each includes RGB, depth in metres, intrinsics and the camera-to-world
+transform. YAM and YAM-7 with Linear grippers use D405 mounts. Other wrists use
 virtual cameras. The overhead view is 2.10 m above the table. The browser
 uses detailed visual geometry. For detailed native rendering use
 `visual=True` in the original workspace; the small Python download renders
@@ -185,9 +218,12 @@ behind the base along its local x axis. A pedestal adds up to 250 mm of
 height. For `surface="floor"`, height is the mounting height above the
 floor (0.25–1.60 m). Use `floor.presets(asset, arm)` for starting values.
 Two floor mounts default to the compact table; its front edge is
-`floor.FRONT[asset]`. Each Panda can move independently. The two YAM-7
-mounts must share a yaw and height and sit on opposite chest faces
-140 mm apart. The bases remain fixed for the episode.
+`floor.FRONT[asset]`. Independent posts can move separately. For a
+crossbar use `floor.presets(asset, arm, "bridge")` and keep
+`support="bridge"` on both mounts. With either shared support, translate
+or rotate the pair as a unit. Use the same height and yaw on both sides,
+keeping the base centers 670 mm apart on the crossbar or 140 mm apart on
+the YAM-7 chest. The bases remain fixed for the episode.
 You may also supply `home` (action vectors by side) and, on tasks without
 prescribed hardware, `robots` (pairs from the table above, by side).
 Invalid setups, overhanging plates and initial collisions return
@@ -195,7 +231,7 @@ Invalid setups, overhanging plates and initial collisions return
 
 `evaluate(task, policy, placement=..., rgbd=True, microscope=True)` adds
 `obs["rgbd"]` and `obs["image"]` where requested. Omit `microscope=True`
-for AFM. Compare fixed-base and agent-selected scores separately. The
+for AFM and the open bench. Compare fixed-base and agent-selected scores separately. The
 placement demo solves inverse kinematics using **known** original tool
 paths and calibration; blindly replaying the same joint commands misses
 both relocated knobs. No automatic replanning occurs inside `evaluate`.

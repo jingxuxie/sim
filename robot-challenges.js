@@ -1,6 +1,7 @@
 // Reuse the instrument reset and grader. Only reset may write seeded poses.
 export async function loadChallenges(sim,py,read,status){
-  status('Preparing instrument tasks and optics…');
+  const bench=sim.asset==='bench';
+  status(bench?'Preparing the chip and tweezers…':'Preparing instrument tasks and optics…');
   let resetting=false, snapshot;
   globalThis.physics_bridge=(op,payload)=>{
     let out;
@@ -12,13 +13,14 @@ export async function loadChallenges(sim,py,read,status){
     else throw Error('Instrument controls are disabled on robot benches.');
     return JSON.stringify(out);
   };
-  const modules=new Set(['sim','tasks','session','robot_challenge','imaging','optics','survey',
-    'nikon_tasks','nikon_handling','nikon_optics','bench_handling',sim.asset+'_tasks',
-    ...(sim.meta.python_modules||[])]);
-  await Promise.all([py.loadPackage(['numpy','scipy','pillow']),
-    ...Array.from(modules,async name=>py.FS.writeFile(name+'.py',await read('./python/'+name+'.py?v=stand1')))]);
-  py.runPython('from robot_challenge import start, grade\nfrom session import rpc');
-  const start=py.globals.get('start'),grade=py.globals.get('grade'),rpc=py.globals.get('rpc');
+  const modules=new Set(['sim','robot_challenge','nikon_handling','bench_handling',
+    ...(bench?['bench_pick']:['tasks','session','imaging','optics','survey','nikon_tasks',
+      'nikon_optics',sim.asset+'_tasks',...(sim.meta.python_modules||[])])]);
+  await Promise.all([py.loadPackage(bench?['numpy']:['numpy','scipy','pillow']),
+    ...Array.from(modules,async name=>py.FS.writeFile(name+'.py',await read('./python/'+name+'.py?v=bridge1')))]);
+  py.runPython('from robot_challenge import start, grade');
+  const start=py.globals.get('start'),grade=py.globals.get('grade');
+  const rpc=bench?null:py.runPython('from session import rpc\nrpc');
   return {
     reset(spec,seed){
       resetting=true;
@@ -30,6 +32,9 @@ export async function loadChallenges(sim,py,read,status){
       try{return JSON.parse(grade(event||''));}
       finally{snapshot=null;}
     },
-    specimen(channel){return JSON.parse(rpc(JSON.stringify({op:'specimen',asset:sim.asset,channel})));}
+    specimen(channel){
+      if(!rpc)throw Error('No microscope on the open bench.');
+      return JSON.parse(rpc(JSON.stringify({op:'specimen',asset:sim.asset,channel})));
+    }
   };
 }

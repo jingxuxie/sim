@@ -1,4 +1,5 @@
 """Check that the static bundle is complete and deployable under a subpath."""
+import gzip
 import hashlib
 import json
 import math
@@ -254,8 +255,16 @@ with zipfile.ZipFile(cells/'dual-examples.zip') as z:
 for key in ('dual.probe.both','dual.nikon.illuminate'):
     assert (cells/(key+'.mp4')).read_bytes()[4:8]==b'ftyp'
 stands=json.loads((cells/'stands.json').read_text())
-assert set(stands)=={'panda','yam7','yam7-wuji','yam7-sharpa'}
-expected={f'stand.{name}.{task}' for name in stands for task in instruments}
+bridges={'bridge-'+tag for tag in ('rm75','sharpa','wuji','ur5e','panda','yam')}
+assert set(stands)=={'panda','yam7','yam7-wuji','yam7-sharpa'}|bridges
+pick=json.loads((cells/'stands/pickup.json').read_text())['task']
+assert pick['id']=='bench.pick' and pick['asset']=='bench'
+assert (cells/'stands/pickup.glb').read_bytes()[:4]==b'glTF'
+assert json.loads((cells/'stands/pickup-contact.json').read_text())['shapes']
+with tarfile.open(cells/'panda-lab.tar.gz') as tar:
+    assert tar.extractfile('panda-lab/robotics/workcells/bench_pick.py').read()==(ROOT/'python/bench_pick.py').read_bytes()
+workflows=instruments|{pick['id']}
+expected={f'stand.{name}.{task}' for name in stands for task in workflows}
 native=verified('stand-native')
 assert {r['task'] for r in native['cases'] if set(r['passed'])=={0,11,37}}==expected
 browser=verified('stand-browser')
@@ -263,15 +272,26 @@ assert {r['task'] for r in browser['trials'] if r['passed']}==expected
 verified('edge-pinch')
 verified('yam7-reach')
 verified('yam7-controls')
+for report in ('bridge-reach','bridge-grid'):
+    assert {r['profile'] for r in verified(report)['trials'] if r['passed']}==bridges
 parts=set()
 for profile,setup in stands.items():
     assert (cells/'stands'/(profile+'.jpg')).is_file()
-    assert set(setup['models'])=={task.split('.')[0] for task in instruments}
+    assert set(setup['models'])=={task.split('.')[0] for task in workflows}
     for side,(arm,hand) in setup['robots'].items():
-        if arm=='yam7':parts.add(f'hardware/{arm}_{hand}_{side}')
-    for t in setup['models'].values():
-        model=ET.parse(bundled_file(cells,'models/'+t['model']+'.xml'))
+        if arm in ('yam7','rm75'):parts.add(f'hardware/{arm}_{hand}_{side}')
+        elif arm=='panda' and hand!='panda' and side=='right':parts.add(f'hardware/{hand}_right')
+    for asset,t in setup['models'].items():
+        path='models/'+t['model']+'.xml'
+        if t.get('compressed'):
+            model=ET.fromstring(gzip.decompress(bundled_file(cells,path+'.gz').read_bytes()))
+        else:
+            model=ET.parse(bundled_file(cells,path))
         assert model.find(".//*[@file]") is None
+        if asset=='bench':assert model.find(".//body[@name='stand']") is None
+        if profile in bridges:
+            assert t['furniture']['head']
+            assert {'head','left_wrist_cam','right_wrist_cam'}<={c.get('name') for c in model.iter('camera')}
         assert set(t['allowed'])<={g.get('name') for g in model.iter('geom')}
         for item in t['furniture']['items']:
             assert model.find(f"worldbody/body[@name='{item['body']}']") is not None
@@ -280,6 +300,7 @@ for name in parts:
     assert bundled_file(cells,name+'.glb').read_bytes()[:4]==b'glTF'
     assert json.loads(bundled_file(cells,name+'.json').read_text())['shapes']
 assert (cells/'hardware/yam7.LICENSE').is_file()
+assert (cells/'hardware/rm75.LICENSE').is_file()
 assert json.loads((cells/'stands/flexure.json').read_text())['shapes']
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
