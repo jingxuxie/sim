@@ -1,18 +1,26 @@
 import * as T from 'three';
 import {LiveMeshes} from './live-meshes.js?v=live2';
 
-// Six FP16 faces (world axes), then the Blender display lookup. The diffuse
-// polynomial below is the cosine convolution of that same studio probe.
+// FP16 studio probe in world axes, Blender display lookup, then GGX-filtered
+// reflections. All levels come from the same lighting as the diffuse fit.
 export async function lighting(){
- const r=await fetch(new URL('./assets/lighting/live.bin?v=live2',import.meta.url));
+ const r=await fetch(new URL('./assets/lighting/live.bin?v=ggx1',import.meta.url));
  if(!r.ok)throw Error('Studio lighting could not load');
- const data=await r.arrayBuffer(),edge=128,count=edge*edge*4;
- const faces=Array.from({length:6},(_,i)=>new T.DataTexture(
-   new Uint16Array(data,count*2*i,count),edge,edge,T.RGBAFormat,T.HalfFloatType));
- const room=new T.CubeTexture(faces);
- room.type=T.HalfFloatType;room.generateMipmaps=true;room.needsUpdate=true;
- const grade=new T.Data3DTexture(new Uint8Array(data,count*12,32**3*4),32,32,32);
+ const data=await r.arrayBuffer();
+ let offset=0;
+ const faces=edge=>Array.from({length:6},()=>{
+   const rgba=new Uint16Array(data,offset,edge*edge*4);
+   offset+=rgba.byteLength;
+   return new T.DataTexture(rgba,edge,edge,T.RGBAFormat,T.HalfFloatType);
+ });
+ const room=new T.CubeTexture(faces(128));
+ const colors=new Uint8Array(data,offset,32**3*4);
+ offset+=colors.byteLength;
+ const grade=new T.Data3DTexture(colors,32,32,32);
  grade.minFilter=grade.magFilter=T.LinearFilter;grade.needsUpdate=true;
+ for(let edge=64;edge>=1;edge/=2)room.mipmaps.push({image:faces(edge)});
+ room.type=T.HalfFloatType;room.generateMipmaps=false;
+ room.minFilter=T.LinearMipmapLinearFilter;room.needsUpdate=true;
  return {room,grade};
 }
 
@@ -40,13 +48,14 @@ const fragmentShader=`
 #include <normalmap_pars_fragment>
 varying vec3 world,worldNormal,shadowUV;
 uniform vec3 diffuse,emissive;
-uniform float metalness,roughness,opacity,coat,glass,cutoff;
+uniform float metalness,roughness,opacity,coat,glass,cutoff,grain2;
 uniform highp sampler2DShadow keyDepth;
 uniform highp sampler3D grade;
 uniform samplerCube room;
 uniform sampler2D mirrorMap;
 uniform bool mirroring,mirrorReady;
 uniform mat4 mirrorMatrix;
+uniform float mirrorY;
 uniform vec3 haze;
 
 void main(){
@@ -94,12 +103,20 @@ void main(){
  h=mix(h*h*h*h,h,rou*rou);
  vec3 reflection=vec3(.095+.48*abs(direction.y)+dot(h,vec3(7.,2.,4.))*(1.-.72*rou));
  #else
- vec3 reflection=textureLod(room,direction,clamp(7.+2.*log2(rou),0.,6.4)).rgb;
- if(mirrorReady&&abs(world.y+.001)<.0003&&n.y>.96){
+ // Approximate a brushed finish by the equal-area GGX lobe: alpha^2
+ // is the product of the two glTF slope widths. Unlike box mipmaps,
+ // these levels include distant softboxes in the tails of the lobe.
+ float a=rou*rou, alpha2=a*mix(a,1.,grain2);
+ float lod=clamp(.5*log2(1.e4*alpha2),0.,7.);
+ vec3 reflection=textureLod(room,mix(direction,n,alpha2),lod).rgb;
+ if(mirrorReady&&abs(world.y-mirrorY)<.0003&&n.y>.96){
    vec4 projected=mirrorMatrix*vec4(world,1.);
    vec2 uv=projected.xy/projected.w*.5+.5;
    if(projected.w>0.&&all(greaterThan(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.)))){
-    vec4 local=textureLod(mirrorMap,uv,rou*6.);
+    // The local image supplies the centre of the lobe. Rough surfaces
+    // still gather some of the room light outside that footprint.
+    float alpha=sqrt(alpha2);
+    vec4 local=textureLod(mirrorMap,uv,6.5*sqrt(alpha))*(1.-alpha);
     reflection=local.rgb+reflection*(1.-local.a);
    }
  }
@@ -107,7 +124,8 @@ void main(){
  float ambient=.79+.21*n.y;
  vec3 linear=emissive + diffuseColor.rgb*(1.-m)*(1.-glass)*max(.2,sky)*ambient*shade
            +reflection*fresnel*mix(shade,1.,.45);
- if(mirroring){gl_FragColor=vec4(linear,diffuseColor.a);return;}
+ // Limit indirect glints before downsampling the small reflected image.
+ if(mirroring){gl_FragColor=vec4(min(vec3(8.),linear),diffuseColor.a);return;}
  vec3 x=sqrt(max(vec3(0.),linear)/(linear+.45));
  #ifdef CPU
  vec3 rgb=max(vec3(0.),1.04*x-.072);
@@ -146,18 +164,32 @@ function liveMaterial(source,uniforms,average){
   m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.OneFactor;
  }
  m.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,uniforms,{coat:{value:source.clearcoat||0},glass:{value:glass},cutoff:{value:source.alphaTest||0}});
+   Object.assign(shader.uniforms,uniforms,{coat:{value:source.clearcoat||0},glass:{value:glass},
+     cutoff:{value:source.alphaTest||0},grain2:{value:(source.anisotropy||0)**2}});
    shader.vertexShader=vertexShader;shader.fragmentShader=fragmentShader;
  };
  return m;
 }
 
+// On a standalone station, spend the existing mirror pass on the actual
+// metal work surface. Use the contact box in body coordinates so the
+// bonder's reflection plane moves with its adjustable platform.
+function workSurface(model,links){
+ const decks=['Stainless working deck','Optical breadboard','Ground steel side platen'];
+ for(const [name,link] of Object.entries(links||{})){
+   const box=link.collisions?.find(g=>g.type==='box'&&decks.includes(g.name));
+   const body=box&&model.getObjectByName(name);
+   if(body)return {body,top:(box.pos_mm[2]+box.size_mm[2])*.001};
+ }
+}
+
 // One beauty pass straight to the antialiased canvas, including the display
 // transform. Camera motion never changes the shader or the drawing buffer.
 export class LiveStudio {
- constructor(model,studio,bounds,{room,grade},software){
+ constructor(model,studio,bounds,{room,grade},software,links){
   this.model=model;this.studio=studio;this.software=software;
   this.canReflect=!software&&studio.renderer.extensions.has('EXT_color_buffer_float');
+  if(this.canReflect&&!studio.table)this.deck=workSurface(model,links);
   this.meshes=new LiveMeshes(model);
   this.entries=[];this.materials=new Map();
   this.revision=-1;this.lastShadow=this.lastMirror=-Infinity;
@@ -175,7 +207,7 @@ export class LiveStudio {
   this.uniforms={room:{value:room},grade:{value:grade},keyDepth:{value:this.depth.depthTexture},
     depthProjection:{value:new T.Matrix4().multiplyMatrices(this.key.projectionMatrix,this.key.matrixWorldInverse)},
     haze:{value:studio.scene.background.clone().convertLinearToSRGB()},
-    mirroring:{value:false},mirrorReady:{value:false},mirrorMap:{value:null},mirrorMatrix:{value:new T.Matrix4()}};
+    mirroring:{value:false},mirrorReady:{value:false},mirrorY:{value:-.001},mirrorMap:{value:null},mirrorMatrix:{value:new T.Matrix4()}};
   const samples=new Map(),scratch=software&&document.createElement('canvas').getContext('2d',{willReadFrequently:true});
   const average=(map,channel)=>{
    if(!map)return 1;
@@ -214,13 +246,24 @@ export class LiveStudio {
   }
  }
 
- // Reflect only the tabletop plane. An alpha channel lets gaps retain the
- // studio radiance. Never bind this texture as an input during its own draw.
+ // Capture a single plane. Gaps in the reflected scene keep the room light.
  capture(renderer,scene,camera){
   const u=this.uniforms,v=this.mirrorCamera;
-  v.copy(camera,false);v.position.y=-.002-camera.position.y;
+  const y=u.mirrorY.value;
+  u.mirrorReady.value=false;
+  if(camera.position.y<=y)return;
+  v.copy(camera,false);v.position.y=2*y-camera.position.y;
   const look=camera.getWorldDirection(new T.Vector3());look.y*=-1;
   v.up.copy(camera.up);v.up.y*=-1;v.lookAt(look.add(v.position));v.updateMatrixWorld();
+  // Oblique near plane: clip the receiver and everything under it, even
+  // when the deck and other hardware belong to the same merged mesh.
+  const plane=new T.Plane(new T.Vector3(0,1,0),-y-.00001).applyMatrix4(v.matrixWorldInverse);
+  const clip=new T.Vector4(...plane.normal.toArray(),plane.constant);
+  const corner=new T.Vector4(Math.sign(clip.x),Math.sign(clip.y),1,1).applyMatrix4(v.projectionMatrixInverse);
+  if(clip.dot(corner)<=0)return;
+  clip.multiplyScalar(2/clip.dot(corner));
+  const p=v.projectionMatrix.elements;
+  p[2]=clip.x;p[6]=clip.y;p[10]=clip.z+1;p[14]=clip.w;
   u.mirrorMatrix.value.multiplyMatrices(v.projectionMatrix,v.matrixWorldInverse);
   const hidden=[],bg=scene.background,clear=renderer.getClearColor(new T.Color()),a=renderer.getClearAlpha();
   scene.traverseVisible(o=>{
@@ -250,7 +293,9 @@ export class LiveStudio {
    this.model.updateMatrixWorld();
    const now=performance.now();
    if(this.revision!==revision&&(!moving||now-this.lastShadow>80))this.shadow(renderer,scene,revision);
-   if(this.canReflect&&camera.position.y>0&&(!moving||now-this.lastMirror>85))
+   // Track the receiver even on frames that reuse a recent reflection.
+   if(this.deck)this.uniforms.mirrorY.value=this.deck.body.matrixWorld.elements[13]+this.deck.top;
+   if(this.canReflect&&(!moving||now-this.lastMirror>85))
       this.capture(renderer,scene,camera);
    renderer.setRenderTarget(null);
    this.meshes.render(camera,renderer.domElement.height,()=>renderer.render(scene,camera));

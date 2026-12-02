@@ -272,7 +272,7 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('./motion-glass.js?v=speed7'),import('./live-studio.js?v=live2')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('./motion-glass.js?v=speed7'),import('./live-studio.js?v=ggx1')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
  // Blend the far edge of the studio floor into the backdrop behind the arms.
  if(floorMode)scene.fog=new THREE.Fog(scene.background,6.5,17);
@@ -524,7 +524,7 @@ async function openInstrument(item){++qualityRequest;displayPose=null;stopPhoto(
   if(gpuFrame&&!await finishFrame(gpuFrame.id,token))return;
   motionGlass=new MotionGlass(model);
   updateFlexiblePose(true);
-  if(lighting)liveStudio=new LiveStudio(model,studio,bounds,lighting,software);
+  if(lighting)liveStudio=new LiveStudio(model,studio,bounds,lighting,software,item.links);
   if(!liveStudio||liveMode!=='fast')studio.update(model,true,liveMode==='fast'?'fast':'motion');
   syncProjection();
   refiningFrame=liveMode==='interactive';

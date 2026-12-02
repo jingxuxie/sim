@@ -191,9 +191,14 @@ a separate worker at a 1 ms physics step regardless of the rendering mode.
 
 **Live** uses a reflection map rendered by Blender Cycles from the lab bench.
 It includes the room, three rectangular light sources and light reflected from
-the worktop. Shadows follow the moving objects. The table also reflects the
-scene on a hardware GPU. Dense rigid parts use fewer triangles only at a
-distance, when the estimated difference is less than half a display pixel.
+the worktop. The map is filtered for different surface finishes so brushed
+metal catches a broader reflection than polished metal. Shadows follow the
+moving objects. On a supported GPU, one surface also reflects nearby parts:
+the robot worktop, the metal deck on a standalone bonder, transfer or probe
+station, or the bench under the other instruments.
+[See the change on the bonder and transfer station](validation/live-metal.jpg).
+Dense rigid parts use fewer triangles only at a distance, when the
+estimated difference is less than half a display pixel.
 Move closer for the full mesh. This depends on viewing distance and zoom,
 not motion. MuJoCo always uses the same contact geometry.
 
@@ -452,8 +457,11 @@ The transfer source power and dimmer affect microscope images. The dimmer repres
   GPU frame submission is bounded, and the preview remains visible until the first
   rendered frame completes. Static still views stop background 3D rendering.
   Full-resolution Blender renders are separate static views, labeled in the UI.
-- Live uses `assets/lighting/live.bin`, which holds six 128 × 128 HDR cube
-  faces and a 32³ AgX color table. In Studio, `scene-reflections.js`
+- Live uses `assets/lighting/live.bin`: six 128 × 128 HDR cube faces,
+  a 32³ AgX color table and seven smaller cubes filtered offline with
+  [GGX](scripts/filter_room.py). The GPU shader approximates the width
+  of a brushed reflection with an isotropic lobe of equal area.
+  In Studio, `scene-reflections.js`
   schedules planar scene captures and the four supported
   instruments' local objective probes. Capture materials retain the source PBR
   data and share the actual scene geometry; captured radiance replaces the relevant
