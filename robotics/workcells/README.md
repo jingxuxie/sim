@@ -100,6 +100,11 @@ Hand adapters, missing wrist inertia and custom wrist camera mounts are modeled
 estimates. The drives use ideal bias compensation. This setup is inspired by
 LingBot-Touch; the hand combinations are simulations, not verified hardware kits.
 
+On all three YAM-7 setups, each upper arm has separate collision surfaces
+for the wide shoulder joint, tapered neck and narrow shaft. The cuts
+follow the CAD cross-sections so the shoulder can rotate close to the
+base without contact in the empty space beside the shaft.
+
 On both Sharpa hands the proximal and middle links of the four non-thumb
 fingers use convex hulls of their CAD surfaces. Previous capsule fits could
 report little–ring finger contact while the shells were still several

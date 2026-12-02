@@ -3,8 +3,10 @@ import * as stands from './stand-panel.js?v=d415a';
 export {stands};
 const $=id=>document.getElementById(id);
 const sensorFilesRE=/^(stands\.json|starts\.json\.gz|models\/|sensors|hardware\/(yam|.*sharpa.*\.json)|overhead|stands\/(duo-head|bridge-head)|.*\.jpg$)/;
-const pocketFiles=/^(contact\.json|panda-lab\.tar\.gz|models\/.*afm\.xml)/;
-export const path=name=>'./robotics/workcells/'+name+(pocketFiles.test(name)?'?v=d415b':sensorFilesRE.test(name)?'?v=d415a':'?v=live2');
+const pocketFiles=/^(contact\.json|models\/.*afm\.xml)/;
+const shoulderFiles=/^(panda-lab\.tar\.gz|models\/stand-yam7-|hardware\/yam7_.*\.json$)/;
+export const path=name=>'./robotics/workcells/'+name+(shoulderFiles.test(name)?'?v=d415c':
+  pocketFiles.test(name)?'?v=d415b':sensorFilesRE.test(name)?'?v=d415a':'?v=live2');
 const modelKey=t=>t.model||((t.primary?'dual-':'')+t.asset);
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
