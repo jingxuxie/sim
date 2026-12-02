@@ -1,0 +1,136 @@
+// Isolate robot-only controls from the fixture demos. Large optical libraries
+// are optional except for the two camera tasks, which grade optical state.
+import loadMuJoCo from './vendor/mujoco/mujoco.js';
+import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
+import {ArmPhysics} from './robot-physics.js?v=panda1';
+let sim,specs,py,auto=false,paused=true,last=0,waiting=false;
+const status=message=>postMessage({type:'status',message});
+async function read(url){
+  const response=await fetch(url,{signal:AbortSignal.timeout(60000)});
+  if(!response.ok)throw Error('Could not load '+url+' ('+response.status+')');
+  return response.text();
+}
+
+// Read-only bridge. The optical modules have no way to command the fixtures.
+let opticalState,opticalReady=false;
+globalThis.physics_bridge=op=>{
+  if(op==='metadata')return JSON.stringify(sim.metadata());
+  if(op==='snapshot')return JSON.stringify(opticalState||sim.latest);
+  throw Error('Read-only optics');
+};
+async function loadOptics(){
+  if(opticalReady)return;
+  status('Loading microscope optics…');
+  const prefix=['probe','bonder'].includes(sim.asset)?'pads':sim.asset;
+  const more={zeiss:['nikon_optics'],transfer:['optics','imaging'],pads:['pads_layout']};
+  const names=['sim',prefix+'_optics',...(more[prefix]||[])];
+  const packages=['numpy','pillow'];if(prefix==='transfer')packages.push('scipy');
+  await Promise.all([py.loadPackage(packages),...names.map(async n=>{
+    py.FS.writeFile(n+'.py',await read('./python/'+n+'.py?v=bench9'));
+  })]);
+  py.globals.set('asset',sim.asset);py.globals.set('prefix',prefix);
+  py.runPython(`
+import io, json, base64, importlib
+from PIL import Image
+from sim import Simulation, call
+sensor = Simulation(asset)
+optical = importlib.import_module(prefix+'_optics')
+def frame(channel, grade=False):
+    sensor.refresh(call('snapshot'))
+    if grade:
+        return json.dumps(optical.describe(sensor))
+    data = optical.capture(sensor, channel, 256)
+    buf = io.BytesIO()
+    Image.fromarray(data.pop('rgb')).save(buf, format='PNG')
+    data['image']='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+    return json.dumps(data, default=lambda x:x.tolist())
+`);
+  sim.opticalGrade=s=>{
+    opticalState=s;
+    try{return JSON.parse(py.runPython("frame('camera', True)"));}
+    finally{opticalState=null;}
+  };
+  opticalReady=true;status('Live MuJoCo · instrument fixtures off');
+}
+function view(){
+  const {arrays,targets,mocap_target,mocap_quat_target,...visible}=sim.latest;
+  return {...visible,task:sim.spec.id,seed:sim.seed,running:auto,paused,practice:sim.practice,
+    success:sim.success,done:sim.done,failure:sim.failure,metrics:sim.metrics,armTarget:sim.target.slice(0,8),
+    armLimits:sim.arm.slice(0,8).map(x=>[x.lo,x.hi]),
+    unexpected:Object.keys(sim.stats.unexpected)[0],engine:'MuJoCo 4.0.1 · WebAssembly'};
+}
+function publish(live=false){
+  if(sim.done){auto=false;paused=true;}
+  const state=view();
+  postMessage({type:'state',live,state});
+  if(live)waiting=true;
+  return state;
+}
+let nextPost=0;
+setInterval(()=>{
+  if(!sim||paused)return;
+  try{
+    const now=performance.now();
+    last=Math.max(last,now-60);
+    if(now-last<20)return;
+    sim.tick(auto);last+=20;
+    if(sim.done||(!waiting&&now>=nextPost)){
+      publish(!sim.done);nextPost=now+1000/30;
+    }
+  }catch(e){paused=true;auto=false;postMessage({type:'fatal',message:e.message});}
+},10);
+
+async function handle(op,p){
+  switch(op){
+    case 'init':{
+      status('Starting the articulated arm…');
+      const [xml,meta,core]=await Promise.all([read(p.physics),read(p.metadata).then(JSON.parse),
+        loadPyodide({indexURL:new URL('./vendor/pyodide/',import.meta.url).href,stdout:()=>{}})]);
+      py=core;
+      const mj=await loadMuJoCo(),mechanism=meta.sample_support&&p.asset!=='afm'
+        ?(await import('./'+p.asset+'-mechanics.js?v=bench9')).Mechanism:null;
+      sim=new ArmPhysics(mj,p.asset,xml,meta,mechanism);
+      specs=p.tasks;
+      status('Live MuJoCo · instrument fixtures off');
+      return handle('reset',p);
+    }
+    case 'task':
+    case 'reset':{
+      paused=true;auto=false;
+      const spec=p.task?specs.find(t=>t.id===p.task):sim.spec;
+      if(!spec)throw Error('Choose a robot task for this workcell.');
+      sim.start(spec,p.seed??sim.seed??0,p.contacts!==false,p.practice===true);
+      if(op==='task'&&spec.score.condition==='image')await loadOptics();
+      auto=op==='task'&&p.run!==false;
+      paused=!auto||!!p.paused;last=performance.now();return publish();
+    }
+    case 'state':return view();
+    case 'snapshot':return sim.latest;
+    case 'audit':return sim.stats;
+    case 'pause':
+      if(paused&&sim.spec.score.condition==='image')await loadOptics();
+      paused=!paused;last=performance.now();return publish();
+    case 'command':{
+      if(sim.done)throw Error('Reset before starting another trial.');
+      if(sim.spec.score.condition==='image')await loadOptics();
+      const q=p.jog?(await import('./robot-ik.js?v=panda1')).jog(sim,...p.jog):p.action;
+      sim.setTarget(q);sim.phase='Manual';auto=paused=false;last=performance.now();return publish();
+    }
+    case 'specimen':
+      await loadOptics();py.globals.set('channel',p.channel||'camera');
+      return JSON.parse(py.runPython('frame(channel)'));
+    case 'taskTick':
+      paused=true;
+      if(sim.spec.score.condition==='image')await loadOptics();
+      for(let i=0;i<Math.min(p.ticks||1,100)&&!sim.done;i++)sim.tick(p.auto!==false);
+      return publish();
+    default:throw Error('Unsupported robot operation: '+op);
+  }
+}
+let queue=Promise.resolve();
+self.onmessage=({data:{id,op,...p}})=>{
+  if(op==='displayReady'){waiting=false;return;}
+  queue=queue.then(async()=>{
+    postMessage({type:'reply',id,result:await handle(op,p)});
+  }).catch(e=>{postMessage({type:'reply',id,error:String(e.message||e)});});
+};

@@ -97,12 +97,33 @@ export class LabStudio {
     gl_FragColor=vec4(.035,.033,.030,a);}` }));
   this.contact.rotation.x=-Math.PI/2;this.contact.renderOrder=2;this.contact.userData.rasterOnly=true;this.scene.add(this.contact);
  }
- fit(box){
+ fit(box,table=null){
+  this.table=table;
+  // The live contact pass looks up from the worktop. Below it, approximate
+  // room occlusion under the rigid stand in a single static floor decal.
+  // Photo mode traces the actual stand and omits this raster-only layer.
+  if(table&&!this.standShadow){
+   const material=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+    vertexShader:'varying vec2 offset;void main(){offset=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 offset;
+    void main(){
+      vec2 p=abs(offset);
+      float foot=length(p-vec2(.76,.57)),rim=max(foot-.055,0.);
+      vec2 soft=max(p-vec2(.56,.38),0.);
+      float alpha=.30*exp(-3.*dot(soft,soft))+.33*exp(-12.*rim)+.28*exp(-88.*rim);
+      gl_FragColor=vec4(.012,.014,.016,alpha);
+    }`});
+   this.standShadow=new THREE.Mesh(new THREE.PlaneGeometry(4,4),material);
+   this.standShadow.position.set(0,-.9007,.22);this.standShadow.rotation.x=-Math.PI/2;
+   this.standShadow.userData.rasterOnly=true;this.scene.add(this.standShadow);
+  }
+  if(this.standShadow)this.standShadow.visible=!!table;
   const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());this.extent=Math.max(size.x,size.y,size.z);
   // All photographic studios use a bench top at z=-1 mm. Loose cables can
   // extend below it; their bounding box must not lower the support surface.
   const e=this.extent,floor=-.001,pad=e*.38,width=size.x+2*pad,depth=size.z+2*pad;
-  this.ground.position.y=floor;this.contact.position.set(center.x,floor+e*.00015,center.z);this.contact.scale.set(width,depth,1);
+  this.ground.position.y=table ? -.901 : floor;this.contact.position.set(center.x,floor+e*.00015,center.z);this.contact.scale.set(width,depth,1);
   const camera=this.contactCamera;camera.left=-width/2;camera.right=width/2;camera.top=depth/2;camera.bottom=-depth/2;camera.near=e*.0001;camera.far=e*.30;
   camera.position.set(center.x,floor-e*.0001,center.z);camera.lookAt(center.x,floor+1,center.z);camera.updateProjectionMatrix();
   this.areaShadows.fit(box);
@@ -117,6 +138,7 @@ export class LabStudio {
   if(!force&&mode!=='settling'&&performance.now()-this.lastShadow<120)return false;
   const r=this.renderer,s=this.scene,oldTarget=r.getRenderTarget(),oldBackground=s.background,oldOverride=s.overrideMaterial,oldColor=r.getClearColor(new THREE.Color()),oldAlpha=r.getClearAlpha(),oldShadows=r.shadowMap.enabled;
   const hidden=[];
+  if(this.table?.visible){hidden.push(this.table);this.table.visible=false;}
   for(const o of s.children)if(o!==model&&o.visible){hidden.push(o);o.visible=false;}
   model.traverse(o=>{if(o.isMesh&&o.visible&&[].concat(o.material).some(m=>(m.transmission||0)>.1||(m.transparent&&m.opacity<.45))){hidden.push(o);o.visible=false;}});
   try{

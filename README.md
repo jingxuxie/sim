@@ -9,6 +9,21 @@ Seven detailed laboratory instruments with **live MuJoCo physics in your browser
 No Python server, account, or VS Code port forwarding is needed. Each visitor has
 their own simulation; this is not a shared remote desktop or a recorded animation.
 
+## Robot tasks
+
+Open the [Panda workcells](https://jingxuxie.com/sim/?mode=robot) to run
+seven contact tasks across six instruments. **Run robot** drives a bolted,
+seven-joint Franka Panda through joint targets. **Start manual** lets you
+command the joints, jog the gripper in the lab frame, rotate it in the tool
+frame and set the jaw width. Choose **Full bench**, **Gripper close-up** or
+**Contact shapes** to inspect the approach. The gallery also links directly
+to videos without loading a model.
+
+[Task goals, scoring and Python API](robotics/workcells/README.md) ·
+[Native benchmark](robotics/workcells/panda-lab.tar.gz) ·
+[Recorded actions and images](robotics/workcells/examples.zip) ·
+[Validation results](robotics/workcells/validation/)
+
 ## Full tasks
 
 Choose **Run baseline** for a live demonstration, **Start manual** for the same
@@ -266,12 +281,12 @@ Use **Release** to disengage the fixture that holds the selected position.
 The Zeiss clip has a return spring. The AFM handle sags about 4.8° from
 upright under gravity. See [release measurements](validation/bench9/detents.json).
 
-[Run the parallel-gripper benchmark](robotics/README.md): a Panda gripper grasps
+In the [earlier parallel-gripper benchmark](robotics/README.md), a Panda gripper grasps
 the transfer station's sample-X micrometer, turns it −15°, releases and retracts.
 All instrument drives are removed. The linked current report gives the results
 for three contact trials and nine paired causal controls on the corrected mount.
-This is an executable native MuJoCo task with a Cartesian wrist fixture; a full
-arm and a browser-live robot controller are not included. The benchmark page
+This particular native task uses a Cartesian wrist fixture. For an articulated
+arm, open [the live transfer workcell](https://jingxuxie.com/sim/?task=robot.transfer.register). The earlier benchmark page
 links commands, licensed geometry, measured trajectories and validation; its
 downloadable archive contains the runtime and geometry.
 

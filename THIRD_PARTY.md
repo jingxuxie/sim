@@ -17,6 +17,7 @@
 | OpenColorIO generated display shader | 2.3.2; https://github.com/AcademySoftwareFoundation/OpenColorIO | [BSD 3-Clause](assets/color-grade/OpenColorIO-LICENSE.txt) |
 | Blender AgX display transform and generated LUTs | Blender 4.2.8 color configuration; AgX Medium High Contrast | [Credits, source provenance and configuration notices](assets/color-grade/NOTICE.txt); [generated asset hashes](assets/color-grade/manifest.json) |
 | Panda gripper geometry and inertials | MuJoCo Menagerie, pinned commit `eea4c7431b63da8278b0ff31638e0b0e941cec0e`; https://github.com/google-deepmind/mujoco_menagerie | [Apache 2.0](robotics/PANDA_LICENSE); [source fingerprints](robotics/PANDA_SOURCE.json) |
+| Panda arm and hand in robot workcells | [MuJoCo Menagerie at the same revision](https://github.com/google-deepmind/mujoco_menagerie/tree/eea4c7431b63da8278b0ff31638e0b0e941cec0e/franka_emika_panda). Adaptations: gripper servos and contact parameters, inlined collision hulls, CAD shading, materials and bench mount. | [Apache 2.0](robotics/workcells/PANDA_LICENSE); [source fingerprints](robotics/workcells/PANDA_SOURCE.json) |
 
 The package hashes for Pyodide's libraries are recorded in
 `vendor/pyodide/pyodide-lock.json`. The path-tracing dependencies have small

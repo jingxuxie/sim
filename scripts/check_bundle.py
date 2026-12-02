@@ -5,6 +5,7 @@ import math
 import re
 import struct
 import tarfile
+import zipfile
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
@@ -89,6 +90,7 @@ for item in catalog['instruments']:
                 assert 'bufferView' in image and 'uri' not in image, (item['id'], 'external texture')
             assert not material['extras'].get('realism3_map_metadata', '').startswith('/'), item['id']
 runtime_files = ('index.html', 'app.js', 'nikon-panel.js', 'runtime.js', 'worker.js', 'physics.js',
+                 'robot-panel.js','robot-physics.js','robot-worker.js','robot-ik.js','robot-controls.js','robot-controls.css',
                  'instrument-controls.js','pads-view.js','transfer-hose.js','mounting-pads.js',
                  'transfer-mechanics.js','probe-mechanics.js','bonder-mechanics.js','pads-mechanics.js','zeiss-mechanics.js',
                  'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js', 'software-motion.js',
@@ -181,7 +183,28 @@ with tarfile.open(robot/'portable.tar.gz') as archive:
         assert data == (ROOT/'assets/transfer'/name).read_bytes(), 'Stale robot instrument: '+name
 assert json.loads((robot/'validation/summary.json').read_text())['passed']
 assert json.loads((robot/'validation/portable_verification.json').read_text())['all_metrics_identical']
+cells=robot/'workcells'
+specs=json.loads((cells/'tasks.json').read_text())
+ids={t['id'] for t in specs}
+assert len(ids)==len(specs)==7
+for name in ('native','browser','visual'):
+    report=json.loads((cells/'validation'/(name+'.json')).read_text())
+    assert report['passed'] and ids=={r['task'] for r in report.get('trials',report.get('runs'))}
+hashes={r['task']:r['spec_sha256'] for r in report['runs']}
+for name in ('arm','table'):
+    assert (cells/(name+'.glb')).read_bytes()[:4]==b'glTF'
+with tarfile.open(cells/'panda-lab.tar.gz') as tar, zipfile.ZipFile(cells/'examples.zip') as examples:
+    assert examples.testzip() is None
+    for t in specs:
+        key=t['id']
+        assert key+'/episode.npz' in examples.namelist()
+        spec=tar.extractfile('panda-lab/robotics/workcells/specs/'+key+'.json').read()
+        assert json.loads(spec)==t and hashlib.sha256(spec).hexdigest()==hashes[key]
+        model='models/'+t['asset']+'.xml'
+        assert tar.extractfile('panda-lab/robotics/workcells/'+model).read()==(cells/model).read_bytes()
+        stem='nikon-tweezers' if t['score'].get('condition')=='lift' else t['asset']
+        assert (cells/(stem+'.jpg')).is_file() and (cells/(stem+'.mp4')).read_bytes()[4:8]==b'ftyp'
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
         assert path.stat().st_size < 100*1024*1024, path
-print(f'Complete static bundle: seven models, {len(task_ids)} tasks, {len(demos["films"])} recordings, verified native benchmarks and rendering dependencies.')
+print(f'Complete static bundle: {len(task_ids)} instrument and {len(ids)} robot tasks, {len(demos["films"])+len(ids)} recordings.')

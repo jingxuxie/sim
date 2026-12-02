@@ -20,9 +20,10 @@ let SoftwareMotion,softwareMotion,checkDetailedFrame;
 const photoSampleLimit=512;
 function error(message){$('error').hidden=!message;$('error').textContent=message;}
 let physicsReady=false,cameraEnabled=false,operationBusy=false;
-const runtime=new BrowserRuntime(s=>state(s),message=>{$('physics-status').textContent=message;},message=>error('Simulator stopped: '+message));
+const handlers=[s=>state(s),message=>{$('physics-status').textContent=message;},message=>error('Simulator stopped: '+message)];
+let runtime=new BrowserRuntime(...handlers),robotUI,robotControls,updateArm;
 window.lab={
- runtime,
+ get runtime(){return runtime;},
  get reflections(){
   if(!sceneReflections)return {enabled:false,ready:false,failed:!!reflectionSetupError,lastError:reflectionSetupError};
   const stats=sceneReflections.stats;
@@ -219,6 +220,10 @@ async function send(op,extra={}){
  if(op==='task'&&!$('seed').reportValidity())return;
  if(op==='task'&&nikonPanel&&!extra.run)
    extra.practice=!nikonPanel.practiceRow.hidden&&nikonPanel.practice.checked;
+ if(current.robot){
+   if(op==='reset'){extra.task=current.robot.id;extra.seed=+$('seed').value;}
+   if(op==='task'||op==='reset')extra.practice=!extra.run&&$('practice-arm').checked;
+ }
  const key=current.id,token=selection,pauseTarget=op==='pause'?!lastState?.paused:null;
  const cancelled=renderMode==='photo'?stopPhoto():null;
  const valid=()=>currentSelection(token,key);
@@ -237,6 +242,14 @@ async function send(op,extra={}){
    if(op==='command'||op==='task'||op==='reset')lastControlTime=performance.now();
    const s=await runtime.request(op,extra);if(valid()){
     state(s);
+    if(current.robot&&(op==='task'||op==='reset')){
+     photograph=false;if(modelReady)$('poster').hidden=true;
+     $('metrics').parentElement.open=op==='reset'||extra.run;
+     $('controls').parentElement.open=!extra.run;
+    }
+    if(current.robot&&op==='task'&&current.robot.score.condition==='image'){
+     $('optical-channel').value='camera';$('enable-camera').click();
+    }
     if(op==='task'&&nikonPanel){
      const spec=current.tasks.find(t=>t.id===s.task);
      const imaging=current.specimen_camera&&(spec?.exposures?.length||['full','touch','first','two_bonds','inspect','align'].includes(spec?.chip_task));
@@ -258,7 +271,7 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=speed7'),import('./motion-glass.js?v=speed7')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=panda1'),import('./motion-glass.js?v=speed7')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=Math.pow(2,-.15);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;$('canvas').append(renderer.domElement);
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
@@ -356,6 +369,11 @@ function syncProjection(){
  if(occlusion){const u=occlusion.ssaoMaterial.uniforms;u.cameraNear.value=camera.near;u.cameraFar.value=camera.far;u.cameraProjectionMatrix.value.copy(camera.projectionMatrix);u.cameraInverseProjectionMatrix.value.copy(camera.projectionMatrixInverse);occlusion.minDistance=studio.extent*.0004/(camera.far-camera.near);occlusion.maxDistance=studio.extent*.035/(camera.far-camera.near);}
 }
 function cameraView(detail=false){if(!model)return;const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());let extent=Math.max(size.x,size.y,size.z);const physicalExtent=extent;
+ if(current.robot){
+  robotUI.frame(current.robot,detail,THREE,camera,orbit);viewDirty=true;
+  if(occlusion)occlusion.kernelRadius=detail ? .006 : .018;
+  return;
+ }
  if(detail){const targets={nikon:[.03,.145,.06],transfer:[-.02,.17,.02],probe:[0,.175,.03],zeiss:[0,.20,.07],bonder:[.02,.12,.11],afm:[0,.20,.05],tweezers:[.06,.01,0]};center.set(...targets[current.id]);extent*=current.id==='tweezers'?.38:.45;}
  if(!detail&&current.id==='afm'){center.x-=.07;extent*=1.12;}
  camera.near=Math.max(.0001,physicalExtent*.001);camera.far=Math.max(5,physicalExtent*20);camera.updateProjectionMatrix();
@@ -398,10 +416,19 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
   o.textContent=t.chip_task==='star_pair'?'Full task · star at 5× & 100×':t.title;
   return o;
  }));
+ if(item.robot){
+   $('task').value=item.robot.id;item.seed=+$('seed').value;
+   $('robot-description').textContent=item.robot.description;
+   $('robot-phase').hidden=true;
+   $('robot-image').hidden=true;$('robot-image').removeAttribute('src');
+   $('metrics').parentElement.open=true;$('controls').parentElement.open=true;
+   document.querySelector('aside').scrollTop=0;
+   $('specimen-panel').hidden=!item.specimen_camera||item.robot.score.condition==='lift';
+ }
  updateDemo();
  for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=true;
  $('physics-status').textContent='Starting live physics…';
- runtime.open(item).then(s=>{
+ const init=runtime.open(item).then(s=>{
   if(token!==selection)return;physicsReady=true;state(s);
   for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=false;qualityAvailability();
  }).catch(e=>{if(token===selection)error('Physics could not start: '+e.message);});
@@ -419,10 +446,20 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
   const overlay=item.id==='transfer'?await import('./transfer-hose.js?v=bench9'):
     ['probe','bonder'].includes(item.id)?await import('./pads-view.js?v=bench9'):null;
   if(token!==selection){disposeModel(gltf.scene);return;}
+  if(item.robot){
+   await Promise.all([robotUI.addRobot(gltf,new GLTFLoader(),item.robot),init]);
+   if(token!==selection){disposeModel(gltf.scene);return;}
+   if(!lastState)throw Error('Robot pose could not load');
+  }
   hose=overlay?.Hose?new overlay.Hose(THREE,gltf.scene,item):null;
   paintPads=overlay?.paintPads;
   addPads(THREE,gltf.scene,item.id);
-  model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=![].concat(o.material).some(m=>(m.transmission||0)>.1||(m.transparent&&m.opacity<.45));o.receiveShadow=true;for(const m of [].concat(o.material)){for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[key])m[key].anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}}});scene.add(model);studio.areaShadows.apply(model);occlusion?.apply(model);flexibleDetails.attach(model);poseNodes={};model.traverse(o=>poseNodes[o.name]=o);studio.fit(new THREE.Box3().setFromObject(model));cameraView();if(lastState){applyPoses(lastState.poses);flexibleDetails.update(lastState.q);}$('poster').hidden=false;
+  model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=![].concat(o.material).some(m=>(m.transmission||0)>.1||(m.transparent&&m.opacity<.45));o.receiveShadow=true;for(const m of [].concat(o.material)){for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[key])m[key].anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}}});scene.add(model);studio.areaShadows.apply(model);occlusion?.apply(model);flexibleDetails.attach(model);poseNodes={};model.traverse(o=>poseNodes[o.name]=o);
+  if(item.robot)applyPoses(lastState.poses,true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  if(item.robot)bounds.min.y=-.001;
+  studio.fit(bounds,model.getObjectByName('worktable'));cameraView();
+  if(lastState){applyPoses(lastState.poses);flexibleDetails.update(lastState.q);}$('poster').hidden=false;
   // Keep the preview visible until the initial GPU frame actually completes.
   if(gpuFrame&&!await finishFrame(gpuFrame.id,token))return;
   motionGlass=new MotionGlass(model);
@@ -602,6 +639,7 @@ function buildContactView(){
    if(!contactOverlay){
     const response=await fetch(current.collision,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('HTTP '+response.status);
     const data=await response.json();if(token!==selection)return;
+    if(current.robot){await robotUI.contacts(data,current.robot);if(token!==selection)return;}
     contactOverlay=new ContactOverlay(THREE,scene,data);contactOverlay.update(lastState?.poses);
    }
    contactOverlay.root.visible=!contactOverlay.root.visible;
@@ -615,6 +653,10 @@ function buildContactView(){
 function buildControls(item){
  nikonPanel?.dispose();nikonPanel=null;
  buildRenderViews(item);buildContactView();$('controls').replaceChildren();
+ if(item.robot){
+   updateArm=robotControls.buildArmControls(send);
+   return;
+ }
  if(item.id!=='tweezers'){
   nikonPanel=new BenchPanel(item,{send,runtime,getThree:()=>THREE,inspect:name=>{stopFollowing();inspectNikon(name);}});
   const files=document.createElement('details');
@@ -667,6 +709,17 @@ function state(s){
  if((paintPads||hose)&&modelReady)updateFlexiblePose();
  if(s.paused)updateFlexiblePose(true);
  setText($('connection'),'Live MuJoCo · in your browser');
+ if(current.robot){
+  if(s.task!==current.robot.id)return;
+  const detail=s.unexpected?' · '+s.unexpected.replaceAll('_',' '):'';
+  const label=s.failure?'Stopped · '+readable(s.failure):s.success?'Task completed':s.done?'Time limit reached':
+    s.time===0&&s.paused?'Ready':s.paused?'Paused':s.running?s.metrics.phase:'Manual';
+  setText($('pause'),s.paused?'Resume':'Pause');$('pause').disabled=s.done;
+  setText($('task-status'),(s.practice?'Practice · ':'')+label+detail);
+  const time=fmt(s.time,2)+(s.practice?'':' / '+current.robot.seconds)+' s';
+  updateReadouts([['Simulation time',time],...robotUI.readouts(s,current.robot,label)],[]);
+  updateArm(s);return;
+ }
  const tool=s.poses?.tool,q=tool?.q;
  const angles=q&&THREE?new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q[1],q[2],q[3],q[0]),'ZYX'):null;
  nikonPanel?.update(s,angles);
@@ -723,6 +776,7 @@ function taskAddress(){
   else url.searchParams.delete('seed');
  }else{
   url.searchParams.delete('task');url.searchParams.delete('seed');
+  if(robotUI)url.searchParams.set('mode','robot');
  }
  history.replaceState(null,'',url);
 }
@@ -747,19 +801,47 @@ async function pollSpecimen(){
     const frame=await runtime.request('specimen',{channel});
     if(token===selection&&channel===$('optical-channel').value&&cameraEnabled){
      $('specimen-image').hidden=false;$('specimen-image').src=frame.image;
+     if(current.robot){$('robot-image').hidden=!$('show-robot-image').checked;$('robot-image').src=frame.image;}
      $('specimen-caption').textContent=specimenCaption(frame,key);
      nikonPanel?.setPreview(frame);
     }
    }catch(e){if(token===selection){cameraEnabled=false;$('enable-camera').hidden=false;$('specimen-caption').textContent='Image stopped: '+e.message;}}
   }
-  await new Promise(r=>setTimeout(r,nikonPanel?350:1000));
+  await new Promise(r=>setTimeout(r,(nikonPanel||current?.robot)&&cameraEnabled?350:1000));
  }
 }
 $('enable-camera').onclick=()=>{cameraEnabled=true;$('enable-camera').hidden=true;$('specimen-caption').textContent='Loading optical simulator…';};
 pollSpecimen();
 const bookmark=new URL(location.href).searchParams;
 const bookmarked=instruments.find(item=>item.tasks.some(t=>t.id===bookmark.get('task')));
-if(bookmarked){
+const robotMode=bookmark.get('task')?.startsWith('robot.')||(!bookmarked&&bookmark.get('mode')==='robot');
+const modeLink=$(robotMode?'robot-mode':'fixture-mode');
+if(modeLink)modeLink.setAttribute('aria-current','page');
+if(robotMode){
+ try{
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=panda1'),import('./robot-controls.js?v=panda1')]);
+  const cells=await robotUI.gallery(instruments,openInstrument);
+  runtime=new robotUI.RobotRuntime(...handlers);
+  robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');});
+  $('task').onchange=()=>{
+    const selected=cells.find(i=>i.robot.id===$('task').value);if(!selected)return;
+    if(current.robot.id===selected.robot.id)return;
+    current={...selected};$('robot-phase').hidden=true;cameraEnabled=false;
+    $('robot-image').hidden=true;$('robot-image').removeAttribute('src');
+    $('enable-camera').hidden=false;$('specimen-image').hidden=true;
+    $('specimen-panel').hidden=!current.specimen_camera||current.robot.score.condition==='lift';
+    $('robot-description').textContent=current.robot.description;
+    $('poster').src=current.preview;$('full-render').href=current.render;
+    updateDemo();send('reset');if(modelReady)cameraView(false);
+  };
+  const initial=cells.find(item=>item.robot.id===bookmark.get('task'));
+  if(initial){
+    const seed=Number(bookmark.get('seed'));
+    if(Number.isInteger(seed)&&seed>=0&&seed<=4294967295)$('seed').value=seed;
+    openInstrument({...initial});
+  }
+ }catch(e){error('Robot gallery could not start: '+e.message);}
+}else if(bookmarked){
  const seed=Number(bookmark.get('seed'));
  if(Number.isInteger(seed)&&seed>=0&&seed<=4294967295)$('seed').value=seed;
  openInstrument(bookmarked);

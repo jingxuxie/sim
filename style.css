@@ -7,6 +7,29 @@
 .full-render{position:absolute;right:16px;top:18px;font-size:12px;color:#245a49;background:#f4f6f0dd;border-radius:4px;padding:4px 7px;z-index:3}#optical-channel{margin:5px 0 10px}
 
 /* Server-rendered cards remain useful if interactive startup is unavailable. */
+.gallery-modes{display:inline-flex;gap:3px;padding:4px;background:#e5ebe5;border:1px solid #c9d6cc;border-radius:9px;margin-top:26px}
+.gallery-modes a{padding:7px 20px;text-decoration:none;border-radius:6px;font-size:14px;color:#306150;font-weight:600}
+.gallery-modes a[aria-current]{background:#225846;color:white}
+.gallery-modes + .intro{padding-top:24px}
+.card[data-robot] img{height:auto}
+.robot-card{position:relative}
+.robot-card a.card{display:flex;height:100%;flex-direction:column}
+.robot-card .caption{flex:1;display:flex;flex-direction:column}
+.robot-card .caption p{margin-top:auto;padding-top:10px}
+.robot-card .card + a{font-size:14px;position:absolute;bottom:21px;right:18px;color:#245a49}
+.side-note a,aside:has(#practice-arm) a{color:#245a49}
+aside:has(#practice-arm) .actions{display:grid;grid-template-columns:1fr 1fr}
+.robot-lighting{margin-top:0;padding:10px 0}
+#robot-image{position:absolute;top:68px;right:16px;width:clamp(110px,18%,190px);border:1px solid #f7faf4;border-radius:6px;pointer-events:none}
+@media(max-width:710px){#robot-image{top:122px;right:6px}}
+.practice-toggle{display:flex;align-items:center;gap:6px;margin-top:10px;color:#456557;font-weight:450}
+#robot-description{font-size:14px;color:#44584e}
+#robot-phase{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);max-width:86%;width:max-content;text-align:center;padding:6px 14px;border-radius:7px;font-size:14px;color:#fff;background:#1e312fdd;pointer-events:none;font-variant-numeric:tabular-nums}
+#robot-phase[data-outcome=success]{background:#12533fea}
+#robot-phase[data-outcome=failure]{background:#8a391fea}
+aside:has(#practice-arm) .metric span:last-child{font-size:12px;text-align:right}
+aside:has(#practice-arm) #task-status{overflow-wrap:anywhere}
+@media(max-width:610px){#robot-phase{bottom:131px;font-size:12px}.side-note:has(a){display:block}}
 a.card{display:block;text-decoration:none;color:inherit}
 
 .actions{flex-wrap:wrap}.actions button,.control label, .control output, .metric, #events{font-size:14px}
