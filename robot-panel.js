@@ -2,7 +2,7 @@ import {BrowserRuntime} from './runtime.js?v=stand1';
 import * as stands from './stand-panel.js?v=bridge1';
 export {stands};
 const $=id=>document.getElementById(id);
-export const path=name=>'./robotics/workcells/'+name+'?v=bridge1';
+export const path=name=>'./robotics/workcells/'+name+'?v=mount2';
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
   if(arm==='yam7'||arm==='rm75')return 'hardware/'+arm+'_'+hand+'_'+side;
@@ -115,7 +115,9 @@ export async function contacts(data,spec){
       const shape={...g,name:named(g.name,side),body:named(g.body,side)};
       if(!spec.furniture&&shape.name===side+'_riser'){
         const h=(t.base[2]+.001)/2;
-        shape.size=[.145,.120,h];shape.pos=[-.04,0,-h];
+        // Only the pedestal height varies. Keep the CAD footprint and
+        // flange offset from this arm's own contact model.
+        shape.size=[g.size[0],g.size[1],h];shape.pos=[g.pos[0],g.pos[1],-h];
       }
       extra.push(shape);
     }

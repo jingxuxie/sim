@@ -704,7 +704,7 @@
           </body>
         </body>
       </body>
-    <geom name="left_riser" type="box" pos="-.040 0 -0.01" size=".145 .120 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="left_anchor0" type="cylinder" pos="-0.165 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor1" type="cylinder" pos="-0.165 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor2" type="cylinder" pos="0.085 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor3" type="cylinder" pos="0.085 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /></body>
+    <geom name="left_riser" type="box" pos="-0.04 0 -0.01" size="0.116 0.097 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="left_anchor0" type="cylinder" pos="-0.143 -0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor1" type="cylinder" pos="-0.143 0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor2" type="cylinder" pos="0.063 -0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor3" type="cylinder" pos="0.063 0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /></body>
   <body name="right_link0" childclass="right_panda" pos="0.48 -0.47 0.019" quat="0.3762970520170581 0 0 0.926499071042854">
       <inertial mass="0.629769" pos="-0.041018 -0.00014 0.049974" fullinertia="0.00315 0.00388 0.004285 8.2904e-7 0.00015 8.2299e-6" />
       <geom mesh="right_link0_c" class="right_collision" name="right_link0_c" />
@@ -769,7 +769,7 @@
           </body>
         </body>
       </body>
-    <geom name="right_riser" type="box" pos="-.040 0 -0.01" size=".145 .120 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="right_anchor0" type="cylinder" pos="-0.165 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor1" type="cylinder" pos="-0.165 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor2" type="cylinder" pos="0.085 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor3" type="cylinder" pos="0.085 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /></body>
+    <geom name="right_riser" type="box" pos="-0.04 0 -0.01" size="0.116 0.097 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="right_anchor0" type="cylinder" pos="-0.143 -0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor1" type="cylinder" pos="-0.143 0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor2" type="cylinder" pos="0.063 -0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor3" type="cylinder" pos="0.063 0.084 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /></body>
   </worldbody>
   <equality>
     <joint name="rack_x" joint1="stage_x" joint2="x_angle" polycoef="0 0.003183098862 0 0 0" solref=".002 1" solimp=".998 .9999 .0001" />

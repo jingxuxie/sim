@@ -8,7 +8,7 @@ async function main(){
     const page=await browser.newPage(),report=[];
     await page.goto(process.env.LAB_TEST_URL||'http://localhost:8000/');
     const keys=await page.evaluate(async()=>{
-      const {RobotRuntime,stands,path}=await import('./robot-panel.js?v=bridge1');
+      const {RobotRuntime,stands,path}=await import('./robot-panel.js');
       const setups=await (await fetch(path('stands.json'))).json();
       const instruments=JSON.parse(document.getElementById('instrument-catalog').textContent).instruments;
       instruments.push(await stands.openBench(path));

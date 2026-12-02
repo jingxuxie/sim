@@ -615,7 +615,7 @@
       <body name="left_shoulder_link" pos="0 0 0.163">
         <inertial mass="3.7" pos="0 0 0" diaginertia="0.0102675 0.0102675 0.00666" />
         <joint name="left_joint1" class="left_ur5e_size3" axis="0 0 1" />
-        <geom class="left_ur5e_collision" size="0.06 0.06" pos="0 0 -0.04" group="3" name="left_collision_5" contype="1" conaffinity="127" />
+        <geom class="left_ur5e_collision" size=".06 .0485" pos="0 0 -.0285" group="3" name="left_collision_5" contype="1" conaffinity="127" />
         <body name="left_upper_arm_link" pos="0 0.138 0" quat="1 0 1 0">
           <inertial mass="8.393" pos="0 0 0.2125" diaginertia="0.133886 0.133886 0.0151074" />
           <joint name="left_joint2" class="left_ur5e_size3" />
@@ -675,13 +675,13 @@
           </body>
         </body>
       </body>
-    <geom name="left_riser" type="box" pos="-.040 0 -0.01" size=".145 .120 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="left_anchor0" type="cylinder" pos="-0.165 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor1" type="cylinder" pos="-0.165 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor2" type="cylinder" pos="0.085 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor3" type="cylinder" pos="0.085 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /></body>
+    <geom name="left_riser" type="box" pos="0 0 -0.01" size="0.078 0.078 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="left_anchor0" type="cylinder" pos="-0.065 -0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor1" type="cylinder" pos="-0.065 0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor2" type="cylinder" pos="0.065 -0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_anchor3" type="cylinder" pos="0.065 0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="left_mount_foot" type="cylinder" pos="0 0 .0125" size=".0755 .0125" group="3" contype="1" conaffinity="127" mass="0" solref=".003 1" solimp=".95 .995 .0001" /></body>
   <body name="right_link0" childclass="right_ur5e_ur5e" pos="-0.05015 -0.57 0.019" quat="0.7071067811865476 0 0 0.7071067811865475">
       <inertial mass="4.0" pos="0 0 0" diaginertia="0.00443333156 0.00443333156 0.0072" />
       <body name="right_shoulder_link" pos="0 0 0.163">
         <inertial mass="3.7" pos="0 0 0" diaginertia="0.0102675 0.0102675 0.00666" />
         <joint name="right_joint1" class="right_ur5e_size3" axis="0 0 1" />
-        <geom class="right_ur5e_collision" size="0.06 0.06" pos="0 0 -0.04" group="3" name="right_collision_5" contype="1" conaffinity="127" />
+        <geom class="right_ur5e_collision" size=".06 .0485" pos="0 0 -.0285" group="3" name="right_collision_5" contype="1" conaffinity="127" />
         <body name="right_upper_arm_link" pos="0 0.138 0" quat="1 0 1 0">
           <inertial mass="8.393" pos="0 0 0.2125" diaginertia="0.133886 0.133886 0.0151074" />
           <joint name="right_joint2" class="right_ur5e_size3" />
@@ -741,7 +741,7 @@
           </body>
         </body>
       </body>
-    <geom name="right_riser" type="box" pos="-.040 0 -0.01" size=".145 .120 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="right_anchor0" type="cylinder" pos="-0.165 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor1" type="cylinder" pos="-0.165 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor2" type="cylinder" pos="0.085 -0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor3" type="cylinder" pos="0.085 0.1 0.005" size=".007 .005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /></body>
+    <geom name="right_riser" type="box" pos="0 0 -0.01" size="0.078 0.078 0.01" rgba=".21 .23 .26 1" contype="2" conaffinity="1" /><geom name="right_anchor0" type="cylinder" pos="-0.065 -0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor1" type="cylinder" pos="-0.065 0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor2" type="cylinder" pos="0.065 -0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_anchor3" type="cylinder" pos="0.065 0.065 0.005" size="0.009 0.005" rgba=".42 .44 .46 1" contype="2" conaffinity="1" /><geom name="right_mount_foot" type="cylinder" pos="0 0 .0125" size=".0755 .0125" group="3" contype="1" conaffinity="127" mass="0" solref=".003 1" solimp=".95 .995 .0001" /></body>
   </worldbody>
   <actuator>
     <position name="optic_focus_travel_drive" joint="optic_focus_travel" kp="18000" kv="150" forcerange="-70 70" ctrlrange="-0.02 0.02" />

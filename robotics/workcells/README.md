@@ -213,9 +213,24 @@ def placement(task_id, seed):
 
 The large tabletop spans x = [−0.90, 0.90], y = [−0.93, 0.49] m; z points up.
 Its surface is at z = −0.001 m in instrument coordinates, 0.90 m above the floor.
-Yaw is in radians around z. The 290 × 240 × 20 mm plate is centered 40 mm
-behind the base along its local x axis. A pedestal adds up to 250 mm of
-height. For `surface="floor"`, height is the mounting height above the
+Yaw is in radians around z. Each black mounting plate follows the footprint
+of the arm's bottom housing. Dimensions below are in the **arm's local
+frame**, before any shoulder tilt. The rectangular plates are 20 mm thick;
+the inclined seats underneath them are inset 1 mm on each side.
+
+| Arm | Plate footprint | Center relative to arm axis |
+|---|---|---|
+| UR5e | 156 × 156 mm | Centered |
+| RealMan RM75-B | 114 × 114 mm | Centered |
+| Franka Panda, all hands | 232 × 194 mm | 40 mm toward local −X, beneath the extended housing |
+| YAM (6-axis) | 76 × 206 mm | Centered, bolts through the foot |
+| YAM-7 Duo | 114 mm diameter | Concentric side adapter |
+
+The [mount close-ups](https://jingxuxie.com/sim/robotics/workcells/validation/fitted-arm-plates.jpg)
+show the four rectangular adapters at the same scale. These adapter sizes
+are estimates from the robot CAD, not factory specifications.
+On the tabletop a pedestal adds up to 250 mm of height. For
+`surface="floor"`, height is the mounting height above the
 floor (0.25–1.60 m). Use `floor.presets(asset, arm)` for starting values.
 Two floor mounts default to the compact table; its front edge is
 `floor.FRONT[asset]`. Independent posts can move separately. For a

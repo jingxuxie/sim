@@ -15,7 +15,7 @@
           0.059,
           1.5907963267948966
         ],
-        "plate_margin_m": 0.1626371587634832
+        "plate_margin_m": 0.1920913282907606
       },
       "right": {
         "surface": "table",
@@ -26,7 +26,7 @@
           0.019,
           1.5407963267948965
         ],
-        "plate_margin_m": 0.16148378373213776
+        "plate_margin_m": 0.1911606312155158
       }
     },
     "robots": {
@@ -111,34 +111,34 @@
       "left": {
         "time_s": 6.800000000000606,
         "phase": "Ready",
-        "delta": -7.999976137709937e-05,
+        "delta": -8.00009540181299e-05,
         "engaged": true,
         "contact": 0,
-        "contact_travel": -7.999763468454998e-05,
-        "withdraw_m": 0.08932196512384713,
+        "contact_travel": -7.999838876267121e-05,
+        "withdraw_m": 0.08932197291843809,
         "hold_s": 0.3,
         "condition": true,
         "resistance_ohm": 1000.0,
-        "left_force_N": 0.00405815527432503,
-        "right_force_N": 0.004050170579165965,
-        "peak_force_N": 1.4493487247158579,
+        "left_force_N": 0.004057723421551429,
+        "right_force_N": 0.0040498350167632365,
+        "peak_force_N": 1.5592735958189168,
         "success": true,
         "failure": null
       },
       "right": {
         "time_s": 6.800000000000606,
         "phase": "Ready",
-        "delta": -7.997617614185712e-05,
+        "delta": -7.997671556046369e-05,
         "engaged": true,
         "contact": 0,
-        "contact_travel": -7.997469494316607e-05,
-        "withdraw_m": 0.08931770626290388,
+        "contact_travel": -7.997454517527159e-05,
+        "withdraw_m": 0.08931769422002647,
         "hold_s": 0.3,
         "condition": true,
         "resistance_ohm": 1000.0,
-        "left_force_N": 0.00405815527432503,
-        "right_force_N": 0.004050170579165965,
-        "peak_force_N": 14.840865106387428,
+        "left_force_N": 0.004057723421551429,
+        "right_force_N": 0.0040498350167632365,
+        "peak_force_N": 15.438059060762182,
         "success": true,
         "failure": null
       }
@@ -146,29 +146,29 @@
     "timeout": false,
     "audit": {
       "left": {
-        "peak_force_N": 1.4493487247158579,
-        "peak_penetration_m": 1.0948803578729265e-05,
+        "peak_force_N": 1.5592735958189168,
+        "peak_penetration_m": 1.0939330340477081e-05,
         "contact_steps": 2593,
         "bilateral_steps": 2593,
         "pairs": {
-          "left_left_pad_2 / left_z_knob__left_z_grip": 0.4102691721594397,
-          "left_left_pad_3 / left_z_knob__left_z_grip": 0.3481453595583838,
-          "left_right_pad_2 / left_z_knob__left_z_grip": 0.1805931852685527,
-          "left_right_pad_3 / left_z_knob__left_z_grip": 0.3802987653945194
+          "left_left_pad_2 / left_z_knob__left_z_grip": 0.3124650750840722,
+          "left_left_pad_3 / left_z_knob__left_z_grip": 0.33120127464464993,
+          "left_right_pad_2 / left_z_knob__left_z_grip": 0.1805871505073706,
+          "left_right_pad_3 / left_z_knob__left_z_grip": 0.3799415131286882
         },
         "unexpected": {},
         "steps": 7300
       },
       "right": {
-        "peak_force_N": 14.840865106387428,
-        "peak_penetration_m": 6.820118900895718e-06,
+        "peak_force_N": 15.438059060762182,
+        "peak_penetration_m": 6.821001853991133e-06,
         "contact_steps": 2646,
         "bilateral_steps": 2646,
         "pairs": {
-          "right_left_pad_2 / right_z_knob__right_z_grip": 2.2764595057248327,
-          "right_left_pad_3 / right_z_knob__right_z_grip": 5.788521289157127,
-          "right_right_pad_2 / right_z_knob__right_z_grip": 0.43269037697212404,
-          "right_right_pad_3 / right_z_knob__right_z_grip": 0.38361152073461835
+          "right_left_pad_2 / right_z_knob__right_z_grip": 2.250699742658558,
+          "right_left_pad_3 / right_z_knob__right_z_grip": 6.08151597275854,
+          "right_right_pad_2 / right_z_knob__right_z_grip": 0.4339113371752012,
+          "right_right_pad_3 / right_z_knob__right_z_grip": 0.4132945735344205
         },
         "unexpected": {},
         "steps": 7300
@@ -190,7 +190,7 @@
           0.059,
           1.5907963267948966
         ],
-        "plate_margin_m": 0.1626371587634832
+        "plate_margin_m": 0.1920913282907606
       },
       "right": {
         "surface": "table",
@@ -201,7 +201,7 @@
           0.019,
           1.5407963267948965
         ],
-        "plate_margin_m": 0.16148378373213776
+        "plate_margin_m": 0.1911606312155158
       }
     },
     "robots": {
@@ -346,7 +346,7 @@
       "seed": 0,
       "success": false,
       "failure": "invalid_placement",
-      "reason": "left_link0: mounting plate overhangs the bench by 125.0 mm."
+      "reason": "left_link0: mounting plate overhangs the bench by 96.0 mm."
     },
     "both_on_same_plate": {
       "task": "dual.probe.both",
@@ -367,7 +367,7 @@
       "seed": 0,
       "success": false,
       "failure": "invalid_placement",
-      "reason": "Use table (height 0) or pedestal (positive height)."
+      "reason": "Use table (height 0), pedestal (positive rise) or floor (height above floor)."
     }
   }
 }
