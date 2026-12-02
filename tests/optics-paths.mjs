@@ -1,0 +1,77 @@
+// Browser engine, actual machine models and readouts; no rendering required.
+// Run with: node tests/optics-paths.mjs
+import assert from 'node:assert/strict';
+import {gunzipSync} from 'node:zlib';
+import {readFileSync} from 'node:fs';
+import load from '../vendor/mujoco/mujoco.js';
+import {Mechanics} from '../optics/mechanics.mjs';
+import {trace} from '../optics/trace.mjs';
+import {cameraImage,spectrumBins} from '../optics/readout.mjs';
+
+const mj=await load();
+for(const name of ['montana','atto-free','atto-fiber']){
+  const read=ext=>gunzipSync(readFileSync(new URL(`../optics/data/${name}.${ext}.gz`,import.meta.url))).toString();
+  const spec=JSON.parse(read('json'));
+  const lab=new Mechanics(mj,read('xml'),spec);
+  function path(q={},preset=0){
+    lab.reset(preset);lab.set(q);
+    const result=trace(spec,{...lab.observe(),settings:spec.presets[preset].settings});
+    assert(!result.limited);
+    return result;
+  }
+  spec.presets.forEach(({title,detector},i)=>{
+    const {signals}=path({},i);
+    const signal=signals[detector];
+    assert(signal?.power>1e-12,name+' · '+title+' is dark');
+    if(detector==='flir.optic')assert(signal.reflectedPower>0);
+    if(detector.endsWith('.ccd')||detector==='streak.streak')assert(signal.plPower>0);
+  });
+
+  const initial=path(),signal=initial.signals['spec.ccd'];
+  const bins=spectrumBins(signal);
+  assert(Math.abs(bins.pl.reduce((a,b)=>a+b)/signal.plPower-1)<1e-6);
+  const switched=path({'spec.port_out':0});
+  assert(switched.signals['spec.cmos']?.plPower>0&&!switched.signals['spec.ccd']);
+  const plPixel=run=>run.signals['spec.ccd'].lines.find(l=>l.pl).pixel;
+  assert(Math.abs(plPixel(path({'spec.grating':.2}))-plPixel(initial))>.1);
+  assert(!(path({'spec.grating':6}).signals['spec.ccd']?.plPower>0));
+  assert(path({'cryo.x':.02}).signals['cryo.sample'].emitted<1e-11);
+
+  // Steering screws on a different incoming fold in each apparatus.
+  // Independent effects, observed at the sample itself.
+  const fold=name==='montana'?'ex1':name==='atto-free'?'up1':'f1';
+  const [a,b]=['tip','tilt'].map(j=>path({[fold+'.'+j]:15}).signals['cryo.sample'].uv);
+  assert(Math.abs(a[0]*b[1]-a[1]*b[0])>1e-7);
+
+  if(name==='atto-free'){
+    const dz=(from,to)=>initial.segments.find(s=>s.from===from&&s.to===to);
+    const up=dz('up1.optic','up2.optic'),down=dz('down1.optic','down2.optic');
+    assert(up.b[2]-up.a[2]>200&&down.b[2]-down.a[2]<-200);
+    assert(!path({'shutter.flip':0}).signals['cryo.sample']);
+    assert(path({'vnd.rotate':170}).signals['spec.ccd'].plPower<.01*signal.plPower);
+  }
+  if(name==='atto-fiber'){
+    assert(Math.abs(path({'quarter.rotate':45}).signals['cryo.sample'].stokes[3])>.999);
+    assert(!path({'chop2.rotate':18}).signals['cryo.sample']);
+    assert(!path({'spec.port_in':0}).signals['spec.ccd']);
+  }else{
+    const stage=name==='montana'?'objective_l.stage':'focus.stage';
+    const transmission=mm=>path({'spec.slit':.02,[stage]:mm}).signals['spec.ccd'].plPower;
+    assert(transmission(9)<.95*transmission(0));
+  }
+
+  // Image detail depends on the actual axial sample position.
+  const imagePreset=spec.presets.findIndex(p=>p.detector==='flir.optic');
+  const focus=name==='montana'?'cryo.y':'cryo.z';
+  function detail(mm){
+    const run=path({[focus]:mm},imagePreset);
+    const {data,width}=cameraImage(run.signals['flir.optic'],run);
+    let sum=0;
+    for(let i=4;i<data.length;i+=4)
+      if((i/4)%width)sum+=(data[i]-data[i-4])**2;
+    return sum;
+  }
+  assert(detail(.04)<.8*detail(0));
+  console.log(name+': '+spec.presets.length+' detection paths, steering, spectrum and focus OK');
+  lab.d.delete();lab.m.delete();
+}

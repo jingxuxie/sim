@@ -1,0 +1,241 @@
+import {read} from './loader.mjs';
+import {trace} from './trace.mjs';
+import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs';
+import {makeControls} from './controls.mjs';
+
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const names={'montana':'Montana Cryostation','atto-free':'attoDRY2100 · Free space','atto-fiber':'attoDRY2100 · Fiber'};
+const name=Object.hasOwn(names,params.get('setup'))?params.get('setup'):'montana';
+document.querySelector('nav [href="?setup='+name+'"]').setAttribute('aria-current','page');
+document.querySelector('[data-frame=board]').hidden=name==='montana';
+document.title=$('heading').textContent=names[name];
+$('poster').src='data/'+name+'-preview.jpg';
+
+function warn(e){
+ $('status').textContent='Check setup';
+ $('tip').hidden=false;$('tip').textContent=e.message||e;
+ console.error(e);
+}
+
+const graph=import('./view.mjs');
+const number=(v)=>Number(v.toPrecision(4)).toString();
+function power(p){
+ for(const u of ['mW','µW','nW','pW','fW']){
+   if(!p||p>.999||u==='fW')return number(p)+' '+u;
+   p*=1000;
+ }
+}
+
+async function open(){
+ const spec=JSON.parse(await read(name,'json'));
+ let state=spec.start,result,view,part,updateControls,beamList=[],pending=[],busy=true;
+ const worker=new Worker('./worker.mjs',{type:'module'});
+ worker.postMessage({spec:{...spec,shapes:null,start:null,bodies:spec.bodies.map(({id})=>({id}))}});
+ const parts=Object.fromEntries(spec.components.map(c=>[c.id,c]));
+ const sites=Object.fromEntries(spec.sites.map(s=>[s.id,s]));
+ function caption(id){
+  const s=sites[id],c=parts[s.comp];
+  if(id==='cryo.sample')return 'Sample';
+  if(id.startsWith('x3.'))return 'InSight · '+(s.name==='red'?'tunable':'fixed');
+  if(s.kind==='detector'&&c.kind==='spec')return (c.id==='streak'?'Streak arm':'Spectrometer')+' · '+s.name.toUpperCase();
+  return c.title+(s.name==='optic'?'':' · '+s.name);
+ }
+ spec.presets.forEach((p,i)=>$('route').add(new Option(p.title,i)));
+ for(const s of spec.sites){
+   if(['sample','detector','fiber_in'].includes(s.kind))$('detector').add(new Option(caption(s.id),s.id));
+   if(s.kind==='source')$('stream').add(new Option(caption(s.id),s.id));
+ }
+ $('detector').value=spec.presets[0].detector;
+
+ // Keep a detector's last successful path when it loses signal.
+ const history=new Map();
+ function walk(){
+  const id=$('detector').value,menu=$('channels'),stop=$('stop');
+  const hits=(result.hits[id]||[]).filter(h=>h.accepted>0)
+    .sort((a,b)=>Number(b.pl)-Number(a.pl)||b.accepted-a.accepted);
+  if(hits.length){
+   history.set(id,hits.map(hit=>{
+    const path=[];
+    for(let seg=hit;seg;seg=result.segments[seg.parent]){
+     if(path.at(-1)!==seg.to)path.push(seg.to);
+     path.push(seg.from);
+    }
+    return {path:path.reverse(),name:(hit.pl?'Emission':hit.reflected?'Reflection':'Incident')+' · '+caption(hit.source)};
+   }));
+  }
+  const routes=history.get(id);
+  $('walk').hidden=!routes;
+  if(!routes||!$('walk').open)return;
+  $('history').textContent=hits.length?'Source → detector':'Last illuminated route · no signal now';
+  const channel=menu.selectedOptions[0]?.text;
+  menu.replaceChildren(...routes.map(({name},k)=>new Option(name,k)));
+  menu.selectedIndex=Math.max(0,routes.findIndex(r=>r.name===channel));
+  const route=routes[menu.selectedIndex].path,old=stop.selectedIndex;
+  stop.replaceChildren(...route.map((site,i)=>new Option((i+1)+'. '+caption(site),site)));
+  stop.selectedIndex=Math.min(route.length-1,Math.max(0,old));
+ }
+ function follow(inc){
+  const menu=$('stop');
+  menu.selectedIndex=Math.max(0,Math.min(menu.options.length-1,menu.selectedIndex+inc));
+  const site=sites[menu.value];
+  if(!view||!site)return;
+  if(site.comp==='cryo'||parts[site.comp].kind==='spec')flag('cut',true);
+  select(site.comp,true);
+  if(site.id==='cryo.sample'||site.id==='cryo.objective')frame('sample');
+ }
+ $('walk').ontoggle=walk;$('channels').onchange=walk;
+ $('stop').onchange=()=>follow(0);$('prev').onclick=()=>follow(-1);$('next').onclick=()=>follow(1);
+ function monitor(){
+  walk();
+  const id=$('detector').value,h=result.signals[id],screen=$('screen');
+  const camera=id==='flir.optic',spectrum=parts[sites[id].comp].kind==='spec';
+  screen.hidden=!camera&&!spectrum;
+  const extra=!h?'':id==='apd.optic'?number(h.rate)+' photons/s':
+     id==='cryo.sample'?power(h.emitted||0)+' collected PL':
+     (h.plPower?power(h.plPower)+' PL':number(h.wavelength)+' nm');
+  $('output').textContent=h?power(h.power)+' · '+extra:'No signal';
+  if(camera)drawCamera(screen,h,result);
+  if(spectrum)drawSpectrum(screen,h);
+ }
+ function probe(){
+  const l=beamList[+$('raypick').value];
+  if(!l)return;
+  const entering=sites[l.to]?.comp===part.id;
+  const site=entering?l.to:l.from;
+  const hit=entering?result.hits[site].find(h=>h.from===l.from&&h.source===l.source&&h.power===l.power):null;
+  const values=[number(l.wavelength)+' nm',power(l.power),'r = '+number(entering?l.w1:l.w0)+' mm'];
+  if(hit)values.push('Offset ('+hit.uv.map(number).join(', ')+') mm',power(hit.accepted)+' accepted');
+  $('spot').textContent=values.join(' · ');
+  if($('ray').open)drawPolarization($('ellipse'),l.stokes);
+ }
+ function report(){
+  if(!part)return;
+  const id=part.id,isLocal=s=>sites[s]?.comp===id;
+  // Outgoing rays first so the effect of a waveplate is visible immediately.
+  beamList=result.segments.filter(l=>isLocal(l.from)||isLocal(l.to))
+     .sort((a,b)=>isLocal(b.from)-isLocal(a.from)||b.power-a.power);
+  const selector=$('raypick'),still=selector.selectedOptions[0]?.text;
+  selector.replaceChildren(...beamList.map((l,i)=>{
+    const tag=l.pl?'Emission':l.reflected?'Reflection':caption(l.source);
+    const way=isLocal(l.from)?'Out → '+(l.to?caption(l.to):l.blocked?parts[l.blocked]?.title:'Escapes'):'In ← '+caption(l.from);
+    return new Option(way+' · '+tag,i);
+  }));
+  for(const e of selector.options)if(e.text===still){selector.value=e.value;break;}
+  $('ray').hidden=!beamList.length;
+  $('arrival').textContent=!beamList.length?
+   (spec.sites.some(s=>s.comp===id)?'No beam at this optic':''):
+   'Strongest beam: '+power(Math.max(...beamList.map(l=>l.power)));
+  probe();
+ }
+ $('detector').onchange=monitor;$('raypick').onchange=probe;$('ray').ontoggle=probe;
+ function apply(){
+  result=trace(spec,state);
+  monitor();report();view?.update(state,result);
+  if(!pending.length)updateControls?.(state);
+ }
+ function show(live=true){
+  if(live)$('stills').value='live';
+  const still=$('stills').value;
+  $('poster').hidden=!!view&&still==='live';
+  if(still!=='live')$('poster').src='data/'+name+still+'.jpg';
+ }
+ $('stills').onchange=()=>show(false);
+ function flag(key,val){
+  show();view.flags[key]=val;
+  document.querySelector('[data-flag='+key+']').setAttribute('aria-pressed',val);
+  view.redraw(key!=='beam');
+ }
+ function frame(k){
+  show();
+  if(k==='sample'){flag('cut',true);select('cryo');}
+  view?.frame(k);
+ }
+
+ function list(search=''){
+  const key=search.toLowerCase().trim(),groups=new Map();
+  for(const c of spec.components){
+   if(key&&![c.title,c.group,c.kind,c.id].some(s=>s.toLowerCase().includes(key)))continue;
+   if(!groups.has(c.group)){
+     const node=document.createElement('optgroup');node.label=c.group;
+     groups.set(c.group,node);
+   }
+   groups.get(c.group).append(new Option(c.title,c.id));
+  }
+  $('parts').replaceChildren(...groups.values());
+  if(!groups.size)$('parts').add(new Option('No matches',''));
+ }
+ function select(id,fly=false){
+  if(!Object.hasOwn(parts,id))return;
+  part=parts[id];
+  if(!Array.from($('parts').options).some(e=>e.value===id)){
+    $('search').value='';list();
+  }
+  $('parts').value=id;
+  view?.select(id);
+  if(fly)frame(id);
+  $('meta').textContent=part.group+' · '+part.kind.replaceAll('_',' ')+' · '+id;
+  $('raypick').replaceChildren();
+  updateControls=makeControls($('controls'),part,spec,state,emit);
+  if(result)report();
+ }
+ $('parts').onchange=()=>select($('parts').value);
+ $('search').oninput=e=>{
+   list(e.target.value);
+   if(!$('parts').value)return;
+   select($('search').value?$('parts').value:part.id);
+ };
+ $('focus').onclick=()=>frame(part.id);
+ $('stream').onchange=e=>{if(view){view.beamSource=e.target.value;view.beams();view.redraw();}};
+ function dispatch(){
+   if(!busy&&pending.length){busy=true;worker.postMessage(pending.shift());}
+ }
+ function emit(change){
+   show();
+   if(change.settings){
+    for(const [id,values] of Object.entries(change.settings)){
+      state.settings[id]={...state.settings[id],...values};
+    }
+    apply();return;
+   }
+   const key=Object.keys(change.q||{}).join();
+   if(key&&key===Object.keys(pending.at(-1)?.q||{}).join())pending.pop();
+   pending.push(change);dispatch();
+ }
+
+ function reset(index){
+   const p=spec.presets[index];
+   if(!p)return;
+   $('route').value=index;$('detector').value=p.detector;
+   state.settings=structuredClone(p.settings);
+   pending.length=0;
+   emit({reset:index});
+   select(part.id);
+ }
+ $('route').onchange=$('reset').onclick=()=>reset(+$('route').value);
+ worker.onerror=e=>warn(e.message);
+ worker.onmessage=({data})=>{
+   busy=false;
+   if(data.error){warn(data.error);return;}
+   state={...data.state,settings:state.settings};
+   $('controls').disabled=false;
+   $('status').textContent='Live · MuJoCo';
+   apply();dispatch();
+ };
+ list();
+ const defaultPart=name==='atto-fiber'?'quarter':name==='atto-free'?'vnd':'pump_pick';
+ select(Object.hasOwn(parts,params.get('part'))?params.get('part'):defaultPart);
+ if(+params.get('route')>0)reset(+params.get('route'));
+ apply();
+ window.spectroscopy={spec,get state(){return state;},get result(){return result;},
+                      get view(){return view;},emit,reset,select};
+ view=await (await graph).makeView($('view'),spec,select);
+ document.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>frame(b.dataset.frame));
+ document.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>flag(b.dataset.flag,!view.flags[b.dataset.flag]));
+ view.update(state,result);
+ view.select(part.id);
+ if(params.has('view'))frame(params.get('view'));
+ else if(params.has('part'))frame(part.id);
+ show(false);
+}
+open().catch(warn);

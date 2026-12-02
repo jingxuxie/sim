@@ -5,9 +5,22 @@
 Hosted by GitHub Pages from [jingxuxie/sim](https://github.com/jingxuxie/sim).
 The GitHub account’s existing custom domain supplies the public address.
 
-Seven detailed laboratory instruments with **live MuJoCo physics in your browser**.
+Seven individual instruments and two spectroscopy systems with **MuJoCo in your browser**.
 No Python server, account, or VS Code port forwarding is needed. Each visitor has
 their own simulation; this is not a shared remote desktop or a recorded animation.
+
+## Optical tables
+
+Operate the [Montana Cryostation](https://jingxuxie.com/sim/optics/?setup=montana),
+or choose the [free-space](https://jingxuxie.com/sim/optics/?setup=atto-free&view=board)
+or [fiber](https://jingxuxie.com/sim/optics/?setup=atto-fiber&view=board) board
+on the attocube attoDRY2100. Sixteen experiments align illumination and
+collection paths. Adjust an optic while watching the simulated camera,
+detector or spectrum. **Follow signal path** locates the surfaces in order.
+See the [operating and Python guide](optics/README.md) and
+[photo, diagram and manufacturer references](optics/REFERENCES.md).
+
+[![Free-space optics on the raised attoDRY2100 breadboard](optics/data/atto-free-detail.jpg)](https://jingxuxie.com/sim/optics/?setup=atto-free&view=board)
 
 ## Robot tasks
 

@@ -17,12 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Validate portable bundle
-        run: python3 scripts/check_bundle.py
+        run: |
+          python3 scripts/check_bundle.py
+          node tests/optics-trace.mjs
+          node tests/optics-paths.mjs
       - uses: actions/configure-pages@v5
       - name: Stage the lab and current results
         run: |
           mkdir -p "$RUNNER_TEMP/site/validation"
-          cp -a *.html *.css *.js *.json *.md assets vendor python robotics "$RUNNER_TEMP/site/"
+          cp -a *.html *.css *.js *.json *.md assets vendor python robotics optics "$RUNNER_TEMP/site/"
           cp -a validation/bench9 "$RUNNER_TEMP/site/validation/"
           node scripts/optimize_meshes.mjs "$RUNNER_TEMP/site"
           touch "$RUNNER_TEMP/site/.nojekyll"
