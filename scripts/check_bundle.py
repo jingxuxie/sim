@@ -96,7 +96,8 @@ runtime_files = ('index.html', 'app.js', 'nikon-panel.js', 'runtime.js', 'worker
                  'robot-challenges.js','stand-panel.js','python/robot_challenge.py',
                  'instrument-controls.js','pads-view.js','transfer-hose.js','mounting-pads.js',
                  'transfer-mechanics.js','probe-mechanics.js','bonder-mechanics.js','pads-mechanics.js','zeiss-mechanics.js',
-                 'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js', 'software-motion.js',
+                 'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js',
+                 'live-studio.js', 'live-meshes.js', 'live-mesh-worker.js',
                  'progressive-renderer.js', 'area-shadows.js', 'cavity-lighting.js',
                  'screen-reflections.js', 'color-grade.js', 'scene-reflections.js',
                  'planar-reflections.js', 'objective-reflections.js', 'env-axis.js')
@@ -207,7 +208,8 @@ def wrist_parts(path,integrated):
         pivot,=[n for n in nodes if n['name']=='wrist_camera']
         shell,=[nodes[i] for i in pivot['children'] if 'mesh' in nodes[i]]
     else:
-        assert {'sensor_module','sensor_foot','sensor_socket','sensor_strut0','sensor_pivot'}<=parts.keys(),path
+        assert {'sensor_module','sensor_end0','sensor_end1','sensor_foot',
+                'sensor_bracket0','sensor_back'}<=parts.keys(),path
         shell,=nodes
     assert not {'matrix','translation','rotation','scale'}.intersection(shell),path
     primitives=gltf['meshes'][shell['mesh']]['primitives']
@@ -222,12 +224,22 @@ def wrist_parts(path,integrated):
     if integrated:  # D405 faces +Z in its housing frame.
         assert abs(high[2])<1e-4 and .04<high[0]-low[0]<.07,path
     else:
-        optics,=[b for p,b in zip(primitives,bounds)
-                 if gltf['materials'][p['material']]['name'].endswith('optics')]
-        assert 0<optics['min'][1]<.001 and .020<optics['max'][0]-optics['min'][0]<.032,path
+        finishes={gltf['materials'][p['material']]['name'].split(' | ')[-1]:b
+                  for p,b in zip(primitives,bounds)}
+        # The RGB pinhole is at the centre of the front glass. The CAD
+        # shell should align with the box and its two cylindrical ends.
+        lens,case=finishes['rgb'],finishes['shell']
+        assert 0<lens['min'][1]<.001 and all(lens['min'][i]<0<lens['max'][i] for i in (0,2)),path
+        half_x,half_y,_=parts['sensor_module']['size']
+        assert math.isclose(case['max'][0],half_x+half_y,abs_tol=.0002),path
+        assert math.isclose(case['max'][2],half_y,abs_tol=.0002),path
+        assert math.dist(parts['sensor_foot']['pos'],parts['sensor_back']['pos'])<.070,path
     return parts,overlay['bodies']['wrist_camera']['mass_kg']
 
 def check_wrists(name,model,pairs):
+    overhead=model.find("worldbody/body[@name='overhead_mount']/camera[@name='overhead']")
+    assert overhead is not None and xyz(overhead,'quat')==(1,0,0,0),name
+    assert xyz(overhead,'pos')==(0,0,0) and 0<float(overhead.get('fovy'))<180,name
     mapping=sensors[name]
     assert set(mapping)=={s for s,(_,hand) in pairs.items() if hand!='yam'},name
     for side,(arm,hand) in pairs.items():
@@ -256,9 +268,11 @@ def check_wrists(name,model,pairs):
             assert math.dist(xyz(g,'pos'),s['pos'])<1e-8,tag
             size=xyz(g,'size')
             assert math.dist(size+(0,)*(3-len(size)),s['size'])<1e-8,tag
-            if g.get('zaxis'):
+            if g.get('xyaxes'):
                 w,x,y,z=s['quat']
-                assert math.dist(xyz(g,'zaxis'),(2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)))<1e-8,tag
+                axes=(1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y),
+                      2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x))
+                assert math.dist(xyz(g,'xyaxes'),axes)<1e-8,tag
             else:
                 q=xyz(g,'quat','1 0 0 0')
                 assert math.dist([x/math.hypot(*q) for x in q],s['quat'])<1e-8,tag
@@ -271,11 +285,12 @@ for name in ('native','browser','visual'):
     report=json.loads((cells/'validation'/(name+'.json')).read_text())
     assert report['passed'] and ids=={r['task'] for r in report.get('trials',report.get('runs'))}
 hashes={r['task']:r['spec_sha256'] for r in report['runs']}
-for name in ('arm','table'):
+for name in ('arm','table','overhead'):
     assert (cells/(name+'.glb')).read_bytes()[:4]==b'glTF'
+assert {g['body'] for g in json.loads((cells/'overhead.json').read_text())['shapes']}=={'overhead_mount'}
 with tarfile.open(cells/'panda-lab.tar.gz') as tar, zipfile.ZipFile(cells/'examples.zip') as examples:
     assert examples.testzip() is None
-    for name in ('wrist','wrist_housing','panda_wrist','dex_wrist'):
+    for name in ('wrist','wrist_housing','panda_wrist','dex_wrist','overhead'):
         assert tar.getmember('panda-lab/robotics/workcells/'+name+'.py').size>0
     for t in specs:
         key=t['id']

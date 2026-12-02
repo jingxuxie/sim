@@ -36,11 +36,16 @@ Every live robot wrist has a camera. Under **Camera · Free orbit**, choose
 [Right wrist](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=right_wrist)
 to see through the lens, or
 [Right wrist mount](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=right_mount)
-to orbit the housing and bracket. Both wrists have these options.
+to orbit the housing as the hand moves. Both wrists have these options.
 On single-arm benches choose **Wrist camera** or **Wrist mount**.
-Turn on **Contact shapes** to see what collides.
+Panda, Wuji and Sharpa modules sit close to the wrist on a short plate;
+YAM Linear grippers have an integrated D405. Choose
+[Overhead](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=overhead)
+to look straight down from 2.10 m above the worktop or **Overhead mount**
+to inspect the fixed housing and ceiling bracket. Turn on **Contact shapes**
+to see the collision surfaces of the cameras, arms, table and instrument.
 
-[![Wuji wrist mount and view of the fingertip pressing the Nikon shutter](robotics/workcells/wuji-wrist.jpg)](https://jingxuxie.com/sim/?task=dex.nikon.wuji&view=left_wrist)
+[![The camera under a Wuji hand and its view of the tabletop Nikon](robotics/workcells/wuji-wrist.jpg)](https://jingxuxie.com/sim/?task=dex.nikon.wuji&view=left_wrist)
 
 Python agents can select a tabletop, pedestal or floor stand, position and yaw
 for each arm and receive synchronized RGB-D. The 43 longer instrument
@@ -146,8 +151,10 @@ properties and optical response are estimates, not measurements of a particular 
 
 ## Use it
 
-1. Choose an instrument. Its preview appears immediately while the 3D model and
-   physics engine load. Drag to orbit, scroll to zoom, and Shift-drag to pan.
+1. Choose an instrument or robot task. As soon as the 3D model appears,
+   drag to orbit, scroll to zoom, or Shift-drag to pan. The model can show
+   the nominal starting pose while physics loads. Once the controls are
+   ready, the view follows the actual simulated pose.
 2. Move the manual controls, or choose a task and select **Run baseline**.
    **Start manual** initializes the same seeded challenge for you to operate.
 3. **Pause / Resume** controls simulation time. **Reset** returns to free exploration.
@@ -159,9 +166,11 @@ properties and optical response are estimates, not measurements of a particular 
 6. **Contact shapes** overlays the actual MuJoCo collision geometry in orange.
    This shows where a robot can make physical contact, including the difference
    between detailed visible surfaces and simplified collision shapes.
-7. **View quality → Interactive** adapts while you move, then restores detailed
-   lighting automatically. **Fast** keeps live controls and lighter lighting
-   even at rest. Try Fast if orbiting or moving a mechanism feels slow.
+7. **View quality → Live · full resolution** is the default. It keeps the
+   same lighting and resolution during motion and at rest. Choose
+   **Studio · detailed lighting** to see the surrounding parts reflected
+   in the bench and objective barrels. Studio keeps full resolution during
+   motion and refines the lighting when movement stops.
 8. **Photo quality** pauses physics at the current measured pose
    and progressively traces soft shadows, reflections and light bounce. Drag to
    orbit; the view responds immediately and refines again after movement stops.
@@ -173,88 +182,40 @@ The 38 sample-task videos replay successful MuJoCo runs. The other seven tasks
 are calibration and standalone tweezer exercises. The separate gripper movie
 shows the earlier version of the transfer station.
 
-The gallery is lightweight and remains visible without JavaScript. Only the selected
-instrument is downloaded (about 7–60 MB including geometry and textures). The runtime adds about 23 MB when you open an instrument; task policies and optical
-imaging load another 20 MB on first use. These files are cached by the browser. Use a current desktop
-Chrome or Edge with WebAssembly and WebGL enabled. Complex optics
-and contacts can run slower than real time; the displayed clock is simulation time.
+The gallery remains visible without JavaScript. The browser loads the selected
+scene and caches its files. Use a current desktop Chrome or Edge with WebAssembly
+and WebGL enabled. The displayed clock measures simulation time. MuJoCo runs in
+a separate worker at a 1 ms physics step regardless of the rendering mode.
 
-During motion, Interactive draws the same geometry at a reduced pixel count,
-using simpler shadows and thin glass, room lighting and existing local reflection
-captures. It skips the expensive screen-space lighting passes. When movement
-stops, the viewer fills the remaining shadow maps in batches and restores
-full resolution, soft shadows, glass and current reflections. Minute settling
-motions no longer continually restart this process. MuJoCo runs in a separate
-worker and sends about 30 updates per second during operation when the browser
-keeps up. This changes display timing, not the physics time step.
+### Lighting and reflections
 
-Fast uses fewer shadow maps and room reflections in place of local scene
-captures. When the browser reports software graphics, it starts in Fast and
-uses a lightweight material preview during motion, with the same detailed
-meshes. For best performance, enable graphics acceleration in the browser.
-See the [matched GPU measurements](validation/speed7/benchmark/comparison.json),
-[software measurements](validation/speed7/benchmark/software.json) and
-[transfer](validation/speed7/benchmark/transfer-dpr1.jpg) and
-[Nikon](validation/speed7/benchmark/nikon-dpr1.jpg) image comparisons.
+**Live** uses a reflection map rendered by Blender Cycles from the lab bench.
+It includes the room, three rectangular light sources and light reflected from
+the worktop. Shadows follow the moving objects. The table also reflects the
+scene on a hardware GPU. Dense rigid parts use fewer triangles only at a
+distance, when the estimated difference is less than half a display pixel.
+Move closer for the full mesh. This depends on viewing distance and zoom,
+not motion. MuJoCo always uses the same contact geometry.
 
-The stationary Interactive view uses the Blender studio's rectangular lights,
-environment orientation, bench height and display transform. Parts cast soft
-shadows on each other, and recessed surfaces receive less indirect light. All seven
-instruments share this lighting and the new scene-reflection system. Broad flat
-surfaces, including the bench and selected instrument decks, reflect the actual
-surrounding assemblies through a reflected camera. Objects outside the main view
-can now appear in those reflections. Roughness and brushing direction control
-their blur, while uncovered directions retain the room environment.
-Shadow visibility is weighted separately for diffuse light and glossy highlights.
-A filter respects surface boundaries while smoothing those visibility estimates;
-it does not blur the surface textures or the rendered image.
+**Studio** adds soft shadows, glass and reflections of nearby objects once
+the camera and mechanisms settle. A reflected camera captures the bench and
+up to two instrument decks. On the Nikon, transfer station, Zeiss and probe
+station, each objective also reflects nearby parts captured from a point near
+its barrel. These captures refresh over several frames and approximate a
+single reflection. Roughness and brushing direction affect how sharp it looks.
 
-Objective barrels on the Nikon, transfer station, Zeiss and probe station use
-local scene captures around each objective. These include nearby instrument parts
-and neighboring objectives, so barrel reflections are no longer limited to the
-static room environment. The source Blender anisotropy is translated into the
-local reflection approximation without changing the exported material settings.
-The bonder, AFM and tweezers use the shared studio lighting and planar captures;
-their curved parts retain room reflections.
+**Photo quality** pauses physics and traces multiple light bounces through
+the current scene. It requires WebGL 2 floating-point targets. The image
+refines up to 512 samples at about 1.5 megapixels. It retains the color,
+roughness and normal maps but approximates brushed metal without directional
+grain. Offline Blender stills use more bounces and stronger denoising.
 
-The live renderer budgets a bench capture and up to two broad instrument planes.
-Planar captures refresh once camera and pose changes settle. Objective
-captures are staggered, normally one probe per update with at least 40 ms between
-captures; a full turret refresh can take several frames.
-Camera movement samples the available objective captures immediately. These are
-single-bounce approximations: planar coordinates follow the geometric plane,
-brushed reflections use an approximate directional filter, and objective captures
-do not reconstruct exact per-pixel parallax. Small unselected surfaces still use
-room lighting. Blender Cycles retains more complete light transport and material
-response, so increasing resolution alone cannot make the two views identical.
-The earlier screen-space reflection pass remains a fallback when scene captures
-are unavailable; it cannot reflect objects outside the main screen. Graphics
-fallbacks retain compatible lighting and live instrument controls.
-
-The browser's display transform now uses Blender 4.2.8's actual AgX Medium High
-Contrast shader/tables and exposure, shared by Interactive and Photo quality.
-The tables add about 2.8 MB on the first instrument load; a failed download
-retains the previous display look and does not block instrument operation.
-
-Photo quality adds multiple light bounces and traced source visibility using the actual current 3D scene.
-It is not a pre-rendered photograph. It requires WebGL 2 floating-point targets
-and is most useful on a desktop GPU; initial preparation and refinement can be
-slow on software graphics. Early samples are noisy; a gentle edge-preserving
-display filter reduces grain as sampling progresses. The last interactive frame
-remains visible during preparation. Initial shader compilation can temporarily
-delay input on some graphics drivers.
-
-Photo quality is capped at 512 samples and approximately 1.5 megapixels to bound
-GPU work. The image continues improving while stationary; refinement can take
-minutes, especially on software graphics. You can orbit or return to Interactive
-at any time. Blender stills retain higher resolution, more light bounces and
-stronger offline denoising, so the two renderers will not produce identical images. Photo quality
-is intended for inspecting a stationary pose; live task operation uses the
-interactive renderer.
-The browser path tracer retains the exported color, roughness and normal maps;
-brushed-metal anisotropy uses an isotropic approximation in this mode.
-The scene-reflection update changes Interactive rendering; Photo quality still
-uses the unchanged path tracer and pauses physics while refining the measured pose.
+All three modes use Blender 4.2.8's AgX Medium High Contrast look at
+−0.15 EV. Live uses a compact color lookup table baked in Blender; Studio
+and Photo use the full display transform. With software graphics, Live uses
+an approximation of the studio highlights and colors, and skips multisampling
+and mirror captures. Changing the lighting does not change the synthetic
+microscope image or task score.
 
 [Compare the previous live view, scene reflections, and matched Blender renders](validation/reflections3/comparison.jpg).
 The [earlier lighting comparison](validation/lighting2/comparison.jpg) and
@@ -470,7 +431,7 @@ Overview images are 3840×3200; new details are 2560×2160. The live GLBs use th
 
 The transfer source power and dimmer affect microscope images. The dimmer represents a 10–100% relative illumination range; its zero setting is the powered minimum. The coarse ring turns with the clamp released; locking it engages the fine micrometer. Fiber and probe cables follow measured joint motion through visual deformation, without cable contact or strain simulation.
 
-[Delivery audit](validation/alignment6.json) records the current model, physics, texture and final-still hashes. [Browser results](validation/summary.json) link current runtime checks. Dimensions not established by readable markings or manufacturer drawings, material properties and hidden mechanics remain estimates. The image model is not a calibrated optical digital twin.
+[Delivery audit](validation/alignment6.json) records model, physics, texture and final-still hashes from the alignment revision. [Browser results](validation/summary.json) link runtime checks. Dimensions not established by readable markings or manufacturer drawings, material properties and hidden mechanics remain estimates. The image model is not a calibrated optical digital twin.
 
 ## Implementation
 
@@ -484,12 +445,16 @@ The transfer source power and dimmer affect microscope images. The dimmer repres
   `python/sim.py` bridges snapshots and actions to the real MuJoCo runtime.
 - `assets/*/physics.xml` retains joints, equalities, inertias, sites, analytic
   contact shapes and inline convex contact meshes. Noncolliding visual meshes are omitted from this XML only;
-  the detailed hierarchy and materials are in `model.glb`.
+  the detailed hierarchy and materials are in `model.glb`. Compression for
+  web delivery applies to visual geometry only. It leaves the MuJoCo model
+  and its contact surfaces unchanged.
 - Three.js renders measured body poses with PBR materials, room lighting and shadows.
   GPU frame submission is bounded, and the preview remains visible until the first
   rendered frame completes. Static still views stop background 3D rendering.
   Full-resolution Blender renders are separate static views, labeled in the UI.
-- `scene-reflections.js` schedules planar scene captures and the four supported
+- Live uses `assets/lighting/live.bin`, which holds six 128 × 128 HDR cube
+  faces and a 32³ AgX color table. In Studio, `scene-reflections.js`
+  schedules planar scene captures and the four supported
   instruments' local objective probes. Capture materials retain the source PBR
   data and share the actual scene geometry; captured radiance replaces the relevant
   environment contribution instead of adding duplicate light. Capture work is
@@ -557,9 +522,9 @@ Earlier evidence remains available for [pause/cancellation behavior](validation/
 [micrometre-scale ray intersections](validation/photo1/intersection.json),
 [display-transform agreement](validation/lighting2/grade_gpu.json), and
 [cable physics coverage](validation/lighting2/cables.json).
-The viewer update retains the models, physics files and stills from the
-[alignment correction](validation/alignment6.json). Browser checks were rerun;
-native and gripper results are from that earlier release, with inputs verified.
+The [GPU](validation/speed7/benchmark/comparison.json) and
+[software](validation/speed7/benchmark/software.json) measurements also
+precede the current Live and Studio modes.
 Reflections do not add cable contact, tension or deformation physics.
 Controlled rendering checks and matched instrument views do not establish
 equality with Cycles or a frame-rate guarantee for other graphics devices.

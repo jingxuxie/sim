@@ -12,6 +12,8 @@ const save=()=>fs.writeFileSync(out+'/flexible.json',JSON.stringify(report,null,
   const page=await browser.newPage();await page.goto(url,{waitUntil:'domcontentloaded'});
   report.checks=await page.evaluate(async()=>{
    const T=await import('three'),{GLTFLoader}=await import('./vendor/three/GLTFLoader.js'),{FlexibleDetails}=await import('./flexible-details.js?v=contact1');
+   const {MeshoptDecoder}=await import('./vendor/meshoptimizer/meshopt_decoder.module.js');
+   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
    const {default:load}=await import('./vendor/mujoco/mujoco.js'),mj=await load();
    const catalog=JSON.parse(document.getElementById('instrument-catalog').textContent).instruments,results=[];
    const toThree=p=>new T.Vector3(p[0],p[2],-p[1]);
@@ -19,14 +21,30 @@ const save=()=>fs.writeFileSync(out+'/flexible.json',JSON.stringify(report,null,
    for(const key of ['nikon','transfer','probe']){
     const item=catalog.find(x=>x.id===key);
     const [bytes,meta,xml]=await Promise.all([fetch(item.glb).then(r=>r.arrayBuffer()),fetch(item.metadata).then(r=>r.json()),fetch(item.physics).then(r=>r.text())]);
-    const scene=(await new GLTFLoader().parseAsync(bytes,location.href)).scene,flex=new FlexibleDetails(T);flex.attach(scene);
+    const scene=(await loader.parseAsync(bytes,new URL('.',new URL(item.glb,location.href)).href)).scene,flex=new FlexibleDetails(T);flex.attach(scene);
     if(key==='nikon'){
      results.push({check:'Nikon bench has no flexible cables',passed:flex.parts.length===0,flexible_meshes:flex.parts.length});
      scene.traverse(o=>o.geometry?.dispose());
      continue;
     }
-    const count={transfer:4,probe:2}[key];if(flex.parts.length!==count)throw Error(key+' expected '+count+' flexible meshes');
+    // Only the optical fiber and camera cable use the transfer deformation
+    // weights now. Its vacuum loop follows the simulated rod bodies.
+    if(flex.parts.length!==2)throw Error(key+' expected two weighted cables');
     const m=mj.MjModel.from_xml_string(xml),d=new mj.MjData(m),bodies=names(m,'body',m.nbody),jids=names(m,'jnt',m.njnt);
+    if(key==='transfer'){
+     const {Hose}=await import('./transfer-hose.js');
+     const hose=new Hose(T,scene,item),poses={};
+     mj.mj_forward(m,d);
+     for(const name of item.workholder_services.body_names){
+       const b=bodies[name];
+       if(b===undefined)throw Error('Missing hose segment '+name);
+       poses[name]={p:Array.from(d.xpos.slice(3*b,3*b+3))};
+     }
+     const updated=hose.update(poses),line=hose.mesh.geometry;
+     results.push({check:'Vacuum loop rebuilt from MuJoCo segments',passed:updated&&
+       line.attributes.position.count===line.attributes.uv1.count&&line.attributes.position.array.every(Number.isFinite)});
+     hose.dispose();
+    }
     const joints=Object.fromEntries(Object.entries(jids).map(([name,id])=>[name,{range:Array.from(m.jnt_range.slice(2*id,2*id+2))}]));
     const zero=Object.fromEntries(flex.parts.flatMap(p=>[...p.inputs.map(i=>i.joint),...(p.rotation?.joints||[])].map(n=>[n,0])));
     for(const part of flex.parts){

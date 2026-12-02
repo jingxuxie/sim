@@ -97,7 +97,7 @@ export class LabStudio {
     gl_FragColor=vec4(.035,.033,.030,a);}` }));
   this.contact.rotation.x=-Math.PI/2;this.contact.renderOrder=2;this.contact.userData.rasterOnly=true;this.scene.add(this.contact);
  }
- fit(box,table=null,furniture=null){
+ fit(box,table=null,furniture=null,prebaked=false){
   this.table=table;
   // The live contact pass looks up from the worktop. Below it, approximate
   // room occlusion under the rigid stand in a single static floor decal.
@@ -150,7 +150,10 @@ export class LabStudio {
   const camera=this.contactCamera;camera.left=-width/2;camera.right=width/2;camera.top=depth/2;camera.bottom=-depth/2;camera.near=e*.0001;camera.far=e*.30;
   camera.position.set(x,floor-e*.0001,z);camera.lookAt(x,floor+1,z);camera.updateProjectionMatrix();
   this.areaShadows.fit(box);
-  this.probePosition=center.clone();this.buildEnvironment();
+  this.probePosition=center.clone();
+  if(prebaked){
+   this.environment?.dispose();this.environment=null;this.scene.environment=null;
+  }else this.buildEnvironment();
   this.dirty=true;this.renderer.shadowMap.needsUpdate=true;
  }
  update(model,force=false,mode='full'){

@@ -12,11 +12,11 @@ let sceneReflections=null,reflectionSetupError=null,poseRevision=0;
 let viewDirty=true,poseNodes={},inspectionLight,composer,occlusion,reflections,studio,renderFrames=0,modelAbort=null;const baseURL=new URL('./',location.href).href;
 let gpuFrame=null,completedFrame=0,gpuSyncSupported=true,modelLoading=false,modelReady=false;
 let environmentReady=Promise.resolve(),colorGradeReady=Promise.resolve(),photoRenderer=null,photoAbort=null,photoToken=0,photoGeneration=0;
-let renderMode='interactive',photoAutoPaused=false,photoPaused=false,photoCameraDirty=false,orbitActive=false,lastOrbitTime=0;
+let renderMode='fast',photoAutoPaused=false,photoPaused=false,photoCameraDirty=false,orbitActive=false,lastOrbitTime=0;
 let photoSession=null,physicsActions=Promise.resolve();
-let liveMode='interactive',lastPoseTime=-Infinity,lastControlTime=-Infinity,movingFrame=false,refiningFrame=false,fullFrameRequested=false;
-let MotionGlass,motionGlass,liveTarget,gradedTarget,outputPass;
-let SoftwareMotion,softwareMotion,checkDetailedFrame;
+let liveMode='fast',lastPoseTime=-Infinity,lastControlTime=-Infinity,movingFrame=false,refiningFrame=false,fullFrameRequested=false;
+let MotionGlass,motionGlass,liveTarget,outputPass,qualityRequest=0,displayPose=null;
+let liveStudio,liveLighting,LiveStudio,studioReady,software=false,checkDetailedFrame;
 const photoSampleLimit=512;
 function error(message){$('error').hidden=!message;$('error').textContent=message;}
 let physicsReady=false,cameraEnabled=false,operationBusy=false;
@@ -31,7 +31,8 @@ window.lab={
   return stats;
  },
  get state(){return lastState;},
- get rendering(){return {submitted:renderFrames,completed:completedFrame,pending:!!gpuFrame,motion:movingFrame,refining:refiningFrame};},
+ get rendering(){return {submitted:renderFrames,completed:completedFrame,pending:!!gpuFrame,motion:movingFrame,refining:refiningFrame,
+   software,triangles:renderer?.info.render.triangles,width:renderer?.domElement.width,height:renderer?.domElement.height};},
  get contactShapes(){return contactOverlay?.data;},
  setPhotoDenoise(enabled){if(!photoRenderer?.ready)return false;photoRenderer.setDenoise(enabled);viewDirty=true;return true;},
  get photoRendering(){return {mode:renderMode,generation:photoGeneration,ready:!!photoRenderer?.ready,samples:photoRenderer?.samples||0,limit:photoSampleLimit,preparing:!!photoAbort,stats:photoRenderer?.stats};},
@@ -65,11 +66,21 @@ function stopPhoto(){
  session?.abort.abort();
  photoRenderer?.dispose();photoRenderer=null;renderMode=liveMode;photoAutoPaused=false;photoPaused=false;
  $('render-quality').value=liveMode;
- const fastMessage=SoftwareMotion?'Software graphics · enable browser hardware acceleration for smoother movement.':'Live · lighter shadows and room reflections.';
- qualityStatus(liveMode==='fast'?fastMessage:'Live · full lighting returns when movement stops.');viewDirty=true;
+ qualityStatus(liveMode==='fast'?(software?'Live · software graphics':'Live · full resolution'):'Studio · shadows and scene reflections refine at rest.');viewDirty=true;
  return session;
 }
 async function setRenderQuality(mode){
+ const request=++qualityRequest;
+ if(mode!=='fast'&&!studioReady){
+   qualityStatus('Loading studio lighting…');
+   studioReady=prepareStudio();
+ }
+ if(mode!=='fast'){
+   await studioReady;
+   if(request!==qualityRequest||!modelReady)return;
+   if(!studio.environment)studio.buildEnvironment();
+   studio.dirty=true;
+ }
  if(mode==='interactive'||mode==='fast'){
   liveMode=mode;
   checkDetailedFrame=mode==='interactive';
@@ -127,30 +138,20 @@ function frameReady(){
 // bypass the screen-space passes, which require fresh view-space depth and
 // normals, and reuse the last world-space reflection captures.
 function renderLivePreview(moving){
- if(softwareMotion&&liveMode==='fast'&&moving){softwareMotion.render(renderer,scene,camera);return;}
+ if(liveStudio&&liveMode==='fast'){
+   liveStudio.render(renderer,scene,camera,poseRevision,moving);
+   return;
+ }
  studio.areaShadows.resolved.value=false;
  if(!composer){renderer.render(scene,camera);return;}
  occlusion.active.value=false;
- const {width,height}=renderer.domElement;
- const budget=liveMode==='fast'&&moving?300000:620000;
- const scale=Math.min(1,Math.sqrt(budget/(width*height)));
- const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
- liveTarget??=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType});
+ const {width:w,height:h}=renderer.domElement;
+ liveTarget??=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4});
  liveTarget.setSize(w,h);
  try{
   renderer.setRenderTarget(liveTarget);
   motionGlass.render(()=>renderer.render(scene,camera));
-  if(width*height>w*h*1.4){
-   // On dense displays the Blender color transform alone can cost more
-   // than the scene. Grade each preview pixel once, then scale for display.
-   gradedTarget??=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false});
-   gradedTarget.setSize(w,h);
-   outputPass.renderToScreen=false;outputPass.render(renderer,gradedTarget,liveTarget);
-   composer.copyPass.renderToScreen=true;composer.copyPass.render(renderer,null,gradedTarget);
-   composer.copyPass.renderToScreen=false;
-  }else{
-   outputPass.renderToScreen=true;outputPass.render(renderer,null,liveTarget);
-  }
+  outputPass.renderToScreen=true;outputPass.render(renderer,null,liveTarget);
  }finally{renderer.setRenderTarget(null);occlusion.active.value=true;}
 }
 function renderView(preview=false){
@@ -271,22 +272,25 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=bridge1'),import('./motion-glass.js?v=speed7')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('./motion-glass.js?v=speed7'),import('./live-studio.js?v=live2')]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
  // Blend the far edge of the studio floor into the backdrop behind the arms.
  if(floorMode)scene.fog=new THREE.Fog(scene.background,6.5,17);
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=Math.pow(2,-.15);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;$('canvas').append(renderer.domElement);
- const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
- if(debug&&/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))){
-  try{({SoftwareMotion}=await import('./software-motion.js?v=speed7'));}
-  catch(e){console.warn('Software preview unavailable; using the standard live renderer.',e);}
-  liveMode='fast';stopPhoto();
- }
+ const options={antialias:true,alpha:false,powerPreference:'high-performance'};
+ const canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',options);
+ const debug=context?.getExtension('WEBGL_debug_renderer_info');
+ software=!!debug&&/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+ // MSAA costs 3–5× on CPU rasterizers. Keep every display pixel, but
+ // request multisampling only on a GPU. Reuse its context for Three.
+ if(software){context.getExtension('WEBGL_lose_context')?.loseContext();options.antialias=false;}
+ else if(context)Object.assign(options,{canvas,context});
+ renderer=new THREE.WebGLRenderer(options);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=Math.pow(2,-.15);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;$('canvas').append(renderer.domElement);
+ LiveStudio=mods[4].LiveStudio;
+ liveLighting=renderer.capabilities.isWebGL2?mods[4].lighting().catch(e=>{console.warn('Using direct lighting.',e);return null;}):Promise.resolve(null);
+ stopPhoto();
  studio=new mods[2].LabStudio(renderer,scene,{deferEnvironment:true});ground=studio.ground;
- // Load the local room HDR independently; a failed environment request cannot block the model.
- environmentReady=(async()=>{const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);try{const {RGBELoader}=await import('./vendor/three/RGBELoader.js');const response=await fetch('./assets/lighting/studio_small_09_1k.hdr',{signal:abort.signal});if(!response.ok)throw Error(response.status);const data=new RGBELoader().parse(await response.arrayBuffer());const texture=new THREE.DataTexture(data.data,data.width,data.height,THREE.RGBAFormat,data.type);texture.colorSpace=THREE.LinearSRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.flipY=true;texture.needsUpdate=true;studio.setEnvironment(texture);viewDirty=true;}catch(e){console.warn('Room reflections unavailable; using built-in studio lighting.',e);}finally{clearTimeout(timer);}})();
  inspectionLight=new THREE.PointLight(0x80ff5a,.025,.35,2);inspectionLight.position.set(0,.24,-.05);inspectionLight.visible=false;scene.add(inspectionLight);
- orbit=new mods[1].OrbitControls(camera,renderer.domElement);orbit.minDistance=.025;orbit.maxDistance=3;orbit.enableDamping=true;orbit.dampingFactor=.2;
+ orbit=new mods[1].OrbitControls(camera,renderer.domElement);orbit.minDistance=.025;orbit.maxDistance=3;
  orbit.addEventListener('start',()=>{stopFollowing();orbitActive=true;viewDirty=true;});
  orbit.addEventListener('end',()=>{orbitActive=false;lastOrbitTime=performance.now();viewDirty=true;});
  let acceptedOrbitPose=null;
@@ -300,6 +304,51 @@ async function setup3D(){
   acceptedOrbitPose=pose;viewDirty=true;lastOrbitTime=performance.now();
   if(renderMode==='photo'){photoCameraDirty=true;photoGeneration++;}
  });
+ new ResizeObserver(()=>{const w=$('canvas').clientWidth,h=$('canvas').clientHeight;if(w&&h){renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();photoRenderer?.resize();photoCameraDirty=true;viewDirty=true;}}).observe($('canvas'));
+ // One GPU submission at a time: sample the newest pose after the previous
+ // frame completes, rather than building up a queue of obsolete frames.
+ function draw(){
+  requestAnimationFrame(draw);
+  if(document.hidden||$('workspace').hidden||photograph||!modelReady)return;
+  if(orbit.enabled)orbit.update();
+  if(!frameReady())return;
+  const now=performance.now(),force=fullFrameRequested,photo=renderMode==='photo';
+  const live=liveStudio&&liveMode==='fast';
+  const moving=!force&&(orbitActive||now-lastOrbitTime<(photo?150:60)||
+    (!lastState?.paused&&now-lastPoseTime<85));
+  if(moving!==movingFrame)viewDirty=true;
+  movingFrame=moving;
+  if(viewDirty||studio.dirty)updateFlexiblePose(!moving);
+  const tracing=photo&&photoRenderer?.ready&&!moving;
+  const mode=liveMode==='fast'?'fast':force?'full':moving||photo?'motion':'settling';
+  const updated=!tracing&&!live&&studio.update(model,force&&studio.dirty,mode);
+  if(live&&studio.dirty){studio.dirty=false;viewDirty=true;}
+  const pending=mode==='settling'&&studio.areaShadows.pending;
+  if(updated&&!pending)viewDirty=true;
+  const preview=moving||pending||liveMode==='fast'||photo;
+  const sample=tracing&&(photoCameraDirty||photoRenderer.samples<photoSampleLimit);
+  refiningFrame=!!(pending||sample||(!preview&&sceneReflections?.needsFrame));
+  if(!viewDirty&&!sample&&(preview||!sceneReflections?.needsFrame)){
+   // During a shadow batch the last displayed image can stay on screen.
+   if(pending)fenceFrame(renderFrames);
+   return;
+  }
+  fullFrameRequested=false;syncProjection();
+  try{renderView(preview);}
+  catch(e){
+   if(!photo)throw e;
+   console.warn('Photo rendering stopped.',e);const cancelled=stopPhoto();
+   qualityStatus('Photo quality stopped on this device. Live view is ready.');restorePhotoPause(cancelled);return;
+  }
+  viewDirty=false;
+ }
+ draw();ready=true;
+}
+// Request the expensive lighting passes and full color tables only for
+// Studio and Photo. Live uses the prefiltered version of the same room.
+async function prepareStudio(){
+ // Load the local room HDR independently; a failed environment request cannot block the model.
+ environmentReady=(async()=>{const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);try{const {RGBELoader}=await import('./vendor/three/RGBELoader.js');const response=await fetch('./assets/lighting/studio_small_09_1k.hdr',{signal:abort.signal});if(!response.ok)throw Error(response.status);const data=new RGBELoader().parse(await response.arrayBuffer());const texture=new THREE.DataTexture(data.data,data.width,data.height,THREE.RGBAFormat,data.type);texture.colorSpace=THREE.LinearSRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.flipY=true;texture.needsUpdate=true;studio.setEnvironment(texture);viewDirty=true;}catch(e){console.warn('Room reflections unavailable; using built-in studio lighting.',e);}finally{clearTimeout(timer);}})();
  try{
  if(!renderer.capabilities.isWebGL2||!renderer.extensions.has('EXT_color_buffer_float'))throw Error('Enhanced studio lighting needs floating-point color targets');
  const effects=await Promise.all([import('./vendor/three/EffectComposer.js'),import('./vendor/three/RenderPass.js'),import('./cavity-lighting.js?v=speed7'),import('./vendor/three/OutputPass.js'),import('./screen-reflections.js?v=lighting2')]);
@@ -323,48 +372,13 @@ async function setup3D(){
   const {SceneReflections}=await import('./scene-reflections.js?v=reflections3');
   sceneReflections=new SceneReflections(renderer,scene,{studio,ground});
  }catch(e){reflectionSetupError=String(e.message||e);console.warn('Scene reflections unavailable; keeping room reflections.',e);}
- new ResizeObserver(()=>{const w=$('canvas').clientWidth,h=$('canvas').clientHeight;if(w&&h){renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();photoRenderer?.resize();photoCameraDirty=true;viewDirty=true;}}).observe($('canvas'));
- // One GPU submission at a time: sample the newest pose after the previous
- // frame completes, rather than building up a queue of obsolete frames.
- function draw(){
-  requestAnimationFrame(draw);
-  if(document.hidden||$('workspace').hidden||photograph||!modelReady)return;
-  if(orbit.enabled)orbit.update();
-  if(!frameReady())return;
-  const now=performance.now(),force=fullFrameRequested,photo=renderMode==='photo';
-  const software=softwareMotion&&liveMode==='fast';
-  const moving=!force&&(orbitActive||now-lastOrbitTime<(photo?240:software?400:120)||
-    (!lastState?.paused&&now-lastPoseTime<(software?400:140)));
-  if(moving!==movingFrame)viewDirty=true;
-  movingFrame=moving;
-  if(viewDirty||studio.dirty)updateFlexiblePose(!moving);
-  const tracing=photo&&photoRenderer?.ready&&!moving;
-  const mode=liveMode==='fast'?'fast':force?'full':moving||photo?'motion':'settling';
-  const updated=!tracing&&!(software&&moving)&&studio.update(model,force&&studio.dirty,mode);
-  const pending=mode==='settling'&&studio.areaShadows.pending;
-  if(updated&&!pending)viewDirty=true;
-  const preview=moving||pending||liveMode==='fast'||photo;
-  const sample=tracing&&(photoCameraDirty||photoRenderer.samples<photoSampleLimit);
-  refiningFrame=!!(pending||sample||(!preview&&sceneReflections?.needsFrame));
-  if(!viewDirty&&!sample&&(preview||!sceneReflections?.needsFrame)){
-   // During a shadow batch the last displayed image can stay on screen.
-   if(pending)fenceFrame(renderFrames);
-   return;
-  }
-  fullFrameRequested=false;syncProjection();
-  try{renderView(preview);}
-  catch(e){
-   if(!photo)throw e;
-   console.warn('Photo rendering stopped.',e);const cancelled=stopPhoto();
-   qualityStatus('Photo quality stopped on this device. Live view is ready.');restorePhotoPause(cancelled);return;
-  }
-  viewDirty=false;
- }
- draw();ready=true;
+ if(model)occlusion?.apply(model);
+ const canvas=renderer.getSize(new THREE.Vector2());
+ composer?.setSize(canvas.x,canvas.y);
 }
 let threePromise;
 function syncProjection(){
- if(current?.robot&&robotCameras?.active)robotCameras.apply(THREE,lastState,camera,orbit,model);
+ if(current?.robot&&robotCameras?.active)robotCameras.apply(THREE,lastState||displayPose,camera,orbit,model);
  // Millimetre-scale near planes at metre viewing distances lose depth
  // precision on the bench. Keep the frustum fitted as the user zooms.
  camera.near=Math.max(.0001,camera.position.distanceTo(orbit.target)*.01);camera.updateProjectionMatrix();
@@ -376,7 +390,7 @@ function cameraView(detail=false){if(!model)return;const box=new THREE.Box3().se
   robotDetail=detail===true;
   robotCameras?.reset(current.robot,camera,orbit);
   if(modelReady)taskAddress();
-  robotUI.frame(current.robot,detail,THREE,camera,orbit,lastState);viewDirty=true;
+  robotUI.frame(current.robot,detail,THREE,camera,orbit,lastState||displayPose);viewDirty=true;
   if(occlusion)occlusion.kernelRadius=detail ? .006 : .018;
   return;
  }
@@ -386,21 +400,40 @@ function cameraView(detail=false){if(!model)return;const box=new THREE.Box3().se
  if(occlusion){occlusion.kernelRadius=physicalExtent*.02;occlusion.minDistance=physicalExtent*.0004/(camera.far-camera.near);occlusion.maxDistance=physicalExtent*.035/(camera.far-camera.near);}
  orbit.target.copy(center);const dist=extent*2.65*Math.max(1,1/camera.aspect);camera.position.copy(center).add(new THREE.Vector3(.62,.52,1.12).normalize().multiplyScalar(dist));orbit.update();viewDirty=true;}
 function disposeModel(object){const geometries=new Set(),materials=new Set(),textures=new Set(),images=new Set();object.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const material of [].concat(o.material))materials.add(material);});for(const material of materials){for(const value of Object.values(material))if(value?.isTexture)textures.add(value);material.dispose();}for(const texture of textures){texture.dispose();if(texture.image)images.add(texture.image);}for(const image of images)if(typeof image.close==='function')image.close();for(const geometry of geometries)geometry.dispose();}
-async function modelBytes(url,token,size){
+let sharedImages;
+async function preloadFinishes(id){
+ sharedImages??=fetch('./assets/shared.json?v=live2').then(r=>r.json()).catch(()=>({}));
+ for(const url of (await sharedImages)[id]||[]){
+   // GLTFLoader uses fetch for ImageBitmaps. Start the shared requests with
+   // the geometry instead of waiting to discover them at the end of the GLB.
+   const link=document.createElement('link');
+   link.rel='preload';link.as='fetch';link.href=url;link.crossOrigin='anonymous';
+   link.onload=link.onerror=()=>link.remove();document.head.append(link);
+ }
+}
+async function modelBytes(url,token){
  const c=new AbortController();modelAbort=c;
  let timer=setTimeout(()=>c.abort(),20000);
  try{
-  // Versioned model URLs can use the browser's normal HTTP cache. The
-  // catalog gives decoded bytes even when Content-Length is compressed.
-  const r=await fetch(url,{signal:c.signal});
+  // Read the GLB header: staged geometry and original meshes differ in
+  // size, and HTTP Content-Length can describe gzipped bytes.
+  const uri=new URL(url,baseURL);uri.searchParams.set('web','live2');
+  const r=await fetch(uri,{signal:c.signal,priority:'high'});
   if(!r.ok)throw Error('Model download HTTP '+r.status);
-  const total=size||Number(r.headers.get('content-length')),reader=r.body.getReader();
-  let bytes=new Uint8Array(total),count=0,nextProgress=0;
+  const reader=r.body.getReader();
+  let bytes=new Uint8Array(12),total=0,count=0,nextProgress=0;
   for(;;){
    const {done,value}=await reader.read();if(done)break;
    clearTimeout(timer);timer=setTimeout(()=>c.abort(),20000);
    // Stream into the final buffer instead of retaining another full model
    // in chunks. Grow only if the server or catalog omitted the actual size.
+   if(!total&&count+value.length>=12){
+    bytes.set(value.subarray(0,12-count),count);
+    const header=new DataView(bytes.buffer);
+    total=header.getUint32(8,true);
+    if(header.getUint32(0,true)!==0x46546c67||total<20||total>100*1024*1024)throw Error('Invalid GLB');
+    const buffer=new Uint8Array(total);buffer.set(bytes);bytes=buffer;
+   }
    if(count+value.length>bytes.length){
     const larger=new Uint8Array(Math.max(count+value.length,bytes.length*2));
     larger.set(bytes);bytes=larger;
@@ -416,7 +449,7 @@ async function modelBytes(url,token,size){
  }finally{clearTimeout(timer);if(modelAbort===c)modelAbort=null;}
 }
 function updateDemo(){const task=current?.tasks.find(t=>t.id===$('task').value),url=task?.demo||current?.demo;nikonPanel?.selected(task);$('recorded-demo').hidden=!url;if(url)$('recorded-demo').href=url;$('recorded-demo').textContent=task?.demo?'Watch this task’s demo ↗':'Watch instrument demonstration ↗';$('confirm-focus').hidden=!task?.requires_finish;}
-async function openInstrument(item){stopPhoto();const token=++selection;physicsActions=Promise.resolve();modelReady=false;modelLoading=true;contactOverlay?.dispose();contactOverlay=null;modelAbort?.abort();current=item;physicsReady=false;cameraEnabled=false;operationBusy=false;$('enable-camera').hidden=false;$('specimen-image').hidden=true;lastState=null;photograph=false;$('gallery').hidden=true;$('workspace').hidden=false;$('title').textContent=item.title;$('poster').src=item.preview;$('full-render').href=item.render;$('poster').hidden=false;$('model-status').textContent='Starting 3D view…';$('task-status').textContent='Ready to explore';error('');buildControls(item);$('specimen-panel').hidden=!item.specimen_camera;$('specimen-image').removeAttribute('src');$('specimen-caption').textContent='Enable the image to load the optical simulator. Synthetic specimen; estimated optics.';
+async function openInstrument(item){++qualityRequest;displayPose=null;stopPhoto();const token=++selection;physicsActions=Promise.resolve();modelReady=false;modelLoading=true;contactOverlay?.dispose();contactOverlay=null;modelAbort?.abort();current=item;physicsReady=false;cameraEnabled=false;operationBusy=false;$('enable-camera').hidden=false;$('specimen-image').hidden=true;lastState=null;photograph=false;$('gallery').hidden=true;$('workspace').hidden=false;$('title').textContent=item.title;$('poster').src=item.preview;$('full-render').href=item.render;$('poster').hidden=false;$('model-status').textContent='Starting 3D view…';$('task-status').textContent='Ready to explore';error('');buildControls(item);$('specimen-panel').hidden=!item.specimen_camera;$('specimen-image').removeAttribute('src');$('specimen-caption').textContent='Enable the image to load the optical simulator. Synthetic specimen; estimated optics.';
  $('task').replaceChildren(...item.tasks.map(t=>{
   const o=document.createElement('option');o.value=t.id;
   o.textContent=t.chip_task==='star_pair'?'Full task · star at 5× & 100×':t.title;
@@ -439,35 +472,46 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
    {...item,physics:'./robotics/workcells/surfaces/'+item.id+'.xml?v=stand1'};
  const init=runtime.open(assembly).then(s=>{
   if(token!==selection)return;physicsReady=true;state(s);
+  if(modelReady)$('model-status').textContent='3D view ready';
   for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=false;qualityAvailability();
  }).catch(e=>{if(token===selection)error('Physics could not start: '+e.message);});
  try{
   movingFrame=refiningFrame=fullFrameRequested=orbitActive=false;lastPoseTime=lastControlTime=-Infinity;
   checkDetailedFrame=true;
-  if(model){hose?.dispose();hose=paintPads=null;motionGlass?.dispose();softwareMotion?.dispose();sceneReflections?.disposeModel();scene.remove(model);disposeModel(model);model=null;poseNodes={};}
+  if(model){hose?.dispose();hose=paintPads=null;motionGlass?.dispose();liveStudio?.dispose();liveStudio=null;sceneReflections?.disposeModel();scene.remove(model);disposeModel(model);model=null;poseNodes={};}
   threePromise??=setup3D();
-  const [bytes,{GLTFLoader}]=await Promise.all([modelBytes(item.glb,token,item.size),import('./vendor/three/GLTFLoader.js'),threePromise]);
+  preloadFinishes(item.id==='bench'?'stands/pickup':item.id);
+  const loader=Promise.all([import('./vendor/three/GLTFLoader.js'),import('./vendor/meshoptimizer/meshopt_decoder.module.js')])
+    .then(([{GLTFLoader},{MeshoptDecoder}])=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+  const mesh=Promise.all([modelBytes(item.glb,token),loader]).then(([bytes,l])=>
+    l.parseAsync(bytes,new URL('.',new URL(item.glb,baseURL)).href));
+  const [gltf,robot,nominal,lighting]=await Promise.all([mesh,
+    item.robot&&loader.then(l=>robotUI.robotMeshes(l,item.robot)),
+    item.robot&&Promise.race([robotUI.startingPose(item.robot),init.then(()=>null)]),
+    threePromise.then(()=>liveLighting)]);
   if(token!==selection)return;
   inspectionLight.visible=item.id==='afm';
   $('model-status').textContent='Preparing detailed geometry…';await new Promise(r=>setTimeout(r,0));
   if(token!==selection)return;
-  const gltf=await new GLTFLoader().parseAsync(bytes,baseURL);if(token!==selection){disposeModel(gltf.scene);return;}
   const overlay=item.id==='transfer'?await import('./transfer-hose.js?v=bench9'):
     ['probe','bonder'].includes(item.id)?await import('./pads-view.js?v=bench9'):null;
   if(token!==selection){disposeModel(gltf.scene);return;}
   if(item.robot){
-   await Promise.all([robotUI.addRobot(gltf,new GLTFLoader(),item.robot),init]);
+   robotUI.addRobot(gltf,item.robot,robot);
+   displayPose=nominal;
+   if(!lastState&&!nominal)await init;
    if(token!==selection){disposeModel(gltf.scene);return;}
-   if(!lastState)throw Error('Robot pose could not load');
+   if(!lastState&&!nominal)throw Error('Robot pose could not load');
   }
   hose=overlay?.Hose?new overlay.Hose(THREE,gltf.scene,item):null;
   paintPads=overlay?.paintPads;
   addPads(THREE,gltf.scene,item.id);
   model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=![].concat(o.material).some(m=>(m.transmission||0)>.1||(m.transparent&&m.opacity<.45));o.receiveShadow=true;for(const m of [].concat(o.material)){for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[key])m[key].anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}}});scene.add(model);studio.areaShadows.apply(model);occlusion?.apply(model);flexibleDetails.attach(model);poseNodes={};model.traverse(o=>poseNodes[o.name]=o);
-  if(item.robot)applyPoses(lastState.poses,true);
-  const bounds=new THREE.Box3().setFromObject(model);
+  if(item.robot)applyPoses((lastState||displayPose).poses,true);
+  const bounds=new THREE.Box3();
+  for(const o of model.children)if(o.name!=='overhead_mount')bounds.expandByObject(o);
   if(item.robot)bounds.min.y=-.001;
-  studio.fit(bounds,model.getObjectByName('worktable'),item.robot?.furniture);
+  studio.fit(bounds,model.getObjectByName('worktable'),item.robot?.furniture,liveMode==='fast'&&!!lighting);
   cameraView(item.robot?.furniture&&item.id!=='bench'?'table':false);
   if(item.robot){
     const select=robotCameras.select;
@@ -480,9 +524,9 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
   if(gpuFrame&&!await finishFrame(gpuFrame.id,token))return;
   motionGlass=new MotionGlass(model);
   updateFlexiblePose(true);
-  if(SoftwareMotion)softwareMotion=new SoftwareMotion(model,ground);
-  movingFrame=!!softwareMotion&&liveMode==='fast';
-  studio.update(model,true,liveMode==='fast'?'fast':'motion');syncProjection();
+  if(lighting)liveStudio=new LiveStudio(model,studio,bounds,lighting,software);
+  if(!liveStudio||liveMode!=='fast')studio.update(model,true,liveMode==='fast'?'fast':'motion');
+  syncProjection();
   refiningFrame=liveMode==='interactive';
   if(!await finishFrame(renderView(true),token))return;
   const gl=renderer.getContext();let graphicsError=gl.getError();
@@ -502,7 +546,7 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
    if(gl.getError()!==gl.NO_ERROR)throw Error('Graphics driver could not render this instrument');
    qualityStatus('Compatible lighting · live controls and camera movement.');
   }
-  $('poster').hidden=!photograph;$('model-status').textContent='3D view ready';$('contact-view').disabled=!item.collision;modelReady=true;viewDirty=true;
+  $('poster').hidden=!photograph;$('model-status').textContent=item.robot&&!physicsReady?'Orbit ready · starting physics…':'3D view ready';$('contact-view').disabled=!item.collision;modelReady=true;viewDirty=true;
  }catch(e){if(token!==selection)return;modelAbort?.abort();console.error(e);$('model-status').textContent='3D view unavailable: '+e.message+'. The preview remains available. Try a current browser with WebGL enabled.';error('3D loading stopped. Return to All instruments and reopen it to retry.');}
  finally{if(token===selection){modelLoading=false;qualityAvailability();}}
 }
@@ -661,7 +705,7 @@ function buildContactView(){
       data.shapes.push(...(await res.json()).shapes);if(token!==selection)return;
     }
     if(current.robot){await robotUI.contacts(data,current.robot);if(token!==selection)return;}
-    contactOverlay=new ContactOverlay(THREE,scene,data);contactOverlay.update(lastState?.poses);
+    contactOverlay=new ContactOverlay(THREE,scene,data);contactOverlay.update((lastState||displayPose)?.poses);
    }
    contactOverlay.root.visible=!contactOverlay.root.visible;
    button.setAttribute('aria-pressed',String(contactOverlay.root.visible));
@@ -846,7 +890,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=wrist1'),import('./robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=live2'),import('./robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);
@@ -865,7 +909,7 @@ if(robotMode){
       if(modelReady&&robotDetail&&!robotCameras.active)cameraView(true);
     };
   }
-  const {RobotCameras}=await import('./robot-cameras.js?v=wrist1');
+  const {RobotCameras}=await import('./robot-cameras.js?v=live2');
   robotCameras=new RobotCameras(view=>{
     if(!modelReady)return;
     photograph=false;$('poster').hidden=true;

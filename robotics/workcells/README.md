@@ -14,7 +14,9 @@ command joints. Both arms continue to hold their targets when you switch.
 Open **Camera · Free orbit** under the model. Choose **Left wrist** or
 **Right wrist** to look through a lens, or **Left wrist mount** or
 **Right wrist mount** to orbit the housing as it moves. On single-arm benches
-these are **Wrist camera** and **Wrist mount**. The URL saves your choice.
+these are **Wrist camera** and **Wrist mount**. Choose **Overhead** for
+a view down onto the whole workcell or **Overhead mount** to inspect the
+fixed camera above it. The URL saves your choice.
 **Contact shapes** shows the geometry used by the solver.
 The Python interface also lets agents choose where to bolt down the arms.
 
@@ -180,15 +182,27 @@ RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
 Linux with EGL. `capture_all()` returns synchronized `overhead`,
 `left_wrist` and `right_wrist` frames, plus `head` on the crossbar.
 Each includes RGB, depth in metres, intrinsics and the camera-to-world
-transform. Each wrist has one MuJoCo camera rigidly mounted to the hand.
-YAM and YAM-7 with Linear grippers use their integrated D405 housings.
-Panda grippers (including those on UR5e), Wuji and Sharpa hands use
-custom 32 × 16 × 14 mm modules with collidable brackets. Estimated mass
-including the support is 17–26 g. The tabletop Nikon dexterous hands
-use a longer bracket for a side view of the fingertip and shutter.
-RGB-D uses an ideal pinhole; depth comes from scene geometry, not stereo.
-The overhead view is virtual, 2.10 m above the table. The browser
-uses detailed visual geometry. For detailed native rendering use
+transform. RGB-D uses an ideal pinhole; depth comes from scene geometry.
+
+Each wrist camera looks toward the fingers. The housing and support move
+with the hand and can collide. YAM and YAM-7 Linear grippers have integrated
+D405 housings. The other hands use a rounded camera on a short plate tucked
+against the underside of the gripper or the palm side of the wrist. These
+are the estimated dimensions and masses of the custom modules:
+
+| Hand | Housing | Mass with mount | Vertical field of view |
+|---|---|---:|---:|
+| Panda gripper, including on UR5e | 52 × 18 × 16 mm | 20 g | 68° |
+| Wuji | 72 × 20 × 18 mm | 33 g | 88° |
+| Sharpa Wave | 72 × 20 × 18 mm | 34 g | 88° |
+
+The MuJoCo `overhead` camera sits 2.10 m above the worktop, centered over
+the table and any floor stands. Its housing and short ceiling bracket form
+a fixed, collidable body named `overhead_mount`. The image looks down the
+world Z axis with +X to the right and +Y up. The field of view fits the
+workcell footprint at the requested image aspect ratio.
+
+The browser uses detailed visual geometry. For detailed native rendering use
 `visual=True` in the original workspace; the small Python download renders
 only the collision shapes. `env.camera()` gives a separate synthetic
 microscope image where available. The setup draws on
@@ -372,7 +386,7 @@ labels the source. These MuJoCo views are separate from the microscope image.
 from robotics.workcells.sensors import RGBD
 
 with RGBD(env) as sensor:
-    frame = sensor.capture("wrist")       # also "overview", "control"
+    frame = sensor.capture("wrist")       # also "overhead", "overview", "control"
     rgb, depth = frame["rgb"], frame["depth_m"]
 ```
 

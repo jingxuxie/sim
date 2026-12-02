@@ -1,0 +1,45 @@
+{
+  "method": "Two cold opens per setup: compare 81ab1e9 and live2 using Chromium 134, SwiftShader, gzip, a fresh cache, 48 Mb/s and 40 ms network delay. Orbit available = first completed frame on which the poster is hidden. Motion = 4.5 s drag at a fixed 1005 by 810 viewport, measured by completed GPU submissions. Resolution = the observed WebGL viewport for geometry draws. Times are device dependent, single trial per build.",
+  "setups": {
+    "stand.bridge-rm75.bench.pick": {
+      "before": {
+        "first_orbit_ms": 10254,
+        "physics_and_view_ready_ms": 10258,
+        "drag_viewport": [
+          "510×411"
+        ],
+        "drag_fps": 14.84,
+        "idle_after_release_ms": 930
+      },
+      "after": {
+        "first_orbit_ms": 2538,
+        "physics_and_view_ready_ms": 7328,
+        "drag_viewport": [
+          "1005×810"
+        ],
+        "drag_fps": 22.38,
+        "idle_after_release_ms": 96
+      }
+    },
+    "robot.transfer.register": {
+      "before": {
+        "first_orbit_ms": 12274,
+        "physics_and_view_ready_ms": 12283,
+        "drag_viewport": [
+          "510×411"
+        ],
+        "drag_fps": 9.75,
+        "idle_after_release_ms": 1397
+      },
+      "after": {
+        "first_orbit_ms": 6220,
+        "physics_and_view_ready_ms": 7317,
+        "drag_viewport": [
+          "1005×810"
+        ],
+        "drag_fps": 10.19,
+        "idle_after_release_ms": 247
+      }
+    }
+  }
+}

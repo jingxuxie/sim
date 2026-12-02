@@ -2,7 +2,7 @@ import {BrowserRuntime} from './runtime.js?v=stand1';
 import * as stands from './stand-panel.js?v=bridge1';
 export {stands};
 const $=id=>document.getElementById(id);
-export const path=name=>'./robotics/workcells/'+name+'?v=wrist1';
+export const path=name=>'./robotics/workcells/'+name+'?v=live2';
 const modelKey=t=>t.model||((t.primary?'dual-':'')+t.asset);
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
@@ -68,6 +68,20 @@ function sides(t){
 }
 const named=(name,side)=>side+'_'+name.replace(/^robot_/,'');
 let sensorFiles;
+let starts;
+export async function startingPose(t){
+  // Optional, display-only nominal pose. Controls, scoring and seeded resets
+  // always use the worker's state, never this cached set of transforms.
+  try{
+    starts??=fetch(path('starts.json.gz')).then(async res=>{
+      const bytes=await res.arrayBuffer();
+      if(new Uint8Array(bytes)[0]!==31)return JSON.parse(new TextDecoder().decode(bytes));
+      const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).json();
+    });
+    return (await starts)[t.furniture?t.model:t.id];
+  }catch{starts=null;return null;}
+}
 async function wrists(spec){
   if(!sensorFiles){
     const res=await fetch(path('sensors.json'),{signal:AbortSignal.timeout(15000)});
@@ -80,12 +94,22 @@ async function assetMap(spec,read,also=[]){
   const names=new Set([...also,...sides(spec).map(([side])=>robotAsset(spec,side))]);
   return Object.fromEntries(await Promise.all(Array.from(names,async name=>[name,await read(name)])));
 }
-export async function addRobot(gltf,loader,spec){
+export async function robotMeshes(loader,spec){
   const furniture=spec.furniture?.items||[{file:'table',body:'worktable'}];
   // The YAM Linear gripper already includes its D405 in the arm mesh.
-  const cameras=await wrists(spec);
-  const meshes=await assetMap(spec,n=>loader.loadAsync(path(n+'.glb')),
-    [...furniture.map(item=>item.file),...cameras.map(([,file])=>file)]);
+  const read=n=>loader.loadAsync(path(n+'.glb'));
+  const [meshes,modules]=await Promise.all([
+    assetMap(spec,read,['overhead',...furniture.map(item=>item.file)]),
+    wrists(spec).then(async cameras=>{
+      const files=[...new Set(cameras.map(([,file])=>file))];
+      const models=await Promise.all(files.map(read));
+      return cameras.map(([side,file])=>[side,models[files.indexOf(file)].scene]);
+    })
+  ]);
+  return {furniture,meshes,modules};
+}
+
+export function addRobot(gltf,spec,{furniture,meshes,modules}){
   for(const [side,t] of sides(spec)){
     const clone=meshes[robotAsset(spec,side)].scene.clone();
     clone.traverse(n=>{n.name=named(n.name,side)});
@@ -96,11 +120,14 @@ export async function addRobot(gltf,loader,spec){
     }
     gltf.scene.add(clone);
   }
-  for(const [side,file] of cameras){
-    const housing=meshes[file].scene.clone();
+  for(const [side,model] of modules){
+    const housing=model.clone();
     housing.name=side+'_wrist_camera'; // updated from the measured MuJoCo body
     gltf.scene.add(housing);
   }
+  const ceiling=meshes.overhead.scene;
+  ceiling.name='overhead_mount';
+  gltf.scene.add(ceiling);
   for(const item of furniture){
     const object=meshes[item.file].scene.clone();
     object.name=item.body;
@@ -117,11 +144,12 @@ export async function contacts(data,spec){
     const res=await fetch(path((key==='arm'?'contact':key)+'.json'),{signal:AbortSignal.timeout(15000)});
     if(!res.ok)throw Error('Could not load robot contacts');
     return res.json();
-  },['arm',...cameras.map(([,file])=>file),
+  },['arm','overhead',...cameras.map(([,file])=>file),
     ...(spec.furniture?['stands/flexure',...spec.furniture.items.map(i=>i.file)]:[])]);
   const robot=overlays.arm;
   const extra=[...robot.shapes.filter(g=>spec.furniture?g.name==='lab_floor':!g.body.startsWith('robot_')),
-    ...(robot.overrides[spec.asset]||[]),...(overlays['stands/flexure']?.shapes||[])];
+    ...(robot.overrides[spec.asset]||[]),...(overlays['stands/flexure']?.shapes||[]),...overlays.overhead.shapes];
+  Object.assign(data.bodies,overlays.overhead.bodies);
   for(const item of spec.furniture?.items||[]){
     for(const g of overlays[item.file].shapes){
       const pos=[...g.pos],size=[...g.size];

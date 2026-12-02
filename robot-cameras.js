@@ -13,8 +13,7 @@ function frameMount(THREE,model,lens,forward,up,hand,camera,orbit){
   const reach=lens.clone().sub(hand);
   const outward=reach.clone().projectOnPlane(forward).normalize();
   if(!outward.lengthSq())outward.copy(up);
-  const extended=reach.length()>.16;
-  const distance=(extended?2.2*reach.length():.17)*Math.max(1,1/camera.aspect);
+  const distance=.29*Math.max(1,1/camera.aspect);
   const candidates=[];
   for(const along of [.61,.34,.08]){
     for(const angle of [.75,-.75,0,1.45,-1.45,2.25,-2.25]){
@@ -27,7 +26,7 @@ function frameMount(THREE,model,lens,forward,up,hand,camera,orbit){
   model.updateWorldMatrix(true,true);
   const ray=new THREE.Raycaster();
   const right=forward.clone().cross(up);
-  const face=[lens,lens.clone().addScaledVector(right,.016),lens.clone().addScaledVector(right,-.016),
+  const face=[lens,lens.clone().addScaledVector(right,.025),lens.clone().addScaledVector(right,-.025),
     lens.clone().addScaledVector(up,.009),lens.clone().addScaledVector(up,-.009)];
   candidates.sort((a,b)=>b.score-a.score);
   let best=-1;
@@ -43,8 +42,7 @@ function frameMount(THREE,model,lens,forward,up,hand,camera,orbit){
     if(visible>best){camera.position.copy(eye);best=visible;}
     if(best===face.length)break;
   }
-  // Include the wrist end of a long bracket so its attachment is clear.
-  orbit.target.copy(lens).addScaledVector(reach,extended?-.46:-.20);
+  orbit.target.copy(lens).addScaledVector(reach,-.32);
 }
 
 export class RobotCameras {
@@ -52,7 +50,7 @@ export class RobotCameras {
     const select=this.select=document.createElement('select');
     select.id='robot-camera';
     select.setAttribute('aria-label','Robot camera');
-    select.title='Look through a camera or orbit its wrist mount';
+    select.title='Look through a camera or orbit its mount';
     select.hidden=true;
     select.onchange=()=>{this.anchor=null;onChange(select.value);};
     document.getElementById('detail').after(select);
@@ -71,7 +69,7 @@ export class RobotCameras {
         : [['Wrist mount','mount']];
       select.replaceChildren(new Option('Camera · Free orbit',''),
         group('Look through camera',[['Overhead','overhead'],...mast,...wrists]),
-        group('Inspect mount · drag to orbit',mounts));
+        group('Inspect mount · drag to orbit',[...mounts,['Overhead mount','overhead_mount']]));
     }
     select.hidden=false;
     select.value='';
@@ -94,12 +92,20 @@ export class RobotCameras {
     orbit.enabled=this.inspecting;
     // Convert MuJoCo Z-up into the viewer's Y-up coordinates.
     const world=([x,y,z])=>new THREE.Vector3(x,z,-y);
-    if(view==='overhead'){
+    if(view==='overhead_mount'){
+      if(!this.anchor){
+        this.anchor=world(state.poses.overhead_mount.p);
+        camera.fov=this.savedFov;camera.up.set(0,1,0);
+        orbit.target.copy(this.anchor);orbit.target.y+=.095;
+        camera.position.copy(orbit.target).addScaledVector(new THREE.Vector3(.31,-.26,.36),Math.max(1,1/camera.aspect));
+        orbit.update();
+      }
+    }else if(view==='overhead'){
       const footprint=this.spec.furniture?.overhead||{size:[.90,.71],center:[0,-.22,-.001]};
       const span=1.08*Math.max(footprint.size[1],footprint.size[0]/camera.aspect);
       camera.fov=2*Math.atan(span/2.1)*180/Math.PI;
       orbit.target.copy(world(footprint.center));
-      camera.position.copy(orbit.target);camera.position.y+=2.1;
+      camera.position.copy(world(state.poses.overhead_mount.p));
       camera.up.set(0,0,-1);
     }else{
       const side=this.spec.primary?view.split('_')[0]:'robot';

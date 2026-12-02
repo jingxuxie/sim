@@ -24,6 +24,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site/validation"
           cp -a *.html *.css *.js *.json *.md assets vendor python robotics "$RUNNER_TEMP/site/"
           cp -a validation/bench9 "$RUNNER_TEMP/site/validation/"
+          node scripts/optimize_meshes.mjs "$RUNNER_TEMP/site"
           touch "$RUNNER_TEMP/site/.nojekyll"
           test "$(du -sb "$RUNNER_TEMP/site" | cut -f1)" -lt 1000000000
       - uses: actions/upload-pages-artifact@v3

@@ -1,5 +1,9 @@
 # Third-party components
 
+- [meshoptimizer 0.25.0](https://github.com/zeux/meshoptimizer), by Arseny
+  Kapoulkine, supplies the mesh encoder, decoder and simplifier.
+  [MIT license](vendor/meshoptimizer/LICENSE.md).
+
 | Component | Version / source | License in this repository |
 | --- | --- | --- |
 | MuJoCo | Official `@mujoco/mujoco` 4.0.1, single-thread WebAssembly; https://github.com/google-deepmind/mujoco | [Apache 2.0](vendor/mujoco/LICENSE) |
