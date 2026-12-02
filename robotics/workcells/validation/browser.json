@@ -1,6 +1,6 @@
 {
-  "passed": true,
   "engine": "MuJoCo WASM 4.0.1",
+  "passed": true,
   "trials": [
     {
       "task": "robot.afm.drawer",
@@ -21,9 +21,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Clear the enclosure",
@@ -37,14 +39,16 @@
         "contact_travel": 0.09989150371588097,
         "withdraw_m": 0.05723491515249203,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 9.312316378140459,
-        "peak_penetration_m": 0.00003685106400425865,
-        "hold_s": 0.3
+        "peak_penetration_m": 3.685106400425865e-05,
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 10420,
         "peak_force_N": 9.312316378140459,
-        "peak_penetration_m": 0.00003685106400425865,
+        "peak_penetration_m": 3.685106400425865e-05,
         "bilateral_steps": 3770,
         "contact_steps": 3773,
         "unexpected": {}
@@ -70,9 +74,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Clear the enclosure",
@@ -86,14 +92,16 @@
         "contact_travel": 0.09989150371587864,
         "withdraw_m": 0.05723491515249443,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 9.31231637811877,
-        "peak_penetration_m": 0.00003685106400475713,
-        "hold_s": 0.3
+        "peak_penetration_m": 3.685106400475713e-05,
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 10420,
         "peak_force_N": 9.31231637811877,
-        "peak_penetration_m": 0.00003685106400475713,
+        "peak_penetration_m": 3.685106400475713e-05,
         "bilateral_steps": 3770,
         "contact_steps": 3773,
         "unexpected": {}
@@ -119,9 +127,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Clear the enclosure",
@@ -135,14 +145,16 @@
         "contact_travel": 0.09989150371588196,
         "withdraw_m": 0.057234915152491975,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 9.31231637811801,
-        "peak_penetration_m": 0.00003685106400363155,
-        "hold_s": 0.3
+        "peak_penetration_m": 3.685106400363155e-05,
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 10420,
         "peak_force_N": 9.31231637811801,
-        "peak_penetration_m": 0.00003685106400363155,
+        "peak_penetration_m": 3.685106400363155e-05,
         "bilateral_steps": 3770,
         "contact_steps": 3773,
         "unexpected": {}
@@ -168,9 +180,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Clear the enclosure",
@@ -184,9 +198,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 12500,
@@ -217,11 +233,13 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "wedge_error_m": 0.001,
         "gap_m": 0.0002502254189753056,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
@@ -235,16 +253,18 @@
         "contact_travel": -0.0009998006818240552,
         "withdraw_m": 0.08759452584050588,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 3.2245634029313246,
-        "peak_penetration_m": 0.000033931218054738393,
-        "wedge_error_m": 3.2904445440134777e-7,
+        "peak_penetration_m": 3.3931218054738393e-05,
+        "wedge_error_m": 3.2904445440134777e-07,
         "gap_m": 0.0002502938484607864,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7280,
         "peak_force_N": 3.2245634029313246,
-        "peak_penetration_m": 0.000033931218054738393,
+        "peak_penetration_m": 3.3931218054738393e-05,
         "bilateral_steps": 2697,
         "contact_steps": 2697,
         "unexpected": {}
@@ -270,11 +290,13 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "wedge_error_m": 0.001,
         "gap_m": 0.0002502254189753056,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
@@ -288,16 +310,18 @@
         "contact_travel": -0.0009998007733634014,
         "withdraw_m": 0.08759452206981456,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 3.2244336864724836,
-        "peak_penetration_m": 0.000033931217108890827,
-        "wedge_error_m": 3.2870539956583153e-7,
+        "peak_penetration_m": 3.3931217108890827e-05,
+        "wedge_error_m": 3.2870539956583153e-07,
         "gap_m": 0.0002502943700546101,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7280,
         "peak_force_N": 3.2244336864724836,
-        "peak_penetration_m": 0.000033931217108890827,
+        "peak_penetration_m": 3.3931217108890827e-05,
         "bilateral_steps": 2697,
         "contact_steps": 2697,
         "unexpected": {}
@@ -323,11 +347,13 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "wedge_error_m": 0.001,
         "gap_m": 0.0002502254189753056,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
@@ -341,16 +367,18 @@
         "contact_travel": -0.0009998006848244442,
         "withdraw_m": 0.08759452676707805,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 3.2245831615725398,
-        "peak_penetration_m": 0.000033931216015713195,
-        "wedge_error_m": 3.2917428159191906e-7,
+        "peak_penetration_m": 3.3931216015713195e-05,
+        "wedge_error_m": 3.2917428159191906e-07,
         "gap_m": 0.00025029374692603357,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7280,
         "peak_force_N": 3.2245831615725398,
-        "peak_penetration_m": 0.000033931216015713195,
+        "peak_penetration_m": 3.3931216015713195e-05,
         "bilateral_steps": 2697,
         "contact_steps": 2697,
         "unexpected": {}
@@ -376,11 +404,13 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "wedge_error_m": 0.001,
         "gap_m": 0.0002502254189753056,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
@@ -394,11 +424,13 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "wedge_error_m": 0.001,
         "gap_m": 0.0002502254189753056,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 15500,
@@ -429,9 +461,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -445,19 +479,21 @@
         "contact_travel": 0.011999811384084244,
         "withdraw_m": 0.0619008609690653,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 4.049074743490017,
-        "peak_penetration_m": 0.00006627989701250282,
+        "peak_penetration_m": 6.627989701250282e-05,
         "star_error_m": 7.277415542760832e-12,
-        "defocus_m": -2.260618717497831e-7,
+        "defocus_m": -2.260618717497831e-07,
         "camera_fraction": 1,
         "magnification": 5,
         "optical_status": "image_available",
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7500,
         "peak_force_N": 4.049074743490017,
-        "peak_penetration_m": 0.00006627989701250282,
+        "peak_penetration_m": 6.627989701250282e-05,
         "bilateral_steps": 2216,
         "contact_steps": 2216,
         "unexpected": {}
@@ -483,9 +519,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -499,19 +537,21 @@
         "contact_travel": 0.011999811383001666,
         "withdraw_m": 0.06190086096882187,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 4.049074744119318,
-        "peak_penetration_m": 0.000066279897006008,
+        "peak_penetration_m": 6.6279897006008e-05,
         "star_error_m": 7.277415542760832e-12,
-        "defocus_m": -2.260618717497831e-7,
+        "defocus_m": -2.260618717497831e-07,
         "camera_fraction": 1,
         "magnification": 5,
         "optical_status": "image_available",
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7500,
         "peak_force_N": 4.049074744119318,
-        "peak_penetration_m": 0.000066279897006008,
+        "peak_penetration_m": 6.6279897006008e-05,
         "bilateral_steps": 2216,
         "contact_steps": 2216,
         "unexpected": {}
@@ -537,9 +577,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -553,19 +595,21 @@
         "contact_travel": 0.011999811383188,
         "withdraw_m": 0.061900860968619104,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 4.04907474470131,
-        "peak_penetration_m": 0.00006627989699972139,
+        "peak_penetration_m": 6.627989699972139e-05,
         "star_error_m": 7.277415542760832e-12,
-        "defocus_m": -2.260618717497831e-7,
+        "defocus_m": -2.260618717497831e-07,
         "camera_fraction": 1,
         "magnification": 5,
         "optical_status": "image_available",
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7500,
         "peak_force_N": 4.04907474470131,
-        "peak_penetration_m": 0.00006627989699972139,
+        "peak_penetration_m": 6.627989699972139e-05,
         "bilateral_steps": 2216,
         "contact_steps": 2216,
         "unexpected": {}
@@ -591,9 +635,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -607,9 +653,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 9500,
@@ -640,10 +688,12 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "tip_height_m": 0.003499997479882858,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Hold the tool steady",
@@ -657,15 +707,17 @@
         "contact_travel": 0.06900395152690338,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 1,
         "peak_force_N": 3.168817804067625,
-        "peak_penetration_m": 0.00003682966326925108,
+        "peak_penetration_m": 3.682966326925108e-05,
         "tip_height_m": 0.07866333186932965,
-        "hold_s": 1
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7400,
         "peak_force_N": 3.168817804067625,
-        "peak_penetration_m": 0.00003682966326925108,
+        "peak_penetration_m": 3.682966326925108e-05,
         "bilateral_steps": 3509,
         "contact_steps": 3690,
         "unexpected": {}
@@ -691,10 +743,12 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "tip_height_m": 0.003499997479882858,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Hold the tool steady",
@@ -708,15 +762,17 @@
         "contact_travel": 0.06900395152324883,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 1,
         "peak_force_N": 3.1688178043286035,
-        "peak_penetration_m": 0.00003682966327126987,
+        "peak_penetration_m": 3.682966327126987e-05,
         "tip_height_m": 0.07866333186558266,
-        "hold_s": 1
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7400,
         "peak_force_N": 3.1688178043286035,
-        "peak_penetration_m": 0.00003682966327126987,
+        "peak_penetration_m": 3.682966327126987e-05,
         "bilateral_steps": 3509,
         "contact_steps": 3690,
         "unexpected": {}
@@ -742,10 +798,12 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "tip_height_m": 0.003499997479882858,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Hold the tool steady",
@@ -759,15 +817,17 @@
         "contact_travel": 0.06900395152398749,
         "withdraw_m": 0,
         "condition": true,
+        "hold_s": 1,
         "peak_force_N": 3.1688178043269897,
-        "peak_penetration_m": 0.000036829663273399585,
+        "peak_penetration_m": 3.6829663273399585e-05,
         "tip_height_m": 0.0786633318709972,
-        "hold_s": 1
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7400,
         "peak_force_N": 3.1688178043269897,
-        "peak_penetration_m": 0.000036829663273399585,
+        "peak_penetration_m": 3.6829663273399585e-05,
         "bilateral_steps": 3509,
         "contact_steps": 3690,
         "unexpected": {}
@@ -793,10 +853,12 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "tip_height_m": 0.003499997479882858,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Hold the tool steady",
@@ -810,10 +872,12 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "tip_height_m": 0.003499997479882822,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 9500,
@@ -844,32 +908,36 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "resistance_ohm": null,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
-        "delta": -0.00007993723212718236,
+        "delta": -7.993723212718236e-05,
         "engaged": true,
         "contact": 0,
         "loads": [
           0,
           0
         ],
-        "contact_travel": -0.00007993730538960963,
+        "contact_travel": -7.993730538960963e-05,
         "withdraw_m": 0.0893093107091239,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 1.4290572437284537,
-        "peak_penetration_m": 0.00001108240281889403,
+        "peak_penetration_m": 1.108240281889403e-05,
         "resistance_ohm": 1000,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7300,
         "peak_force_N": 1.4290572437284537,
-        "peak_penetration_m": 0.00001108240281889403,
+        "peak_penetration_m": 1.108240281889403e-05,
         "bilateral_steps": 2594,
         "contact_steps": 2601,
         "unexpected": {}
@@ -895,32 +963,36 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "resistance_ohm": null,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
-        "delta": -0.00007993957381549849,
+        "delta": -7.993957381549849e-05,
         "engaged": true,
         "contact": 0,
         "loads": [
           0,
           0
         ],
-        "contact_travel": -0.00007993767350819104,
+        "contact_travel": -7.993767350819104e-05,
         "withdraw_m": 0.08930931369449,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 1.4290570074839288,
-        "peak_penetration_m": 0.000011082401775521979,
+        "peak_penetration_m": 1.1082401775521979e-05,
         "resistance_ohm": 1000,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7300,
         "peak_force_N": 1.4290570074839288,
-        "peak_penetration_m": 0.000011082401775521979,
+        "peak_penetration_m": 1.1082401775521979e-05,
         "bilateral_steps": 2594,
         "contact_steps": 2601,
         "unexpected": {}
@@ -946,32 +1018,36 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "resistance_ohm": null,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
-        "delta": -0.0000799370534757608,
+        "delta": -7.99370534757608e-05,
         "engaged": true,
         "contact": 0,
         "loads": [
           0,
           0
         ],
-        "contact_travel": -0.00007993807440460226,
+        "contact_travel": -7.993807440460226e-05,
         "withdraw_m": 0.08930932516745964,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 1.4290564834844002,
-        "peak_penetration_m": 0.000011082399270760453,
+        "peak_penetration_m": 1.1082399270760453e-05,
         "resistance_ohm": 1000,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7300,
         "peak_force_N": 1.4290564834844002,
-        "peak_penetration_m": 0.000011082399270760453,
+        "peak_penetration_m": 1.1082399270760453e-05,
         "bilateral_steps": 2594,
         "contact_steps": 2601,
         "unexpected": {}
@@ -997,10 +1073,12 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "resistance_ohm": null,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
@@ -1014,10 +1092,12 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
         "resistance_ohm": null,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 15500,
@@ -1048,34 +1128,38 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "registration_error_m": 0.000022059598375983105,
+        "registration_error_m": 2.2059598375983105e-05,
         "vacuum_sealed": true,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
-        "delta": -0.0000203965844271322,
+        "delta": -2.03965844271322e-05,
         "engaged": true,
         "contact": 0,
         "loads": [
           0,
           0
         ],
-        "contact_travel": -0.00002016197119077608,
+        "contact_travel": -2.016197119077608e-05,
         "withdraw_m": 0.08837657632059376,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 8.903094013002358,
-        "peak_penetration_m": 0.000019444303063057514,
-        "registration_error_m": 0.0000029206070374614894,
+        "peak_penetration_m": 1.9444303063057514e-05,
+        "registration_error_m": 2.9206070374614894e-06,
         "vacuum_sealed": true,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7280,
         "peak_force_N": 8.903094013002358,
-        "peak_penetration_m": 0.000019444303063057514,
+        "peak_penetration_m": 1.9444303063057514e-05,
         "bilateral_steps": 2836,
         "contact_steps": 2860,
         "unexpected": {}
@@ -1101,34 +1185,38 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "registration_error_m": 0.000022059598375983105,
+        "registration_error_m": 2.2059598375983105e-05,
         "vacuum_sealed": true,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
-        "delta": -0.000020395351564404023,
+        "delta": -2.0395351564404023e-05,
         "engaged": true,
         "contact": 0,
         "loads": [
           0,
           0
         ],
-        "contact_travel": -0.0000201616452893206,
+        "contact_travel": -2.01616452893206e-05,
         "withdraw_m": 0.08837657702212288,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 8.903082246951428,
-        "peak_penetration_m": 0.000019444306063556652,
-        "registration_error_m": 0.000002898535488898773,
+        "peak_penetration_m": 1.9444306063556652e-05,
+        "registration_error_m": 2.898535488898773e-06,
         "vacuum_sealed": true,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7280,
         "peak_force_N": 8.903082246951428,
-        "peak_penetration_m": 0.000019444306063556652,
+        "peak_penetration_m": 1.9444306063556652e-05,
         "bilateral_steps": 2836,
         "contact_steps": 2860,
         "unexpected": {}
@@ -1154,34 +1242,38 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "registration_error_m": 0.000022059598375983105,
+        "registration_error_m": 2.2059598375983105e-05,
         "vacuum_sealed": true,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
-        "delta": -0.000020395552526484323,
+        "delta": -2.0395552526484323e-05,
         "engaged": true,
         "contact": 0,
         "loads": [
           0,
           0
         ],
-        "contact_travel": -0.000020162363075349382,
+        "contact_travel": -2.0162363075349382e-05,
         "withdraw_m": 0.08837657663004664,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 8.903051233683357,
-        "peak_penetration_m": 0.000019444310812696983,
-        "registration_error_m": 0.000002900394669724553,
+        "peak_penetration_m": 1.9444310812696983e-05,
+        "registration_error_m": 2.900394669724553e-06,
         "vacuum_sealed": true,
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7280,
         "peak_force_N": 8.903051233683357,
-        "peak_penetration_m": 0.000019444310812696983,
+        "peak_penetration_m": 1.9444310812696983e-05,
         "bilateral_steps": 2836,
         "contact_steps": 2860,
         "unexpected": {}
@@ -1207,15 +1299,17 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "registration_error_m": 0.000022059598375983105,
+        "registration_error_m": 2.2059598375983105e-05,
         "vacuum_sealed": true,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Verify the result",
-        "delta": -1.9400828731316773e-7,
+        "delta": -1.9400828731316773e-07,
         "engaged": false,
         "contact": 0,
         "loads": [
@@ -1225,11 +1319,13 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "registration_error_m": 0.00002191073293264441,
+        "registration_error_m": 2.191073293264441e-05,
         "vacuum_sealed": true,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 15500,
@@ -1260,9 +1356,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -1276,19 +1374,21 @@
         "contact_travel": 0.01199974908544284,
         "withdraw_m": 0.06190260662632849,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 4.474063417033134,
-        "peak_penetration_m": 0.000045620320156195344,
-        "star_error_m": 0.00001549067048993002,
-        "defocus_m": -2.4252613614605956e-7,
+        "peak_penetration_m": 4.5620320156195344e-05,
+        "star_error_m": 1.549067048993002e-05,
+        "defocus_m": -2.4252613614605956e-07,
         "camera_fraction": 1,
         "magnification": 5,
         "optical_status": "image_available",
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7500,
         "peak_force_N": 4.474063417033134,
-        "peak_penetration_m": 0.000045620320156195344,
+        "peak_penetration_m": 4.5620320156195344e-05,
         "bilateral_steps": 2233,
         "contact_steps": 2233,
         "unexpected": {}
@@ -1314,9 +1414,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -1330,19 +1432,21 @@
         "contact_travel": 0.011999749084204713,
         "withdraw_m": 0.06190260662605515,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 4.474063417683082,
-        "peak_penetration_m": 0.000045620320151851624,
-        "star_error_m": 0.000015490460408096805,
-        "defocus_m": -2.429559653738256e-7,
+        "peak_penetration_m": 4.5620320151851624e-05,
+        "star_error_m": 1.5490460408096805e-05,
+        "defocus_m": -2.429559653738256e-07,
         "camera_fraction": 1,
         "magnification": 5,
         "optical_status": "image_available",
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7500,
         "peak_force_N": 4.474063417683082,
-        "peak_penetration_m": 0.000045620320151851624,
+        "peak_penetration_m": 4.5620320151851624e-05,
         "bilateral_steps": 2233,
         "contact_steps": 2233,
         "unexpected": {}
@@ -1368,9 +1472,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -1384,19 +1490,21 @@
         "contact_travel": 0.011999749084458155,
         "withdraw_m": 0.06190260662579706,
         "condition": true,
+        "hold_s": 0.3,
         "peak_force_N": 4.4740634183179075,
-        "peak_penetration_m": 0.00004562032014789645,
-        "star_error_m": 0.00001549087242449138,
-        "defocus_m": -2.425747661072286e-7,
+        "peak_penetration_m": 4.562032014789645e-05,
+        "star_error_m": 1.549087242449138e-05,
+        "defocus_m": -2.425747661072286e-07,
         "camera_fraction": 1,
         "magnification": 5,
         "optical_status": "image_available",
-        "hold_s": 0.3
+        "success": true,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 7500,
         "peak_force_N": 4.4740634183179075,
-        "peak_penetration_m": 0.00004562032014789645,
+        "peak_penetration_m": 4.562032014789645e-05,
         "bilateral_steps": 2233,
         "contact_steps": 2233,
         "unexpected": {}
@@ -1422,9 +1530,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "final": {
         "phase": "Withdraw from the phototube",
@@ -1438,9 +1548,11 @@
         "contact_travel": 0,
         "withdraw_m": 0,
         "condition": false,
+        "hold_s": 0,
         "peak_force_N": 0,
         "peak_penetration_m": 0,
-        "hold_s": 0
+        "success": false,
+        "concurrent_s": 0
       },
       "audit": {
         "steps": 9500,

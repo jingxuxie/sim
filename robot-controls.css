@@ -60,6 +60,10 @@
 }
 .arm-manual details { margin: 10px 0 0; padding: 10px 0 0; }
 .arm-angles { grid-template-columns: 1fr 1fr 7.3em; margin-top: 10px; }
+.arm-fingers .arm-angles { grid-template-columns: 1.6fr 1fr 6.3em; }
+.arm-fingers label { font-size: 12px; font-weight: 500; }
+.arm-shapes { display: flex; gap: 6px; margin-top: 10px; }
+.arm-shapes button { flex: 1; }
 .arm-angles span:not(:first-child) { text-align: right; padding-right: 6px; }
 @media (pointer:coarse) {
   .arm-pair button { min-height: 42px; }

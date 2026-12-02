@@ -1,119 +1,93 @@
-// Same drives, policy coordinates and 1 kHz contact test as workcells/runtime.py.
-// Keep the original instrument interlocks, chip protections and passive forces.
+// Contact-driven robot trials at 50 Hz. The arms and the passive lab
+// mechanisms share one MuJoCo model and are audited every physics step.
 import {Simulation,clamp} from './physics.js?v=bench9';
 const dt=.02;
 
-function home(spec,seed) {
+function home(spec,seed,jitter,armJoints) {
   let state=seed>>>0;
   return spec.home.map((v,i)=>{
-    if(!seed||i===7)return v;
+    if(!seed||i>=armJoints)return v;
     state=(Math.imul(state,1664525)+1013904223)>>>0;
-    return v+spec.jitter*(state/2147483648-1);
+    return v+jitter*(state/2147483648-1);
   });
 }
+const stats=()=>({steps:0,peak_force_N:0,peak_penetration_m:0,bilateral_steps:0,contact_steps:0,unexpected:{}});
 
-export class ArmPhysics extends Simulation {
-  constructor(...args){
-    super(...args);
-    const {m,joints}=this;
-    this.arm=[1,2,3,4,5,6,7,8,9].map(i=>{
-      const name=i<=7?'robot_joint'+i:'robot_finger_joint'+(i-7);
-      const j=joints[name],drive=this.drives[name];
+const panda={
+  arm_joints:Array.from({length:7},(_,i)=>'joint'+(i+1)),
+  hand_joints:['finger_joint1','finger_joint2'],parallel:true,
+  pads:['left','right'].map(side=>Array.from({length:5},(_,i)=>side+'_pad_'+(i+1)))
+};
+
+class Arm {
+  constructor(sim,side,hardware=panda){
+    const {m,joints,drives}=sim;
+    this.side=side;
+    this.dof=hardware.arm_joints.length;
+    this.parallel=hardware.parallel;
+    this.n=this.dof+(this.parallel?1:hardware.hand_joints.length);
+    const prefix=n=>side+'_'+n;
+    this.pads=hardware.pads.map(group=>group.map(n=>sim.geoms[prefix(n)].id));
+    this.arm=hardware.arm_joints.concat(hardware.hand_joints).map((joint,i)=>{
+      const name=prefix(joint);
+      const j=joints[name],drive=drives[name];
+      const limited=m.jnt_limited[j.id];
       return {q:j.qposadr[0],v:j.dofadr[0],drive,name,
-        lo:m.jnt_range[2*j.id],hi:m.jnt_range[2*j.id+1],
-        kp:this.gains[drive*this.gains.length/m.nu],rate:i<=7?1:.06};
+        lo:limited?m.jnt_range[2*j.id]:-Infinity,hi:limited?m.jnt_range[2*j.id+1]:Infinity,
+        kp:sim.gains[drive*sim.gains.length/m.nu],
+        rate:hardware.max_rates?.[i]??(this.parallel&&i>=this.dof ? .06 : 1)};
     });
-    this.colliders=Object.values(this.geoms).filter(g=>g.name.startsWith('robot_'));
-    this.collisionMasks=this.colliders.map(({id})=>[m.geom_contype[id],m.geom_conaffinity[id]]);
-    this.robot=new Set(this.colliders.map(g=>g.id));
-    this.pad=this.geomNames.map(n=>n.startsWith('robot_left_pad')?1:n.startsWith('robot_right_pad')?2:0);
-    this.fixtureTracking=[];this.fixtureControlRates=[];
-    this.tcp=3*this.sites.robot_tcp.id;
+    const fingers=this.arm.slice(this.dof);
+    // Some parallel grippers (YAM) have one servo and a passive follower.
+    this.follower=this.parallel&&fingers.find(j=>j.drive==null);
+    if(this.arm.some(j=>j!==this.follower&&!(j.kp>0)))
+      throw Error('Robot drives must be position servos.');
+    this.tcpName=side+'_tcp';
+    this.tcp=3*sim.sites[this.tcpName].id;
+    this.cam=sim.mj.mj_name2id(m,sim.mj.mjtObj.mjOBJ_CAMERA.value,prefix('wrist_cam'));
   }
-  command(action){
-    if(Object.keys(action).length)throw Error('Only the seven arm joints and gripper are controllable.');
+  wristCamera(sim){
+    const i=this.cam;
+    if(i<0)return;
+    const {cam_xpos,cam_xmat}=sim.d;
+    const pos=Array.from(cam_xpos.subarray(3*i,3*i+3)),r=cam_xmat.subarray(9*i,9*i+9);
+    return {pos,forward:[-r[2],-r[5],-r[8]],up:[r[1],r[4],r[7]],fov:sim.m.cam_fovy[i]};
   }
   setTarget(q){
-    if(!Array.isArray(q)||q.length!==8||!q.every(Number.isFinite))
-      throw Error('Use seven joint angles (rad) and one jaw half-opening (m).');
-    this.target=this.arm.map(({lo,hi},i)=>clamp(q[Math.min(7,i)],lo,hi));
+    if(!Array.isArray(q)||q.length!==this.n||!q.every(Number.isFinite))
+      throw Error('Use '+this.dof+' arm angles (rad) and '+(this.parallel?'one jaw half-opening (m).':
+        (this.n-this.dof)+' finger angles (rad).'));
+    this.target=this.arm.map(({lo,hi},i)=>clamp(q[Math.min(this.n-1,i)],lo,hi));
   }
-  start(spec,seed=0,contacts=true,practice=false){
-    const {m,d}=this;
-    this.colliders.forEach(({id},i)=>{
-      m.geom_contype[id]=contacts?this.collisionMasks[i][0]:0;
-      m.geom_conaffinity[id]=contacts?this.collisionMasks[i][1]:0;
-    });
-    super.reset();
-    this.spec=spec;this.seed=seed;this.practice=practice;
-    const s=spec.score,pose={...spec.initial},couplings=this.meta.couplings||[];
-    for(let n=0;n<=couplings.length;n++)for(const {input:i,output:o,ratio:r} of couplings){
-      if(i in pose&&!(o in pose))pose[o]=pose[i]*r;
-      if(o in pose&&!(i in pose)&&r)pose[i]=pose[o]/r;
-    }
-    for(const [name,v] of Object.entries(pose))d.qpos.set([].concat(v),this.joints[name].qposadr[0]);
-    this.control=this.joints[s.joint].qposadr[0]+(s.component||0);
-    this.allowedPads=new Set(s.allowed.map(n=>this.geoms[n].id));
-    this.setTarget(home(spec,seed));
-    this.home=this.target.slice(0,8);this.setpoint=this.target.slice();
-    this.arm.forEach(({q},i)=>{d.qpos[q]=this.target[i];});
-    this.syncSampleReset();
-    d.eq_active[this.equalities.tool_fixture_weld.id]=0;
-    for(const [name,i] of Object.entries(this.drives)){
-      if(name.startsWith('robot_'))continue;
-      if(this.asset==='nikon'&&!name.startsWith('jaw_')){
-        // No target = measured position + detent force only.
-        delete this.targets[name];
-      }else{
-        this.released.add(name);this.setDrive(i,false);
-      }
-    }
-    this.mj.mj_forward(m,d);
-    this.failure=null;this.done=this.success=this.engaged=false;this.mask=this.hold=0;
+  start(sim,spec,seed){
+    this.spec=spec;
+    const s=spec.score;
+    this.control=s?sim.joints[s.joint].qposadr[0]+(s.component||0):null;
+    this.allowedPads=new Set((s?.allowed||[]).map(n=>sim.geoms[n].id));
+    this.setTarget(home(spec,seed,sim.spec.jitter,this.dof));
+    this.home=this.target.slice(0,this.n);this.setpoint=this.target.slice();
+    this.arm.forEach(({q},i)=>{sim.d.qpos[q]=this.target[i];});
+    this.engaged=false;this.mask=this.hold=0;
     this.loads=[0,0];this.lastContact=null;this.contactTravel=0;
-    this.stats={steps:0,peak_force_N:0,peak_penetration_m:0,bilateral_steps:0,contact_steps:0,unexpected:{}};
-    this.phase='Ready';this.settling=true;
-    this.step({},.5);d.time=0;this.settling=false;
-    this.origin=this.previous=d.qpos[this.control];
-    this.update(this.snapshot());
+    this.stats=stats();this.phase=s?'Ready':'Hold position';
   }
-  beforeStep(){
-    super.beforeStep();
-    const {ctrl,qfrc_bias}=this.d;
-    for(let i=0;i<9;i++){
-      const {v,drive,kp,rate}=this.arm[i],max=rate*this.opt.timestep;
-      this.setpoint[i]+=clamp(this.target[i]-this.setpoint[i],-max,max);
-      ctrl[drive]=this.setpoint[i]+qfrc_bias[v]/kp;
+  baseline(t){
+    let from=this.home,last=0;
+    for(const [end,phase,to] of this.spec.frames||[]){
+      this.phase=phase;
+      if(t<=end&&end>last){
+        const u=Math.max(0,(t-last)/(end-last)),h=u*u*(3-2*u);
+        return from.map((q,i)=>q+h*(to[i]-q));
+      }
+      from=to;last=end;
     }
+    return from;
   }
-  checkNikonContacts(){
-    super.checkNikonContacts();
-    const {d,stats,loads}=this,s=this.spec.score;
-    stats.steps++;let mask=0;loads.fill(0);
-    const cs=d.contact;
-    try{for(let i=0;i<cs.size();i++){
-      const c=cs.get(i);
-      try{
-        let a=c.geom1,b=c.geom2;const depth=-c.dist;
-        if(depth<0)continue;
-        if(this.robot.has(b))[a,b]=[b,a];
-        if(!this.robot.has(a))continue;
-        this.mj.mj_contactForce(this.m,d,i,this.force);
-        const n=Math.max(0,this.force.GetView()[0]);
-        stats.peak_penetration_m=Math.max(stats.peak_penetration_m,depth);
-        if(n<1e-5&&depth<1e-5)continue;
-        const pad=this.pad[a];
-        if(!pad||!this.allowedPads.has(b)||this.settling){
-          stats.unexpected[this.geomNames[a]+' / '+this.geomNames[b]]??=d.time;
-          this.failure??='unexpected_contact';
-        }else{
-          loads[pad-1]+=n;
-          if(n>1e-5)mask|=pad;
-        }
-        stats.peak_force_N=Math.max(stats.peak_force_N,n);
-      }finally{c.delete();}
-    }}finally{cs.delete();}
-    stats.peak_force_N=Math.max(stats.peak_force_N,...loads);
+  measure(sim){
+    const {d}=sim,{mask,stats}=this,s=this.spec.score;
+    stats.steps++;
+    stats.peak_force_N=Math.max(stats.peak_force_N,...this.loads);
+    if(!s)return;
     const q=d.qpos[this.control];
     if(mask){
       this.lastContact=d.site_xpos.slice(this.tcp,this.tcp+3);
@@ -124,31 +98,19 @@ export class ArmPhysics extends Simulation {
         this.contactTravel+=q-this.previous;
       }
     }
-    this.mask=mask;this.previous=q;
-    if(stats.peak_force_N>s.max_force)this.failure??='excess_force';
-    if(stats.peak_penetration_m>s.max_penetration)this.failure??='excess_penetration';
+    this.previous=q;
+    if(stats.peak_force_N>s.max_force)sim.failure??='excess_force';
+    if(stats.peak_penetration_m>s.max_penetration)sim.failure??='excess_penetration';
   }
-  baseline(){
-    const t=this.d.time+dt;
-    let from=this.home,last=0;
-    for(const [end,phase,to] of this.spec.frames){
-      this.phase=phase;
-      if(t<=end&&end>last){
-        const u=Math.max(0,(t-last)/(end-last)),h=u*u*(3-2*u);
-        return from.map((q,i)=>q+h*(to[i]-q));
-      }
-      from=to;last=end;
-    }
-    return from;
-  }
-  update(state){
-    const {sites,extra,time}=state,s=this.spec.score;
-    const delta=this.d.qpos[this.control]-this.origin;
-    const retreat=this.lastContact&&!this.mask?Math.hypot(...sites.robot_tcp.map((x,i)=>x-this.lastContact[i])):0;
-    const near=Math.abs(delta-s.delta)<=s.tolerance;
+  grade(sim,state){
+    const {sites,extra}=state,s=this.spec.score;
+    const delta=s?sim.d.qpos[this.control]-this.origin:0;
+    const retreat=this.lastContact&&!this.mask?Math.hypot(...sites[this.tcpName].map((x,i)=>x-this.lastContact[i])):0;
     const m=this.metrics={phase:this.phase,delta,engaged:this.engaged,contact:this.mask,loads:this.loads,
-      contact_travel:this.contactTravel,withdraw_m:retreat,condition:false,
+      contact_travel:this.contactTravel,withdraw_m:retreat,condition:false,hold_s:0,
       peak_force_N:this.stats.peak_force_N,peak_penetration_m:this.stats.peak_penetration_m};
+    if(!s)return true;
+    const near=Math.abs(delta-s.delta)<=s.tolerance;
     const xy=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
     switch(s.condition){
       case 'measure':
@@ -161,9 +123,8 @@ export class ArmPhysics extends Simulation {
         m.registration_error_m=xy(sites.arrow_marker,sites.stamp_contact);
         m.vacuum_sealed=extra.vacuum_sealed;m.condition=m.vacuum_sealed&&m.registration_error_m<10e-6;break;
       case 'image':
-        // Use the same optical grader as native. No pixels or exposures needed.
-        if(near&&this.opticalGrade){
-          const grade=this.opticalGrade(state);
+        if(near&&sim.opticalGrade){
+          const grade=sim.opticalGrade(state);
           m.condition=grade.accepted&&grade.magnification===s.optical_mag;
           for(const k of ['star_error_m','defocus_m','camera_fraction','magnification','optical_status'])m[k]=grade[k];
         }
@@ -174,17 +135,170 @@ export class ArmPhysics extends Simulation {
       case undefined:m.condition=true;break;
       default:throw Error('Unknown robot score: '+s.condition);
     }
+    return this.engaged&&this.contactTravel/s.delta>=.50&&near&&retreat>=s.withdraw&&m.condition;
+  }
+}
+
+export class ArmPhysics extends Simulation {
+  setup(hardware){
+    const {m}=this;
+    this.sides=this.bodies.robot_link0?['robot']:['left','right'];
+    this.arms=Object.fromEntries(this.sides.map(s=>[s,new Arm(this,s,hardware?.[s]??hardware)]));
+    this.robots=Object.values(this.arms);
+    this.robotDrives=new Set(this.robots.flatMap(r=>r.arm.map(a=>a.drive)).filter(i=>i!=null));
+    // The probe instrument also uses names starting with left_ / right_.
+    // Attribute collisions by body ancestry, never by prefix alone.
+    const owner=new Array(m.nbody);
+    for(const r of this.robots)owner[this.bodies[r.side+'_link0'].id]=r;
+    for(let i=1;i<m.nbody;i++)owner[i]??=owner[m.body_parentid[i]];
+    this.geomArm=Array.from(m.geom_bodyid,id=>owner[id]);
+    this.colliders=Object.values(this.geoms).filter(g=>this.geomArm[g.id]);
+    this.collisionMasks=this.colliders.map(({id})=>[m.geom_contype[id],m.geom_conaffinity[id]]);
+    this.pad=new Uint8Array(m.ngeom);
+    for(const r of this.robots)r.pads.forEach((group,index)=>{
+      for(const id of group)this.pad[id]=index+1;
+    });
+    this.fixtureTracking=[];this.fixtureControlRates=[];
+  }
+  forSide(side=this.primary){
+    if(!this.sides.includes(side))throw Error('Select an arm in this workcell.');
+    return this.arms[side];
+  }
+  get arm(){return this.forSide().arm;}
+  get target(){return this.forSide().target;}
+  get tcp(){return this.forSide().tcp;}
+  setTarget(q,side=this.primary){this.forSide(side).setTarget(q);}
+  command(action){
+    if(Object.keys(action).length)throw Error('Only the arm joints and grippers are controllable.');
+  }
+  start(spec,seed=0,contacts=true,practice=false,disableContact=[]){
+    const {m,d}=this;
+    if(!this.robots)this.setup(spec.hardware);
+    if(spec.asset!==this.asset||(this.spec&&this.spec.model!==spec.model))
+      throw Error('Select the workcell for this robot task.');
+    this.primary=spec.primary||'robot';
+    this.forSide(); // Refuse a task from a different robot layout.
+    const disabled=new Set(disableContact.map(side=>this.forSide(side)));
+    this.colliders.forEach(({id},i)=>{
+      const active=contacts&&!disabled.has(this.geomArm[id]);
+      m.geom_contype[id]=active?this.collisionMasks[i][0]:0;
+      m.geom_conaffinity[id]=active?this.collisionMasks[i][1]:0;
+    });
+    super.reset();
+    this.spec=spec;this.seed=seed;this.practice=practice;
+    const pose={...spec.initial},couplings=this.meta.couplings||[];
+    for(let n=0;n<=couplings.length;n++)for(const {input:i,output:o,ratio:r} of couplings){
+      if(i in pose&&!(o in pose))pose[o]=pose[i]*r;
+      if(o in pose&&!(i in pose)&&r)pose[i]=pose[o]/r;
+    }
+    for(const [name,v] of Object.entries(pose))d.qpos.set([].concat(v),this.joints[name].qposadr[0]);
+    for(const robot of this.robots){
+      if(robot.side===this.primary)robot.start(this,spec,seed);
+      else robot.start(this,spec.companion,seed?seed+91:0);
+    }
+    this.syncSampleReset();
+    d.eq_active[this.equalities.tool_fixture_weld.id]=0;
+    for(const [name,i] of Object.entries(this.drives)){
+      if(this.robotDrives.has(i))continue;
+      if(this.asset==='nikon'&&!name.startsWith('jaw_')){
+        // No target = measured position + detent force only.
+        delete this.targets[name];
+      }else{
+        this.released.add(name);this.setDrive(i,false);
+      }
+    }
+    this.mj.mj_forward(m,d);
+    this.failure=null;this.done=this.success=this.wasSealed=false;this.concurrentSteps=0;
+    this.stats=stats();
+    if(this.robots.length>1)this.stats.arms=Object.fromEntries(this.robots.map(r=>[r.side,r.stats]));
+    this.settling=true;
+    this.step({},.5);d.time=0;this.settling=false;
+    for(const r of this.robots)r.origin=r.previous=r.control===null?0:d.qpos[r.control];
+    this.update(this.snapshot());
+  }
+  beforeStep(){
+    super.beforeStep();
+    const {ctrl,qfrc_bias,qfrc_gravcomp}=this.d;
+    for(const r of this.robots)for(let i=0;i<r.arm.length;i++){
+      const {v,drive,kp,rate}=r.arm[i],max=rate*this.opt.timestep;
+      r.setpoint[i]+=clamp(r.target[i]-r.setpoint[i],-max,max);
+      if(drive==null)continue;
+      let bias=qfrc_bias[v]-qfrc_gravcomp[v];
+      if(r.follower&&i>=r.dof)bias+=qfrc_bias[r.follower.v]-qfrc_gravcomp[r.follower.v];
+      ctrl[drive]=r.setpoint[i]+bias/kp;
+    }
+  }
+  checkNikonContacts(){
+    super.checkNikonContacts();
+    const {d,stats}=this;
+    stats.steps++;
+    for(const r of this.robots){r.mask=0;r.loads.fill(0);}
+    const cs=d.contact;
+    try{for(let i=0;i<cs.size();i++){
+      const c=cs.get(i);
+      try{
+        let a=c.geom1,b=c.geom2;const depth=-c.dist;
+        if(depth<0)continue;
+        if(this.geomArm[b])[a,b]=[b,a];
+        const r=this.geomArm[a];
+        if(!r)continue;
+        this.mj.mj_contactForce(this.m,d,i,this.force);
+        const n=Math.max(0,this.force.GetView()[0]);
+        r.stats.peak_penetration_m=Math.max(r.stats.peak_penetration_m,depth);
+        if(n<1e-5&&depth<1e-5)continue;
+        const pad=this.pad[a];
+        if(this.geomArm[b]||!pad||!r.allowedPads.has(b)||this.settling){
+          const pair=this.geomNames[a]+' / '+this.geomNames[b];
+          r.stats.unexpected[pair]??=d.time;
+          stats.unexpected[pair]??=d.time;
+          this.failure??='unexpected_contact';
+        }else{
+          r.loads[pad-1]+=n;
+          if(n>1e-5)r.mask|=pad;
+        }
+        r.stats.peak_force_N=Math.max(r.stats.peak_force_N,n);
+      }finally{c.delete();}
+    }}finally{cs.delete();}
+    for(const r of this.robots){
+      r.measure(this);
+      stats.peak_force_N=Math.max(stats.peak_force_N,r.stats.peak_force_N);
+      stats.peak_penetration_m=Math.max(stats.peak_penetration_m,r.stats.peak_penetration_m);
+    }
+    if(this.robots.some(r=>r.mask))stats.contact_steps++;
+    if(this.robots.some(r=>r.mask===3))stats.bilateral_steps++;
+    if(this.robots.length>1&&this.robots.every(r=>r.mask===3))this.concurrentSteps++;
+    if(this.robots.length>1&&this.asset==='transfer'){
+      if(this.q('vacuum_angle')<=1.3)this.wasSealed=false;
+      else if(this.extra.vacuum_sealed)this.wasSealed=true;
+      else if(this.wasSealed)this.failure??='unvented_seal_loss';
+    }
+  }
+  baseline(side=this.primary){
+    return this.forSide(side).baseline(this.d.time+dt);
+  }
+  update(state){
     if(state.sample_fault)this.failure??=state.sample_fault.reason;
     if(state.warnings.some(Boolean)||!state.arrays.qpos.every(Number.isFinite))this.failure='simulation_warning';
-    const ok=this.engaged&&this.contactTravel/s.delta>=.50&&near&&retreat>=s.withdraw&&m.condition&&!this.failure;
-    this.hold=ok?this.hold+1:0;m.hold_s=this.hold*dt;
-    this.success=m.hold_s>=(s.hold_s??.30);
-    this.done=!!this.failure||this.success||(!this.practice&&time>=this.spec.seconds-1e-8);
+    const concurrent=this.concurrentSteps*this.opt.timestep;
+    let ok=!this.failure&&concurrent>=(this.spec.concurrent_s||0);
+    for(const r of this.robots){
+      const reached=r.grade(this,state);
+      if(r.spec.score){
+        r.hold=reached&&!this.failure?r.hold+1:0;
+        r.metrics.hold_s=r.hold*dt;
+        r.metrics.success=r.metrics.hold_s>=(r.spec.score.hold_s??.30);
+        ok=ok&&r.metrics.success;
+      }
+      r.metrics.concurrent_s=concurrent;
+    }
+    this.metrics=this.forSide().metrics;
+    this.success=ok;
+    this.done=!!this.failure||this.success||(!this.practice&&state.time>=this.spec.seconds-1e-8);
     this.latest=state;
   }
   tick(auto){
     if(this.done)return;
-    if(auto)this.setTarget(this.baseline());
+    if(auto)for(const r of this.robots)r.setTarget(this.baseline(r.side));
     this.update(this.step({},dt));
   }
 }

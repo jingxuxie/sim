@@ -17,7 +17,13 @@ const save=()=>fs.writeFileSync(out+'/contact-shapes.json',JSON.stringify(report
    const maxDiff=(a,b)=>Math.max(...a.map((x,i)=>Math.abs(x-b[i])));
    const names=(m,kind,count)=>Object.fromEntries(Array.from({length:count},(_,i)=>{const v=m[kind](i),name=v.name;v.delete();return[name,i];}));
    for(const item of catalog){
-    const [xml,data]=await Promise.all([fetch(item.physics).then(r=>r.text()),fetch(item.collision).then(r=>r.json())]);
+    const base='./robotics/workcells/surfaces/'+item.id;
+    const extra=item.id!=='tweezers';
+    const [xml,data,shells]=await Promise.all([
+      fetch(extra?base+'.xml?v=duo3':item.physics).then(r=>r.text()),
+      fetch(item.collision).then(r=>r.json()),
+      extra?fetch(base+'.json?v=duo3').then(r=>r.json()):null]);
+    if(shells){data.shapes.push(...shells.shapes);data.physics_sha256=shells.physics_sha256;}
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(xml)))).map(x=>x.toString(16).padStart(2,'0')).join('');
     if(hash!==data.physics_sha256)throw Error(item.id+' collision data belongs to different physics XML');
     const m=mj.MjModel.from_xml_string(xml),d=new mj.MjData(m),scene=new T.Scene(),overlay=new ContactOverlay(T,scene,data);

@@ -7,7 +7,7 @@ import {addPads} from './mounting-pads.js?v=bench9';
 window.viewerBooted=true;
 const $=id=>document.getElementById(id), fmt=(x,d=3)=>Number(x).toFixed(d);
 let instruments=[],current=null,renderer=null,scene,camera,orbit,model=null,ground=null,THREE,ready=false,selection=0,lastState=null,photograph=false;
-let flexibleDetails,contactOverlay,nikonPanel,hose,paintPads;
+let flexibleDetails,contactOverlay,nikonPanel,hose,paintPads,robotCameras;
 let sceneReflections=null,reflectionSetupError=null,poseRevision=0;
 let viewDirty=true,poseNodes={},inspectionLight,composer,occlusion,reflections,studio,renderFrames=0,modelAbort=null;const baseURL=new URL('./',location.href).href;
 let gpuFrame=null,completedFrame=0,gpuSyncSupported=true,modelLoading=false,modelReady=false;
@@ -21,7 +21,7 @@ const photoSampleLimit=512;
 function error(message){$('error').hidden=!message;$('error').textContent=message;}
 let physicsReady=false,cameraEnabled=false,operationBusy=false;
 const handlers=[s=>state(s),message=>{$('physics-status').textContent=message;},message=>error('Simulator stopped: '+message)];
-let runtime=new BrowserRuntime(...handlers),robotUI,robotControls,updateArm;
+let runtime=new BrowserRuntime(...handlers),robotUI,robotControls,updateArm,robotDetail;
 window.lab={
  get runtime(){return runtime;},
  get reflections(){
@@ -327,7 +327,7 @@ async function setup3D(){
  function draw(){
   requestAnimationFrame(draw);
   if(document.hidden||$('workspace').hidden||photograph||!modelReady)return;
-  orbit.update();
+  if(!robotCameras?.active)orbit.update();
   if(!frameReady())return;
   const now=performance.now(),force=fullFrameRequested,photo=renderMode==='photo';
   const software=softwareMotion&&liveMode==='fast';
@@ -362,6 +362,7 @@ async function setup3D(){
 }
 let threePromise;
 function syncProjection(){
+ if(current?.robot&&robotCameras?.active)robotCameras.apply(THREE,lastState,camera,orbit);
  // Millimetre-scale near planes at metre viewing distances lose depth
  // precision on the bench. Keep the frustum fitted as the user zooms.
  camera.near=Math.max(.0001,camera.position.distanceTo(orbit.target)*.01);camera.updateProjectionMatrix();
@@ -370,7 +371,9 @@ function syncProjection(){
 }
 function cameraView(detail=false){if(!model)return;const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());let extent=Math.max(size.x,size.y,size.z);const physicalExtent=extent;
  if(current.robot){
-  robotUI.frame(current.robot,detail,THREE,camera,orbit);viewDirty=true;
+  robotDetail=detail===true;
+  robotCameras?.reset(current.robot,camera,orbit);
+  robotUI.frame(current.robot,detail,THREE,camera,orbit,lastState);viewDirty=true;
   if(occlusion)occlusion.kernelRadius=detail ? .006 : .018;
   return;
  }
@@ -419,6 +422,7 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
  if(item.robot){
    $('task').value=item.robot.id;item.seed=+$('seed').value;
    $('robot-description').textContent=item.robot.description;
+   robotUI.identify(item.robot);
    $('robot-phase').hidden=true;
    $('robot-image').hidden=true;$('robot-image').removeAttribute('src');
    $('metrics').parentElement.open=true;$('controls').parentElement.open=true;
@@ -428,7 +432,9 @@ async function openInstrument(item){stopPhoto();const token=++selection;physicsA
  updateDemo();
  for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=true;
  $('physics-status').textContent='Starting live physics…';
- const init=runtime.open(item).then(s=>{
+ const assembly=item.robot||item.id==='tweezers'?item:
+   {...item,physics:'./robotics/workcells/surfaces/'+item.id+'.xml?v=duo3'};
+ const init=runtime.open(assembly).then(s=>{
   if(token!==selection)return;physicsReady=true;state(s);
   for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=false;qualityAvailability();
  }).catch(e=>{if(token===selection)error('Physics could not start: '+e.message);});
@@ -639,6 +645,11 @@ function buildContactView(){
    if(!contactOverlay){
     const response=await fetch(current.collision,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('HTTP '+response.status);
     const data=await response.json();if(token!==selection)return;
+    if(current.id!=='tweezers'){
+      const res=await fetch('./robotics/workcells/surfaces/'+current.id+'.json?v=duo3',{signal:AbortSignal.timeout(15000)});
+      if(!res.ok)throw Error('Missing instrument housings');
+      data.shapes.push(...(await res.json()).shapes);if(token!==selection)return;
+    }
     if(current.robot){await robotUI.contacts(data,current.robot);if(token!==selection)return;}
     contactOverlay=new ContactOverlay(THREE,scene,data);contactOverlay.update(lastState?.poses);
    }
@@ -654,7 +665,7 @@ function buildControls(item){
  nikonPanel?.dispose();nikonPanel=null;
  buildRenderViews(item);buildContactView();$('controls').replaceChildren();
  if(item.robot){
-   updateArm=robotControls.buildArmControls(send);
+   updateArm=robotControls.buildArmControls(send,item.robot);
    return;
  }
  if(item.id!=='tweezers'){
@@ -713,7 +724,8 @@ function state(s){
   if(s.task!==current.robot.id)return;
   const detail=s.unexpected?' · '+s.unexpected.replaceAll('_',' '):'';
   const label=s.failure?'Stopped · '+readable(s.failure):s.success?'Task completed':s.done?'Time limit reached':
-    s.time===0&&s.paused?'Ready':s.paused?'Paused':s.running?s.metrics.phase:'Manual';
+    s.time===0&&s.paused?'Ready':s.paused?'Paused':s.running?
+      (current.robot.companion?.score?s.arms[$('arm-side').value].metrics.phase:s.metrics.phase):'Manual';
   setText($('pause'),s.paused?'Resume':'Pause');$('pause').disabled=s.done;
   setText($('task-status'),(s.practice?'Practice · ':'')+label+detail);
   const time=fmt(s.time,2)+(s.practice?'':' / '+current.robot.seconds)+' s';
@@ -776,7 +788,7 @@ function taskAddress(){
   else url.searchParams.delete('seed');
  }else{
   url.searchParams.delete('task');url.searchParams.delete('seed');
-  if(robotUI)url.searchParams.set('mode','robot');
+  if(robotUI)url.searchParams.set('mode',dualMode?'dual':'robot');
  }
  history.replaceState(null,'',url);
 }
@@ -814,15 +826,36 @@ $('enable-camera').onclick=()=>{cameraEnabled=true;$('enable-camera').hidden=tru
 pollSpecimen();
 const bookmark=new URL(location.href).searchParams;
 const bookmarked=instruments.find(item=>item.tasks.some(t=>t.id===bookmark.get('task')));
-const robotMode=bookmark.get('task')?.startsWith('robot.')||(!bookmarked&&bookmark.get('mode')==='robot');
-const modeLink=$(robotMode?'robot-mode':'fixture-mode');
+const dualMode=/^(dual|dex)\./.test(bookmark.get('task'))||(!bookmark.has('task')&&bookmark.get('mode')==='dual');
+const robotMode=dualMode||bookmark.get('task')?.startsWith('robot.')||(!bookmarked&&bookmark.get('mode')==='robot');
+const modeLink=$(dualMode?'dual-mode':robotMode?'robot-mode':'fixture-mode');
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=panda1'),import('./robot-controls.js?v=panda1')]);
-  const cells=await robotUI.gallery(instruments,openInstrument);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=duo3'),import('./robot-controls.js?v=duo3')]);
+  const cells=await robotUI.gallery(instruments,openInstrument,dualMode);
   runtime=new robotUI.RobotRuntime(...handlers);
-  robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');});
+  robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode);
+  if(dualMode){
+    const label=document.createElement('label');
+    label.innerHTML='Arm to control or inspect <select id="arm-side"><option value="left">Left arm</option><option value="right">Right arm</option></select>';
+    label.className='arm-choice';
+    $('robot-description').after(label);
+    label.onchange=()=>{
+      if(current.robot.hardware?.left)
+        updateArm=robotControls.buildArmControls(send,current.robot,$('arm-side').value);
+      if(lastState)state(lastState);
+      if(modelReady&&robotDetail&&!robotCameras.active)cameraView(true);
+    };
+  }
+  const {RobotCameras}=await import('./robot-cameras.js?v=duo3');
+  robotCameras=new RobotCameras(view=>{
+    if(!modelReady)return;
+    photograph=false;$('poster').hidden=true;
+    if(!view)cameraView(false);
+    else if(occlusion)occlusion.kernelRadius=view==='overhead'?.018:.004;
+    photoCameraDirty=true;viewDirty=true;
+  });
   $('task').onchange=()=>{
     const selected=cells.find(i=>i.robot.id===$('task').value);if(!selected)return;
     if(current.robot.id===selected.robot.id)return;
@@ -831,6 +864,7 @@ if(robotMode){
     $('enable-camera').hidden=false;$('specimen-image').hidden=true;
     $('specimen-panel').hidden=!current.specimen_camera||current.robot.score.condition==='lift';
     $('robot-description').textContent=current.robot.description;
+    robotUI.identify(current.robot);
     $('poster').src=current.preview;$('full-render').href=current.render;
     updateDemo();send('reset');if(modelReady)cameraView(false);
   };

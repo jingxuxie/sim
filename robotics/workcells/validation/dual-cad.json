@@ -1,0 +1,447 @@
+{
+  "seed": 0,
+  "mujoco": "3.3.7",
+  "python_fcl": "0.7.0.11",
+  "sample_hz": 50,
+  "scope": "Triangle/primitive intersections of each arm with the other and the instrument, from start through termination. Excludes arm self-collision, solid containment, and render-only elements. Not continuous collision detection.",
+  "target_rule": "Only fingertip surfaces (YAM: integrated jaw) against the assigned control are intended. At each nonzero recorded digit-group load, nearest visual contact within that group must be within 0.5 mm of the assigned control.",
+  "passed": true,
+  "runs": [
+    {
+      "task": "dual.probe.both",
+      "poses": 341,
+      "episode_sha256": "5584d0e9274cd205a356332c4cd9f5b956102f029f0a17d961e23a895f7f03d5",
+      "triangles": 951400,
+      "target_triangles": 50588,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.1609999916443102,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0,
+        "right_2": 0.0,
+        "left_1": 1.4095387554720566e-05,
+        "left_2": 1.4011028047171179e-05
+      },
+      "target_intersections": {
+        "right_left_finger:pad / right_z_knob:target": {
+          "first_s": 2.52,
+          "poses": 134,
+          "last_s": 5.18
+        },
+        "right_right_finger:pad / right_z_knob:target": {
+          "first_s": 2.52,
+          "poses": 134,
+          "last_s": 5.18
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 6801,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00022727370243417043
+      }
+    },
+    {
+      "task": "dual.nikon.illuminate",
+      "poses": 351,
+      "episode_sha256": "1682fadaee1017866bc3022afd9e79cadfafd7ab27e31a4777fafce442999ee7",
+      "triangles": 777108,
+      "target_triangles": 2312,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.16099999164431023,
+      "max_gap_by_loaded_pad_group_m": {
+        "left_1": 0.0,
+        "right_1": 0.0,
+        "right_2": 0.0
+      },
+      "target_intersections": {
+        "left_left_finger:pad / shutter:target": {
+          "first_s": 2.94,
+          "poses": 51,
+          "last_s": 4.04
+        },
+        "right_left_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        },
+        "right_right_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 7001,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00011443019889710107
+      }
+    },
+    {
+      "task": "dual.probe.ur5e",
+      "poses": 540,
+      "episode_sha256": "30da9e54c1e9d23aa562a1a34b6397d2138c4fc675c1da722a6bc4f05db5d4f9",
+      "triangles": 941842,
+      "target_triangles": 50588,
+      "primitives": 32,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.1190989977041297,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0,
+        "right_2": 0.0,
+        "left_1": 1.089968939415131e-05,
+        "left_2": 1.2163352692309426e-05
+      },
+      "target_intersections": {
+        "right_left_finger:pad / right_z_knob:target": {
+          "first_s": 4.34,
+          "poses": 204,
+          "last_s": 8.4
+        },
+        "right_right_finger:pad / right_z_knob:target": {
+          "first_s": 4.34,
+          "poses": 204,
+          "last_s": 8.4
+        },
+        "left_left_finger:pad / left_z_knob:target": {
+          "first_s": 5.88,
+          "poses": 60,
+          "last_s": 7.06
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 10781,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 9.741487943106138e-05
+      }
+    },
+    {
+      "task": "dual.probe.yam",
+      "poses": 534,
+      "episode_sha256": "a93431a4dd070c0ed3b52eba4c9e4d379854e2400b758b0eded308063903bda3",
+      "triangles": 877240,
+      "target_triangles": 50588,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.23643229337771504,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0,
+        "right_2": 0.0,
+        "left_1": 0.0,
+        "left_2": 0.0
+      },
+      "target_intersections": {
+        "right_left_finger:pad / right_z_knob:target": {
+          "first_s": 4.16,
+          "poses": 215,
+          "last_s": 8.44
+        },
+        "right_right_finger:pad / right_z_knob:target": {
+          "first_s": 4.18,
+          "poses": 215,
+          "last_s": 8.46
+        },
+        "left_left_finger:pad / left_z_knob:target": {
+          "first_s": 4.22,
+          "poses": 212,
+          "last_s": 8.44
+        },
+        "left_right_finger:pad / left_z_knob:target": {
+          "first_s": 4.26,
+          "poses": 211,
+          "last_s": 8.46
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 10661,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00012440084538279346
+      }
+    },
+    {
+      "task": "dex.nikon.wuji",
+      "poses": 351,
+      "episode_sha256": "7eb125e85da12c9f7320ecc6b6ef1ecc72ffe893e82fae6db9f2db09cff9f09b",
+      "triangles": 826878,
+      "target_triangles": 2312,
+      "primitives": 31,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.1609999916443102,
+      "max_gap_by_loaded_pad_group_m": {
+        "left_2": 6.243583652786661e-06,
+        "right_1": 0.0,
+        "right_2": 0.0
+      },
+      "target_intersections": {
+        "left_finger2_link4:pad / shutter:target": {
+          "first_s": 3.1,
+          "poses": 9,
+          "last_s": 3.26
+        },
+        "right_left_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        },
+        "right_right_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 7001,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00011443019889710107
+      }
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "poses": 351,
+      "episode_sha256": "7d9708e7f229e9b42ae834be9f8e0e547f2a06353daf5fd08beb30bd9c620bee",
+      "triangles": 980814,
+      "target_triangles": 2312,
+      "primitives": 31,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.13440530270036763,
+      "max_gap_by_loaded_pad_group_m": {
+        "left_2": 2.2234255475480212e-05,
+        "right_1": 0.0,
+        "right_2": 0.0
+      },
+      "target_intersections": {
+        "right_left_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        },
+        "right_right_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        },
+        "left_index_DP:pad / shutter:target": {
+          "first_s": 3.4,
+          "poses": 33,
+          "last_s": 4.04
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 7001,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00011443019889723752
+      }
+    },
+    {
+      "task": "dual.afm.drawer",
+      "poses": 497,
+      "episode_sha256": "1b20cdcc42941ebd835d26383d845f9fd2a327927a4817be49064e52e8a75580",
+      "triangles": 803778,
+      "target_triangles": 266,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.0702593909362175,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0002672841166924143,
+        "right_2": 0.0002564334085031628
+      },
+      "target_intersections": {},
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 9921,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.0001152391642097597
+      }
+    },
+    {
+      "task": "dual.bonder.align",
+      "poses": 340,
+      "episode_sha256": "508df18fe23ba3d479622148af60d1600d485372af4eef3d3406715baa4ff630",
+      "triangles": 828776,
+      "target_triangles": 2053,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.0694197054859975,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0001019878209070087,
+        "right_2": 0.00010211051197502856
+      },
+      "target_intersections": {},
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 6781,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00022536782682771092
+      }
+    },
+    {
+      "task": "dual.nikon.camera",
+      "poses": 351,
+      "episode_sha256": "aedcfd11ae5edeb7e30d66d0374abd2c49f24abe38c78f39896380a3533605f8",
+      "triangles": 777108,
+      "target_triangles": 1738,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.16099999164431023,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0,
+        "right_2": 0.0
+      },
+      "target_intersections": {
+        "right_left_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        },
+        "right_right_finger:pad / light_path_selector:target": {
+          "first_s": 3.3,
+          "poses": 111,
+          "last_s": 5.5
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 7001,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00011443019889710107
+      }
+    },
+    {
+      "task": "dual.nikon.tweezers",
+      "poses": 346,
+      "episode_sha256": "7e1abaf6093d39c8da535fd8d70ee3535bb1a9be814d28010f8851824831d2b9",
+      "triangles": 777108,
+      "target_triangles": 3110,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.001401598978803444,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0,
+        "right_2": 0.0
+      },
+      "target_intersections": {
+        "right_left_finger:pad / jaw_right:target": {
+          "first_s": 3.18,
+          "poses": 186,
+          "last_s": 6.9
+        },
+        "right_right_finger:pad / jaw_left:target": {
+          "first_s": 3.18,
+          "poses": 186,
+          "last_s": 6.9
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 6901,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00014925023110145026
+      }
+    },
+    {
+      "task": "dual.probe.measure",
+      "poses": 341,
+      "episode_sha256": "81b4174615ec73f81b2e17ef78d9315daa1aa79b0ff82bf1cef98b5abf373e2d",
+      "triangles": 951400,
+      "target_triangles": 24242,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.16099999164431023,
+      "max_gap_by_loaded_pad_group_m": {
+        "left_1": 1.4108776097955727e-05,
+        "left_2": 1.4016088472737841e-05
+      },
+      "target_intersections": {},
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 6801,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00022727370243417043
+      }
+    },
+    {
+      "task": "dual.transfer.register",
+      "poses": 340,
+      "episode_sha256": "75a9c0ca81fadd9bf1926091504af52bfd49b569ee9d434835d9d5bbbd87f8ff",
+      "triangles": 1169297,
+      "target_triangles": 7587,
+      "primitives": 58,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.03132404889232661,
+      "max_gap_by_loaded_pad_group_m": {
+        "left_1": 0.0,
+        "left_2": 0.0
+      },
+      "target_intersections": {
+        "left_left_finger:pad / sample_x_knob:target": {
+          "first_s": 2.46,
+          "poses": 144,
+          "last_s": 5.32
+        },
+        "left_right_finger:pad / sample_x_knob:target": {
+          "first_s": 2.46,
+          "poses": 144,
+          "last_s": 5.32
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 6781,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00024234551894684045
+      }
+    },
+    {
+      "task": "dual.zeiss.camera",
+      "poses": 351,
+      "episode_sha256": "eb5f77d1fcfe7e45372c876e090fcc5844cf12693ff02badd6babc44783118c7",
+      "triangles": 838722,
+      "target_triangles": 1770,
+      "primitives": 30,
+      "unsupported": [],
+      "min_moving_arm_height_above_bench_m": 0.16099999164431023,
+      "max_gap_by_loaded_pad_group_m": {
+        "right_1": 0.0,
+        "right_2": 0.0
+      },
+      "target_intersections": {
+        "right_left_finger:pad / light_path_selector:target": {
+          "first_s": 3.28,
+          "poses": 113,
+          "last_s": 5.52
+        },
+        "right_right_finger:pad / light_path_selector:target": {
+          "first_s": 3.28,
+          "poses": 113,
+          "last_s": 5.52
+        }
+      },
+      "unexpected_intersections": {},
+      "passed": true,
+      "solver": {
+        "poses": 7001,
+        "unexpected": {},
+        "max_arm_surface_step_bound_m": 0.00011450480854202364
+      }
+    }
+  ],
+  "solver_scope": "All 1 kHz poses of a native rerun, verified against the 50 Hz recording. Unintended intersections and upper bound on surface-point displacement from step to step."
+}

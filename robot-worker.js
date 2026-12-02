@@ -2,7 +2,7 @@
 // are optional except for the two camera tasks, which grade optical state.
 import loadMuJoCo from './vendor/mujoco/mujoco.js';
 import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
-import {ArmPhysics} from './robot-physics.js?v=panda1';
+import {ArmPhysics} from './robot-physics.js?v=duo3';
 let sim,specs,py,auto=false,paused=true,last=0,waiting=false;
 const status=message=>postMessage({type:'status',message});
 async function read(url){
@@ -54,9 +54,12 @@ def frame(channel, grade=False):
 }
 function view(){
   const {arrays,targets,mocap_target,mocap_quat_target,...visible}=sim.latest;
+  const arms=Object.fromEntries(sim.robots.map(r=>[r.side,{
+    metrics:r.metrics,armTarget:r.target.slice(0,r.n),armLimits:r.arm.slice(0,r.n).map(x=>[x.lo,x.hi]),
+    wristCamera:r.wristCamera(sim)
+  }]));
   return {...visible,task:sim.spec.id,seed:sim.seed,running:auto,paused,practice:sim.practice,
-    success:sim.success,done:sim.done,failure:sim.failure,metrics:sim.metrics,armTarget:sim.target.slice(0,8),
-    armLimits:sim.arm.slice(0,8).map(x=>[x.lo,x.hi]),
+    success:sim.success,done:sim.done,failure:sim.failure,primary:sim.primary,arms,...arms[sim.primary],
     unexpected:Object.keys(sim.stats.unexpected)[0],engine:'MuJoCo 4.0.1 · WebAssembly'};
 }
 function publish(live=false){
@@ -99,7 +102,7 @@ async function handle(op,p){
       paused=true;auto=false;
       const spec=p.task?specs.find(t=>t.id===p.task):sim.spec;
       if(!spec)throw Error('Choose a robot task for this workcell.');
-      sim.start(spec,p.seed??sim.seed??0,p.contacts!==false,p.practice===true);
+      sim.start(spec,p.seed??sim.seed??0,p.contacts!==false,p.practice===true,p.disable_contact);
       if(op==='task'&&spec.score.condition==='image')await loadOptics();
       auto=op==='task'&&p.run!==false;
       paused=!auto||!!p.paused;last=performance.now();return publish();
@@ -113,8 +116,9 @@ async function handle(op,p){
     case 'command':{
       if(sim.done)throw Error('Reset before starting another trial.');
       if(sim.spec.score.condition==='image')await loadOptics();
-      const q=p.jog?(await import('./robot-ik.js?v=panda1')).jog(sim,...p.jog):p.action;
-      sim.setTarget(q);sim.phase='Manual';auto=paused=false;last=performance.now();return publish();
+      const arm=sim.forSide(p.side);
+      const q=p.jog?(await import('./robot-ik.js?v=duo3')).jog(sim,p.jog[0],p.jog[1],arm.side):p.action;
+      arm.setTarget(q);arm.phase='Manual';auto=paused=false;last=performance.now();return publish();
     }
     case 'specimen':
       await loadOptics();py.globals.set('channel',p.channel||'camera');

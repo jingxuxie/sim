@@ -11,6 +11,10 @@
 .gallery-modes a{padding:7px 20px;text-decoration:none;border-radius:6px;font-size:14px;color:#306150;font-weight:600}
 .gallery-modes a[aria-current]{background:#225846;color:white}
 .gallery-modes + .intro{padding-top:24px}
+@media(max-width:560px){.gallery-modes a{padding:7px 9px;font-size:13px}}
+.arm-choice{display:block;margin:12px 0}
+.arm-choice select{margin-top:4px}
+#robot-camera{color:#234e42;font-weight:600}
 .card[data-robot] img{height:auto}
 .robot-card{position:relative}
 .robot-card a.card{display:flex;height:100%;flex-direction:column}

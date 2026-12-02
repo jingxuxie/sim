@@ -90,7 +90,7 @@ for item in catalog['instruments']:
                 assert 'bufferView' in image and 'uri' not in image, (item['id'], 'external texture')
             assert not material['extras'].get('realism3_map_metadata', '').startswith('/'), item['id']
 runtime_files = ('index.html', 'app.js', 'nikon-panel.js', 'runtime.js', 'worker.js', 'physics.js',
-                 'robot-panel.js','robot-physics.js','robot-worker.js','robot-ik.js','robot-controls.js','robot-controls.css',
+                 'robot-panel.js','robot-physics.js','robot-worker.js','robot-ik.js','robot-controls.js','robot-controls.css','robot-cameras.js',
                  'instrument-controls.js','pads-view.js','transfer-hose.js','mounting-pads.js',
                  'transfer-mechanics.js','probe-mechanics.js','bonder-mechanics.js','pads-mechanics.js','zeiss-mechanics.js',
                  'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js', 'software-motion.js',
@@ -204,7 +204,55 @@ with tarfile.open(cells/'panda-lab.tar.gz') as tar, zipfile.ZipFile(cells/'examp
         assert tar.extractfile('panda-lab/robotics/workcells/'+model).read()==(cells/model).read_bytes()
         stem='nikon-tweezers' if t['score'].get('condition')=='lift' else t['asset']
         assert (cells/(stem+'.jpg')).is_file() and (cells/(stem+'.mp4')).read_bytes()[4:8]==b'ftyp'
+
+def verified(name):
+    data=json.loads((cells/'validation'/(name+'.json')).read_text())
+    assert data['passed'], name
+    return data
+
+dual=json.loads((cells/'dual.json').read_text())
+paired={t['id'] for t in dual}
+assert len(paired)==len(dual)==13 and sum('score' in t['companion'] for t in dual)==6
+native=verified('dual-native')['trials']+verified('dex')['trials']
+browser=verified('dual-browser')['trials']
+for results in (native,browser):
+    assert paired=={r['task'] for r in results} and all(r['passed'] for r in results)
+    for key in paired:
+        active=[r for r in results if r['task']==key and r.get('mode','reference')=='reference'
+                and r.get('contacts',True) and not r.get('disable_contact')]
+        assert {r['seed'] for r in active}=={0,11,37}, key
+ui=json.loads((cells/'validation/dual-ui.json').read_text())
+assert not ui['errors'] and paired=={r['task'] for r in ui['results'] if r['success']}
+verified('vacuum')
+verified('contact-overlay')
+verified('placement')
+verified('nikon-pick')
+workflows=verified('challenges')['workflow_steps']
+assert {r['task'] for r in workflows}=={k for k in task_ids if not k.startswith('tweezers.')}
+for asset,s in verified('surfaces')['instruments'].items():
+    overlay=json.loads((cells/'surfaces'/(asset+'.json')).read_text())
+    xml=(cells/'surfaces'/(asset+'.xml')).read_bytes()
+    assert hashlib.sha256(xml).hexdigest()==overlay['physics_sha256']
+    assert len(overlay['shapes'])==s['shells']
+for hw in ('ur5e','yam','wuji','sharpa'):
+    files=cells/'hardware'
+    assert (files/(hw+'.glb')).read_bytes()[:4]==b'glTF'
+    assert json.loads((files/(hw+'.json')).read_text())['shapes']
+    assert (files/(hw+'.LICENSE')).is_file()
+    if hw in ('wuji','sharpa'):assert (files/(hw+'-contact.jpg')).is_file()
+cad={r['task']:r['episode_sha256'] for r in verified('dual-cad')['runs']}
+with zipfile.ZipFile(cells/'dual-examples.zip') as z:
+    assert z.testzip() is None and 'nikon.pick/episode.npz' in z.namelist()
+    for t in dual:
+        key=t['id']
+        assert hashlib.sha256(z.read(key+'/episode.npz')).hexdigest()==cad[key],key
+        model=ET.parse(cells/'models'/(t.get('model','dual-'+t['asset'])+'.xml'))
+        for side in ('left','right'):
+            assert model.find(f"worldbody/body[@name='{side}_link0']") is not None,key
+        assert (cells/(key+'.jpg')).is_file()
+for key in ('dual.probe.both','dual.nikon.illuminate','nikon.pick'):
+    assert (cells/(key+'.mp4')).read_bytes()[4:8]==b'ftyp'
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
         assert path.stat().st_size < 100*1024*1024, path
-print(f'Complete static bundle: {len(task_ids)} instrument and {len(ids)} robot tasks, {len(demos["films"])+len(ids)} recordings.')
+print(f'Complete static bundle: {len(task_ids)} instrument tasks, {len(ids)} single and {len(dual)} dual robot configurations.')

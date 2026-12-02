@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "checks": {
+    "downward_force": true,
+    "normal_reaction": true,
+    "vented_weight_only": true,
+    "friction_holds": true,
+    "exposed_port": true,
+    "vent_before_lift": true,
+    "unvented_lift_fault": true
+  },
+  "mujoco": "3.3.7",
+  "seed": 0,
+  "model": "dual.transfer.register; stamp and optics raised 2 mm at reset",
+  "assumptions": {
+    "vacuum_pressure_pa": 35000,
+    "port_diameter_m": 0.00164,
+    "expected_force_N": 0.0739342415095822,
+    "chip_weight_N": 0.00228573,
+    "settled_duration_s": 0.5
+  },
+  "lateral": {
+    "force_N": 0.008,
+    "duration_s": 0.018,
+    "vented": {
+      "start": {
+        "valve_rad": 0.0,
+        "sealed": false,
+        "suction_N": 0.0,
+        "total_bed_normal_N": 0.0022857299999992356,
+        "failure": null
+      },
+      "after": {
+        "valve_rad": 0.0,
+        "sealed": false,
+        "suction_N": 0.0,
+        "total_bed_normal_N": 0,
+        "failure": null
+      },
+      "xy_slip_m": 0.00392232772125492
+    },
+    "sealed": {
+      "start": {
+        "valve_rad": 1.5707963267948966,
+        "sealed": true,
+        "suction_N": 0.07386266416606828,
+        "total_bed_normal_N": 0.07614839513702788,
+        "failure": null
+      },
+      "after": {
+        "valve_rad": 1.5707963267948966,
+        "sealed": true,
+        "suction_N": 0.07389049051253349,
+        "total_bed_normal_N": 0.0761762211533238,
+        "failure": null
+      },
+      "xy_slip_m": 1.5825967078934453e-08
+    }
+  },
+  "uncovered": {
+    "valve_rad": 1.5707963267948966,
+    "sealed": false,
+    "suction_N": 0.0,
+    "total_bed_normal_N": 0.002285730000000002,
+    "failure": null
+  },
+  "valve_release": {
+    "torque_Nm": -0.075,
+    "duration_s": 0.05,
+    "after": {
+      "valve_rad": 0.7907151329874718,
+      "sealed": false,
+      "suction_N": 0.0,
+      "total_bed_normal_N": 0.0022848812310198585,
+      "failure": null
+    }
+  },
+  "upward_force_N": 0.1,
+  "after_vent": {
+    "pulse_s": 0.002,
+    "rise_m": 0.0004194267794599138,
+    "after": {
+      "valve_rad": 0.784804823531801,
+      "sealed": false,
+      "suction_N": 0.0,
+      "total_bed_normal_N": 0,
+      "failure": null
+    }
+  },
+  "without_vent": {
+    "pulse_s": 0.003,
+    "rise_m": 0.0003070718548329743,
+    "after": {
+      "valve_rad": 1.5707963267948966,
+      "sealed": false,
+      "suction_N": 0.0,
+      "total_bed_normal_N": 0,
+      "failure": "unvented_seal_loss"
+    }
+  },
+  "scope": "External load tests with fixture drives disabled. Downward force and bed friction approximate suction. The pressure, seal thresholds and friction are assumed; this is neither fluid simulation nor measured hardware calibration."
+}

@@ -11,17 +11,25 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Robot tasks
 
-Open the [Panda workcells](https://jingxuxie.com/sim/?mode=robot) to run
-seven contact tasks across six instruments. **Run robot** drives a bolted,
-seven-joint Franka Panda through joint targets. **Start manual** lets you
-command the joints, jog the gripper in the lab frame, rotate it in the tool
-frame and set the jaw width. Choose **Full bench**, **Gripper close-up** or
-**Contact shapes** to inspect the approach. The gallery also links directly
-to videos without loading a model.
+Open [Dual arms](https://jingxuxie.com/sim/?mode=dual) to land two probes
+with Panda, UR5e or YAM arms, or operate the Nikon shutter and camera
+selector with Panda grippers, a Wuji hand or a Sharpa Wave hand. Seven
+other subtasks run with a second arm present or on
+[single-arm benches](https://jingxuxie.com/sim/?mode=robot).
+**Run robot** executes the reference through physical contact.
+**Start manual** lets you switch arms and command the gripper or fingers.
+Choose an overhead or wrist view and turn on **Contact shapes** to inspect
+the approach.
+
+Python agents can select a fixed tabletop or pedestal, position and yaw
+for each arm and receive synchronized RGB-D. The 43 longer instrument
+challenges accept robot policies; their fixture videos below are not
+end-to-end robot demonstrations.
 
 [Task goals, scoring and Python API](robotics/workcells/README.md) ·
 [Native benchmark](robotics/workcells/panda-lab.tar.gz) ·
-[Recorded actions and images](robotics/workcells/examples.zip) ·
+[Dual recordings](robotics/workcells/dual-examples.zip) ·
+[Single recordings](robotics/workcells/examples.zip) ·
 [Validation results](robotics/workcells/validation/)
 
 ## Full tasks
@@ -255,7 +263,10 @@ surface meshes are visual geometry; collision proxies approximate their surfaces
 The Nikon stand and Zeiss specimen holder use multiple convex contact hulls to
 follow their concave openings. These hulls remain in the browser physics and in
 the contact overlay; a single convex hull would incorrectly fill the openings.
-Standard robot collision masks can contact the instrument proxies, while many
+The live lab and current robot download include 492 [additional collision shapes](robotics/workcells/surfaces/)
+for the six instruments, including the transfer eyepieces and camera.
+Use collision affinity bit 64 on custom robots to contact these surfaces.
+The original fixture archives below predate this addition. Many
 instrument-to-instrument contacts are suppressed. The orange **Contact shapes**
 view exposes this coverage; it does not add collisions to decorative geometry.
 

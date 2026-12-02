@@ -1,15 +1,165 @@
-# Quantum Lab · articulated Panda tasks
+# Quantum Lab · robot benchmark
 
-[Open the robot gallery](https://jingxuxie.com/sim/?mode=robot) ·
-[Task definitions](https://jingxuxie.com/sim/robotics/workcells/tasks.json) ·
-[Native MuJoCo download](https://jingxuxie.com/sim/robotics/workcells/panda-lab.tar.gz) ·
-[Example episodes and images](https://jingxuxie.com/sim/robotics/workcells/examples.zip)
+[Dual arms](https://jingxuxie.com/sim/?mode=dual) ·
+[Single arm](https://jingxuxie.com/sim/?mode=robot) ·
+[Python download](https://jingxuxie.com/sim/robotics/workcells/panda-lab.tar.gz) ·
+[Dual recordings](https://jingxuxie.com/sim/robotics/workcells/dual-examples.zip) ·
+[Single recordings](https://jingxuxie.com/sim/robotics/workcells/examples.zip)
 
-Each cell has one instrument on a 1.80 × 1.42 m optical table, 0.90 m above
-the floor. A fixed plate supports a seven-joint Franka Panda and two coupled
-parallel fingers. The task starts from a prepared instrument and a nearby arm
-pose. These are robot subtasks; the longer sample workflows in the instrument
-gallery use bench fixtures.
+**Run robot** executes joint commands in live MuJoCo. **Start manual** lets
+you select an arm, jog in lab coordinates, rotate in tool coordinates or
+command joints. Both arms continue to hold their targets when you switch.
+Use the selector under the model for **Overhead**, **Left wrist** or
+**Right wrist**. **Contact shapes** shows the geometry used by the solver.
+The Python interface also lets agents choose where to bolt down the arms.
+
+## Tasks that require both arms
+
+| Goal | Open a live configuration | Watch |
+|---|---|---|
+| Grip both Z micrometers simultaneously for at least 0.15 s. Turn both until the probes land on pads A and B. Withdraw with a stable 1 kΩ reading. | [Two Pandas](https://jingxuxie.com/sim/?task=dual.probe.both) · [Two UR5e arms with Panda grippers](https://jingxuxie.com/sim/?task=dual.probe.ur5e) · [Two YAM arms with Linear 4310 grippers](https://jingxuxie.com/sim/?task=dual.probe.yam) | [Panda video](https://jingxuxie.com/sim/robotics/workcells/dual.probe.both.mp4) |
+| Press the Nikon shutter 3 mm with the left hand and pull the light selector 12 mm with the right gripper. Withdraw both at least 40 mm and pass the focused 5× star exposure checks. | Two Panda arms: [parallel grippers](https://jingxuxie.com/sim/?task=dual.nikon.illuminate) · [Wuji left hand](https://jingxuxie.com/sim/?task=dex.nikon.wuji) · [Sharpa Wave left hand](https://jingxuxie.com/sim/?task=dex.nikon.sharpa) | [Panda video](https://jingxuxie.com/sim/robotics/workcells/dual.nikon.illuminate.mp4) |
+
+The probe screws and Nikon selector require contact on both sides of the
+grip. One pad may press the shutter. The dexterous references use the
+index finger, but any approved fingertip may press it. The shutter detent
+can complete the last part of the stroke. The references start near the
+controls and execute authored trajectories; these are neither learned policies
+nor demonstrations of the full experiment.
+
+## Run a dual-arm agent
+
+Extract the Python download, enter `panda-lab/` and run
+`python -m pip install -r requirements.txt`. In the original local
+`sim_env/`, use `./python.sh` instead of `python`.
+
+```sh
+python -m robotics.workcells.evaluate                        # reference IDs
+python -m robotics.workcells.evaluate dex.nikon.wuji --seed 11
+python -m robotics.workcells.evaluate all --validate --jobs 4 --record runs --out results.json
+python -m robotics.workcells.evaluate --challenges           # 43 instrument tasks for your policy
+python -m robotics.workcells.placement_demo --out placement.json
+```
+
+```python
+from robotics.workcells.dual import DualCell
+from robotics.workcells.sensors import RGBD
+
+env = DualCell("dual.probe.yam", seed=11)
+obs = env.observe()
+with RGBD(env) as sensors:
+    while not env.done:
+        obs["rgbd"] = sensors.capture_all()
+        action = env.baseline()  # replace with policy(obs)
+        obs, reward, terminated, truncated, info = env.step(action)
+print(env.success, env.failure, env.metrics)
+```
+
+An action is a dictionary of absolute targets at 50 Hz:
+`{"left": left_vector, "right": right_vector}`. Omit a side to hold its
+last target. Each side's observation contains joint positions and velocities,
+tool position and orientation, and two normal loads in newtons. On a dexterous
+hand the loads group thumb vs other fingers. They are not tactile images.
+Use `env.arms["left"].names`, `.limits` and `.n` to inspect joint names,
+physical ranges and action size. Keep the model, `info` and recordings
+outside the policy: they include ground truth.
+
+| Arm and hand | Entries per action vector |
+|---|---|
+| `("panda","panda")` | 7 angles (rad) + one jaw half-opening (m) |
+| `("ur5e","panda")` or `("yam","yam")` | 6 angles + one jaw half-opening |
+| `("panda","wuji")` | 7 arm + 20 finger angles |
+| `("panda","sharpa")` | 7 arm + 22 finger angles |
+
+RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
+Linux with EGL. `capture_all()` returns synchronized `overhead`,
+`left_wrist` and `right_wrist` frames with RGB, depth in metres, intrinsics
+and camera-to-world transforms. YAM uses its D405 mount. Other wrists use
+virtual cameras. The overhead view is 2.10 m above the table. The browser
+uses detailed visual geometry. For detailed native rendering use
+`visual=True` in the original workspace; the small Python download renders
+only the collision shapes. `env.camera()` gives a separate synthetic
+microscope image where available. The setup draws on
+[LingBot-Touch](https://technology.robbyant.com/lingbot-touch); it does
+not reproduce their tactile encoder or hardware calibration.
+
+## Choose fixed bases before a trial
+
+```python
+from robotics.workcells.evaluate import evaluate
+from robotics.workcells.placement_demo import TASK, placement, plan
+
+seed = 0
+policy = plan(placement(TASK, seed), seed)
+report = evaluate(TASK, policy, seed=seed, placement=placement)
+print(report["mounts"], report["success"])
+```
+
+Replace `placement(task_id, seed)` with your agent. For example, the
+following puts the left arm on a 40 mm pedestal and the right on the table:
+
+```python
+from math import pi
+
+def placement(task_id, seed):
+    return {"mounts": {
+        "left": dict(surface="pedestal", x=-.200, y=-.58, yaw=pi/2+.02, height=.040),
+        "right": dict(surface="table", x=.205, y=-.58, yaw=pi/2-.03)
+    }}
+```
+
+The tabletop spans x = [−0.90, 0.90], y = [−0.93, 0.49] m; z points up.
+Its surface is at z = −0.001 m in instrument coordinates, 0.90 m above the floor.
+Yaw is in radians around z. The 290 × 240 × 20 mm plate is centered 40 mm
+behind the base along its local x axis. A pedestal adds up to 250 mm of
+height. Surfaces are horizontal; the bases remain fixed for the episode.
+You may also supply `home` (action vectors by side) and, on tasks without
+prescribed hardware, `robots` (pairs from the table above, by side).
+Invalid setups, overhanging plates and initial collisions return
+`failure="invalid_placement"` without retries. Reachability is up to the policy.
+
+`evaluate(task, policy, placement=..., rgbd=True, microscope=True)` adds
+`obs["rgbd"]` and `obs["image"]` where requested. Omit `microscope=True`
+for AFM. Compare fixed-base and agent-selected scores separately. The
+placement demo solves inverse kinematics using **known** original tool
+paths and calibration; blindly replaying the same joint commands misses
+both relocated knobs. No automatic replanning occurs inside `evaluate`.
+
+## Longer instrument challenges
+
+Supply an agent to `evaluate("nikon.star_pair", policy, ...)` or instantiate
+`DualCell("transfer.full")`. Other full IDs are `zeiss.star_pair`,
+`afm.full`, `probe.full` and `bonder.full`. Each uses the instrument's
+seeded initial state and grader. The 38 sample workflows and five earlier
+Nikon exercises are available in Python. We checked initialization and
+stepping across all 43. **There is no end-to-end robot reference for the
+six full experiments.** The instrument gallery runs the original fixture
+demonstrations.
+
+One short challenge has a successful [robot pickup video](https://jingxuxie.com/sim/robotics/workcells/nikon.pick.mp4).
+With default mounts and seed 0, the right Panda lifts the loose tweezers,
+pinches both chip edges and raises the die 16.36 mm. The left arm stays
+parked. With right-arm contact disabled, neither object lifts. This policy
+uses timing and calibrated poses; it has not been validated for other
+chip placements. Reproduce the trial and its negative control with
+`python -m robotics.workcells.pick_demo --out pick.json --record runs`.
+The dual recordings include `nikon.pick/episode.npz`; the local run is
+in `demos/robot-challenges/nikon.pick/`.
+
+The robot time limit is 20 times the fixture limit to allow repeated grasps
+on fine screws. Instrument dwell times, optical tolerances and speed limits
+stay in simulated seconds. Bench drives and tool welds are disabled. Only
+listed controls, the slide and tool handle may be touched by robot pads.
+The chip requires tool contact. For edge-grasp workflows the passive
+tweezers rest 15.4 mm apart so they can straddle a 10 mm chip before being
+squeezed. The full Nikon and Zeiss workflows accept `{"capture": True}` to
+submit an exposure; `nikon.image_focus` accepts `{"finish": True}`.
+Reading a frame does not submit it.
+
+## Prepared tasks with one active arm
+
+Each task below has a two-Panda version: replace `robot.` with `dual.`.
+Both arms are physical and controllable, but the reference uses just one.
 
 | Task | Prepared state → required result |
 |---|---|
@@ -21,12 +171,7 @@ gallery use bench fixtures.
 | [robot.bonder.align](https://jingxuxie.com/sim/?task=robot.bonder.align) | Wedge raised → shift the separate ball handle 8 mm. Align within 45 µm of pad A, 40–450 µm above it. No bond is made. |
 | [robot.afm.drawer](https://jingxuxie.com/sim/?task=robot.afm.drawer) | Door open, platform lowered, latch released → pull the scanner out 100 ± 2 mm. |
 
-## Run and record
-
-Extract the download, enter `panda-lab/`, and install `requirements.txt` in
-a Python environment. In the original local `sim_env/` use `./python.sh` in
-place of `python`. The download includes all collision geometry inline; the
-browser loads the detailed visual meshes separately.
+## Run and record a single arm
 
 ```sh
 python -m robotics.workcells.run
@@ -38,9 +183,13 @@ Each `episode.npz` contains the observation **before** each action, the action
 itself, the phase, full joint positions, and the final joint positions and time.
 Replay by resetting with the same task and seed and passing each recorded
 `action` to `step`. Five tasks also export a final 512 × 512 `camera.png`.
-The local examples are under `sim_env/demos/robot.*/`.
+The local examples are under `sim_env/demos/robot.*/`. Dual recordings
+are in `demos/dual.*/` and `demos/dex.*/`. They use `left_action` and
+`right_action` and store both observations, full poses and camera trigger,
+without per-step RGB-D video. Use the same hardware, mounts, home and seed
+for replay. Store the JSON report next to custom recordings.
 
-## Write a robot policy
+## Write a single-arm policy
 
 ```python
 from robotics.workcells.runtime import Cell
@@ -86,7 +235,7 @@ with RGBD(env) as sensor:
 Depth is axial distance in metres, zero for no return. `K` and
 `T_world_camera` map integer pixel centres and depths to the instrument frame.
 
-## Test a different mounting position
+## Sample a different single-arm mounting position
 
 ```sh
 python -m robotics.workcells.variant all --seeds 0 7 11 --jobs 4 --out mounts.json
@@ -106,12 +255,12 @@ and replay passed 0/21. The informed reference has privileged calibration.
 ## Scoring and scope
 
 Only reset places objects. The model settles for 0.5 s before travel is
-measured. Seed 0 uses the nominal home pose. Other seeds perturb the seven
-arm angles; they do not change the specimen or goal. The reference policy
+measured. For the prepared short tasks, seed 0 uses the nominal home pose.
+Other seeds perturb the arm angles, not the fingers or specimen. The reference policy
 interpolates authored joint targets; it is not a learned or vision policy.
 
 Contacts are checked every 1 ms. At least half the requested signed motion
-must occur with **both** finger pads loading the allowed surface. For mounted
+must occur while loading the allowed surface (both pads for pinches). For mounted
 controls, release, move the fingertip midpoint 40–55 mm from the last contact
 and meet the travel and instrument criteria for 15 consecutive 20 ms samples.
 For tweezers, keep gripping for 50 samples. Excess force or penetration,
@@ -128,4 +277,29 @@ other cables and the bond wire are visual. Robot links use convex collision
 surfaces, fingers use pads, and instrument collision geometry approximates
 the visual meshes. The table socket pattern is a texture over a solid top.
 The Panda model is derived from MuJoCo Menagerie; see `PANDA_SOURCE.json`
-and `PANDA_LICENSE` in the download.
+and `PANDA_LICENSE` in the download. Additional hardware sources and
+licenses are under `robotics/workcells/embodiments/` in the download.
+
+## Scale, collision surfaces and suction
+
+The Panda housing spans 205 mm; the jaws open 80 mm. At reset in the
+single-arm transfer task the arm and instrument tops are 690 and 658 mm
+above the bench, respectively. On the Nikon camera task they are 730 and
+504 mm. Heights depend on arm pose. Instrument dimensions are estimates
+from photos. [Scale and surface checks](https://jingxuxie.com/sim/robotics/workcells/validation/surfaces.json)
+compare source and display meshes and check actual contact on selected parts.
+
+The six instrument models include 492 supplemental collision shapes.
+Eyecups retain open bores; the transfer camera and eyepieces move with the
+optical head. For a custom robot include bit 64 in its collision affinity
+(`conaffinity="127"` here). The extra shells block the robots without
+creating unintended instrument self-contact. Decorative details and
+most cables remain visual only.
+
+On the transfer chuck a flat chip must cover the port to seal it.
+An assumed 35 kPa pressure difference across a 1.64 mm port produces
+about 74 mN of downward load. Bed friction then resists lateral sliding.
+The valve alone cannot pin an uncovered chip. Vent before pickup: breaking
+an established seal with the valve still on fails the dual trial with
+`unvented_seal_loss`. Reproduce the [external load tests](https://jingxuxie.com/sim/robotics/workcells/validation/vacuum.json)
+with `python -m robotics.workcells.check_vacuum --out vacuum.json`.

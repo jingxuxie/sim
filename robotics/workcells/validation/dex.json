@@ -1,0 +1,2632 @@
+{
+  "passed": true,
+  "mujoco": "3.3.7",
+  "trials": [
+    {
+      "task": "dex.nikon.wuji",
+      "seed": 0,
+      "mode": "reference",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "wuji"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.0355488,
+          0.31092838,
+          -0.56440771,
+          -2.39449982,
+          1.64111577,
+          1.42190693,
+          1.25043245,
+          0.17,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": true,
+      "failure": null,
+      "final": {
+        "time_s": 7.000000000000672,
+        "success": true,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0029991331396902726,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.001645775904559444,
+          "withdraw_m": 0.06664516527914392,
+          "hold_s": 1.24,
+          "condition": true,
+          "peak_force_N": 0.8342407378038598,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.011999505592335995,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795745322958,
+          "withdraw_m": 0.06190089526530261,
+          "hold_s": 0.3,
+          "condition": true,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "image_available",
+          "peak_force_N": 4.291815382843802,
+          "success": true,
+          "failure": null
+        }
+      },
+      "timeout": false,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.8342407378038598,
+          "peak_penetration_m": 4.6078073896921305e-05,
+          "contact_steps": 197,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 0.8342407378038598
+          },
+          "unexpected": {},
+          "steps": 7500
+        },
+        "right": {
+          "peak_force_N": 4.291815382843802,
+          "peak_penetration_m": 4.3118258749996475e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818743269880414,
+            "right_right_pad_2 / light_path_grip": 1.0085004064571104
+          },
+          "unexpected": {},
+          "steps": 7500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.wuji",
+      "seed": 11,
+      "mode": "reference",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "wuji"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.0391392268734156,
+          0.3114139952832508,
+          -0.5618512693821108,
+          -2.395403240470655,
+          1.6389339406108154,
+          1.4281199848805,
+          1.2473845015613256,
+          0.17,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.206758783207314,
+          -0.09305316679436565,
+          -0.33853398390882494,
+          -2.5473138392355406,
+          1.7607842893009686,
+          1.7632626724026643,
+          -1.698678877435813,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": true,
+      "failure": null,
+      "final": {
+        "time_s": 7.000000000000672,
+        "success": true,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0029991331395877205,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.0016457759048486786,
+          "withdraw_m": 0.06664516527884787,
+          "hold_s": 1.24,
+          "condition": true,
+          "peak_force_N": 0.83424073795589,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.01199950559164772,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795744850914,
+          "withdraw_m": 0.061900895264466266,
+          "hold_s": 0.3,
+          "condition": true,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "image_available",
+          "peak_force_N": 4.291815383535134,
+          "success": true,
+          "failure": null
+        }
+      },
+      "timeout": false,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.83424073795589,
+          "peak_penetration_m": 4.6078073901500975e-05,
+          "contact_steps": 197,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 0.83424073795589
+          },
+          "unexpected": {},
+          "steps": 7500
+        },
+        "right": {
+          "peak_force_N": 4.291815383535134,
+          "peak_penetration_m": 4.311825874436452e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818743249644481,
+            "right_right_pad_2 / light_path_grip": 1.008500406304032
+          },
+          "unexpected": {},
+          "steps": 7500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.wuji",
+      "seed": 37,
+      "mode": "reference",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "wuji"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.0389780050637305,
+          0.31714676159114125,
+          -0.565012628088764,
+          -2.3960044322521163,
+          1.6441839038422001,
+          1.4191677055884528,
+          1.2506959069890797,
+          0.17,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20659756139762878,
+          -0.08732040048647523,
+          -0.341695342615478,
+          -2.5479150310170016,
+          1.7500342525323536,
+          1.7543103931106174,
+          -1.6953674720080592,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": true,
+      "failure": null,
+      "final": {
+        "time_s": 7.000000000000672,
+        "success": true,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw the left arm",
+          "delta": 0.002999133139872118,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.001645775904042828,
+          "withdraw_m": 0.0666451652789258,
+          "hold_s": 1.24,
+          "condition": true,
+          "peak_force_N": 0.8342407379903161,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.011999505591778783,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.01199979574493294,
+          "withdraw_m": 0.061900895264362724,
+          "hold_s": 0.3,
+          "condition": true,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "image_available",
+          "peak_force_N": 4.29181538411348,
+          "success": true,
+          "failure": null
+        }
+      },
+      "timeout": false,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.8342407379903161,
+          "peak_penetration_m": 4.607807389964136e-05,
+          "contact_steps": 197,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 0.8342407379903161
+          },
+          "unexpected": {},
+          "steps": 7500
+        },
+        "right": {
+          "peak_force_N": 4.29181538411348,
+          "peak_penetration_m": 4.311825873952528e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818743255017482,
+            "right_right_pad_2 / light_path_grip": 1.0085004061550111
+          },
+          "unexpected": {},
+          "steps": 7500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.wuji",
+      "seed": 0,
+      "mode": "disable_left",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "wuji"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.0355488,
+          0.31092838,
+          -0.56440771,
+          -2.39449982,
+          1.64111577,
+          1.42190693,
+          1.25043245,
+          0.17,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.01199950559233603,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795745323021,
+          "withdraw_m": 0.07630031458187271,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 4.291815382848537,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 4.291815382848537,
+          "peak_penetration_m": 4.3118258749940944e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818743269904504,
+            "right_right_pad_2 / light_path_grip": 1.0085004064585827
+          },
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.wuji",
+      "seed": 0,
+      "mode": "idle_left",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "wuji"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.0355488,
+          0.31092838,
+          -0.56440771,
+          -2.39449982,
+          1.64111577,
+          1.42190693,
+          1.25043245,
+          0.17,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.011999505592336005,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795745323071,
+          "withdraw_m": 0.07630031458187274,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 4.291815382851376,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 4.291815382851376,
+          "peak_penetration_m": 4.3118258749913195e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818743269869259,
+            "right_right_pad_2 / light_path_grip": 1.008500406460272
+          },
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.wuji",
+      "seed": 0,
+      "mode": "disable_right",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "wuji"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.0355488,
+          0.31092838,
+          -0.56440771,
+          -2.39449982,
+          1.64111577,
+          1.42190693,
+          1.25043245,
+          0.17,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0029991331396902726,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.0016457759045594449,
+          "withdraw_m": 0.06664945281124443,
+          "hold_s": 3.24,
+          "condition": true,
+          "peak_force_N": 0.8342407378038598,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "camera_port_dark",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.8342407378038598,
+          "peak_penetration_m": 4.6078073896921305e-05,
+          "contact_steps": 197,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 0.8342407378038598
+          },
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.wuji",
+      "seed": 0,
+      "mode": "idle_right",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "wuji"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.0355488,
+          0.31092838,
+          -0.56440771,
+          -2.39449982,
+          1.64111577,
+          1.42190693,
+          1.25043245,
+          0.17,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0029991331396902695,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.001645775904559449,
+          "withdraw_m": 0.06664945281124443,
+          "hold_s": 3.24,
+          "condition": true,
+          "peak_force_N": 0.8342407378038598,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "camera_port_dark",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.8342407378038598,
+          "peak_penetration_m": 4.6078073896921305e-05,
+          "contact_steps": 197,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 0.8342407378038598
+          },
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "seed": 0,
+      "mode": "reference",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "sharpa"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.13691704,
+          0.5391313,
+          -0.48142687,
+          -2.29878579,
+          1.77533585,
+          1.100073,
+          1.16807828,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.0,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": true,
+      "failure": null,
+      "final": {
+        "time_s": 7.000000000000672,
+        "success": true,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0029893729566646747,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.0016597248651837929,
+          "withdraw_m": 0.06735091299815202,
+          "hold_s": 1.26,
+          "condition": true,
+          "peak_force_N": 4.517997917096362,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.011999505688317043,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795810937852,
+          "withdraw_m": 0.061900895184159796,
+          "hold_s": 0.3,
+          "condition": true,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "image_available",
+          "peak_force_N": 4.291830035717793,
+          "success": true,
+          "failure": null
+        }
+      },
+      "timeout": false,
+      "audit": {
+        "left": {
+          "peak_force_N": 4.517997917096362,
+          "peak_penetration_m": 8.64586439017212e-05,
+          "contact_steps": 863,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 3.1229020916165315
+          },
+          "unexpected": {},
+          "steps": 7500
+        },
+        "right": {
+          "peak_force_N": 4.291830035717793,
+          "peak_penetration_m": 4.3118134413946664e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818747954755856,
+            "right_right_pad_2 / light_path_grip": 1.008499260112642
+          },
+          "unexpected": {},
+          "steps": 7500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "seed": 11,
+      "mode": "reference",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "sharpa"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.1405074668734156,
+          0.5396169152832508,
+          -0.47887042938211083,
+          -2.299689210470655,
+          1.7731540206108154,
+          1.1062860548805,
+          1.1650303315613257,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.0,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.206758783207314,
+          -0.09305316679436565,
+          -0.33853398390882494,
+          -2.5473138392355406,
+          1.7607842893009686,
+          1.7632626724026643,
+          -1.698678877435813,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": true,
+      "failure": null,
+      "final": {
+        "time_s": 7.000000000000672,
+        "success": true,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw the left arm",
+          "delta": 0.00298937198993389,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.0016597445453188653,
+          "withdraw_m": 0.06735104121756533,
+          "hold_s": 1.26,
+          "condition": true,
+          "peak_force_N": 4.532912921154743,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.01199950568531952,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795808973509,
+          "withdraw_m": 0.061900895183575944,
+          "hold_s": 0.3,
+          "condition": true,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "image_available",
+          "peak_force_N": 4.291824219751477,
+          "success": true,
+          "failure": null
+        }
+      },
+      "timeout": false,
+      "audit": {
+        "left": {
+          "peak_force_N": 4.532912921154743,
+          "peak_penetration_m": 8.628331296481327e-05,
+          "contact_steps": 863,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 3.1084155361456878
+          },
+          "unexpected": {},
+          "steps": 7500
+        },
+        "right": {
+          "peak_force_N": 4.291824219751477,
+          "peak_penetration_m": 4.311813459865384e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818747847448836,
+            "right_right_pad_2 / light_path_grip": 1.008499264905531
+          },
+          "unexpected": {},
+          "steps": 7500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "seed": 37,
+      "mode": "reference",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "sharpa"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.1403462450637305,
+          0.5453496815911412,
+          -0.48203178808876396,
+          -2.3002904022521165,
+          1.7784039838422,
+          1.097333775588453,
+          1.1683417369890798,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.0,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20659756139762878,
+          -0.08732040048647523,
+          -0.341695342615478,
+          -2.5479150310170016,
+          1.7500342525323536,
+          1.7543103931106174,
+          -1.6953674720080592,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": true,
+      "failure": null,
+      "final": {
+        "time_s": 7.000000000000672,
+        "success": true,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0029893693648620667,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.0016591906872094689,
+          "withdraw_m": 0.06735103966587953,
+          "hold_s": 1.26,
+          "condition": true,
+          "peak_force_N": 4.5330281302538395,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 7.000000000000672,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.011999505687105134,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.01199979581017481,
+          "withdraw_m": 0.06190089518498118,
+          "hold_s": 0.3,
+          "condition": true,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "image_available",
+          "peak_force_N": 4.291824219975312,
+          "success": true,
+          "failure": null
+        }
+      },
+      "timeout": false,
+      "audit": {
+        "left": {
+          "peak_force_N": 4.5330281302538395,
+          "peak_penetration_m": 8.628265028490233e-05,
+          "contact_steps": 863,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 3.1079756117151494
+          },
+          "unexpected": {},
+          "steps": 7500
+        },
+        "right": {
+          "peak_force_N": 4.291824219975312,
+          "peak_penetration_m": 4.311813459450708e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818747904395805,
+            "right_right_pad_2 / light_path_grip": 1.008499264781572
+          },
+          "unexpected": {},
+          "steps": 7500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "seed": 0,
+      "mode": "disable_left",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "sharpa"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.13691704,
+          0.5391313,
+          -0.48142687,
+          -2.29878579,
+          1.77533585,
+          1.100073,
+          1.16807828,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.0,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.011999505671546017,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795800982972,
+          "withdraw_m": 0.07630031453192677,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 4.291820333530229,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 4.291820333530229,
+          "peak_penetration_m": 4.311813657301897e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818747026350024,
+            "right_right_pad_2 / light_path_grip": 1.0084993181316497
+          },
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "seed": 0,
+      "mode": "idle_left",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "sharpa"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.13691704,
+          0.5391313,
+          -0.48142687,
+          -2.29878579,
+          1.77533585,
+          1.100073,
+          1.16807828,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.0,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.011999505592189914,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.011999795745235808,
+          "withdraw_m": 0.07630031458171824,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 1.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 4.291815382732421,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 4.291815382732421,
+          "peak_penetration_m": 4.311825875007784e-05,
+          "contact_steps": 2216,
+          "bilateral_steps": 2215,
+          "pairs": {
+            "right_left_pad_3 / light_path_grip": 0.8818743301176805,
+            "right_right_pad_2 / light_path_grip": 1.0085004064589531
+          },
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "seed": 0,
+      "mode": "disable_right",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "sharpa"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.13691704,
+          0.5391313,
+          -0.48142687,
+          -2.29878579,
+          1.77533585,
+          1.100073,
+          1.16807828,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.0,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.0029893868228671604,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.0016597229532145515,
+          "withdraw_m": 0.06735481764511296,
+          "hold_s": 3.2600000000000002,
+          "condition": true,
+          "peak_force_N": 4.517997042199233,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "camera_port_dark",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 4.517997042199233,
+          "peak_penetration_m": 8.645863943990138e-05,
+          "contact_steps": 863,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 3.12290149827155
+          },
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": "dex.nikon.sharpa",
+      "seed": 0,
+      "mode": "idle_right",
+      "limit_s": 9,
+      "mounts": {
+        "left": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            -0.53,
+            -0.55,
+            0.019,
+            1.5707963267948963
+          ],
+          "plate_margin_m": 0.19499999999999984
+        },
+        "right": {
+          "surface": "table",
+          "height_m": 0.0,
+          "base": [
+            0.48,
+            -0.47,
+            0.019,
+            2.37
+          ],
+          "plate_margin_m": 0.2037184758107971
+        }
+      },
+      "robots": {
+        "left": [
+          "panda",
+          "sharpa"
+        ],
+        "right": [
+          "panda",
+          "panda"
+        ]
+      },
+      "home": {
+        "left": [
+          -1.13691704,
+          0.5391313,
+          -0.48142687,
+          -2.29878579,
+          1.77533585,
+          1.100073,
+          1.16807828,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.08,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.57,
+          0.0,
+          0.5,
+          0.2,
+          0.0,
+          0.57,
+          0.0,
+          0.5,
+          0.2
+        ],
+        "right": [
+          -0.20260408,
+          -0.0894741,
+          -0.33615518,
+          -2.54051459,
+          1.75734099,
+          1.75771664,
+          -1.69204101,
+          0.012
+        ]
+      },
+      "initial": {
+        "time_s": 0.0,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": true,
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        },
+        "right": {
+          "time_s": 0.0,
+          "phase": "Ready",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "shutter_closed",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "success": false,
+      "failure": null,
+      "final": {
+        "time_s": 9.000000000000451,
+        "success": false,
+        "failure": null,
+        "concurrent_s": 0.0,
+        "left": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw the left arm",
+          "delta": 0.002989386377013757,
+          "engaged": true,
+          "contact": 0,
+          "contact_travel": 0.001659723014947171,
+          "withdraw_m": 0.06735481768022705,
+          "hold_s": 3.2600000000000002,
+          "condition": true,
+          "peak_force_N": 4.517997045012137,
+          "success": true,
+          "failure": null
+        },
+        "right": {
+          "time_s": 9.000000000000451,
+          "phase": "Withdraw from the phototube",
+          "delta": 0.0,
+          "engaged": false,
+          "contact": 0,
+          "contact_travel": 0.0,
+          "withdraw_m": 0.0,
+          "hold_s": 0.0,
+          "condition": false,
+          "star_error_m": 7.277414565560448e-12,
+          "defocus_m": -4.521237434995662e-07,
+          "magnification": 5,
+          "camera_fraction": 0.0,
+          "optical_status": "camera_port_dark",
+          "peak_force_N": 0.0,
+          "success": false,
+          "failure": null
+        }
+      },
+      "timeout": true,
+      "audit": {
+        "left": {
+          "peak_force_N": 4.517997045012137,
+          "peak_penetration_m": 8.645863943967934e-05,
+          "contact_steps": 863,
+          "bilateral_steps": 0,
+          "pairs": {
+            "left_pad_index / shutter_grip": 3.1229014982737935
+          },
+          "unexpected": {},
+          "steps": 9500
+        },
+        "right": {
+          "peak_force_N": 0.0,
+          "peak_penetration_m": 0.0,
+          "contact_steps": 0,
+          "bilateral_steps": 0,
+          "pairs": {},
+          "unexpected": {},
+          "steps": 9500
+        }
+      },
+      "passed": true
+    }
+  ]
+}

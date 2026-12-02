@@ -1,0 +1,181 @@
+{
+  "panda": {
+    "hand_housing_xyz_mm": [
+      63.045,
+      204.516,
+      91.946
+    ],
+    "max_opening_mm": 80.0,
+    "source_link_offsets_match": true,
+    "max_source_vertex_to_mjcf_error_m": 7.707024837748905e-09,
+    "max_source_vertex_to_glb_error_m": 6.926885176956185e-11
+  },
+  "instruments": {
+    "transfer": {
+      "shells": 90,
+      "solids": 68,
+      "probe_checks": [
+        {
+          "part": "scope_focus|Hollow rubber eyecup",
+          "tested_poses": 2
+        },
+        {
+          "part": "scope_focus|Hollow rubber eyecup.001",
+          "tested_poses": 2
+        },
+        {
+          "part": "scope_focus|Mirrorless camera body",
+          "tested_poses": 2
+        },
+        {
+          "part": "scope_focus|Tilt LCD panel",
+          "tested_poses": 2
+        }
+      ],
+      "prepared_heights": {
+        "robot.transfer.register": {
+          "arm_top_mm": 689.52,
+          "instrument_top_mm": 657.74
+        }
+      },
+      "max_selected_cad_to_glb_vertex_distance_m": 4.516568630739556e-08,
+      "max_eyecup_camera_shell_gap_m": 0.0003869454646275028
+    },
+    "zeiss": {
+      "shells": 94,
+      "solids": 70,
+      "probe_checks": [
+        {
+          "part": "base|Hollow rubber eyecup",
+          "tested_poses": 1
+        },
+        {
+          "part": "base|Hollow rubber eyecup.001",
+          "tested_poses": 1
+        },
+        {
+          "part": "base|Mirrorless camera body",
+          "tested_poses": 1
+        },
+        {
+          "part": "base|Tilt LCD panel",
+          "tested_poses": 1
+        }
+      ],
+      "prepared_heights": {
+        "robot.zeiss.camera": {
+          "arm_top_mm": 733.61,
+          "instrument_top_mm": 595.0
+        }
+      },
+      "max_selected_cad_to_glb_vertex_distance_m": 4.554639348052424e-08,
+      "max_eyecup_camera_shell_gap_m": 0.0003869467066579049
+    },
+    "nikon": {
+      "shells": 61,
+      "solids": 38,
+      "probe_checks": [
+        {
+          "part": "stand|Hollow eyecup rubber",
+          "tested_poses": 1
+        },
+        {
+          "part": "stand|Hollow eyecup rubber.001",
+          "tested_poses": 1
+        },
+        {
+          "part": "stand|Camera end cap",
+          "tested_poses": 1
+        },
+        {
+          "part": "stand|Camera end cap.001",
+          "tested_poses": 1
+        }
+      ],
+      "prepared_heights": {
+        "robot.nikon.camera": {
+          "arm_top_mm": 730.45,
+          "instrument_top_mm": 503.6
+        },
+        "robot.nikon.tweezers": {
+          "arm_top_mm": 693.79,
+          "instrument_top_mm": 503.6
+        }
+      },
+      "max_selected_cad_to_glb_vertex_distance_m": 1.922409834664404e-08,
+      "max_eyecup_camera_shell_gap_m": 0.00039123869968139477
+    },
+    "probe": {
+      "shells": 106,
+      "solids": 84,
+      "probe_checks": [
+        {
+          "part": "optic_focus|Hollow rubber eyecup",
+          "tested_poses": 2
+        },
+        {
+          "part": "optic_focus|Hollow rubber eyecup.001",
+          "tested_poses": 2
+        },
+        {
+          "part": "optic_focus|C mount photo relay",
+          "tested_poses": 2
+        }
+      ],
+      "prepared_heights": {
+        "robot.probe.measure": {
+          "arm_top_mm": 775.38,
+          "instrument_top_mm": 537.47
+        }
+      },
+      "max_selected_cad_to_glb_vertex_distance_m": 5.2081033975226774e-08,
+      "max_eyecup_camera_shell_gap_m": 0.0003839459210275846
+    },
+    "bonder": {
+      "shells": 96,
+      "solids": 69,
+      "probe_checks": [
+        {
+          "part": "scope_focus|SZ51 rubber eye guard",
+          "tested_poses": 2
+        },
+        {
+          "part": "scope_focus|SZ51 rubber eye guard.001",
+          "tested_poses": 2
+        },
+        {
+          "part": "scope_focus|C mount photo relay",
+          "tested_poses": 2
+        }
+      ],
+      "prepared_heights": {
+        "robot.bonder.align": {
+          "arm_top_mm": 717.1,
+          "instrument_top_mm": 418.97
+        }
+      },
+      "max_selected_cad_to_glb_vertex_distance_m": 2.580956829554254e-08,
+      "max_eyecup_camera_shell_gap_m": 0.0003471293400885188
+    },
+    "afm": {
+      "shells": 45,
+      "solids": 40,
+      "probe_checks": [
+        {
+          "part": "base|Machined upper view cover",
+          "tested_poses": 1
+        }
+      ],
+      "prepared_heights": {
+        "robot.afm.drawer": {
+          "arm_top_mm": 661.27,
+          "instrument_top_mm": 568.0
+        }
+      },
+      "max_selected_cad_to_glb_vertex_distance_m": 3.161013638317052e-08,
+      "max_eyecup_camera_shell_gap_m": null
+    }
+  },
+  "passed": true,
+  "note": "Comparison of estimated rigid CAD parts to displayed geometry, not lab metrology. Top heights above tabletop at reset; the arm is pose dependent. Maximum gap uses distance to supporting planes at optical CAD vertices; this cannot certify all surface points. Test sphere uses the same collision masks as a robot pad. The Nikon GLB scale check uses pre-bevel vertices because its exporter keeps the editable solids."
+}

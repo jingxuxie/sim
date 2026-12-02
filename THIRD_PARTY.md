@@ -19,6 +19,15 @@
 | Panda gripper geometry and inertials | MuJoCo Menagerie, pinned commit `eea4c7431b63da8278b0ff31638e0b0e941cec0e`; https://github.com/google-deepmind/mujoco_menagerie | [Apache 2.0](robotics/PANDA_LICENSE); [source fingerprints](robotics/PANDA_SOURCE.json) |
 | Panda arm and hand in robot workcells | [MuJoCo Menagerie at the same revision](https://github.com/google-deepmind/mujoco_menagerie/tree/eea4c7431b63da8278b0ff31638e0b0e941cec0e/franka_emika_panda). Adaptations: gripper servos and contact parameters, inlined collision hulls, CAD shading, materials and bench mount. | [Apache 2.0](robotics/workcells/PANDA_LICENSE); [source fingerprints](robotics/workcells/PANDA_SOURCE.json) |
 
+Additional workcell hardware: MuJoCo Menagerie
+[UR5e (BSD)](robotics/workcells/hardware/ur5e.LICENSE),
+[I2RT YAM (MIT)](robotics/workcells/hardware/yam.LICENSE),
+[Sharpa Wave (Apache 2.0)](robotics/workcells/hardware/sharpa.LICENSE)
+and Wuji Technology's [Wuji hand (MIT)](robotics/workcells/hardware/wuji.LICENSE).
+[Pinned revisions and per-file hashes](robotics/workcells/hardware/SOURCES.json).
+Adaptations include lab mounts, actuators, fingertip and link contact surfaces,
+viewpoints and mesh conversion. The original licenses accompany the Python package.
+
 The package hashes for Pyodide's libraries are recorded in
 `vendor/pyodide/pyodide-lock.json`. The path-tracing dependencies have small
 compatibility, local import, ray-intersection tolerance and resource-cleanup changes recorded with upstream

@@ -34,23 +34,24 @@ function error(pos, rot, goalPos, goalRot) {
 }
 
 // Solve (JᵀJ + damping² I) dq = Jᵀ error. Damping gives a positive
-// definite matrix even when the seven-axis arm loses a degree of freedom.
+// definite matrix even near a singularity.
 function step(columns, e) {
+  const n = columns.length;
   const dot = (a,b) => a.reduce((sum, v, i) => sum + v*b[i], 0);
   const a = columns.map((col,i) => [
     ...columns.map((other,j) => dot(col,other) + (i===j ? 1e-5 : 0)),
     dot(col,e)
   ]);
-  for (let i = 0; i < 7; i++) {
-    for (let j = i+1; j < 7; j++) {
+  for (let i = 0; i < n; i++) {
+    for (let j = i+1; j < n; j++) {
       const factor = a[j][i]/a[i][i];
-      for (let k = i+1; k <= 7; k++) a[j][k] -= factor*a[i][k];
+      for (let k = i+1; k <= n; k++) a[j][k] -= factor*a[i][k];
     }
   }
-  const dq = new Float64Array(7);
-  for (let i = 6; i >= 0; i--) {
-    let b = a[i][7];
-    for (let j = i+1; j < 7; j++) b -= a[i][j]*dq[j];
+  const dq = new Float64Array(n);
+  for (let i = n-1; i >= 0; i--) {
+    let b = a[i][n];
+    for (let j = i+1; j < n; j++) b -= a[i][j]*dq[j];
     dq[i] = b/a[i][i];
   }
   return dq;
@@ -58,16 +59,17 @@ function step(columns, e) {
 
 // axis 0–2: world X/Y/Z in metres. Axis 3–5: tool X/Y/Z in radians.
 // Start from the pending target so successive clicks accumulate even while
-// the arm is catching up. Return seven angles plus the jaw half-opening.
-export function jog(sim, axis, amount) {
+// the arm is catching up. Preserve the jaw or hand pose in the action.
+export function jog(sim, axis, amount, side=sim.primary) {
   if (!Number.isInteger(axis) || axis < 0 || axis > 5 || !Number.isFinite(amount))
     throw Error('Choose a gripper axis and a finite step.');
   if (Math.abs(amount) > (axis < 3 ? .10 : Math.PI/4))
     throw Error('Use a smaller step (at most 100 mm or 45°).');
-  const {mj, m, arm, sites} = sim;
-  const q = sim.target.slice(0,8);
+  const {mj, m} = sim;
+  const robot = sim.forSide(side), arm = robot.arm;
+  const n = robot.dof, q = robot.target.slice(0,robot.n);
   if (!amount) return q;
-  const site = sites.robot_tcp.id, nv = m.nv;
+  const site = sim.sites[robot.tcpName].id, nv = m.nv;
   const data = new mj.MjData(m);
   let translation, rotation;
   try {
@@ -75,7 +77,7 @@ export function jog(sim, axis, amount) {
     rotation = new mj.DoubleBuffer(3*nv);
     data.qpos.set(sim.d.qpos);
     const forward = () => {
-      for (let i = 0; i < 7; i++) data.qpos[arm[i].q] = q[i];
+      for (let i = 0; i < n; i++) data.qpos[arm[i].q] = q[i];
       mj.mj_kinematics(m, data);
     };
     forward();
@@ -85,7 +87,7 @@ export function jog(sim, axis, amount) {
     if (axis < 3) goalPos[axis] += amount;
     else rotate(goalRot, axis-3, amount);
 
-    const joints = arm.slice(0,7);
+    const joints = arm.slice(0,n);
     for (let iter = 0; iter < 30; iter++) {
       const e = error(pos,rot,goalPos,goalRot);
       if (Math.hypot(...e) < 1e-8) return q;
@@ -97,7 +99,7 @@ export function jog(sim, axis, amount) {
       ]);
       let dq = step(columns,e);
       // At a hard stop, route an outward motion through the other joints.
-      for (let retry = 0; retry < 7; retry++) {
+      for (let retry = 0; retry < n; retry++) {
         const blocked = joints.findIndex(({lo,hi},i) =>
           (q[i] <= lo && dq[i] < 0) || (q[i] >= hi && dq[i] > 0));
         if (blocked < 0) break;

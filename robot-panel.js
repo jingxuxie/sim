@@ -1,29 +1,46 @@
 import {BrowserRuntime} from './runtime.js?v=bench9';
 const $=id=>document.getElementById(id);
-export const path=name=>'./robotics/workcells/'+name+'?v=panda1';
-export const stem=t=>t.score.condition==='lift'?'nikon-tweezers':t.asset;
-export async function gallery(instruments,open){
+export const path=name=>'./robotics/workcells/'+name+'?v=duo3';
+function robotAsset(t,side){
+  const [arm,hand]=t.robots?.[side]||['panda','panda'];
+  if(arm!=='panda')return 'hardware/'+arm;
+  return hand==='panda'?'arm':'hardware/'+hand;
+}
+const hardware=t=>({'hardware/ur5e':'UR5e','hardware/yam':'YAM',
+  'hardware/wuji':'Panda + Wuji','hardware/sharpa':'Panda + Sharpa'}[robotAsset(t,'left')]||'Panda');
+const controlView=t=>t.score.condition==='lift'?'nikon-tweezers':t.asset;
+export const stem=t=>t.primary?t.id:controlView(t);
+export async function gallery(instruments,open,dual=false){
   const intro=document.querySelector('.intro');
-  intro.querySelector('h1').textContent='Robot workcells';
-  intro.querySelector('.eyebrow').textContent='FRANKA PANDA · CONTACT TASKS';
-  intro.querySelector('h1 + p').textContent='Operate a seven-joint arm and parallel gripper on six optical benches.';
-  intro.querySelector('.side-note').innerHTML='<a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a><br><a href="'+path('examples.zip')+'">Recorded episodes ↓</a>';
-  const data=await fetch(path('tasks.json'),{signal:AbortSignal.timeout(15000)});
+  intro.querySelector('h1').textContent=dual?'Dual-arm workcells':'Single-arm workcells';
+  intro.querySelector('.eyebrow').textContent=dual?'PANDA · UR5e · YAM · WUJI · SHARPA':'FRANKA PANDA · CONTACT TASKS';
+  intro.querySelector('h1 + p').textContent=dual?'Operate two arms. Inspect the bench from overhead or follow either wrist.':
+    'Operate a seven-joint arm and parallel gripper on six optical benches.';
+  if(dual){
+    const link=document.createElement('a');
+    link.href=path('nikon.pick.mp4');link.target='_blank';link.rel='noopener';
+    link.textContent='Watch a Panda pick up a chip with tweezers ↗';
+    intro.querySelector('h1 + p').append(document.createElement('br'),link);
+  }
+  intro.querySelector('.side-note').innerHTML='<a href="https://github.com/jingxuxie/sim/tree/main/robotics/workcells#readme">Agent guide ↗</a><br><a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a><br><a href="'+path(dual?'dual-examples.zip':'examples.zip')+'">Recorded episodes ↓</a>';
+  const data=await fetch(path(dual?'dual.json':'tasks.json'),{signal:AbortSignal.timeout(15000)});
   if(!data.ok)throw Error('Robot tasks unavailable (HTTP '+data.status+')');
   const tasks=await data.json();
-  const cells=[];
+  const cells=[],paired=[];
   $('cards').replaceChildren();
   for(const item of instruments){
-    const list=tasks.filter(s=>s.asset===item.id).map(t=>({...t,demo:path(stem(t)+'.mp4')}));
+    const list=tasks.filter(s=>s.asset===item.id).map(t=>({...t,
+      demo:!dual||(!t.hardware&&t.companion?.score) ? path(stem(t)+'.mp4') : null}));
     for(const t of list){
       const url=path(stem(t)+'.jpg');
-      const cell={...item,robot:t,tasks:list,preview:url,render:url,render_views:[]};
+      const cell={...item,robot:t,tasks:list.filter(u=>u.model===t.model),preview:url,render:url,render_views:[],demo:null};
       cells.push(cell);
       const card=document.createElement('a');
       card.className='card';card.dataset.robot=t.id;card.href='?task='+t.id;
       card.innerHTML='<img loading="lazy" width="600" height="480" alt=""><div class="caption"><div class="tag"></div><h2></h2><p></p></div>';
-      card.querySelector('img').src=url;
+      card.querySelector('img').src=t.hardware?.left?path(robotAsset(t,'left')+'-contact.jpg'):url;
       card.querySelector('.tag').textContent=item.title;
+      if(dual)card.querySelector('.tag').textContent+=' · '+hardware(t)+' · '+(t.companion.score?'Both arms':t.primary+' arm');
       card.querySelector('h2').textContent=t.goal;
       card.querySelector('p').textContent='Run live · '+t.seconds+' s';
       card.onclick=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();open({...cell});}};
@@ -31,31 +48,59 @@ export async function gallery(instruments,open){
       entry.className='robot-card';
       demo.href=t.demo;demo.textContent='Watch video ↗';demo.target='_blank';demo.rel='noopener';
       demo.setAttribute('aria-label','Watch video: '+t.title);
-      entry.append(card,demo);$('cards').append(entry);
+      entry.append(card);if(t.demo)entry.append(demo);
+      if(dual&&t.companion.score)paired.push(entry);
+      else $('cards').append(entry);
     }
   }
+  $('cards').prepend(...paired);
   return cells;
 }
 
+function sides(t){
+  return t.primary?['left','right'].map(k=>[k,k===t.primary?t:t.companion]):[['robot',t]];
+}
+const named=(name,side)=>side+'_'+name.replace(/^robot_/,'');
+async function assetMap(spec,read,also=[]){
+  const names=new Set([...also,...sides(spec).map(([side])=>robotAsset(spec,side))]);
+  return Object.fromEntries(await Promise.all(Array.from(names,async name=>[name,await read(name)])));
+}
 export async function addRobot(gltf,loader,spec){
-  const [arm,table]=await Promise.all(['arm','table'].map(n=>loader.loadAsync(path(n+'.glb'))));
-  const riser=arm.scene.getObjectByName('robot_riser');
-  const scale=(spec.base[2]+.001)/.020;
-  riser.position.y*=scale;riser.scale.y*=scale;
-  table.scene.name='worktable';
-  gltf.scene.add(arm.scene,table.scene);
+  const meshes=await assetMap(spec,n=>loader.loadAsync(path(n+'.glb')),['table']);
+  for(const [side,t] of sides(spec)){
+    const clone=meshes[robotAsset(spec,side)].scene.clone();
+    clone.traverse(n=>{n.name=named(n.name,side)});
+    const riser=clone.getObjectByName(side+'_riser');
+    const scale=(t.base[2]+.001)/.020;
+    riser.position.y*=scale;riser.scale.y*=scale;
+    gltf.scene.add(clone);
+  }
+  meshes.table.scene.name='worktable';
+  gltf.scene.add(meshes.table.scene);
 }
 
 export async function contacts(data,spec){
-  const res=await fetch(path('contact.json'),{signal:AbortSignal.timeout(15000)});
-  if(!res.ok)throw Error('Could not load robot contacts');
-  const robot=await res.json();
-  const extra=[...robot.shapes,...(robot.overrides[spec.asset]||[])];
-  const riser=extra.find(g=>g.name==='robot_riser');
-  riser.size[2]=(spec.base[2]+.001)/2;riser.pos[2]=-riser.size[2];
+  const overlays=await assetMap(spec,async key=>{
+    const res=await fetch(path((key==='arm'?'contact':key)+'.json'),{signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw Error('Could not load robot contacts');
+    return res.json();
+  },['arm']);
+  const robot=overlays.arm;
+  const extra=[...robot.shapes.filter(g=>!g.body.startsWith('robot_')),...(robot.overrides[spec.asset]||[])];
+  for(const [side,t] of sides(spec)){
+    const arm=overlays[robotAsset(spec,side)];
+    for(const g of arm.shapes.filter(g=>g.body!=='world')){
+      const shape={...g,name:named(g.name,side),body:named(g.body,side)};
+      if(shape.name===side+'_riser'){
+        const h=(t.base[2]+.001)/2;
+        shape.size=[.145,.120,h];shape.pos=[-.04,0,-h];
+      }
+      extra.push(shape);
+    }
+    for(const [key,v] of Object.entries(arm.bodies||{}))data.bodies[named(key,side)]=v;
+  }
   const replace=new Set(extra.map(g=>g.name));
   data.shapes=data.shapes.filter(g=>!replace.has(g.name)).concat(extra);
-  Object.assign(data.bodies,robot.bodies);
 }
 
 // All numbers below use the MuJoCo axes. Apply the same Z-up→Y-up transform
@@ -74,16 +119,30 @@ const closeups={
   transfer:[[-.219,-.022,.052],[-.48,-.13,.095]],
   bonder:[[.205,-.191,.08],[.46,-.45,.155]]
 };
-export function frame(spec,detail,THREE,camera,orbit){
-  const key=stem(spec),vec=([x,y,z])=>new THREE.Vector3(x,z,-y);
-  const [target,angle,r]=detail==='table'?[[0,-.22,-.06],views[key][1],5.4]:
-    detail?(closeups[key]||[spec.camera.target,spec.camera.position]):views[key];
+const pairAngles={
+  nikon:[.09,-1,.77],'nikon-tweezers':[-.42,-1,.81],zeiss:[-.38,-1,.63],
+  afm:[-.21,-1,.57],transfer:[.43,-1,.74],bonder:[-.25,-1,.62],probe:[.74,.58,.72],
+};
+export function frame(spec,detail,THREE,camera,orbit,state){
+  const key=controlView(spec),vec=([x,y,z])=>new THREE.Vector3(x,z,-y);
+  const arm=spec.robots?.left[0];
+  const anglePair=arm==='ur5e'?[-.89,.65,.62]:arm==='yam'?[.83,.68,.84]:pairAngles[key];
+  const wide=spec.primary?[[0,-.3,.28],anglePair,2.95]:views[key];
+  let close=closeups[key]||[spec.camera.target,spec.camera.position];
+  const chosen=$('arm-side')?.value;
+  if(chosen&&chosen!==spec.primary){
+    close=!spec.companion.score?[state.sites[chosen+'_tcp'],[chosen==='left'?-1:1,-.32,.16],.62]:
+      key==='probe'?[[.18,-.02,.27],[.48,-.2,.37]]:
+      spec.hardware?.left?[[-.038,-.228,.249],[.335,-.29,.262]]:
+        [[-.033,-.16,.273],[-.16,-.208,.219]];
+  }
+  const [target,angle,r]=detail==='table'?[[0,-.22,-.06],wide[1],5.4]:detail?close:wide;
   const c=vec(target),offset=r?vec(angle).normalize().multiplyScalar(r):vec(angle).sub(c);
   orbit.maxDistance=10;
   orbit.target.copy(c);camera.position.copy(c).addScaledVector(offset,Math.max(1,1/camera.aspect));
   orbit.update();
 }
-export function preparePanel(showTable){
+export function preparePanel(showTable,dual){
   $('back').textContent='Robot tasks';
   $('overview').textContent='Arm & instrument';$('detail').textContent='Gripper close-up';
   $('detail-still').hidden=true;
@@ -94,7 +153,7 @@ export function preparePanel(showTable){
   $('confirm-focus').nextElementSibling.id='robot-description';
   $('events').parentElement.hidden=true;
   $('events').parentElement.previousElementSibling.querySelector('p').textContent=
-    'Only arm motors and fingers receive commands. Orange outlines show collision shapes. Both pads must move the target. Other robot contact ends the trial. The blue transfer hose is physical; other cables are visual.';
+    'The tabletop is 1.80 × 1.42 m. Robot dimensions follow the source models; instrument dimensions are estimates from photos. Orange outlines show MuJoCo contact surfaces. Use the finger pads on the specified control. Other robot contact ends the trial. On the transfer chuck, vent before lifting a sealed chip. The blue vacuum hose responds to touch.';
   $('run').textContent='Run robot';$('manual').textContent='Start manual';
   const quality=document.querySelector('.render-quality'),lighting=document.createElement('details');
   lighting.className='robot-lighting';lighting.innerHTML='<summary>Lighting and speed</summary>';
@@ -116,35 +175,61 @@ export function preparePanel(showTable){
   $('specimen-image').before(show);
   $('controls').closest('details').querySelector('summary').textContent='Arm and gripper controls';
   const files=document.createElement('p');
-  files.innerHTML='<a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a> · <a href="'+path('examples.zip')+'">Episodes ↓</a>';
+  files.innerHTML='<a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a> · <a href="'+path(dual?'dual-examples.zip':'examples.zip')+'">Episodes ↓</a>';
   document.querySelector('aside').append(files);
 }
+export function identify(spec){
+  if(!spec.primary)return;
+  const model=hardware(spec);
+  const mixed=spec.hardware?.left;
+  document.querySelector('aside > .eyebrow').textContent=mixed?
+    'DUAL PANDA · '+spec.robots.left[1].toUpperCase()+' LEFT HAND':
+    'DUAL '+model+' · '+(model==='YAM'?'LINEAR 4310':'PANDA GRIPPERS');
+  $('detail').textContent=mixed?'Hand close-up':'Gripper close-up';
+  $('overview').textContent='Arms & instrument';
+  $('arm-side').value=spec.primary;
+  if(!spec.companion.score)$('robot-description').textContent+=' The reference uses the '+spec.primary+' arm.';
+}
 export function readouts(s,spec,status){
-  const m=s.metrics,a=spec.score;
+  const scored=spec.companion?.score;
+  const chosen=scored?$('arm-side').value:spec.primary;
+  const other=chosen==='left'?'right':'left';
+  const active=chosen===spec.primary?spec:spec.companion;
+  const m=scored?s.arms[chosen].metrics:s.metrics,a=active.score;
   const um=x=>(x*1e6).toFixed(1)+' µm',mm=x=>(x*1e3).toFixed(2)+' mm';
   const units=Math.abs(a.delta)<.001?um:mm;
-  const grip=['Open','Left pad','Right pad','Both pads'][m.contact];
+  const dex=spec.hardware?.[chosen]?.parallel===false;
+  const grip=(dex?['None','Thumb','Fingers','Thumb + fingers']:['None','Left pad','Right pad','Both pads'])[m.contact];
   const rows=[['Travel / target',units(m.delta)+' / '+units(a.delta)],
-    ['While gripping',units(m.contact_travel)],
+    ['Under load',units(m.contact_travel)],
     ['Target contact',grip],
-    ['Left / right load',m.loads.map(x=>x.toFixed(2)).join(' / ')+' N'],
+    [dex?'Thumb / fingers':'Left / right pad',m.loads.map(x=>x.toFixed(2)).join(' / ')+' N'],
     ['Peak / limit',m.peak_force_N.toFixed(2)+' / '+a.max_force+' N']];
   if(m.wedge_error_m!=null)rows.push(['Wedge to A',um(m.wedge_error_m)],['Clearance',um(m.gap_m)]);
-  if(m.registration_error_m!=null)rows.push(['Arrow offset',um(m.registration_error_m)],['Suction',m.vacuum_sealed?'Sealed':'Off']);
+  if(m.registration_error_m!=null)rows.push(['Arrow offset',um(m.registration_error_m)],
+    ['Vacuum',m.vacuum_sealed?'Sealed':s.q.vacuum_angle>1.3?'No seal':'Vented'],
+    ['Downward suction',(1000*s.extra.suction_N).toFixed(1)+' mN']);
+  if(scored){
+    const b=s.arms[other].metrics,target=(active===spec?spec.companion:spec).score;
+    rows[0][0]=chosen+' travel / goal';
+    rows.splice(1,0,[other+' travel / goal',units(b.delta)+' / '+units(target.delta)]);
+    if(spec.concurrent_s)rows.splice(2,0,['Grasp overlap',m.concurrent_s.toFixed(2)+' s']);
+    rows[rows.length-1]=['Peak left / right',s.arms.left.metrics.peak_force_N.toFixed(2)+' / '+s.arms.right.metrics.peak_force_N.toFixed(2)+' N'];
+  }
   if(a.condition==='measure')rows.push(['Resistance',m.resistance_ohm?'1 kΩ':'Open circuit']);
-  if(a.condition==='image')rows.push(['5× star at camera',m.condition?'Accepted':'Waiting']);
+  if(spec.score.condition==='image')rows.push(['5× star at camera',s.metrics.condition?'Accepted':'Waiting']);
   if(m.tip_height_m!=null)rows.push(['Lower tip',mm(m.tip_height_m)]);
   if(a.withdraw)rows.push(['Retreat / minimum',mm(m.withdraw_m)+' / '+mm(a.withdraw)]);
   rows.push(['Hold / required',m.hold_s.toFixed(2)+' / '+(a.hold_s||.3)+' s']);
   const badge=$('robot-phase');badge.hidden=!s.time;
   badge.dataset.outcome=s.success?'success':s.failure?'failure':'';
-  badge.textContent=status+' · '+units(m.delta)+(m.contact?' · '+grip+' · '+Math.max(...m.loads).toFixed(1)+' N':'');
+  badge.textContent=status+' · '+(chosen?chosen+' ':'')+units(m.delta)+(m.contact?' · '+grip+' · '+Math.max(...m.loads).toFixed(1)+' N':'');
   return rows;
 }
 export class RobotRuntime extends BrowserRuntime {
   open(item){
     this.close();
-    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=panda1',import.meta.url),{type:'module'});
+    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=duo3',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(this.worker!==worker)return;
       if(data.type==='state'){
@@ -160,7 +245,8 @@ export class RobotRuntime extends BrowserRuntime {
       }
     };
     worker.onerror=e=>{this.close(e.message);this.onError(e.message);};
-    return this.request('init',{asset:item.id,physics:path('models/'+item.id+'.xml'),
+    const name=item.robot.model||((item.robot.primary?'dual-':'')+item.id);
+    return this.request('init',{asset:item.id,physics:path('models/'+name+'.xml'),
       metadata:item.metadata,tasks:item.tasks,task:item.robot.id,seed:item.seed||0,practice:$('practice-arm')?.checked});
   }
 }

@@ -1,0 +1,222 @@
+{
+  "mujoco": "3.3.7",
+  "passed": true,
+  "motion": {
+    "tool": {
+      "initial_xyz_m": [
+        0.0917042523050233,
+        -0.2595206986341788,
+        0.0034999970796081824
+      ],
+      "final_xyz_m": [
+        0.023171190556689543,
+        -0.27621194300123536,
+        0.023535544560718998
+      ],
+      "max_rise_m": 0.027102149921728977,
+      "max_step_m": 0.0011282469970900172,
+      "no_contact_drift_m": 3.806444550842794e-09
+    },
+    "chip": {
+      "initial_xyz_m": [
+        0.01636280215049446,
+        -0.21962083405428612,
+        -0.0005000393580353696
+      ],
+      "final_xyz_m": [
+        0.016527569378109973,
+        -0.2196491417821115,
+        0.015860309088624083
+      ],
+      "max_rise_m": 0.016360348446659453,
+      "max_step_m": 0.0010669016006245975,
+      "no_contact_drift_m": 2.168404344971009e-19
+    }
+  },
+  "trial": {
+    "task": "nikon.pick",
+    "seed": 0,
+    "limit_s": 560,
+    "mode": "policy",
+    "mounts": {
+      "left": {
+        "surface": "table",
+        "height_m": 0.0,
+        "base": [
+          -0.53,
+          -0.55,
+          0.019,
+          1.5707963267948963
+        ],
+        "plate_margin_m": 0.19499999999999984
+      },
+      "right": {
+        "surface": "table",
+        "height_m": 0.0,
+        "base": [
+          0.53,
+          -0.55,
+          0.019,
+          1.5707963267948963
+        ],
+        "plate_margin_m": 0.19499999999999984
+      }
+    },
+    "robots": {
+      "left": [
+        "panda",
+        "panda"
+      ],
+      "right": [
+        "panda",
+        "panda"
+      ]
+    },
+    "home": {
+      "left": [
+        0.0,
+        -0.65,
+        0.0,
+        -2.4,
+        0.0,
+        1.75,
+        0.785,
+        0.028
+      ],
+      "right": [
+        0.0,
+        -0.65,
+        0.0,
+        -2.4,
+        0.0,
+        1.75,
+        0.785,
+        0.028
+      ]
+    },
+    "initial": {
+      "time_s": 0.0,
+      "success": false,
+      "failure": null,
+      "concurrent_s": 0.0,
+      "left": {
+        "time_s": 0.0,
+        "phase": "Ready",
+        "delta": 0.0,
+        "engaged": false,
+        "contact": 0,
+        "contact_travel": 0.0,
+        "withdraw_m": 0.0,
+        "hold_s": 0.0,
+        "condition": true,
+        "peak_force_N": 0.0,
+        "success": false,
+        "failure": null
+      },
+      "right": {
+        "time_s": 0.0,
+        "phase": "Ready",
+        "delta": 0.0,
+        "engaged": false,
+        "contact": 0,
+        "contact_travel": 0.0,
+        "withdraw_m": 0.0,
+        "hold_s": 0.0,
+        "condition": true,
+        "peak_force_N": 0.0,
+        "success": false,
+        "failure": null
+      },
+      "instrument": {}
+    },
+    "success": true,
+    "failure": null,
+    "final": {
+      "time_s": 14.53999999999738,
+      "success": true,
+      "failure": null,
+      "concurrent_s": 0.0,
+      "left": {
+        "time_s": 14.53999999999738,
+        "phase": "Ready",
+        "delta": 0.0,
+        "engaged": false,
+        "contact": 0,
+        "contact_travel": 0.0,
+        "withdraw_m": 0.0,
+        "hold_s": 0.0,
+        "condition": true,
+        "peak_force_N": 0.0,
+        "success": false,
+        "failure": null
+      },
+      "right": {
+        "time_s": 14.53999999999738,
+        "phase": "Ready",
+        "delta": 0.0,
+        "engaged": true,
+        "contact": 3,
+        "contact_travel": 0.0,
+        "withdraw_m": 0.0,
+        "hold_s": 0.0,
+        "condition": true,
+        "peak_force_N": 2.66865947089907,
+        "success": false,
+        "failure": null
+      },
+      "instrument": {
+        "success": true,
+        "failure": null,
+        "peak_contact_N": 1.1896294182979688,
+        "phase": "Manual control",
+        "chip_z_m": 0.015858276239901825,
+        "edge_grip": true,
+        "stage_support": false,
+        "tool_clear": false,
+        "exposures": [],
+        "last_exposure": null,
+        "ready_to_capture": false,
+        "capture_reasons": [
+          "shutter_closed",
+          "chip_off_stage",
+          "out_of_focus",
+          "motion_blur",
+          "release_chip_on_stage",
+          "wrong_objective"
+        ],
+        "optical_status": "shutter_closed",
+        "survey_fields": 0
+      }
+    },
+    "timeout": false,
+    "audit": {
+      "left": {
+        "peak_force_N": 0.0,
+        "peak_penetration_m": 0.0,
+        "contact_steps": 0,
+        "bilateral_steps": 0,
+        "pairs": {},
+        "unexpected": {},
+        "steps": 15040
+      },
+      "right": {
+        "peak_force_N": 2.66865947089907,
+        "peak_penetration_m": 4.560533549431916e-05,
+        "contact_steps": 7831,
+        "bilateral_steps": 7064,
+        "pairs": {
+          "right_right_pad_3 / blade_left_2": 2.5703509687361152,
+          "right_left_pad_2 / blade_right_2": 2.5728851748573196
+        },
+        "unexpected": {},
+        "steps": 15040
+      }
+    }
+  },
+  "control": {
+    "right_contact": false,
+    "time_s": 14.53999999999738,
+    "success": false,
+    "failure": null
+  }
+}
