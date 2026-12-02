@@ -14,7 +14,11 @@ command joints. Both arms continue to hold their targets when you switch.
 Open **Camera · Free orbit** under the model. Choose **Left wrist** or
 **Right wrist** to look through a lens, or **Left wrist mount** or
 **Right wrist mount** to orbit the housing as it moves. On single-arm benches
-these are **Wrist camera** and **Wrist mount**. Choose **Overhead** for
+these are **Wrist camera** and **Wrist mount**. On a YAM-7 Duo, choose
+[Above shoulders](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.access&view=overhead)
+for the view across the bench or
+[Shoulder camera mount](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.access&view=overhead_mount)
+to inspect the short mast. On the other arms, choose **Overhead** for
 a view down onto the whole workcell or **Overhead mount** to inspect the
 fixed camera above it. The URL saves your choice.
 **Contact shapes** shows the geometry used by the solver.
@@ -196,7 +200,13 @@ are the estimated dimensions and masses of the custom modules:
 | Wuji | 72 × 20 × 18 mm | 33 g | 88° |
 | Sharpa Wave | 72 × 20 × 18 mm | 34 g | 88° |
 
-The MuJoCo `overhead` camera sits 2.10 m above the worktop, centered over
+On the YAM-7 Duo the `overhead` lens sits on a short mast between the
+shoulders, 285 mm above their axes and 59 mm forward. It looks down 42°
+from horizontal with a 70° vertical field of view at 4:3. The housing,
+bracket and cable are fixed to the collidable chest. Native camera renders
+use fixed room lights and share the same camera pose as the browser.
+
+On other robots, the `overhead` camera sits 2.10 m above the worktop, centered over
 the table and any floor stands. Its housing and short ceiling bracket form
 a fixed, collidable body named `overhead_mount`. The image looks down the
 world Z axis with +X to the right and +Y up. The field of view fits the

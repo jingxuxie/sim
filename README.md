@@ -40,6 +40,10 @@ to orbit the housing as the hand moves. Both wrists have these options.
 On single-arm benches choose **Wrist camera** or **Wrist mount**.
 Panda, Wuji and Sharpa modules sit close to the wrist on a short plate;
 YAM Linear grippers have an integrated D405. Choose
+[Above shoulders](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.access&view=overhead)
+on a YAM-7 Duo to see across the worktop or
+[Shoulder camera mount](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.afm.access&view=overhead_mount)
+to inspect its short mast. On other robots, choose
 [Overhead](https://jingxuxie.com/sim/?task=stand.bridge-rm75.bench.pick&view=overhead)
 to look straight down from 2.10 m above the worktop or **Overhead mount**
 to inspect the fixed housing and ceiling bracket. Turn on **Contact shapes**

@@ -890,7 +890,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=live2'),import('./robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=duo2'),import('./robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);
@@ -909,7 +909,7 @@ if(robotMode){
       if(modelReady&&robotDetail&&!robotCameras.active)cameraView(true);
     };
   }
-  const {RobotCameras}=await import('./robot-cameras.js?v=live2');
+  const {RobotCameras}=await import('./robot-cameras.js?v=duo2');
   robotCameras=new RobotCameras(view=>{
     if(!modelReady)return;
     photograph=false;$('poster').hidden=true;

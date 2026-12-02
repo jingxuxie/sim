@@ -64,12 +64,13 @@ export class RobotCameras {
         ? [['Left wrist','left_wrist'],['Right wrist','right_wrist']]
         : [['Wrist camera','wrist']];
       const mast=spec.furniture?.head?[['Mast camera','head']]:[];
+      const shoulder=!!spec.furniture?.overhead?.pos;
       const mounts=spec.primary
         ? [['Left wrist mount','left_mount'],['Right wrist mount','right_mount']]
         : [['Wrist mount','mount']];
       select.replaceChildren(new Option('Camera · Free orbit',''),
-        group('Look through camera',[['Overhead','overhead'],...mast,...wrists]),
-        group('Inspect mount · drag to orbit',[...mounts,['Overhead mount','overhead_mount']]));
+        group('Look through camera',[[shoulder?'Above shoulders':'Overhead','overhead'],...mast,...wrists]),
+        group('Inspect mount · drag to orbit',[...mounts,[shoulder?'Shoulder camera mount':'Overhead mount','overhead_mount']]));
     }
     select.hidden=false;
     select.value='';
@@ -92,16 +93,19 @@ export class RobotCameras {
     orbit.enabled=this.inspecting;
     // Convert MuJoCo Z-up into the viewer's Y-up coordinates.
     const world=([x,y,z])=>new THREE.Vector3(x,z,-y);
+    const fixed=this.spec.furniture?.overhead;
+    const shoulder=fixed?.pos;
     if(view==='overhead_mount'){
       if(!this.anchor){
-        this.anchor=world(state.poses.overhead_mount.p);
+        this.anchor=world(shoulder||state.poses.overhead_mount.p);
         camera.fov=this.savedFov;camera.up.set(0,1,0);
-        orbit.target.copy(this.anchor);orbit.target.y+=.095;
-        camera.position.copy(orbit.target).addScaledVector(new THREE.Vector3(.31,-.26,.36),Math.max(1,1/camera.aspect));
+        orbit.target.copy(this.anchor);orbit.target.y+=shoulder?-.050:.095;
+        const offset=shoulder?world([.30,.38,-.09]):new THREE.Vector3(.31,-.26,.36);
+        camera.position.copy(orbit.target).addScaledVector(offset,Math.max(1,1/camera.aspect));
         orbit.update();
       }
-    }else if(view==='overhead'){
-      const footprint=this.spec.furniture?.overhead||{size:[.90,.71],center:[0,-.22,-.001]};
+    }else if(view==='overhead'&&!shoulder){
+      const footprint=fixed||{size:[.90,.71],center:[0,-.22,-.001]};
       const span=1.08*Math.max(footprint.size[1],footprint.size[0]/camera.aspect);
       camera.fov=2*Math.atan(span/2.1)*180/Math.PI;
       orbit.target.copy(world(footprint.center));
@@ -109,7 +113,7 @@ export class RobotCameras {
       camera.up.set(0,0,-1);
     }else{
       const side=this.spec.primary?view.split('_')[0]:'robot';
-      const mount=view==='head'?this.spec.furniture.head:state.arms[side].wristCamera;
+      const mount=view==='overhead'?fixed:view==='head'?this.spec.furniture.head:state.arms[side].wristCamera;
       const lens=world(mount.pos),forward=world(mount.forward),up=world(mount.up);
       if(this.inspecting){
         camera.fov=this.savedFov;
@@ -124,6 +128,8 @@ export class RobotCameras {
         this.anchor=lens;
       }else{
         camera.fov=mount.fov;
+        if(view==='overhead'&&camera.aspect<4/3)
+          camera.fov=360/Math.PI*Math.atan(Math.tan(mount.fov*Math.PI/360)*4/(3*camera.aspect));
         camera.position.copy(lens);
         camera.up.copy(up);
         orbit.target.copy(lens).addScaledVector(forward,view==='head'?1:.10);

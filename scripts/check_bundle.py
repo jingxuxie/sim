@@ -236,10 +236,22 @@ def wrist_parts(path,integrated):
         assert math.dist(parts['sensor_foot']['pos'],parts['sensor_back']['pos'])<.070,path
     return parts,overlay['bodies']['wrist_camera']['mass_kg']
 
-def check_wrists(name,model,pairs):
-    overhead=model.find("worldbody/body[@name='overhead_mount']/camera[@name='overhead']")
-    assert overhead is not None and xyz(overhead,'quat')==(1,0,0,0),name
-    assert xyz(overhead,'pos')==(0,0,0) and 0<float(overhead.get('fovy'))<180,name
+def check_wrists(name,model,pairs,fixed=None):
+    overhead,=model.findall(".//camera[@name='overhead']")
+    assert 0<float(overhead.get('fovy'))<180,name
+    if name.startswith('stand-yam7'):
+        chest=model.find("worldbody/body[@name='duo_head']")
+        assert overhead in list(chest) and xyz(chest,'quat')==(1,0,0,0),name
+        assert not model.findall(".//body[@name='overhead_mount']"),name
+        assert chest.find("geom[@name='head_housing']").get('contype')=='2',name
+        pos=[a+b for a,b in zip(xyz(chest,'pos'),xyz(overhead,'pos'))]
+        assert math.dist(pos,fixed['pos'])<1e-8 and fixed['fov']==float(overhead.get('fovy')),name
+        axes=xyz(overhead,'xyaxes')
+        assert axes[:3]==(1,0,0) and math.dist(axes[3:],fixed['up'])<1e-8,name
+        assert math.dist((0,axes[5],-axes[4]),fixed['forward'])<1e-8,name
+    else:
+        assert overhead in list(model.find("worldbody/body[@name='overhead_mount']")),name
+        assert xyz(overhead,'quat')==(1,0,0,0) and xyz(overhead,'pos')==(0,0,0),name
     mapping=sensors[name]
     assert set(mapping)=={s for s,(_,hand) in pairs.items() if hand!='yam'},name
     for side,(arm,hand) in pairs.items():
@@ -386,7 +398,7 @@ for profile,setup in stands.items():
         else:
             model=ET.parse(bundled_file(cells,path))
         assert model.find(".//*[@file]") is None
-        check_wrists(t['model'],model,setup['robots'])
+        check_wrists(t['model'],model,setup['robots'],t['furniture']['overhead'])
         if asset=='bench':assert model.find(".//body[@name='stand']") is None
         if profile in bridges:
             assert t['furniture']['head']
