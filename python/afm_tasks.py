@@ -32,7 +32,7 @@ class ChipTask:
 
     def grade(self,r,contacts,capture):
         t=self.task;s=t.sim;k=self.kind;v=t.visited
-        st=status(s,contacts);d=s.q('drawer_travel')
+        st=status(t,contacts);d=s.q('drawer_travel')
         chip=s.site('device_chip_center');puck=s.site('sample_puck_center')
         centered=math.dist(chip[:2],puck[:2])<.00065
         clear=st['flat'] and st['tool_clear']

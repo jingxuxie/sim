@@ -2,7 +2,7 @@
 // are optional except for the two camera tasks, which grade optical state.
 import loadMuJoCo from './vendor/mujoco/mujoco.js';
 import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
-import {ArmPhysics} from './robot-physics.js?v=duo3';
+import {ArmPhysics} from './robot-physics.js?v=stand1';
 let sim,specs,py,auto=false,paused=true,last=0,waiting=false;
 const status=message=>postMessage({type:'status',message});
 async function read(url){
@@ -26,7 +26,7 @@ async function loadOptics(){
   const names=['sim',prefix+'_optics',...(more[prefix]||[])];
   const packages=['numpy','pillow'];if(prefix==='transfer')packages.push('scipy');
   await Promise.all([py.loadPackage(packages),...names.map(async n=>{
-    py.FS.writeFile(n+'.py',await read('./python/'+n+'.py?v=bench9'));
+    py.FS.writeFile(n+'.py',await read('./python/'+n+'.py?v=stand1'));
   })]);
   py.globals.set('asset',sim.asset);py.globals.set('prefix',prefix);
   py.runPython(`
@@ -60,6 +60,7 @@ function view(){
   }]));
   return {...visible,task:sim.spec.id,seed:sim.seed,running:auto,paused,practice:sim.practice,
     success:sim.success,done:sim.done,failure:sim.failure,primary:sim.primary,arms,...arms[sim.primary],
+    instrument:sim.instrument,station:sim.station,
     unexpected:Object.keys(sim.stats.unexpected)[0],engine:'MuJoCo 4.0.1 · WebAssembly'};
 }
 function publish(live=false){
@@ -94,6 +95,10 @@ async function handle(op,p){
         ?(await import('./'+p.asset+'-mechanics.js?v=bench9')).Mechanism:null;
       sim=new ArmPhysics(mj,p.asset,xml,meta,mechanism);
       specs=p.tasks;
+      if(specs[0].workflow){
+        const {loadChallenges}=await import('./robot-challenges.js?v=stand1');
+        sim.challenge=await loadChallenges(sim,py,read,status);
+      }
       status('Live MuJoCo · instrument fixtures off');
       return handle('reset',p);
     }
@@ -103,30 +108,37 @@ async function handle(op,p){
       const spec=p.task?specs.find(t=>t.id===p.task):sim.spec;
       if(!spec)throw Error('Choose a robot task for this workcell.');
       sim.start(spec,p.seed??sim.seed??0,p.contacts!==false,p.practice===true,p.disable_contact);
-      if(op==='task'&&spec.score.condition==='image')await loadOptics();
-      auto=op==='task'&&p.run!==false;
+      if(op==='task'&&spec.score?.condition==='image')await loadOptics();
+      auto=!spec.workflow&&op==='task'&&p.run!==false;
       paused=!auto||!!p.paused;last=performance.now();return publish();
     }
     case 'state':return view();
     case 'snapshot':return sim.latest;
     case 'audit':return sim.stats;
     case 'pause':
-      if(paused&&sim.spec.score.condition==='image')await loadOptics();
+      if(paused&&sim.spec.score?.condition==='image')await loadOptics();
       paused=!paused;last=performance.now();return publish();
     case 'command':{
       if(sim.done)throw Error('Reset before starting another trial.');
-      if(sim.spec.score.condition==='image')await loadOptics();
+      if(sim.spec.score?.condition==='image')await loadOptics();
       const arm=sim.forSide(p.side);
-      const q=p.jog?(await import('./robot-ik.js?v=duo3')).jog(sim,p.jog[0],p.jog[1],arm.side):p.action;
+      const q=p.jog?(await import('./robot-ik.js?v=stand1')).jog(sim,p.jog[0],p.jog[1],arm.side):p.action;
       arm.setTarget(q);arm.phase='Manual';auto=paused=false;last=performance.now();return publish();
     }
     case 'specimen':
+      if(sim.challenge)return sim.challenge.specimen(p.channel||'camera');
       await loadOptics();py.globals.set('channel',p.channel||'camera');
       return JSON.parse(py.runPython('frame(channel)'));
+    case 'capture':
+    case 'finish':
+      if(sim.done)throw Error('Reset before starting another trial.');
+      if(!(op==='capture'?sim.spec.exposures?.length:sim.spec.requires_finish))
+        throw Error('This task does not use that submission.');
+      sim.tick(false,op);return publish();
     case 'taskTick':
       paused=true;
-      if(sim.spec.score.condition==='image')await loadOptics();
-      for(let i=0;i<Math.min(p.ticks||1,100)&&!sim.done;i++)sim.tick(p.auto!==false);
+      if(sim.spec.score?.condition==='image')await loadOptics();
+      for(let i=0;i<Math.min(p.ticks||1,100)&&!sim.done;i++)sim.tick(!sim.challenge&&p.auto!==false);
       return publish();
     default:throw Error('Unsupported robot operation: '+op);
   }

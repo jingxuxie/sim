@@ -5,6 +5,79 @@ const tau=2*Math.PI, wrap=x=>((x+Math.PI)%tau+tau)%tau-Math.PI;
 const nikonNames={x:'stage_x',y:'stage_y',z:'stage_z',kx:'x_angle',ky:'y_angle',coarse:'coarse_angle',fine:'fine_angle',turret:'turret_angle'};
 const slides=['shutter_travel','light_path_travel','nd4_travel','nd8_travel','nd16_travel'];
 const jaws=['jaw_left_angle','jaw_right_angle'];
+
+// Mirrors benchmarks.sim.EdgePinch. Plane fixtures have no physical edge.
+// Only individual precision-tip contacts on the exposed chip strip qualify.
+class EdgePinch {
+  constructor(s){
+    const bench=s.geoms.bench,b=3*bench.id;
+    this.bench=bench.id;this.half=bench.size;
+    this.center=Array.from(s.d.geom_xpos.slice(b,b+3));
+    this.top=this.center[2]+bench.size[2];
+    this.tool=9*s.bodies.tool.id;
+    this.tips=new Map();
+    for(const [side,sign] of [['left',-1],['right',1]])for(const end of ['face','arc'])
+      this.tips.set(s.geoms['tip_'+side+'_'+end].id,sign);
+    this.edge=this.grasp=0;
+    this.pushFrom=this.supportAt=this.gripAt=-1;
+    this.state=s.extra.edge_pinch={ready:false,vertical:false,overhang_m:0};
+  }
+  contacts(s,contacts){
+    const d=s.d,{id,size}=s.geoms.chip_geom,index=3*id,off=9*id;
+    const pos=d.geom_xpos,R=d.geom_xmat,z=pos[index+2];
+    if(z<this.top-.001&&!s.sample_fault)
+      s.sample_fault=s.nikonFault={reason:'chip_fell_off_bench',time:d.time,a:'chip_geom',b:'bench'};
+    const dx=pos[index]-this.center[0],dy=pos[index+1]-this.center[1];
+    const rx=this.half[0]-Math.abs(dx),ry=this.half[1]-Math.abs(dy);
+    const near=Math.min(rx,ry)<.010&&Math.abs(z-size[2]-this.top)<.0003&&R[off+8]>.995;
+    if(d.time-this.gripAt>.005)this.grasp=0;
+    this.state.ready=this.state.vertical=false;this.state.overhang_m=0;
+    if(!near&&!this.grasp){this.edge=0;return;}
+    const axis=rx>ry?1:0,side=(axis?dy:dx)>=0?1:-1,edge=(1+axis)*side,room=axis?ry:rx;
+    if(!near||edge!==this.edge){
+      this.edge=near?edge:0;
+      this.pushFrom=this.supportAt=-1;
+    }
+    const overhang=size.reduce((sum,v,i)=>sum+Math.abs(R[off+axis*3+i])*v,0)-room;
+    if(near)this.state.overhang_m=Math.max(0,overhang);
+    const project=(x,y,z,k)=>x*R[off+k]+y*R[off+3+k]+z*R[off+6+k];
+    const rot=d.xmat,t=this.tool,alignment=project(rot[t],rot[t+3],rot[t+6],2);
+    const upper=[],lower=new Set();
+    let pushing=false;
+    for(let i=0;i<contacts.size();i++){
+      const c=contacts.get(i);
+      try{
+        if(c.dist>0||(id!==c.geom1&&id!==c.geom2))continue;
+        const other=id===c.geom1?c.geom2:c.geom1;
+        if(other!==this.bench&&!this.tips.has(other))continue;
+        s.mj.mj_contactForce(s.m,d,i,s.force);
+        const loaded=s.force.GetView()[0]>1e-6;
+        if(other===this.bench){if(loaded)this.supportAt=d.time;continue;}
+        const n=c.frame,sign=id===c.geom1?1:-1,nz=sign*project(n[0],n[1],n[2],2);
+        if(loaded&&Math.abs(nz)<.25&&n[axis]*sign*side<-.5)pushing=true;
+        if(Math.abs(alignment)<=.90||Math.abs(nz)<=.5)continue;
+        const p=c.pos;
+        if(!this.grasp&&(p[axis]-this.center[axis])*side<this.half[axis])continue;
+        const local=k=>project(p[0]-pos[index],p[1]-pos[index+1],p[2]-z,k);
+        const j=Math.abs(local(1))>Math.abs(local(0))?1:0;
+        if(Math.abs(local(j))<size[j]-.0015)continue;
+        const strip=(j+1)*(local(j)>0?1:-1),jaw=this.tips.get(other);
+        // Encode the local edge and upper jaw as a single nonzero key.
+        if(jaw*alignment>0&&local(2)>size[2]-.00012)upper.push({i,key:4*strip+jaw,loaded});
+        if(loaded&&jaw*alignment<0&&local(2)<-size[2]+.00012)lower.add(4*strip-jaw);
+      }finally{c.delete();}
+    }
+    const supported=near&&d.time-this.supportAt<.025;
+    if(supported&&pushing)this.pushFrom=Math.max(this.pushFrom,room);
+    this.state.ready=supported&&overhang>=.0005&&overhang<=.004&&room>=.0005&&this.pushFrom-room>=.00025;
+    if(!this.state.ready&&!this.grasp)return;
+    for(const {key,loaded} of upper)if(loaded&&lower.has(key)&&(!this.grasp||this.grasp===key)){
+      this.grasp=key;this.gripAt=d.time;this.state.vertical=true;break;
+    }
+    return new Set(upper.filter(c=>!this.grasp||c.key===this.grasp).map(c=>c.i));
+  }
+}
+
 export class Simulation {
   constructor(mj,asset,xml,meta={},Mechanism=null) {
     this.mj=mj;this.asset=asset;this.meta=meta;
@@ -293,12 +366,14 @@ export class Simulation {
       this.prev=[this.q('coarse_angle'),this.q('fine_angle')];this.zcmd=this.q('stage_z');
     }
     this.mj.mj_forward(this.m,d);
+    this.edgePinch=this.m.geom_type[this.geoms.bench.id]===this.mj.mjtGeom.mjGEOM_BOX.value?new EdgePinch(this):null;
     for(const name of this.meta.springs||[])this.release(name);
     this.mechanism?.reset();
   }
   checkNikonContacts(){
     // Test the clean face in chip coordinates, even when the chip is tilted.
     const d=this.d,contacts=d.contact,{id,size:gsize}=this.geoms.chip_geom;
+    const permitted=this.edgePinch?.contacts(this,contacts);
     try{for(let i=0;i<contacts.size();i++){
       const c=contacts.get(i);
       try{
@@ -307,7 +382,7 @@ export class Simulation {
         let reason;
         if(this.forbidden.some(prefix=>a.startsWith(prefix)||b.startsWith(prefix)))
           reason=(a+b).includes('stamp_tilt__Glass_stamp_slide')&&!(a+b).includes('Objective')?'slide_collision':'objective_collision';
-        else if((c.geom1===id||c.geom2===id)&&!this.allowed.has(a)&&!this.allowed.has(b)){
+        else if(!permitted?.has(i)&&(c.geom1===id||c.geom2===id)&&!this.allowed.has(a)&&!this.allowed.has(b)){
           const R=d.geom_xmat,pos=d.geom_xpos,point=c.pos;
           const project=(x,y,z,k)=>x*R[9*id+k]+y*R[9*id+k+3]+z*R[9*id+k+6];
           const local=k=>project(point[0]-pos[3*id],point[1]-pos[3*id+1],point[2]-pos[3*id+2],k);

@@ -11,6 +11,12 @@
 .gallery-modes a{padding:7px 20px;text-decoration:none;border-radius:6px;font-size:14px;color:#306150;font-weight:600}
 .gallery-modes a[aria-current]{background:#225846;color:white}
 .gallery-modes + .intro{padding-top:24px}
+.gallery-modes{flex-wrap:wrap}
+@media(min-width:1150px){.floor-cards{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1001px) and (max-width:1149px){.floor-cards{grid-template-columns:repeat(2,1fr)}}
+.stand-options select{margin:4px 0 12px}
+.intro a{color:#205d46}
+#robot-expose{width:100%;margin-top:10px}
 @media(max-width:560px){.gallery-modes a{padding:7px 9px;font-size:13px}}
 .arm-choice{display:block;margin:12px 0}
 .arm-choice select{margin-top:4px}

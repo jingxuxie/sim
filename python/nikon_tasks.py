@@ -12,7 +12,7 @@ NIKON_TASKS = {
         ('star_pair','Full task · image the star at 5× and 100×',90,
          'Load the chip, photograph the star at 5× and 100×, then return the chip to the table.',[5,100]),
         ('pick','Grip and lift',28,
-         'Spread the tweezers, grip the edges and lift the chip clear of the table.',[]),
+         'Spread the tweezers for a side grip, or push the chip to a table edge and pinch its margin vertically. Lift it clear.',[]),
         ('place','Load the microscope',48,
          'Lift the chip from the table, release it flat on the stage and withdraw the tips.',[]),
         ('nudge','Recover an out-of-range chip',48,
@@ -95,6 +95,7 @@ class ChipTask:
 
     def grade(self,result,contacts,capture_requested):
         from nikon_optics import describe,capture
+        from bench_handling import grip_type
         t=self.task;s=t.sim;k=self.kind;now=float(s.d.time)
         if s.nikon_fault:
             result.update(failure=s.nikon_fault['reason'],contact=s.nikon_fault)
@@ -104,11 +105,10 @@ class ChipTask:
             result.update(failure='chip_fell_off_bench');return result
         edges=[c['b'] if c['a']=='chip_geom' else c['a'] for c in contacts
                if 'chip_geom' in (c['a'],c['b']) and c['normal_N']>1e-6]
-        both=all(any(e.startswith('tip_'+side) for e in edges) for side in ('left','right'))
         tips=[s.site('jaw_'+side+'_tip') for side in ('left','right')]
-        if math.dist(*tips)>.0105:t.event('tips_opened')
-        if both and 'tips_opened' in t.visited:t.event('edge_grip')
-        lifted=both and 'edge_grip' in t.visited and center[2]>.012
+        kind=grip_type(t,edges,tips)
+        both=kind is not None
+        lifted=both and center[2]>.012
         if lifted:t.event('chip_lifted')
         supported='stage_surface' in edges
         clear=min(math.dist(tip,center) for tip in tips)>.012 and not any(e.startswith('tip_') for e in edges)
@@ -165,7 +165,7 @@ class ChipTask:
             if success:t.event('chip_returned')
         else:success=all(m in self.exposures for m in goal)
         result.update(success=bool(success),phase=self.phase,chip_z_m=float(center[2]),
-                      edge_grip=both,stage_support=supported,tool_clear=clear,
+                      edge_grip=both,grip_type=kind,stage_support=supported,tool_clear=clear,
                       exposures=list(self.exposures),last_exposure=self.last_exposure,
                       ready_to_capture=not reasons,capture_reasons=reasons,
                       optical_status=view['optical_status'],survey_fields=self.fields_seen)

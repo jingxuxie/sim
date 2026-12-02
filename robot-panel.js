@@ -1,8 +1,11 @@
-import {BrowserRuntime} from './runtime.js?v=bench9';
+import {BrowserRuntime} from './runtime.js?v=stand1';
+import * as stands from './stand-panel.js?v=stand1';
+export {stands};
 const $=id=>document.getElementById(id);
-export const path=name=>'./robotics/workcells/'+name+'?v=duo3';
+export const path=name=>'./robotics/workcells/'+name+'?v=stand1';
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
+  if(arm==='yam7')return 'hardware/yam7_'+hand+'_'+side;
   if(arm!=='panda')return 'hardware/'+arm;
   return hand==='panda'?'arm':'hardware/'+hand;
 }
@@ -10,22 +13,24 @@ const hardware=t=>({'hardware/ur5e':'UR5e','hardware/yam':'YAM',
   'hardware/wuji':'Panda + Wuji','hardware/sharpa':'Panda + Sharpa'}[robotAsset(t,'left')]||'Panda');
 const controlView=t=>t.score.condition==='lift'?'nikon-tweezers':t.asset;
 export const stem=t=>t.primary?t.id:controlView(t);
-export async function gallery(instruments,open,dual=false){
+export async function gallery(instruments,open,dual=false,floor=false){
   const intro=document.querySelector('.intro');
   intro.querySelector('h1').textContent=dual?'Dual-arm workcells':'Single-arm workcells';
   intro.querySelector('.eyebrow').textContent=dual?'PANDA · UR5e · YAM · WUJI · SHARPA':'FRANKA PANDA · CONTACT TASKS';
   intro.querySelector('h1 + p').textContent=dual?'Operate two arms. Inspect the bench from overhead or follow either wrist.':
     'Operate a seven-joint arm and parallel gripper on six optical benches.';
-  if(dual){
+  if(dual&&!floor){
     const link=document.createElement('a');
-    link.href=path('nikon.pick.mp4');link.target='_blank';link.rel='noopener';
-    link.textContent='Watch a Panda pick up a chip with tweezers ↗';
+    link.href='?mode=stand';
+    link.textContent='Try YAM-7 Duo and Panda on floor stands →';
     intro.querySelector('h1 + p').append(document.createElement('br'),link);
   }
   intro.querySelector('.side-note').innerHTML='<a href="https://github.com/jingxuxie/sim/tree/main/robotics/workcells#readme">Agent guide ↗</a><br><a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a><br><a href="'+path(dual?'dual-examples.zip':'examples.zip')+'">Recorded episodes ↓</a>';
-  const data=await fetch(path(dual?'dual.json':'tasks.json'),{signal:AbortSignal.timeout(15000)});
+  if(floor)intro.querySelector('.side-note a:last-child').remove();
+  const data=await fetch(path(floor?'stands.json':dual?'dual.json':'tasks.json'),{signal:AbortSignal.timeout(15000)});
   if(!data.ok)throw Error('Robot tasks unavailable (HTTP '+data.status+')');
   const tasks=await data.json();
+  if(floor)return stands.gallery(tasks,instruments,open,path);
   const cells=[],paired=[];
   $('cards').replaceChildren();
   for(const item of instruments){
@@ -66,17 +71,26 @@ async function assetMap(spec,read,also=[]){
   return Object.fromEntries(await Promise.all(Array.from(names,async name=>[name,await read(name)])));
 }
 export async function addRobot(gltf,loader,spec){
-  const meshes=await assetMap(spec,n=>loader.loadAsync(path(n+'.glb')),['table']);
+  const furniture=spec.furniture?.items||[{file:'table',body:'worktable'}];
+  const meshes=await assetMap(spec,n=>loader.loadAsync(path(n+'.glb')),furniture.map(item=>item.file));
   for(const [side,t] of sides(spec)){
     const clone=meshes[robotAsset(spec,side)].scene.clone();
     clone.traverse(n=>{n.name=named(n.name,side)});
     const riser=clone.getObjectByName(side+'_riser');
-    const scale=(t.base[2]+.001)/.020;
-    riser.position.y*=scale;riser.scale.y*=scale;
+    if(!spec.furniture){
+      const scale=(t.base[2]+.001)/.020;
+      riser.position.y*=scale;riser.scale.y*=scale;
+    }
     gltf.scene.add(clone);
   }
-  meshes.table.scene.name='worktable';
-  gltf.scene.add(meshes.table.scene);
+  for(const item of furniture){
+    const object=meshes[item.file].scene.clone();
+    object.name=item.body;
+    if(item.scale&&item.scale!==1)for(const child of object.children){
+      child.position.y*=item.scale;child.scale.y*=item.scale;
+    }
+    gltf.scene.add(object);
+  }
 }
 
 export async function contacts(data,spec){
@@ -84,14 +98,22 @@ export async function contacts(data,spec){
     const res=await fetch(path((key==='arm'?'contact':key)+'.json'),{signal:AbortSignal.timeout(15000)});
     if(!res.ok)throw Error('Could not load robot contacts');
     return res.json();
-  },['arm']);
+  },['arm',...(spec.furniture?['stands/flexure',...spec.furniture.items.map(i=>i.file)]:[])]);
   const robot=overlays.arm;
-  const extra=[...robot.shapes.filter(g=>!g.body.startsWith('robot_')),...(robot.overrides[spec.asset]||[])];
+  const extra=[...robot.shapes.filter(g=>spec.furniture?g.name==='lab_floor':!g.body.startsWith('robot_')),
+    ...(robot.overrides[spec.asset]||[]),...(overlays['stands/flexure']?.shapes||[])];
+  for(const item of spec.furniture?.items||[]){
+    for(const g of overlays[item.file].shapes){
+      const pos=[...g.pos],size=[...g.size];
+      pos[2]*=item.scale;size[2]*=item.scale;
+      extra.push({...g,body:item.body,name:item.prefix+g.name,pos,size});
+    }
+  }
   for(const [side,t] of sides(spec)){
     const arm=overlays[robotAsset(spec,side)];
     for(const g of arm.shapes.filter(g=>g.body!=='world')){
       const shape={...g,name:named(g.name,side),body:named(g.body,side)};
-      if(shape.name===side+'_riser'){
+      if(!spec.furniture&&shape.name===side+'_riser'){
         const h=(t.base[2]+.001)/2;
         shape.size=[.145,.120,h];shape.pos=[-.04,0,-h];
       }
@@ -124,6 +146,7 @@ const pairAngles={
   afm:[-.21,-1,.57],transfer:[.43,-1,.74],bonder:[-.25,-1,.62],probe:[.74,.58,.72],
 };
 export function frame(spec,detail,THREE,camera,orbit,state){
+  if(spec.furniture)return stands.frame(spec,detail,THREE,camera,orbit,state);
   const key=controlView(spec),vec=([x,y,z])=>new THREE.Vector3(x,z,-y);
   const arm=spec.robots?.left[0];
   const anglePair=arm==='ur5e'?[-.89,.65,.62]:arm==='yam'?[.83,.68,.84]:pairAngles[key];
@@ -142,7 +165,7 @@ export function frame(spec,detail,THREE,camera,orbit,state){
   orbit.target.copy(c);camera.position.copy(c).addScaledVector(offset,Math.max(1,1/camera.aspect));
   orbit.update();
 }
-export function preparePanel(showTable,dual){
+export function preparePanel(showTable,dual,floor){
   $('back').textContent='Robot tasks';
   $('overview').textContent='Arm & instrument';$('detail').textContent='Gripper close-up';
   $('detail-still').hidden=true;
@@ -175,10 +198,13 @@ export function preparePanel(showTable,dual){
   $('specimen-image').before(show);
   $('controls').closest('details').querySelector('summary').textContent='Arm and gripper controls';
   const files=document.createElement('p');
-  files.innerHTML='<a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a> · <a href="'+path(dual?'dual-examples.zip':'examples.zip')+'">Episodes ↓</a>';
+  files.innerHTML='<a href="'+path('panda-lab.tar.gz')+'">Python benchmark ↓</a> · '+(floor?
+    '<a href="https://github.com/jingxuxie/sim/tree/main/robotics/workcells#readme">Agent guide ↗</a>':
+    '<a href="'+path(dual?'dual-examples.zip':'examples.zip')+'">Episodes ↓</a>');
   document.querySelector('aside').append(files);
 }
 export function identify(spec){
+  if(spec.workflow)return stands.identify(spec);
   if(!spec.primary)return;
   const model=hardware(spec);
   const mixed=spec.hardware?.left;
@@ -191,6 +217,7 @@ export function identify(spec){
   if(!spec.companion.score)$('robot-description').textContent+=' The reference uses the '+spec.primary+' arm.';
 }
 export function readouts(s,spec,status){
+  if(spec.workflow)return stands.readouts(s,spec,status);
   const scored=spec.companion?.score;
   const chosen=scored?$('arm-side').value:spec.primary;
   const other=chosen==='left'?'right':'left';
@@ -229,7 +256,7 @@ export function readouts(s,spec,status){
 export class RobotRuntime extends BrowserRuntime {
   open(item){
     this.close();
-    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=duo3',import.meta.url),{type:'module'});
+    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=stand1',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(this.worker!==worker)return;
       if(data.type==='state'){

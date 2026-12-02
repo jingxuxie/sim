@@ -1,17 +1,85 @@
 # Quantum Lab · robot benchmark
 
-[Dual arms](https://jingxuxie.com/sim/?mode=dual) ·
+[Floor stands](https://jingxuxie.com/sim/?mode=stand) ·
+[Tabletop dual arms](https://jingxuxie.com/sim/?mode=dual) ·
 [Single arm](https://jingxuxie.com/sim/?mode=robot) ·
 [Python download](https://jingxuxie.com/sim/robotics/workcells/panda-lab.tar.gz) ·
 [Dual recordings](https://jingxuxie.com/sim/robotics/workcells/dual-examples.zip) ·
 [Single recordings](https://jingxuxie.com/sim/robotics/workcells/examples.zip)
 
-**Run robot** executes joint commands in live MuJoCo. **Start manual** lets
+On prepared tabletop tasks, **Run robot** executes reference joint commands.
+On any setup, **Start manual** lets
 you select an arm, jog in lab coordinates, rotate in tool coordinates or
 command joints. Both arms continue to hold their targets when you switch.
 Use the selector under the model for **Overhead**, **Left wrist** or
 **Right wrist**. **Contact shapes** shows the geometry used by the solver.
 The Python interface also lets agents choose where to bolt down the arms.
+
+## Dual arms outside the table
+
+[Floor stands](https://jingxuxie.com/sim/?mode=stand) opens four manual
+setups in live physics. Select the instrument, task and arm in the panel.
+**Full setup** shows the floor anchors; **Chip & edge** centers the view
+on the die. Expand **Measurements** to see the tip spacing, overhang and
+grip type. Uncheck **Untimed manual practice** and start again for a timed
+trial. These setups have no autoplay policy.
+
+| Profile | Open the Nikon pickup | Mount |
+|---|---|---|
+| `yam7` | [YAM-7 Duo · two Linear 4310 grippers](https://jingxuxie.com/sim/?task=stand.yam7.nikon.pick) | Shared chest |
+| `yam7-wuji` | [YAM-7 Duo · two Wuji hands](https://jingxuxie.com/sim/?task=stand.yam7-wuji.nikon.pick) | Shared chest |
+| `yam7-sharpa` | [YAM-7 Duo · two Sharpa Wave hands](https://jingxuxie.com/sim/?task=stand.yam7-sharpa.nikon.pick) | Shared chest |
+| `panda` | [Two Pandas · parallel grippers](https://jingxuxie.com/sim/?task=stand.panda.nikon.pick) | Two separate posts |
+
+Each profile accepts the same 43 tasks across six instruments. Prefix
+any instrument task ID with `stand.<profile>.` in a URL or Python:
+
+```python
+from robotics.workcells.dual import DualCell
+from robotics.workcells.floor import presets
+
+mounts = presets("nikon", "yam7")
+for mount in mounts.values():  # move the shared chest 20 mm farther from the bench
+    mount["y"] -= .020
+env = DualCell("stand.yam7-wuji.nikon.pick", seed=11, mounts=mounts)
+obs, reward, terminated, truncated, info = env.step({})  # hold both arms
+```
+
+For other pairs on separate posts, start with an instrument ID and specify
+the hardware explicitly:
+
+```python
+pair = ("ur5e", "panda")
+env = DualCell("nikon.pick", robots={"left": pair, "right": pair},
+               mounts=presets("nikon", pair[0]))
+```
+
+The same seed-zero setup also initializes with `("yam", "yam")` (6-axis),
+`("panda", "wuji")` and `("panda", "sharpa")`. These extra floor
+configurations are Python-only. Other tasks or starting postures may need
+different mounting points.
+
+The compact worktop is 1.20 × 0.80 m, 0.90 m high. Default YAM-7
+shoulders are 1.30 m above the floor, 270 mm back from the table.
+Panda bases are 0.92 m above the floor, 160 mm back. The bench,
+posts, baseplates and arms have contact geometry. The posts are fixed.
+The mirrored 7-axis arms follow [I2RT's model](https://github.com/i2rt-robotics/i2rt/tree/efd1e43186abfc5a9659d8d50823dbc900198447).
+The chest and posts are estimates from [YAM-7 photos](https://i2rt.com/products/yam-7).
+Hand adapters, missing wrist inertia and virtual camera locations are modeled
+estimates. The drives use ideal bias compensation. This setup is inspired by
+LingBot-Touch; the hand combinations are simulations, not verified hardware kits.
+
+See the [native resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-native.json),
+[browser resets](https://jingxuxie.com/sim/robotics/workcells/validation/stand-browser.json)
+and [chip contact checks](https://jingxuxie.com/sim/robotics/workcells/validation/edge-pinch.json).
+Recheck the native starting configurations with
+`python -m robotics.workcells.check_stands --jobs 4`. The separate
+[Nikon reach check](https://jingxuxie.com/sim/robotics/workcells/validation/yam7-reach.json)
+tests right-arm approaches to the chip, edge, stage and shutter with all three
+YAM-7 hand types; run `python -m robotics.workcells.embodiments.check_yam7`.
+Add `--controls` to check [five other approaches](https://jingxuxie.com/sim/robotics/workcells/validation/yam7-controls.json)
+with the Linear gripper. These stop short of the controls. A collision-free
+start does not guarantee every control is reachable throughout the task.
 
 ## Tasks that require both arms
 
@@ -70,11 +138,13 @@ outside the policy: they include ground truth.
 | `("ur5e","panda")` or `("yam","yam")` | 6 angles + one jaw half-opening |
 | `("panda","wuji")` | 7 arm + 20 finger angles |
 | `("panda","sharpa")` | 7 arm + 22 finger angles |
+| `("yam7","yam")` | 7 angles + one jaw half-opening (up to 47.5 mm) |
+| `("yam7","wuji")` or `("yam7","sharpa")` | 7 arm + 20 or 22 finger angles, respectively |
 
 RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
 Linux with EGL. `capture_all()` returns synchronized `overhead`,
 `left_wrist` and `right_wrist` frames with RGB, depth in metres, intrinsics
-and camera-to-world transforms. YAM uses its D405 mount. Other wrists use
+and camera-to-world transforms. YAM and YAM-7 with Linear grippers use D405 mounts. Other wrists use
 virtual cameras. The overhead view is 2.10 m above the table. The browser
 uses detailed visual geometry. For detailed native rendering use
 `visual=True` in the original workspace; the small Python download renders
@@ -108,11 +178,16 @@ def placement(task_id, seed):
     }}
 ```
 
-The tabletop spans x = [−0.90, 0.90], y = [−0.93, 0.49] m; z points up.
+The large tabletop spans x = [−0.90, 0.90], y = [−0.93, 0.49] m; z points up.
 Its surface is at z = −0.001 m in instrument coordinates, 0.90 m above the floor.
 Yaw is in radians around z. The 290 × 240 × 20 mm plate is centered 40 mm
 behind the base along its local x axis. A pedestal adds up to 250 mm of
-height. Surfaces are horizontal; the bases remain fixed for the episode.
+height. For `surface="floor"`, height is the mounting height above the
+floor (0.25–1.60 m). Use `floor.presets(asset, arm)` for starting values.
+Two floor mounts default to the compact table; its front edge is
+`floor.FRONT[asset]`. Each Panda can move independently. The two YAM-7
+mounts must share a yaw and height and sit on opposite chest faces
+140 mm apart. The bases remain fixed for the episode.
 You may also supply `home` (action vectors by side) and, on tasks without
 prescribed hardware, `robots` (pairs from the table above, by side).
 Invalid setups, overhanging plates and initial collisions return
@@ -136,25 +211,34 @@ stepping across all 43. **There is no end-to-end robot reference for the
 six full experiments.** The instrument gallery runs the original fixture
 demonstrations.
 
-One short challenge has a successful [robot pickup video](https://jingxuxie.com/sim/robotics/workcells/nikon.pick.mp4).
-With default mounts and seed 0, the right Panda lifts the loose tweezers,
-pinches both chip edges and raises the die 16.36 mm. The left arm stays
-parked. With right-arm contact disabled, neither object lifts. This policy
-uses timing and calibrated poses; it has not been validated for other
-chip placements. Reproduce the trial and its negative control with
-`python -m robotics.workcells.pick_demo --out pick.json --record runs`.
-The dual recordings include `nikon.pick/episode.npz`; the local run is
-in `demos/robot-challenges/nikon.pick/`.
-
 The robot time limit is 20 times the fixture limit to allow repeated grasps
 on fine screws. Instrument dwell times, optical tolerances and speed limits
 stay in simulated seconds. Bench drives and tool welds are disabled. Only
 listed controls, the slide and tool handle may be touched by robot pads.
-The chip requires tool contact. For edge-grasp workflows the passive
-tweezers rest 15.4 mm apart so they can straddle a 10 mm chip before being
-squeezed. The full Nikon and Zeiss workflows accept `{"capture": True}` to
+The full Nikon and Zeiss workflows accept `{"capture": True}` to
 submit an exposure; `nikon.image_focus` accepts `{"finish": True}`.
 Reading a frame does not submit it.
+
+### Gripping the 10 × 10 × 1 mm chip
+
+The passive 2A tweezer tip sites rest **7.31 mm** apart. For a lateral
+grip, spread them beyond 10.5 mm, straddle the two sides, then close.
+For a vertical grip, push the chip outward with a tip while the table still
+supports it. The grader requires at least 0.25 mm of outward travel near
+the edge, 0.5–4 mm overhang and the center at least 0.5 mm inboard.
+Roll the tool onto its side and pinch the exposed strip from above and
+below. Only precision tips may touch the top within 1.5 mm of that edge.
+The protected center and the drop check remain active. These distances
+are benchmark tolerances. Both tips must bear load; the chip is free.
+
+The central spring is approximated by two damped hinges. In handling
+workcells the inner joint surfaces have 24 µm extra clearance so the tips
+can close onto a 1 mm edge. Chip handling itself uses only contact forces.
+The earlier recording with 15.4 mm rest spacing is retired. The vertical
+pickup verification moves the handle with a fixture and squeezes the
+passive blades; it is not a robot policy or an agent success rate.
+Run `python -m robotics.workcells.check_pinch --out grip.json` to
+reproduce the pickup, protected-face and drop checks.
 
 ## Prepared tasks with one active arm
 

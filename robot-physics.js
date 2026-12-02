@@ -1,6 +1,6 @@
 // Contact-driven robot trials at 50 Hz. The arms and the passive lab
 // mechanisms share one MuJoCo model and are audited every physics step.
-import {Simulation,clamp} from './physics.js?v=bench9';
+import {Simulation,clamp} from './physics.js?v=stand1';
 const dt=.02;
 
 function home(spec,seed,jitter,armJoints) {
@@ -63,7 +63,7 @@ class Arm {
     this.spec=spec;
     const s=spec.score;
     this.control=s?sim.joints[s.joint].qposadr[0]+(s.component||0):null;
-    this.allowedPads=new Set((s?.allowed||[]).map(n=>sim.geoms[n].id));
+    this.allowedPads=new Set((sim.spec.allowed||s?.allowed||[]).map(n=>sim.geoms[n].id));
     this.setTarget(home(spec,seed,sim.spec.jitter,this.dof));
     this.home=this.target.slice(0,this.n);this.setpoint=this.target.slice();
     this.arm.forEach(({q},i)=>{sim.d.qpos[q]=this.target[i];});
@@ -87,20 +87,19 @@ class Arm {
     const {d}=sim,{mask,stats}=this,s=this.spec.score;
     stats.steps++;
     stats.peak_force_N=Math.max(stats.peak_force_N,...this.loads);
-    if(!s)return;
-    const q=d.qpos[this.control];
+    const q=s?d.qpos[this.control]:0;
     if(mask){
       this.lastContact=d.site_xpos.slice(this.tcp,this.tcp+3);
       stats.contact_steps++;
       if(mask===3)stats.bilateral_steps++;
-      if(mask===3||!s.bilateral){
+      if(mask===3||!s?.bilateral){
         this.engaged=true;
         this.contactTravel+=q-this.previous;
       }
     }
     this.previous=q;
-    if(stats.peak_force_N>s.max_force)sim.failure??='excess_force';
-    if(stats.peak_penetration_m>s.max_penetration)sim.failure??='excess_penetration';
+    if(stats.peak_force_N>(s?.max_force??35))sim.failure??='excess_force';
+    if(stats.peak_penetration_m>(s?.max_penetration??.001))sim.failure??='excess_penetration';
   }
   grade(sim,state){
     const {sites,extra}=state,s=this.spec.score;
@@ -186,6 +185,8 @@ export class ArmPhysics extends Simulation {
     });
     super.reset();
     this.spec=spec;this.seed=seed;this.practice=practice;
+    this.instrument=null;
+    if(spec.workflow)this.challenge.reset(spec,seed);
     const pose={...spec.initial},couplings=this.meta.couplings||[];
     for(let n=0;n<=couplings.length;n++)for(const {input:i,output:o,ratio:r} of couplings){
       if(i in pose&&!(o in pose))pose[o]=pose[i]*r;
@@ -292,13 +293,19 @@ export class ArmPhysics extends Simulation {
       r.metrics.concurrent_s=concurrent;
     }
     this.metrics=this.forSide().metrics;
+    if(this.spec.workflow){
+      this.failure??=this.instrument?.failure||null;
+      ok=!!(this.instrument?.success&&!this.failure&&this.robots.some(r=>r.engaged));
+    }
     this.success=ok;
     this.done=!!this.failure||this.success||(!this.practice&&state.time>=this.spec.seconds-1e-8);
     this.latest=state;
   }
-  tick(auto){
+  tick(auto,event){
     if(this.done)return;
     if(auto)for(const r of this.robots)r.setTarget(this.baseline(r.side));
-    this.update(this.step({},dt));
+    const state=this.step({},dt);
+    if(this.spec.workflow)this.instrument=this.challenge.grade(state,event);
+    this.update(state);
   }
 }

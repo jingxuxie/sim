@@ -1,9 +1,9 @@
 {
   "asset": "transfer",
   "sha256": {
-    "runtime.js": "8d08a3ce10d9cf56b2f840eeb99a4e315d8c9d3d32a669c99ed31236ad4f6cb8",
-    "worker.js": "56d75f0e0555f8098549b60adcaff71797c1182dbefa68b7f34c8c74e3ad181a",
-    "physics.js": "a28b46b0f793f072e6e55ccf80d22b72ec60c2a25351ac63292f376adf687c95",
+    "runtime.js": "e7002e4f81e8920a915384ee647fb3617cff8674fee0b124bd814ac722dbec57",
+    "worker.js": "6809dc6bcf53fd54d5c6cabdc7b6998f3779338e407d4dff230efc1e0be9a2f5",
+    "physics.js": "f84c23ec6817d9d544a7f4766a51d0ff610857da6b162584e484e645ef154b0a",
     "assets/transfer/metadata.json": "70832ce84c2c7e95a6697a67dd4de6518b0a7ce8cc50e0418553a270e065afaf",
     "assets/transfer/physics.xml": "720a77e3fb825a0d6309561954eff855088daaeb8dd7a01f82de0070efc03cc3",
     "vendor/mujoco/mujoco.wasm": "904645316cfe464162473b063550e9c0f5c15e06fba77a7b9dd6fdd1c47b3f7c",
@@ -13,11 +13,11 @@
     "python/optics.py": "d2db3d8195f7e5e540e364e7d87cb76bcb26bdafb53d14903c21452aa06151c0",
     "python/imaging.py": "3a25692c7fc78f74a572436715da16593053ee52920bf1a8b7b4180cc372dd81",
     "python/survey.py": "e177622569484913d493923c9c2a3f0a3b216e011d768a3d191620e02b92a566",
-    "python/nikon_tasks.py": "720b67e25654b373032a3273693c38af3f02237646d18a7b24810269bcb922a2",
+    "python/nikon_tasks.py": "12efc03b0b190f11910d20cb88c03aa938155ab2e059f25fc1faaa6caf57976f",
     "python/nikon_optics.py": "b543e7c3adc9151fa671de66fdc46a6bcf3189f1358c0925d5650639760eadc2",
     "python/nikon_handling.py": "d31082bcaa8f910b501de07baaf88f38633d4e25741a23022f0bc03ea86a5f71",
-    "python/bench_handling.py": "705d2343ccb8cc8252afc308f35364a0b88c4c9eb1f2a4e9fa626123aab3f411",
-    "python/transfer_tasks.py": "ef4c51ad086202c03a0d878a360912558b4d75732bf2a3a3e9f02179745005b3",
+    "python/bench_handling.py": "559071cd600cc8b172e3fa7840a812a553e8358ea7ca48f3fc46e15770dc69d7",
+    "python/transfer_tasks.py": "9638f648625d5ac99f131713d6cced9f0f45f7f4d385922dc99efe845d11fea0",
     "python/transfer_optics.py": "f48d9f83063438d790fb0d32ec2d90b720878bc4f61bbfcf5d360b08118ab8c5",
     "transfer-mechanics.js": "23ece9dbfc34f624ca6a2bed9d02bac92598d1ca4c4b37c75f39d1fcca2cec4c"
   },
@@ -56,6 +56,8 @@
       "peak_image_contrast": 15.18,
       "events": [
         "path_open",
+        "tips_opened",
+        "edge_grip",
         "chip_lifted",
         "chip_placed",
         "vacuum_sealed",
@@ -74,6 +76,8 @@
       "peak_image_contrast": 15.05,
       "events": [
         "path_open",
+        "tips_opened",
+        "edge_grip",
         "chip_lifted",
         "chip_placed",
         "vacuum_sealed",
@@ -92,6 +96,8 @@
       "peak_image_contrast": 15.21,
       "events": [
         "path_open",
+        "tips_opened",
+        "edge_grip",
         "chip_lifted",
         "chip_placed",
         "vacuum_sealed",
@@ -204,7 +210,7 @@
       "name": "released_illumination_power_angle",
       "passed": true,
       "offset": 0.03768910595491673,
-      "released": -0.0005047487077735109,
+      "released": -0.0005047487077735099,
       "held": 0.35993036567088765
     },
     {

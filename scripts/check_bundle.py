@@ -91,6 +91,7 @@ for item in catalog['instruments']:
             assert not material['extras'].get('realism3_map_metadata', '').startswith('/'), item['id']
 runtime_files = ('index.html', 'app.js', 'nikon-panel.js', 'runtime.js', 'worker.js', 'physics.js',
                  'robot-panel.js','robot-physics.js','robot-worker.js','robot-ik.js','robot-controls.js','robot-controls.css','robot-cameras.js',
+                 'robot-challenges.js','stand-panel.js','python/robot_challenge.py',
                  'instrument-controls.js','pads-view.js','transfer-hose.js','mounting-pads.js',
                  'transfer-mechanics.js','probe-mechanics.js','bonder-mechanics.js','pads-mechanics.js','zeiss-mechanics.js',
                  'flexible-details.js', 'contact-overlay.js', 'studio-renderer.js', 'motion-glass.js', 'software-motion.js',
@@ -226,9 +227,9 @@ assert not ui['errors'] and paired=={r['task'] for r in ui['results'] if r['succ
 verified('vacuum')
 verified('contact-overlay')
 verified('placement')
-verified('nikon-pick')
 workflows=verified('challenges')['workflow_steps']
-assert {r['task'] for r in workflows}=={k for k in task_ids if not k.startswith('tweezers.')}
+instruments={k for k in task_ids if not k.startswith('tweezers.')}
+assert {r['task'] for r in workflows}==instruments
 for asset,s in verified('surfaces')['instruments'].items():
     overlay=json.loads((cells/'surfaces'/(asset+'.json')).read_text())
     xml=(cells/'surfaces'/(asset+'.xml')).read_bytes()
@@ -242,7 +243,7 @@ for hw in ('ur5e','yam','wuji','sharpa'):
     if hw in ('wuji','sharpa'):assert (files/(hw+'-contact.jpg')).is_file()
 cad={r['task']:r['episode_sha256'] for r in verified('dual-cad')['runs']}
 with zipfile.ZipFile(cells/'dual-examples.zip') as z:
-    assert z.testzip() is None and 'nikon.pick/episode.npz' in z.namelist()
+    assert z.testzip() is None and {p.split('/')[0] for p in z.namelist()}==paired
     for t in dual:
         key=t['id']
         assert hashlib.sha256(z.read(key+'/episode.npz')).hexdigest()==cad[key],key
@@ -250,9 +251,37 @@ with zipfile.ZipFile(cells/'dual-examples.zip') as z:
         for side in ('left','right'):
             assert model.find(f"worldbody/body[@name='{side}_link0']") is not None,key
         assert (cells/(key+'.jpg')).is_file()
-for key in ('dual.probe.both','dual.nikon.illuminate','nikon.pick'):
+for key in ('dual.probe.both','dual.nikon.illuminate'):
     assert (cells/(key+'.mp4')).read_bytes()[4:8]==b'ftyp'
+stands=json.loads((cells/'stands.json').read_text())
+assert set(stands)=={'panda','yam7','yam7-wuji','yam7-sharpa'}
+expected={f'stand.{name}.{task}' for name in stands for task in instruments}
+native=verified('stand-native')
+assert {r['task'] for r in native['cases'] if set(r['passed'])=={0,11,37}}==expected
+browser=verified('stand-browser')
+assert {r['task'] for r in browser['trials'] if r['passed']}==expected
+verified('edge-pinch')
+verified('yam7-reach')
+verified('yam7-controls')
+parts=set()
+for profile,setup in stands.items():
+    assert (cells/'stands'/(profile+'.jpg')).is_file()
+    assert set(setup['models'])=={task.split('.')[0] for task in instruments}
+    for side,(arm,hand) in setup['robots'].items():
+        if arm=='yam7':parts.add(f'hardware/{arm}_{hand}_{side}')
+    for t in setup['models'].values():
+        model=ET.parse(bundled_file(cells,'models/'+t['model']+'.xml'))
+        assert model.find(".//*[@file]") is None
+        assert set(t['allowed'])<={g.get('name') for g in model.iter('geom')}
+        for item in t['furniture']['items']:
+            assert model.find(f"worldbody/body[@name='{item['body']}']") is not None
+            parts.add(item['file'])
+for name in parts:
+    assert bundled_file(cells,name+'.glb').read_bytes()[:4]==b'glTF'
+    assert json.loads(bundled_file(cells,name+'.json').read_text())['shapes']
+assert (cells/'hardware/yam7.LICENSE').is_file()
+assert json.loads((cells/'stands/flexure.json').read_text())['shapes']
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
         assert path.stat().st_size < 100*1024*1024, path
-print(f'Complete static bundle: {len(task_ids)} instrument tasks, {len(ids)} single and {len(dual)} dual robot configurations.')
+print(f'Complete static bundle: {len(task_ids)} instrument tasks, {len(ids)} single, {len(dual)} dual and {len(stands)} floor setups.')

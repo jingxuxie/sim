@@ -302,5 +302,37 @@
       "assets/link7_7.obj": "426c3db8a19373f3dc73d4bec672e948121b2914c10e2e7b9c7ea80643a19e54",
       "panda.xml": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
     }
+  },
+  {
+    "brand": "yam7",
+    "source": "https://github.com/i2rt-robotics/i2rt/tree/efd1e43186abfc5a9659d8d50823dbc900198447",
+    "changes": "SDK joint geometry, link weights, PD and OSC torque limits. Estimated inertia of omitted 103.291 g wrist. Linear 4310 contact surfaces and optional D405 from Menagerie. Dexterous hand sleeves and orientation estimated. Chest and supporting stand modeled separately. Ideal bias compensation; no transmission model.",
+    "sha256": {
+      "LICENSE": "7cd0a0224a287ebd6c45703eb6623d264c7810f8958d65de8f99e87ccd9f4891",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/README.md": "b79af2592f53d0285cd88b358170f6ab2f7b2b918763fb716d57e85a36a774bf",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/base.stl": "5f68d11121aac22af35854e4b2e7ed3504e8b0dc84fceab3a3b95b6af8c4bc73",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/link1.stl": "7c441d6226833a5ea703163b890e5518c38c4d5651380b8b57695dfa201f8e53",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/link2.stl": "a950c7a34ca782387bee1d65ee7b2279cd52e806fb0c4a8d63129708f993887a",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/link3.stl": "820868e46d3b41d3f739a1ad56c529b45102483cd071b9174e666cd4d08ca605",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/link4.stl": "e7c0f964b5785a339d6ad38d4af38b56a3ddcd00f7c1502fa9010d886258bbc1",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/link5.stl": "1592906cfcc85c8b1709e2a39ab50e64e51284c310e0ad650362aac3293bf4f0",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/link6.stl": "d4dee6d186a2b812a73693e3885297e6ad114203759e388f5ae7b1db157009a1",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/assets/wrist.stl": "21a01c1efe34cdc1f3b819e7f1f347e93ab28910b310e17775af3b2cec783c46",
+      "i2rt/robot_models/arm/yam_7dof_left/v1/yam_7dof_left.xml": "fdc4d0d0563249453d623c207ee674c7e6244e25a0004d27f61fdd9100daccc9",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/README.md": "abe8b0150a0b449f9f455c706f7dfa1bd3a681d99e1bcfe54a18f94876263e7f",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/base.stl": "6e9a9282f685274fe49c3171e058437b7dde21b7c89372969c6c17d87ea2338d",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/link1.stl": "20bd6cc851b027869ea7b3c0cc61ac95902a25ed54bf277418db790824155397",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/link2.stl": "e1603ef8feee7fce60ed8d4cd087c56f9355b7f22d682fcab5bef21bae91b4c9",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/link3.stl": "99918af8a005ed7ac9021278319eb6ce73ddd0d4c76fe12685073a1c0963ac2c",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/link4.stl": "9e2859086dcb8ae6b4faaca1803576135d61e0c74350bb8dc177d50fac211b76",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/link5.stl": "770be672f83a759d2c1c3eb7c91001acf69f082ad3a583a567a7730ab9f5f504",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/link6.stl": "54dfeb62a9630b5de47674b9e067676eb0f6e2ef7f393aa5c3e5db0ab42ae171",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/assets/wrist.stl": "d43220c35545a46d2aeaac10f6ef9882243176cbd4e59a72130147b109953641",
+      "i2rt/robot_models/arm/yam_7dof_right/v1/yam_7dof_right.xml": "61b7533e07e8b2395e52d4193151d9bcf9a00c3759c9742b91a0988fa24e2c09",
+      "i2rt/robot_models/gripper/linear_4310/linear_4310.xml": "92a2eb7ad827b5567298583185109b05a16f8924524cc7f7c834281ff4dbaa9f",
+      "i2rt/robots/config/linear_4310.yml": "401af7ba2e55528bb551a27638b9abec1ce3b08f0e80e6a683fc46512ff75174",
+      "i2rt/robots/config/yam_7dof_left_v1.yml": "b7a8eb353ece5cfcb36c16fe00524137d9e0f848dc41ac1332decc7c7a748e55",
+      "i2rt/robots/config/yam_7dof_right_v1.yml": "748a1628c3fa3eb6f3494257b8a568d03ca05950a538db2d2ac3e6f51da956a4"
+    }
   }
 ]

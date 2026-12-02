@@ -28,7 +28,7 @@ class PadTask:
                                *quaternion(rng.uniform(-.14,.14))])
 
     def grade_handling(self,result,contacts):
-        h=status(self.s,contacts)
+        h=status(self.t,contacts)
         t=self.t
         if h['edge_grip'] and not h['on_table'] and h['chip_z_m']>.01:
             t.event('chip_lifted')

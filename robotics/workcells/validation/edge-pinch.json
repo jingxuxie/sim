@@ -1,0 +1,139 @@
+{
+  "passed": true,
+  "scope": "Handle fixture and external pressure, not a robot policy. Vertical tests use no jaw servos, chip drives or chip welds.",
+  "mujoco": "3.3.7",
+  "trials": {
+    "native": {
+      "pickup": {
+        "success": true,
+        "failure": null,
+        "rest_spacing_m": 0.007312711669420047,
+        "grip": "vertical",
+        "events": [
+          {
+            "event": "bench_overhang",
+            "time": 1.32
+          },
+          {
+            "event": "vertical_grip",
+            "time": 9.16
+          },
+          {
+            "event": "edge_grip",
+            "time": 9.16
+          },
+          {
+            "event": "chip_lifted",
+            "time": 10.4
+          }
+        ],
+        "overhang_m": 0.002499883071236916,
+        "chip_rise_m": 0.017828045127513827
+      },
+      "inboard": {
+        "success": false,
+        "failure": "chip_face_touched",
+        "rest_spacing_m": 0.007312711669420047,
+        "grip": null,
+        "events": [
+          {
+            "event": "bench_overhang",
+            "time": 1.32
+          },
+          {
+            "event": "chip_face_touched",
+            "time": 9.055
+          }
+        ],
+        "overhang_m": 0.0024693580139686965,
+        "chip_rise_m": -2.169083522247494e-08
+      },
+      "no_push": {
+        "success": false,
+        "failure": "chip_face_touched",
+        "rest_spacing_m": 0.007312711669420047,
+        "grip": null,
+        "events": [
+          {
+            "event": "chip_face_touched",
+            "time": 7.015
+          }
+        ],
+        "overhang_m": 0.0,
+        "chip_rise_m": -2.229421368262624e-08
+      },
+      "drop": {
+        "success": false,
+        "failure": "chip_fell_off_bench",
+        "rest_spacing_m": 0.007312711669420047,
+        "grip": null,
+        "events": [
+          {
+            "event": "bench_overhang",
+            "time": 1.32
+          },
+          {
+            "event": "chip_fell_off_bench",
+            "time": 1.971
+          }
+        ],
+        "overhang_m": 0.0039025789126984987,
+        "chip_rise_m": -0.001555379759445087
+      }
+    },
+    "browser": {
+      "pickup": {
+        "success": true,
+        "failure": null,
+        "grip": "vertical",
+        "rest_spacing_m": 0.007312711669420047,
+        "overhang_m": 0.0024305504200226808,
+        "chip_rise_m": 0.018087465722180503
+      },
+      "inboard": {
+        "success": false,
+        "failure": "chip_face_touched",
+        "grip": null,
+        "rest_spacing_m": 0.007312711669420047,
+        "overhang_m": 0.0024177189347477524,
+        "chip_rise_m": -7.765449468484856e-06
+      },
+      "no_push": {
+        "success": false,
+        "failure": "chip_face_touched",
+        "grip": null,
+        "rest_spacing_m": 0.007312711669420047,
+        "overhang_m": 0,
+        "chip_rise_m": -2.1641467865267557e-08
+      },
+      "drop": {
+        "success": false,
+        "failure": "chip_fell_off_bench",
+        "grip": null,
+        "rest_spacing_m": 0.007312711669420047,
+        "overhang_m": 0.0038671893138341644,
+        "chip_rise_m": -0.001603231159601909
+      }
+    }
+  },
+  "pulses": {
+    "pulses": 24,
+    "max_torque_Nm": 0.022,
+    "min_tip_clearance_m": 0.00035464889643730465,
+    "max_hinge_speed_rad_s": 4.159560960324366
+  },
+  "lateral": [
+    {
+      "event": "tips_opened",
+      "time": 0.48
+    },
+    {
+      "event": "edge_grip",
+      "time": 1.68
+    },
+    {
+      "event": "chip_lifted",
+      "time": 2.1
+    }
+  ]
+}

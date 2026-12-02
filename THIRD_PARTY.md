@@ -22,6 +22,7 @@
 Additional workcell hardware: MuJoCo Menagerie
 [UR5e (BSD)](robotics/workcells/hardware/ur5e.LICENSE),
 [I2RT YAM (MIT)](robotics/workcells/hardware/yam.LICENSE),
+[I2RT YAM-7 (MIT)](robotics/workcells/hardware/yam7.LICENSE),
 [Sharpa Wave (Apache 2.0)](robotics/workcells/hardware/sharpa.LICENSE)
 and Wuji Technology's [Wuji hand (MIT)](robotics/workcells/hardware/wuji.LICENSE).
 [Pinned revisions and per-file hashes](robotics/workcells/hardware/SOURCES.json).

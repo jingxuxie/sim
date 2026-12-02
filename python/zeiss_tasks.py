@@ -111,13 +111,11 @@ class ChipTask:
         s = t.sim
         k = self.kind
         now = float(s.d.time)
-        chip = status(s,contacts)
+        chip = status(t,contacts)
         slide = slide_status(s,contacts)
         loaded = chip['supported'] and chip['flat'] and chip['tool_clear']
         grip = chip['edge_grip']
-        if math.dist(s.site('jaw_left_tip'),s.site('jaw_right_tip')) > .0105:t.event('tips_opened')
-        if grip and 'tips_opened' in t.visited:t.event('edge_grip')
-        if grip and 'edge_grip' in t.visited and chip['chip_z_m']>.004:t.event('chip_lifted')
+        if grip and chip['chip_z_m']>.004:t.event('chip_lifted')
         if loaded and slide['slide_on_table'] and 'chip_lifted' in t.visited:t.event('chip_on_glass')
         prepared = k!='star_pair' or 'chip_on_glass' in t.visited
         if slide['clip_open']:t.event('clip_opened')

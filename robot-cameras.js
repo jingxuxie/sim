@@ -41,11 +41,12 @@ export class RobotCameras {
     // Convert MuJoCo Z-up into the viewer's Y-up coordinates.
     const world=([x,y,z])=>new THREE.Vector3(x,z,-y);
     if(view==='overhead'){
-      const span=1.08*Math.max(.71,.90/camera.aspect);
+      const footprint=this.spec.furniture?.overhead||{size:[.90,.71],center:[0,-.22,-.001]};
+      const span=1.08*Math.max(footprint.size[1],footprint.size[0]/camera.aspect);
       camera.fov=2*Math.atan(span/2.1)*180/Math.PI;
-      camera.position.set(0,2.099,.22);
+      orbit.target.copy(world(footprint.center));
+      camera.position.copy(orbit.target);camera.position.y+=2.1;
       camera.up.set(0,0,-1);
-      orbit.target.set(0,-.001,.22);
     }else{
       const side=view==='wrist'?'robot':view.split('_')[0];
       const mount=state.arms[side].wristCamera;

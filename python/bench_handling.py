@@ -4,15 +4,38 @@ import numpy as np
 from nikon_handling import Handling,quaternion
 
 
-def status(s,contacts):
+def grip_type(t, edges, tips):
+    """Require either a spread lateral grasp or a verified tabletop pinch."""
+    s=t.sim
+    span=math.dist(*tips)
+    edge=s.extra.get('edge_pinch',{})
+    if span>.0105:t.event('tips_opened')
+    if edge.get('ready'):t.event('bench_overhang')
+    if not all(any(n.startswith('tip_'+side) for n in edges) for side in ('left','right')):
+        return None
+    if edge.get('vertical'):
+        t.event('bench_overhang')
+        t.event('vertical_grip')
+        kind='vertical'
+    else:
+        normal=s.d.xmat[s.m.body('chip').id].reshape(3,3)[:,2]
+        if 'tips_opened' not in t.visited or span<.0095 or abs((tips[0]-tips[1])@normal)>.35*span:
+            return None
+        kind='lateral'
+    t.event('edge_grip')
+    return kind
+
+
+def status(t,contacts):
+    s=t.sim
     center=s.site('device_chip_center')
     edges=[c['b'] if c['a']=='chip_geom' else c['a'] for c in contacts
            if 'chip_geom' in (c['a'],c['b']) and c['normal_N']>1e-6]
     tips=[s.site('jaw_'+side+'_tip') for side in ('left','right')]
-    both=all(any(n.startswith('tip_'+side) for n in edges) for side in ('left','right'))
+    kind=grip_type(t,edges,tips)
     clear=min(math.dist(v,center) for v in tips)>.012 and not any(n.startswith('tip_') for n in edges)
     flat=s.d.xmat[s.m.body('chip').id].reshape(3,3)[2,2]>.995
-    return dict(edge_grip=both,tool_clear=bool(clear),flat=bool(flat),
+    return dict(edge_grip=kind is not None,grip_type=kind,tool_clear=bool(clear),flat=bool(flat),
                 supported=s.meta.get('sample_support','stage_surface') in edges,
                 on_table='bench' in edges,chip_z_m=float(center[2]))
 

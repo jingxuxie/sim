@@ -11,6 +11,16 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Robot tasks
 
+Open [Floor stands](https://jingxuxie.com/sim/?mode=stand) to operate a
+[YAM-7 Duo with two Wuji hands](https://jingxuxie.com/sim/?task=stand.yam7-wuji.nikon.pick),
+two Sharpa Wave hands or two Linear 4310 grippers. The YAM-7 shoulders
+share a floor stand; the Panda pair uses two separate posts. Both layouts
+leave the 1.20 × 0.80 m tabletop clear of robot bases. Choose any of 43
+instrument tasks in the panel. **Full setup** shows the anchors. **Chip & edge**
+shows the workpiece. For pickup, spread the spring tips to grip the two sides
+or push the chip partly over the edge and pinch its rim from above and below.
+These tasks use manual controls or a Python policy.
+
 Open [Dual arms](https://jingxuxie.com/sim/?mode=dual) to land two probes
 with Panda, UR5e or YAM arms, or operate the Nikon shutter and camera
 selector with Panda grippers, a Wuji hand or a Sharpa Wave hand. Seven
@@ -21,7 +31,7 @@ other subtasks run with a second arm present or on
 Choose an overhead or wrist view and turn on **Contact shapes** to inspect
 the approach.
 
-Python agents can select a fixed tabletop or pedestal, position and yaw
+Python agents can select a tabletop, pedestal or floor stand, position and yaw
 for each arm and receive synchronized RGB-D. The 43 longer instrument
 challenges accept robot policies; their fixture videos below are not
 end-to-end robot demonstrations.

@@ -97,7 +97,7 @@ export class LabStudio {
     gl_FragColor=vec4(.035,.033,.030,a);}` }));
   this.contact.rotation.x=-Math.PI/2;this.contact.renderOrder=2;this.contact.userData.rasterOnly=true;this.scene.add(this.contact);
  }
- fit(box,table=null){
+ fit(box,table=null,furniture=null){
   this.table=table;
   // The live contact pass looks up from the worktop. Below it, approximate
   // room occlusion under the rigid stand in a single static floor decal.
@@ -105,27 +105,49 @@ export class LabStudio {
   if(table&&!this.standShadow){
    const material=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+    uniforms:{legs:{value:new THREE.Vector2()},plates:{value:[new THREE.Vector4(),new THREE.Vector4()]}},
     vertexShader:'varying vec2 offset;void main(){offset=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 offset;
+    fragmentShader:`varying vec2 offset;uniform vec2 legs;uniform vec4 plates[2];
     void main(){
       vec2 p=abs(offset);
-      float foot=length(p-vec2(.76,.57)),rim=max(foot-.055,0.);
-      vec2 soft=max(p-vec2(.56,.38),0.);
+      float foot=length(p-legs),rim=max(foot-.055,0.);
+      vec2 soft=max(p-legs*.72,0.);
       float alpha=.30*exp(-3.*dot(soft,soft))+.33*exp(-12.*rim)+.28*exp(-88.*rim);
-      gl_FragColor=vec4(.012,.014,.016,alpha);
+      for(int i=0;i<2;i++){
+       vec4 b=plates[i];
+       if(b.z>0.){
+        float d=length(max(abs(offset-b.xy)-b.zw,0.));
+        alpha+=.34*exp(-55.*d)+.16*exp(-12.*d);
+       }
+      }
+      gl_FragColor=vec4(.012,.014,.016,min(alpha,.95));
     }`});
    this.standShadow=new THREE.Mesh(new THREE.PlaneGeometry(4,4),material);
    this.standShadow.position.set(0,-.9007,.22);this.standShadow.rotation.x=-Math.PI/2;
    this.standShadow.userData.rasterOnly=true;this.scene.add(this.standShadow);
   }
   if(this.standShadow)this.standShadow.visible=!!table;
+  if(table){
+   const {legs,plates}=this.standShadow.material.uniforms;
+   const cy=furniture?.bench.center[1]??-.22;
+   this.standShadow.position.z=-cy;
+   legs.value.set(...(furniture?[.506,.306]:[.76,.57]));
+   for(const plate of plates.value)plate.set(0,0,0,0);
+   const bases=furniture?.items.filter(i=>i.file.endsWith('-base'))||[];
+   bases.forEach(({file,pose:[x,y]},i)=>{
+    // The preset posts face along Y, while the shared chest faces along X.
+    plates.value[i].set(x,y-cy,...(file==='stands/post-base'?[.170,.195]:[.230,.190]));
+   });
+  }
   const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());this.extent=Math.max(size.x,size.y,size.z);
   // All photographic studios use a bench top at z=-1 mm. Loose cables can
   // extend below it; their bounding box must not lower the support surface.
-  const e=this.extent,floor=-.001,pad=e*.38,width=size.x+2*pad,depth=size.z+2*pad;
-  this.ground.position.y=table ? -.901 : floor;this.contact.position.set(center.x,floor+e*.00015,center.z);this.contact.scale.set(width,depth,1);
+  const e=this.extent,floor=-.001,pad=e*.38,bench=furniture?.bench;
+  const width=bench?bench.size[0]*2:size.x+2*pad,depth=bench?bench.size[1]*2:size.z+2*pad;
+  const x=bench?bench.center[0]:center.x,z=bench?-bench.center[1]:center.z;
+  this.ground.position.y=table ? -.901 : floor;this.contact.position.set(x,floor+e*.00015,z);this.contact.scale.set(width,depth,1);
   const camera=this.contactCamera;camera.left=-width/2;camera.right=width/2;camera.top=depth/2;camera.bottom=-depth/2;camera.near=e*.0001;camera.far=e*.30;
-  camera.position.set(center.x,floor-e*.0001,center.z);camera.lookAt(center.x,floor+1,center.z);camera.updateProjectionMatrix();
+  camera.position.set(x,floor-e*.0001,z);camera.lookAt(x,floor+1,z);camera.updateProjectionMatrix();
   this.areaShadows.fit(box);
   this.probePosition=center.clone();this.buildEnvironment();
   this.dirty=true;this.renderer.shadowMap.needsUpdate=true;

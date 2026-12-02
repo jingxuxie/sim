@@ -59,7 +59,7 @@ class ChipTask:
 
     def grade(self,result,contacts,capture_requested):
         t,s,k=self.t,self.s,self.kind
-        h=status(s,contacts)
+        h=status(t,contacts)
         v=describe(s)
         sealed=s.extra.get('vacuum_sealed',False)
         clamped=s.q('rotation_lock_angle')>=.75

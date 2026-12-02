@@ -104,8 +104,8 @@ export function buildArmControls(send,spec,side=spec.primary) {
     const shape=event.target.dataset.shape;
     if(shape){
       const pose=side===spec.primary?spec:spec.companion;
-      const fingers=shape==='point'?pose.frames[0][2]:pose.home;
-      command(s=>({action:[...s.armTarget.slice(0,count),...fingers.slice(count)]}));
+      const digits=shape==='point'?(spec.point||pose.frames[0][2].slice(count)):pose.home.slice(count);
+      command(s=>({action:[...s.armTarget.slice(0,count),...digits]}));
       return;
     }
     const button = event.target.closest('button[data-axis]');
