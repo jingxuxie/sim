@@ -3,6 +3,9 @@
 import {Simulation,clamp} from './physics.js?v=stand1';
 import {ForceMonitor} from './robot-tactile.js?v=force1';
 const dt=.02;
+// Simulation settings: seconds per reference filter. Match workcells/runtime.py.
+const armRamp={panda:.025,ur5e:.025,rm75:.065,yam:.120,yam7:.160};
+const handRamp={panda:.012,yam:.012,sharpa:.025,wuji:.060};
 
 function home(spec,seed,jitter,armJoints) {
   let state=seed>>>0;
@@ -33,7 +36,7 @@ class Arm {
       const name=prefix(joint);
       const j=joints[name],drive=drives[name];
       const limited=m.jnt_limited[j.id];
-      return {q:j.qposadr[0],v:j.dofadr[0],drive,name,
+      return {q:j.qposadr[0],v:j.dofadr[0],drive,name,friction:m.dof_frictionloss[j.dofadr[0]],
         lo:limited?m.jnt_range[2*j.id]:-Infinity,hi:limited?m.jnt_range[2*j.id+1]:Infinity,
         kp:sim.gains[drive*sim.gains.length/m.nu],
         rate:hardware.max_rates?.[i]??(this.parallel&&i>=this.dof ? .06 : 1)};
@@ -41,6 +44,7 @@ class Arm {
     const fingers=this.arm.slice(this.dof);
     // Some parallel grippers (YAM) have one servo and a passive follower.
     this.follower=this.parallel&&fingers.find(j=>j.drive==null);
+    if(this.follower)fingers.find(j=>j!==this.follower).friction+=this.follower.friction;
     if(this.arm.some(j=>j!==this.follower&&!(j.kp>0)))
       throw Error('Robot drives must be position servos.');
     this.tcpName=side+'_tcp';
@@ -67,32 +71,38 @@ class Arm {
     this.allowedPads=new Set((sim.spec.allowed||s?.allowed||[]).map(n=>sim.geoms[n].id));
     this.setTarget(home(spec,seed,sim.spec.jitter,this.dof));
     this.home=this.target.slice(0,this.n);this.setpoint=this.target.slice();
-    this.ramp=sim.spec.robots?.[this.side]?.[0]==='yam7'?{
-      waypoint:this.home.slice(0,this.dof),filtered:this.home.slice(0,this.dof),
-      alpha:-Math.expm1(-sim.opt.timestep/.160)
-    }:null;
+    const [arm,hand]=sim.spec.robots?.[this.side]??['panda','panda'];
+    // Preserve the original response of scored reference sequences.
+    const playback=sim.spec.frames?.length&&!sim.practice;
+    this.ramp=playback?null:{
+      waypoint:this.target.slice(),filtered:this.target.slice(),
+      armAlpha:-Math.expm1(-sim.opt.timestep/armRamp[arm]),
+      handAlpha:-Math.expm1(-sim.opt.timestep/handRamp[hand])
+    };
+    this.contactTime=-Infinity;
     this.arm.forEach(({q},i)=>{sim.d.qpos[q]=this.target[i];});
     this.engaged=false;this.mask=this.hold=0;
     this.loads=[0,0];this.lastContact=null;this.contactTravel=0;
     this.stats=stats();this.phase=s?'Ready':'Hold position';
   }
   advanceSetpoint(h){
-    // Move the YAM-7 joints together, then filter twice to ramp velocity
-    // up and down. Keep both stages across jogs and mid-motion reversals.
+    // Move arm joints together; fingers keep independent rates. Maintain
+    // both reference filters through policy updates and reversals.
     const {arm,target,setpoint,ramp,dof}=this;
     if(ramp){
-      const {waypoint,filtered,alpha}=ramp;
+      const {waypoint,filtered,armAlpha,handAlpha}=ramp;
       let steps=1;
       for(let i=0;i<dof;i++)
         steps=Math.max(steps,Math.abs(target[i]-waypoint[i])/(arm[i].rate*h));
-      for(let i=0;i<dof;i++){
-        const limit=arm[i].rate*h;
-        waypoint[i]+=(target[i]-waypoint[i])/steps;
+      for(let i=0;i<arm.length;i++){
+        const limit=arm[i].rate*h,alpha=i<dof?armAlpha:handAlpha;
+        waypoint[i]+=clamp((target[i]-waypoint[i])/(i<dof?steps:1),-limit,limit);
         filtered[i]+=alpha*(waypoint[i]-filtered[i]);
         setpoint[i]+=clamp(alpha*(filtered[i]-setpoint[i]),-limit,limit);
       }
+      return;
     }
-    for(let i=ramp?dof:0;i<arm.length;i++){
+    for(let i=0;i<arm.length;i++){
       const limit=arm[i].rate*h;
       setpoint[i]+=clamp(target[i]-setpoint[i],-limit,limit);
     }
@@ -252,15 +262,23 @@ export class ArmPhysics extends Simulation {
   }
   beforeStep(){
     super.beforeStep();
-    const {ctrl,qfrc_bias,qfrc_gravcomp}=this.d;
+    const {ctrl,qpos,qfrc_bias,qfrc_gravcomp,time}=this.d;
+    const affine=this.m.actuator_biasprm,stride=affine.length/this.m.nu;
     for(const r of this.robots){
       r.advanceSetpoint(this.opt.timestep);
+      const trim=clamp((time-r.contactTime-.050)/.050,0,1);
       for(let i=0;i<r.arm.length;i++){
-        const {v,drive,kp}=r.arm[i];
+        const {q,v,drive,kp,friction}=r.arm[i],ref=r.setpoint[i];
         if(drive==null)continue;
         let bias=qfrc_bias[v]-qfrc_gravcomp[v];
         if(r.follower&&i>=r.dof)bias+=qfrc_bias[r.follower.v]-qfrc_gravcomp[r.follower.v];
-        ctrl[drive]=r.setpoint[i]+bias/kp;
+        if(!r.ramp){ctrl[drive]=ref+bias/kp;continue;}
+        // Reduce stiction only in free motion, never integrating a blocked
+        // joint's error. Put torque in the affine term to avoid clipping it
+        // at the ends of ctrlrange. The actuator still limits total effort.
+        if(trim&&friction)bias+=trim*clamp(19*kp*(ref-qpos[q]),-friction,friction);
+        affine[drive*stride]=bias;
+        ctrl[drive]=ref;
       }
     }
   }
@@ -288,6 +306,10 @@ export class ArmPhysics extends Simulation {
         if(!r)continue;
         this.mj.mj_contactForce(this.m,d,i,this.force);
         const wrench=this.force.GetView(),n=Math.max(0,wrench[0]);
+        if(n>1e-5){
+          r.contactTime=d.time;
+          if(this.geomArm[b])this.geomArm[b].contactTime=d.time;
+        }
         if(tactile){
           tactile.contact(c,wrench);
           for(const id of [a,b]){

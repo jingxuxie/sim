@@ -3,7 +3,7 @@
 [Floor stands](https://jingxuxie.com/sim/?mode=stand) ·
 [Tabletop dual arms](https://jingxuxie.com/sim/?mode=dual) ·
 [Single arm](https://jingxuxie.com/sim/?mode=robot) ·
-[Python download](https://jingxuxie.com/sim/robotics/workcells/panda-lab.tar.gz) ·
+[Python download](https://jingxuxie.com/sim/robotics/workcells/panda-lab.tar.gz?v=tracking1) ·
 [Dual recordings](https://jingxuxie.com/sim/robotics/workcells/dual-examples.zip) ·
 [Single recordings](https://jingxuxie.com/sim/robotics/workcells/examples.zip)
 
@@ -200,24 +200,67 @@ outside the policy: they include ground truth.
 | `("yam7","yam")` | 7 angles + one jaw half-opening (up to 47.5 mm) |
 | `("yam7","wuji")` or `("yam7","sharpa")` | 7 arm + 20 or 22 finger angles, respectively |
 
-**YAM-7 motion.** The viewer and Python runtime both coordinate the seven
-arm joints and ramp their speed up and down. The requested angles remain
-targets: the servos move the links under load, and measured angles can lag
-or overshoot. With no contact, a 10 mm upward jog at the AFM start pose
-with a Sharpa hand peaked at 10.03 mm, down from 14.32 mm.
-[Motion plot](https://jingxuxie.com/sim/validation/bench9/yam7-response.png) ·
-[Repeat the browser checks](https://github.com/jingxuxie/sim/blob/main/tests/yam7-response.mjs).
-Other poses and loads can give different results.
+### Joint tracking
 
-The arm uses the joint PD gain values in I2RT's
-[left](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/yam_7dof_left_v1.yml)
-and [right](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/yam_7dof_right_v1.yml)
-configs. Its [position move](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/motor_chain_robot.py#L808)
-interpolates all joints over a common interval. Here, the slowest joint
-determines the travel time at the requested speed limit. Two successive
-first-order filters with a 160 ms time constant smooth the commanded
-angles. The filter duration is a simulation setting, not a hardware
-specification. Finger targets retain their own rate limits and model gains.
+The viewer and Python runtime use position servos. The proportional (P)
+term drives each joint toward its commanded position; the derivative (D)
+term opposes its measured velocity. The output is torque for a hinge or
+force for a sliding jaw. Speed limits apply to the **commanded position**:
+the actual joint can lag, stop against an object or overshoot.
+
+In instrument workflows, including all six Cypher tasks, arm joints move
+toward each new target together. Fingers can move independently. Two
+successive filters smooth acceleration and braking. The table gives the
+time constant of **each** filter; these are simulator settings.
+
+| Arm, hand or gripper | Time constant | Source of the underlying servo gains |
+|---|---:|---|
+| YAM-7 | 160 ms | I2RT SDK: [left](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/yam_7dof_left_v1.yml), [right](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/yam_7dof_right_v1.yml) |
+| YAM, six-axis | 120 ms | [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/blob/79a68d43c43bf2a2b281495be4c0fe7759506db2/i2rt_yam/yam_linear_4310.xml#L251); joint 4 uses Kp 40 vs. 10 in [I2RT's SDK](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/yam_v1.yml#L11) |
+| Franka Panda and UR5e | 25 ms | MuJoCo Menagerie: [Panda](https://github.com/google-deepmind/mujoco_menagerie/blob/eea4c7431b63da8278b0ff31638e0b0e941cec0e/franka_emika_panda/panda.xml#L264), [UR5e](https://github.com/google-deepmind/mujoco_menagerie/blob/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e/ur5e.xml#L10) |
+| RM75-B | 65 ms | Lab estimates; [manufacturer URDF](https://github.com/RealManRobot/rm_models/blob/cff49bb40f5ed0728505c03bff0e521a0dc21acd/RM75/urdf/RM75-B/urdf/RM75-B.urdf) specifies effort limits |
+| Sharpa Wave | 25 ms | [Sharpa's model](https://github.com/sharpa-robotics/sharpa-urdf-usd-xml/blob/6eea427eb24189519f32b9f21674cd534d3f973c/wave_01/right_sharpa_wave/right_sharpa_wave.xml#L197): per-joint stiffness and damping ratio 0.9. Menagerie's rotor inertias change the effective damping. |
+| Wuji | 60 ms | [Manufacturer's MuJoCo model](https://github.com/wuji-technology/wuji-hand-description/blob/bbc2f64eec834aae616eacc2db1f69016f860c2d/mjcf/right.xml#L168): per-joint stiffness and damping |
+| Panda and Linear 4310 jaws | 12 ms | Panda: lab settings. Linear 4310: [Menagerie jaw servo](https://github.com/google-deepmind/mujoco_menagerie/blob/79a68d43c43bf2a2b281495be4c0fe7759506db2/i2rt_yam/yam_linear_4310.xml#L38). [I2RT's motor gains](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/linear_4310.yml#L47) use different units. |
+
+To keep joints with dry friction from stopping short, the controller adds
+up to the modeled friction force or torque in free motion. The correction
+is `19 × Kp × position error`, capped at that joint's dry friction. It
+does not accumulate. A loaded contact on either arm or hand suspends the
+correction on that side. After 50 ms clear, it returns gradually over
+50 ms. Compensation acts separately from the bounded position input;
+the model's effort limit still applies to the total. The model PD gains
+and friction values are unchanged. This is a simulation controller, not
+a replica of an arm or hand's firmware.
+
+**Measured in free motion** from the Cypher starting pose, before and after
+this update. A peak is the farthest travel in the commanded direction;
+end readings are at 2 s. Jaw distances are per finger.
+
+| Move | Reading | Before | After |
+|---|---|---:|---:|
+| Sharpa index knuckle, 10° | End angle | 9.114° | 9.958° |
+| Wuji index knuckle, 10° | Peak angle | 10.616° | 10.0004° |
+| Panda jaw, 5 mm | Peak overshoot | 0.0066 mm | <0.001 mm |
+| Linear 4310 jaw, 5 mm | Short of target at end | 0.100 mm | 0.004 mm |
+| Six-axis YAM, 10 mm up | End travel | 10.42 mm | 9.975 mm |
+| Six-axis YAM, 50 mm sideways reversal | Peak overshoot | 9.67 mm | <0.001 mm |
+| RM75-B, 50 mm sideways reversal | Peak overshoot | 1.16 mm | 0.056 mm |
+
+Other poses, payloads and contacts can give different results. See also
+the [earlier YAM-7 response plot](https://jingxuxie.com/sim/validation/bench9/yam7-response.png):
+coordinating the arm and smoothing its speed reduced peak travel on a
+10 mm upward jog from 14.32 to 10.03 mm. Run
+`python -m robotics.workcells.check_tracking` for multi-finger motion
+and a blocked fingertip, or use the [browser solver checks](https://github.com/jingxuxie/sim/blob/main/tests/tracking.mjs)
+to measure travel on both sides of each stand.
+
+Scored tabletop tasks with recorded joint sequences retain their original
+controller so the reference runs remain reproducible. Choose **Untimed
+manual practice** in the viewer to try the new controller on those setups.
+Python also uses the new controller when you supply a different robot pair.
+
+### Cameras
 
 RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
 Linux with EGL. `capture_all()` returns synchronized `overhead`,
@@ -379,6 +422,15 @@ Call `begin_move()` once per action, even if the action spans several steps.
 On overload, send the last readings and the reason, then call
 `cell.reset(seed)` and resume the same policy within its original wall-time budget.
 Record first-attempt and eventual success separately.
+
+The Python download is synchronous: physics advances when you call
+`cell.step()`. The lab's separate AFM evaluation runner advances physics
+at 1× wall-clock speed in its own process, including while the agent
+thinks, runs code or requests images. The robot holds its last joint
+targets between commands. Agents may compute targets however they choose
+using the permitted observations; instrument state and grading data stay
+in the simulator. This runner is separate from the public viewer and
+Python download. Compare continuous and synchronous runs separately.
 
 Sharpa and Wuji also report normal load, peak, net force, shear and the
 load-weighted contact center for each loaded pad. Vectors use pad-local
