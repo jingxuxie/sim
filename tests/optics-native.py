@@ -9,6 +9,23 @@ import mujoco as mj
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"optics"))
 from lab import Lab, NAMES
+from drivers import seat, park
+
+
+def driver_occlusion(lab):
+    """The upright long handle cuts the meter beam, the compact grip clears it."""
+    preset=next(i for i,p in enumerate(lab.spec['presets']) if p['detector']=='meter.optic')
+    lab.reset(preset)
+    seat(lab,'meter.clamp','short')
+    power=lab.trace()['signals']['meter.optic']['power']
+    assert power>0
+    park(lab,'short')
+    seat(lab,'meter.clamp','long')
+    trace=lab.trace()
+    assert 'meter.optic' not in trace['signals']
+    assert any(s.get('blocked')=='long' and s['from']=='meter_l.optic' for s in trace['segments'])
+    park(lab,'long')
+    assert lab.trace()['signals']['meter.optic']['power']==power
 
 
 def with_finger(lab):
@@ -62,22 +79,109 @@ def close_iris(lab):
 def lock_post(lab):
     lab.reset()
     k = lab.model.jnt_dofadr[lab.model.joint("entry.height").id]
-    lab.data.qfrc_applied[k] = 1.25  # N upwards
+    lab.data.qfrc_applied[k] = 3.0  # N upwards; enough to lift the iris.
     lab.step(25)
     assert abs(lab.value("entry.height"))<.01
-    lab.set({"entry.screw":90})
-    lab.step(19)
+    lab.set({"entry.screw":360})
+    lab.step(60)
     height = lab.value("entry.height")
     assert 1<height<9
     lab.set({"entry.screw":0})
     lab.step(25)
     assert abs(height-lab.value("entry.height"))<.01
 
+    # No applied forces: slip increases with release of the screw.
+    drop = []
+    for angle in (90,540):
+        lab.reset()
+        lab.set({"entry.screw":angle})
+        lab.step(100)
+        drop.append(-lab.value("entry.height"))
+    assert .1 < drop[0] < drop[1]/3 and drop[1] < 3
+    lab.set({"entry.height":-9.8})
+    lab.step(120)
+    assert abs(lab.value("entry.height")+10)<.03
+
+    # A real contact should arrest descent even with the screw loose.
+    lab.reset()
+    site = lab.data.site("entry.optic")
+    p = site.xpos + site.xmat.reshape(3,3) @ [-.011,0,-.0213]
+    xml = ET.fromstring(lab.xml)
+    ET.SubElement(xml.find("worldbody"),"geom",name="support",type="sphere",
+                  pos=" ".join(map(str,p)),size=".0015",contype="1",conaffinity="0",
+                  solimp=".997 .997 .001",solref=".004 1")
+    supported = Lab(lab.spec,ET.tostring(xml,encoding="unicode"))
+    supported.set({"entry.screw":540})
+    supported.step(225)
+    assert supported.model.geom("support").id in supported.data.contact.geom
+    assert -1.8<supported.value("entry.height")<-1.3
+    print(f"Iris drop in 200 ms: {drop[0]:.3f} mm at 90°, {drop[1]:.3f} mm at 540°. "
+          f"Fingertip caught released iris at {supported.value('entry.height'):.3f} mm.")
+
+
+def turn_by_contact(lab,bolt,tool):
+    """Turn a seated, unwelded driver half a turn and back. Never drive the bolt."""
+    lab.reset()
+    m,d = lab.model,lab.data
+    handle = seat(lab,bolt,tool)
+    assert not d.eq_active[m.equality(tool+".park").id]
+    k = m.body(tool+".root").id
+    pair = {k,m.body(lab.joints[bolt]["socket"]["body"]).id}
+    body = d.body(k)
+    start = Rotation.from_matrix(body.xmat.reshape(3,3))
+    center = body.xipos.copy()
+    axis = start.apply([0,0,1])
+    dt = m.opt.timestep
+    force = np.zeros(6)
+    for loosen in (True,False):
+        peak,depth = 0.,0.
+        for i in range(round(.605/dt)):
+            # Compliant grasp at the tool COM. Follow the nominal thread
+            # pitch with a smooth ramp, then hold briefly to measure backlash.
+            t = min(i*dt/.56,1.)
+            ramp = t*t*(3-2*t)
+            half = ramp if loosen else 1-ramp
+            goal = start*Rotation.from_rotvec([0,0,np.pi*half])
+            R = Rotation.from_matrix(body.xmat.reshape(3,3))
+            dp = center+.0005*half*axis-body.xipos
+            dr = (R.inv()*goal).as_rotvec()
+            d.xfrc_applied[k,:3] = m.body_mass[k]*(225**2*dp-450*body.cvel[3:]-m.opt.gravity)
+            d.xfrc_applied[k,3:] = R.apply(m.body_inertia[k]*(300**2*dr-600*handle.qvel[3:]))
+            lab.step()
+            for n,geoms in enumerate(d.contact.geom):
+                if set(m.geom_bodyid[geoms])==pair:
+                    mj.mj_contactForce(m,d,n,force)
+                    peak = max(peak,force[0])
+                    depth = max(depth,-d.contact[n].dist)
+            assert abs(lab.value(bolt+"_lead")-lab.value(bolt)/360)<.01
+        assert peak>.02 and depth<.00008
+        assert abs(lab.value(bolt)-(180 if loosen else 0))<6
+        print(f"{tool} × {bolt}: {lab.value(bolt):.1f}°, "
+              f"{lab.value(bolt+'_lead'):.3f} mm, peak {peak:.2f} N")
+    caught = lab.value("entry.height")
+    if bolt=="entry.screw":
+        assert caught<-.5
+    else:
+        assert abs(caught)<.01
+    d.xfrc_applied[k] = 0
+    if bolt=="entry.clamp":
+        # Release the grip. The vertical bolt bears the tool's weight;
+        # it must not sink into the table independently of its rotation.
+        lab.step(50)
+        assert abs(lab.value(bolt+"_lead")-lab.value(bolt)/360)<.01
+    park(lab,tool)
+    lab.step(50)
+    assert abs(lab.value("entry.height")-caught)<.005
+
 
 def verify(name):
     bare = Lab.load(name)
     if name=="montana":
+        driver_occlusion(bare)
         lock_post(bare)
+        for tool in ("short","long"):
+            for bolt in ("entry.screw","entry.clamp"):
+                turn_by_contact(bare,bolt,tool)
         bare.reset()
         bare = with_finger(bare)
     full = Lab(bare.spec,bare.xml,visual=True)

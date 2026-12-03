@@ -17,7 +17,11 @@ export function irisRadius(degrees){
   return 12.5-32*Math.sin(Math.asin((12.5-.7)/32)*clamp(degrees/60));
 }
 export function ndOD(degrees){
-  const q=mod(degrees,360);
+  // Pose rounding at the two coating edges must not put coincident
+  // forward and return rays on opposite sides of the clear quadrant.
+  let q=mod(degrees,360);
+  if(q>360-1e-5)q=0;
+  if(Math.abs(q-270)<1e-5)q=270;
   return q<=270?.04+3.96*q/270:0;
 }
 export function wheelIndex(degrees){return mod(Math.round(degrees/60),6);}
@@ -186,7 +190,7 @@ function frames(blockers,poses){
 }
 function obstruction(boxes,{p,d},length){
   let blocked=null;
-  for(const {min,max,comp,axes,origin} of boxes){
+  for(const {min,max,comp,axes,origin,radius} of boxes){
     let enter=1e-4,exit=length-1e-5;
     for(let i=0;i<3&&enter<=exit;i++){
       const v=axes?dot(d,axes[i]):d[i];
@@ -196,6 +200,20 @@ function obstruction(boxes,{p,d},length){
       }else{
         const a=(min[i]-x)/v,b=(max[i]-x)/v;
         enter=Math.max(enter,Math.min(a,b));exit=Math.min(exit,Math.max(a,b));
+      }
+    }
+    if(radius && enter<=exit){
+      // A driver turns about local Z. Clip the slab interval to its round
+      // cross section; a rotating square box would make the beam flicker.
+      const x=dot(p,axes[0])-dot(origin,axes[0]), u=dot(d,axes[0]);
+      const y=dot(p,axes[1])-dot(origin,axes[1]), v=dot(d,axes[1]);
+      const a=u*u+v*v,b=x*u+y*v,c=x*x+y*y-radius*radius;
+      if(a<1e-20){if(c>0)continue;}
+      else {
+        const det=b*b-a*c;
+        if(det<0)continue;
+        const t=Math.sqrt(det);
+        enter=Math.max(enter,(-b-t)/a);exit=Math.min(exit,(-b+t)/a);
       }
     }
     if(enter<=exit){length=enter;blocked={comp,length};}
@@ -216,8 +234,10 @@ function transmit(ray,s,hit,cos,joint){
   }
   if(kind==='nd_wheel'||kind==='spec_wheel'){
     const angle=joint('rotate');
-    hit.slot=wheelIndex(angle-Math.atan2(z,x+s.hub)/rad);
-    const phi=(angle-60*hit.slot)*rad;
+    // FW1A stations increase clockwise on the front face. Positive turns
+    // raise the station number at the beam by rotating the wheel back.
+    hit.slot=wheelIndex(angle+Math.atan2(z,x+s.hub)/rad);
+    const phi=(60*hit.slot-angle)*rad;
     x-=s.hub*(Math.cos(phi)-1);z-=s.hub*Math.sin(phi);
     const installed=s.slots?.[hit.slot]??wheelSlots(kind)[hit.slot];
     hit.od=installed.od??0;

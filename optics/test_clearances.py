@@ -14,6 +14,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 import mujoco as mj
 from lab import HERE, NAMES, Lab
+from drivers import seat, park
 
 
 def neutral(model, data):
@@ -35,24 +36,48 @@ def neutral(model, data):
 
 def fixtures(lab):
     """Check actual fork and stage screw positions, not inferred targets."""
-    geometry=lab.spec['shapes']
     supports=[c for c in lab.spec['components'] if c['kind'] in ('table','board')]
     bolts=0
-    for body in lab.spec['bodies']:
-        if not body['id'].endswith(('.fork','.base')):continue
-        b=lab.data.body(body['id'])
-        frame=b.xmat.reshape(3,3)
-        for idx,p,_,mat in body['draw']:
-            if geometry[idx][0]!='cyl' or mat!='steel':continue
-            if geometry[idx][1] not in (2.93,4.55):continue
-            x,y,z=b.xpos*1000 + frame @ p
-            assert abs(x/25-round(x/25))+abs(y/25-round(y/25))<1e-6,body['id']
-            table=next(t for t in supports if 0<z-t['pos'][2]<7)
-            assert abs(x-table['pos'][0])<table['w']/2-5,body['id']
-            assert abs(y-table['pos'][1])<table['d']/2-5,body['id']
-            bolts+=1
+    for j in lab.spec['joints']:
+        if j['name'] not in ('clamp','clamp1','clamp2'): continue
+        b=lab.data.body(j['socket']['body'])
+        assert np.allclose(b.xmat.reshape(3,3)[:,2], [0,0,1])
+        x,y,z=b.xpos*1000
+        assert abs(x/25-round(x/25))+abs(y/25-round(y/25))<1e-6,j['id']
+        table=next(t for t in supports if 12<z-t['pos'][2]<13)
+        assert abs(x-table['pos'][0])<table['w']/2-5,j['id']
+        assert abs(y-table['pos'][1])<table['d']/2-5,j['id']
+        bolts+=1
     assert bolts>30
     return bolts
+
+
+def sockets(lab):
+    """Seat the compact bit in every socket and measure actual thread travel."""
+    targets=[j for j in lab.joints.values() if j.get('socket')]
+    start={}
+    for j in targets:
+        head=lab.data.body(j['socket']['body'])
+        start[j['id']]=(head.xpos.copy(),head.xmat.reshape(3,3).copy())
+    for angle in (0,90,None):
+        lab.set({j['id']:angle if angle is not None else j['hi'] for j in targets})
+        for j in targets:
+            id=j['id']
+            head=lab.data.body(j['socket']['body'])
+            p,R=start[id]
+            axial=.001*lab.value(id)/360
+            assert np.allclose(head.xpos-p,axial*R[:,2],atol=1e-8),id
+            if angle==90:
+                assert np.allclose(head.xmat[0::3],R[:,1]),id
+            bit=seat(lab,id)
+            # Withdraw only far enough to disengage the bit. Access of a
+            # full robot wrist is task- and grasp-dependent.
+            bit.qpos[:3]+=.006*R[:,2]
+            lab.forward()
+            assert not lab.data.ncon,id
+        park(lab,'short')
+    lab.reset()
+    return len(targets)
 
 
 def cables(lab):
@@ -217,12 +242,15 @@ def verify(lab):
     counts=Counter(c['kind'] for c in lab.spec['components'])
     return dict(assemblies=len(lab.spec['components']),types=dict(sorted(counts.items())),
                 geoms=lab.model.ngeom,neutral_overlaps=0,aligned_fasteners=fixtures(lab),
-                nominal_cables=cables(lab),contact_free_poses=motion(lab),presets=len(lab.spec['presets']),
+                accessible_sockets=sockets(lab),nominal_cables=cables(lab),
+                contact_free_poses=motion(lab),presets=len(lab.spec['presets']),
                 clear_links=alignment(lab))
 
 
 if __name__=='__main__':
     report={'scope':'Inter-assembly contact geometry only. Static threshold 0.05 mm. '
+            'Compact driver insertion and disengagement sampled at zero, quarter-turn and full '
+            'screw travel on stationary posts with all stages centered. '
             '101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions '
             'with independently perturbed stages, heights and screws. Nominal presets: '
             'accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes '

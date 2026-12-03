@@ -1,15 +1,19 @@
 import loadMuJoCo from '../vendor/mujoco/mujoco.js';
-import {Mechanics} from './mechanics.mjs';
-import {read} from './loader.mjs';
-let lab;
+import {Mechanics} from './mechanics.mjs?v=2';
+import {Manual} from './manual.mjs?v=2';
+import {read} from './loader.mjs?v=2';
+let controls;
+const sent={};
 onmessage=async ({data})=>{
  try{
+  let notice;
   if(data.spec){
    const [mj,xml]=await Promise.all([loadMuJoCo({}),read(data.spec.id,'xml')]);
-   lab=new Mechanics(mj,xml,data.spec);
-  }else if(data.reset!==undefined)lab.reset(data.reset);
-  else if(data.steps)lab.step(data.steps);
-  else lab.set(data.q);
-  postMessage({state:lab.observe()});
- }catch(e){postMessage({error:e.message||String(e)});}
+   controls=new Manual(new Mechanics(mj,xml,data.spec));
+  }else notice=controls.apply(data);
+  postMessage({state:controls.observe(sent),notice});
+ }catch(e){
+  const error=e.message||String(e);
+  postMessage(controls?{state:controls.observe(sent),notice:error}:{error});
+ }
 };

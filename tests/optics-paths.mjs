@@ -49,6 +49,8 @@ for(const name of ['montana','atto-free','atto-fiber']){
     assert(up.b[2]-up.a[2]>200&&down.b[2]-down.a[2]<-200);
     assert(!path({'shutter.flip':0}).signals['cryo.sample']);
     assert(path({'vnd.rotate':170}).signals['spec.ccd'].plPower<.01*signal.plPower);
+    const edge=path({'vnd.rotate':270}).hits['vnd.optic'];
+    assert(edge.length>=2&&edge.every(h=>h.od===4),'Coincident rays must see the same coating edge');
   }
   if(name==='atto-fiber'){
     assert(Math.abs(path({'quarter.rotate':45}).signals['cryo.sample'].stokes[3])>.999);
@@ -72,6 +74,27 @@ for(const name of ['montana','atto-free','atto-fiber']){
     return sum;
   }
   assert(detail(.04)<.8*detail(0));
+
+  if(name==='montana'){
+    // The manual browser clock should agree with passive MuJoCo descent
+    // and preserve the actual carried pose when supported or re-tightened.
+    const height=()=>lab.value('entry.height'),loose={'entry.screw':540};
+    lab.reset(0);lab.set(loose);
+    lab.step(100);
+    const bare=height();
+    assert(bare < -1.3 && bare > -2.3);
+    lab.reset(0);lab.set(loose);
+    for(let i=0;i<8;i++)lab.advance(.025);
+    assert(Math.abs(height()-bare)<.01);
+    const held=height(),support=new Set(['entry']);
+    assert(lab.falling()&&!lab.falling(support));
+    lab.advance(.5,support);
+    assert.equal(height(),held);
+    lab.set({'entry.screw':0});lab.advance(.5);
+    assert.equal(height(),held);assert(!lab.falling());
+    lab.set(loose);lab.advance(3);
+    assert.equal(height(),-10);assert(!lab.falling());
+  }
   console.log(name+': '+spec.presets.length+' detection paths, steering, spectrum and focus OK');
   lab.d.delete();lab.m.delete();
 }

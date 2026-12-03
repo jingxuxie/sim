@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from bench import Bench
-import mounts, machines, furniture
+import mounts, machines, furniture, drivers
 
 E=(1,0); W=(-1,0); N=(0,1); S=(0,-1)
 NE=(1,1); SW=(-1,-1); NW=(-1,1); SE=(1,-1)
@@ -133,7 +133,10 @@ def atto(fiber=False):
     a("cryo","atto","attocube attoDRY2100",(0,0),S)
     a("cold_i","iris","Cold axis iris",(0,-93),S,compact=True)
     y=-239 if fiber else -142
-    m("img_pick","Imaging pickoff",(0,y),S,E,"flip_mirror" if fiber else "flip_bs",out=True)
+    # On the free-space board the closest tap sits directly under the
+    # thumbscrew. Aim the fork farther east to leave room for bit withdrawal.
+    m("img_pick","Imaging pickoff",(0,y),S,E,"flip_mirror" if fiber else "flip_bs",
+      out=True,baseAngle=0 if fiber else 18)
     a("led","laser","White LED",(114,y+105),S,variant='led',on=False,sign=-1)
     m("led_bs","Camera combiner",(114,y),S,W,"bs")
     a("flir","detector","FLIR alignment camera",(210,y),W,variant="flir")
@@ -181,6 +184,7 @@ def atto(fiber=False):
     t.origin=[0,0,0]
     a("hood","hood","Removable blackout panels",(0,0,0),model=t.id)
     a("services","services","Fiber leads & wiring",(0,0,0),model=t.id)
+    drivers.rack(t)
     return t
 
 
@@ -219,7 +223,7 @@ def montana():
     a("exp2","stage_lens","Expander output · 125 mm",(705-200/2**.5,1055-200/2**.5),NE,f=125)
     m("meter_pick","Sample power pickoff",(483,833),SW,N,"flip_mirror",out=True)
     a("meter_l","lens","Power sensor lens",(483,1015),S,f=125)
-    a("meter","detector","Power meter head",(483,1140),S,variant="power")
+    a("meter","detector","Power meter head",(483,1140),S,variant="power",baseAngle=90)
     a("launch","iris","Launch iris",(421,771),NE)
     m("m1","Polarization rail · entry",(370,720),SW,SE)
     t.group="Cryostation & imaging"
@@ -274,6 +278,7 @@ def montana():
     t.group="Table & light shields"
     a("hood","hood","Removable blackout panels",(0,0,0),model=t.id)
     a("services","services","Fiber leads & wiring",(0,0,0),model=t.id)
+    drivers.rack(t)
     t.preset("DPSS · emission spectrum",detector="spec.ccd")
     t.preset("White light · FLIR",{"pump_pick.flip":90,"collect_pick.flip":90},detector="flir.optic")
     t.preset("OPO · power meter",{"pump_pick.flip":90,"opo_pick.flip":0,"meter_pick.flip":0},detector="meter.optic")

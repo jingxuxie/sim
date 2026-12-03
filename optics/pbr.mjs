@@ -2,7 +2,7 @@
 export const vertexShader=`
  attribute vec4 size,props,rect;
  uniform int formula;
- varying vec3 world,norm,tint;
+ varying vec3 world,norm,tint,local;
  varying vec4 style;
  varying vec2 tex;
  void main(){
@@ -13,13 +13,14 @@ export const vertexShader=`
      if(position.z>0.)p.xy=position.xy*size.w;
      if(abs(normal.z)<.5)N.z=(size.x-size.w)/size.z;
    }
+   local=p;
    vec4 w=instanceMatrix*vec4(p,1.);
    world=w.xyz;norm=mat3(instanceMatrix)*N;tint=instanceColor;style=props;
    tex=rect.xy+uv*rect.zw;
    gl_Position=projectionMatrix*viewMatrix*w;
  }`;
 export const fragmentShader=`
- varying vec3 world,norm,tint;
+ varying vec3 world,norm,tint,local;
  varying vec4 style;
  varying vec2 tex;
  uniform samplerCube room;
@@ -28,7 +29,7 @@ export const fragmentShader=`
  uniform highp sampler2DShadow sun;
  uniform mat4 sunMatrix,reflectMatrix;
  uniform int pass;
- uniform float highlight;
+ uniform float highlight,shadowScale;
  uniform bool decal,reflected;
 
  void main(){
@@ -55,6 +56,35 @@ export const fragmentShader=`
    vec3 base=tint,v=normalize(cameraPosition-world),n=normalize(norm);
    if(dot(n,v)<0.)n=-n;
    float m=style.x,r=style.y,alpha=style.z,ao=1.;
+   if(alpha==0.)discard; // Unloaded station, a real hole through the wheel.
+   if(alpha==-1.){
+     // One continuous Inconel coating, rotating with the glass. Match the
+     // OD convention in trace.mjs; account once for crossing both surfaces.
+     if(!gl_FrontFacing)discard;
+     float angle=mod(-degrees(atan(local.y,local.x)),360.);
+     float od=angle<=270.?.04+3.96*angle/270.:0.;
+     float trans=pow(10.,-od/2.2);
+     alpha=1.-.93*trans;
+     base=mix(vec3(.033,.031,.038),vec3(.24,.26,.28),trans);
+   }
+   if(alpha>1.1&&alpha<1.5){
+     if(alpha>1.3){
+       // The stepped CF125 slot and its jaw see less of the room than
+       // the polished upper face. Retain that depth in broad room light.
+       float slot=length(vec2(local.x-clamp(local.x,27.55,59.05),local.y));
+       float inset=1.-smoothstep(6.95,7.55,slot);
+       ao=(1.-.58*inset*(1.-smoothstep(.9,12.2,local.z)))*
+          (1.-.42*(1.-smoothstep(13.,19.,length(local.xy))))*
+          (.69+.31*smoothstep(1.,7.,local.z));
+     }
+     // Short, fine polishing striations along the fork. Fade below the
+     // pixel footprint rather than producing moiré when zoomed out.
+     vec3 grain=local*vec3(.25,14.,14.);
+     float amp=1.-smoothstep(.4,2.2,length(fwidth(grain)));
+     float stroke=fract(sin(dot(floor(grain),vec3(5.31,83.741,32.193)))*1674.39)-.5;
+     r+=.105*amp*stroke;
+     base*=1.+.045*amp*stroke;
+   }
    if(decal){
      vec4 c=texture(atlas,tex);
      if(c.a<.23)discard;
@@ -75,8 +105,9 @@ export const fragmentShader=`
 
    vec3 sunDir=normalize(vec3(-.35,-.41,.84));
    vec3 st=(sunMatrix*vec4(world,1.)).xyz*.5+.5;
-   // Derivative-based receiver correction reduces acne on the tabletop.
-   st.z-=.00018+.00035*(1.-abs(dot(n,sunDir)));
+   // A grazing dial face spreads one shadow texel over more receiver
+   // depth than the tabletop. Scale the bias with slope and the zoom.
+   st.z-=.00024*shadowScale/max(.12,abs(dot(n,sunDir)));
    vec2 f=vec2(.00038, .00022);
    #ifdef CPU
    float visible=texture(sun,st);
@@ -84,6 +115,7 @@ export const fragmentShader=`
    float visible=(texture(sun,st)+texture(sun,st+vec3(f,0.))+texture(sun,st-vec3(f,0.))+
        texture(sun,st+vec3(f.y,-f.x,0.))+texture(sun,st-vec3(f.y,-f.x,0.)))*.20;
    #endif
+   visible=mix(visible,1.,smoothstep(.45,.50,max(abs(st.x-.5),abs(st.y-.5))));
    float sky=.62+.29*n.z+.76*max(0.,dot(n,sunDir))*visible;
    vec3 d=normalize(mix(reflect(-v,n),n,r*r));
    #ifdef CPU
@@ -106,15 +138,22 @@ export const fragmentShader=`
    float facing=max(0.,dot(n,v)),rim=pow(1.-facing,5.);
    vec3 specular=mix(f0,max(vec3(1.-r),f0),rim);
    vec3 radiance=((1.-m)*base*sky + light*specular)*ao*(.52+.48*visible);
+   bool waveplate=alpha==-2.;
+   if(waveplate){
+     // Clear plate: each face reflects ~3.5% at normal incidence
+     // (n = 1.46). Transmit the scene behind it without a diffuse tint.
+     alpha=.035+.965*rim;
+     radiance=light;
+   }
    if(pass==3){if(world.z<.1)discard;gl_FragColor=vec4(radiance,min(alpha,1.));return;}
-   if(abs(style.w-highlight)<.1)radiance+=vec3(.0,.4,.39)*(.013+.64*pow(1.-facing,4.));
+   if(!waveplate&&abs(style.w-highlight)<.1)radiance+=vec3(.0,.28,.27)*.34*rim;
    vec3 display=sqrt(max(vec3(0.),radiance)/(radiance+.45));
    #ifdef CPU
    vec3 rgb=max(vec3(0.),1.04*display-.072);
    #else
    vec3 rgb=texture(grade,display*(31./32.)+(.5/32.)).rgb;
    #endif
-   gl_FragColor=vec4(rgb, min(alpha+rim*.4,1.));
+   gl_FragColor=vec4(rgb,waveplate?alpha:min(alpha+rim*.4,1.));
  }`;
 
 // All text uses one atlas and one draw call, including model numbers and index marks.

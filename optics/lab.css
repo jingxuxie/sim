@@ -17,6 +17,9 @@ section{position:relative;overflow:hidden;min-height:230px;background:#d1d4d4}
 #view canvas:active{cursor:grabbing}
 #layers,#tools{position:absolute;z-index:2;inset:16px 16px auto;justify-content:space-between;pointer-events:none}
 #layers{inset:auto 0 12px;text-align:center}
+#models{position:absolute;z-index:2;inset:auto 8px 12px;display:flex;justify-content:center;gap:5px}
+#models a{background:#ffffffed;text-align:center;font-weight:600;font-size:12px;padding:6px 10px;border-radius:5px;box-shadow:0 2px 9px #00192418}
+#models a:hover{background:#eaf3f0}
 #layers p{font-weight:500;font-size:12px;text-shadow:0 0 5px white,0 0 10px white;margin-top:6px}
 #tools select,.pill{pointer-events:auto;width:auto;box-shadow:0 2px 9px #00192418;background:#fffffff4}
 .pill{display:inline-flex;border-radius:7px;padding:3px;gap:1px}
@@ -49,6 +52,15 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 button.picked{background:#e0f2ed;color:var(--green);border-color:#77b2a0}
 input:disabled,button:disabled{opacity:.5;cursor:default}
 summary{padding:7px 0;font-weight:600}
+.fasteners[open]{padding:0 10px 12px;background:#f4f7f7;border:1px solid var(--edge);border-radius:8px}
+.fasteners .socket-choice,.fasteners .control{margin-top:9px}
+.fasteners .feed{display:block;font:12px/1.6 ui-monospace,monospace;color:#27565b}
+.fasteners select,.fasteners button{font-size:13px;padding:5px 7px}
+.row button{flex:none}
+.row select{flex:1 1 0}
+.fasteners input[type=number]{flex:none}
+.fasteners small{display:block;margin-top:4px}
+#notice{background:#fff4de;border-radius:6px;padding:8px;color:#703b12}
 .legend{margin:8px 0}
 .legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;background:linear-gradient(90deg,#d63949 33%,#dda513 33% 66%,#2faf4c 66%)}
 .legend i+i{background:#04b2b8}.legend i+i+i{background:#158fe2}

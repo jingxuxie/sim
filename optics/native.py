@@ -46,6 +46,21 @@ def ring_mesh(r, inside, h, n, top=None):
     return verts, faces
 
 
+def coating_arc(r, inner, h, degrees):
+    """Flat shaded annular arc without internal radial walls."""
+    vertices,faces,normals=[],[],[]
+    angles=np.deg2rad(np.linspace(-degrees,0,1+degrees//3))
+    for side in (-1,1):
+        # Keep front/back normals flat at each material boundary.
+        for k,t in enumerate(angles):
+            i=len(vertices)
+            for d in ((r,inner) if side>0 else (inner,r)):
+                vertices.append((d*np.cos(t),d*np.sin(t),side*h/2))
+                normals.append((0,0,side))
+            if k:faces.extend(((i-2,i,i+1),(i-2,i+1,i-1)))
+    return vertices,faces,normals
+
+
 def rounded_box(w,d,h,r):
     half = np.array([w,d,h])*.5
     r = min(r,.96*min(half))
@@ -144,7 +159,13 @@ def visual_xml(spec,xml,labels=True):
             tag = materials[name] = "finish_"+name.strip("#")
             rgb,metal,rough,*alpha = FINISH.get(name,(name,.25,.36))
             if name.startswith("nd"):
-                rgb,metal,rough,alpha = "#3c4761",.35,.1,[1-.85*10**(-int(name[2:])*.4)]
+                if name.startswith("ndsector"):
+                    i=int(name[8:])
+                    od=.04+3.96*(i+.5)/90 if i<90 else 0.
+                else:
+                    od=float(name[2:])
+                rgb,metal,rough=FINISH["ndgradient"]
+                alpha=[1-.93*10**(-od/2.2)]
             if name.startswith("filter"):
                 rgb = ("#a6d7df","#ebac44","#cd492f","#379dbf","#4aae91","#af5480")[int(name[6:])]
                 metal,rough,alpha = .32,.07,[.55]
@@ -183,8 +204,17 @@ def visual_xml(spec,xml,labels=True):
             if mat=="filter0":
                 continue
             if mat.startswith("filter") and kinds[b["comp"]]=="nd_wheel":
-                mat="nd"+str((0,1,2,3,5,8)[int(mat[6:])])
+                mat="nd"+str((0,.3,.6,1,2,3)[int(mat[6:])])
             kind,*a = spec["shapes"][idx]
+            if mat=="ndgradient":
+                # The standalone MJCF viewer lacks programmable shaders.
+                # Reuse two meshes: a thin coated slice and the clear quadrant.
+                for i in range(91):
+                    span=3 if i<90 else 90
+                    shape=mesh((idx,span,"coat"),coating_arc,*a[:3],span)
+                    rotation_i=rotation(q)*Rot.from_rotvec([0,0,np.deg2rad(-3*i)])
+                    part(p,quat(rotation_i),"ndsector"+str(i),shape)
+                continue
             if kind=="box":
                 w,d,h,r = a
                 shape = mesh(idx,rounded_box,*a) if r else bbox(w,d,h)

@@ -161,10 +161,21 @@ class Bench:
             # modules and external grippers (bit 0); never their own hardware.
             code=ids[b.c["id"]]
             node=b.node=sub(b.parent.node if b.parent else world,'body',name=b.id,**loc(a['pos'],a['rot']))
+            if free:=a.get("free"):
+                sub(node,'inertial',mass=str(free['mass']),pos=fmt(np.array(free['center'])*.001),
+                    diaginertia=fmt(free['inertia']))
+                sub(node,'freejoint',name=b.key('pose'))
+                sub(eq,'weld',name=b.key('park'),body1=b.id,body2='rack.root',
+                    solref='.004 1',solimp='.9999 .9999 .001')
+                poses[b.key('pose')]=[*np.asarray(a['pos'])*.001,*a['rot']]
+            socket=any(j.get('socket') for j in b.joints)
             if b.joints:
                 node.set("gravcomp","1")
                 mass=max(j["mass"] for j in b.joints)
-                sub(node,'inertial',mass=str(mass),pos='0 0 0',diaginertia=fmt([mass*.00027]*3))
+                # Fasteners rotate about their centerline. Approximate the
+                # polar inertia of the 10–14 mm heads with a 12 mm cylinder.
+                inertia=mass*(.006**2/2 if socket else .00027)
+                sub(node,'inertial',mass=str(mass),pos='0 0 0',diaginertia=fmt([inertia]*3))
             for j in b.joints:
                 linear=j['kind']=='slide'
                 unit=scale(j["kind"])
@@ -172,18 +183,30 @@ class Bench:
                 attrs=dict(damping='1.0' if linear else '.00012',frictionloss='0.8' if linear else '.0008')
                 if j["lo"] is not None:
                     attrs.update(range=fmt([j['lo']*unit,j['hi']*unit]),solreflimit='.006 1')
+                if j["lock"] and j["name"]=="height":
+                    attrs.update(solreflimit='.004 1',solimplimit='.96 .96 .001',frictionloss='0')
+                if j['follow'] and joints[j['follow'][0]].get('socket'):
+                    # Apply thread friction on the hinge only; the slide
+                    # resolves axial reaction forces through the pitch link.
+                    attrs['frictionloss']='0'
                 sub(node,'joint',name=jname,type=j['kind'],axis=fmt(j["axis"]),**attrs)
                 jstart=j["start"]
                 if j['follow']:
                     other,k=j['follow']
                     jstart=k*joints[other]['start']
                     ratio=k*unit/scale(joints[other]['kind'])
-                    sub(eq,'joint',name=jname,joint1=jname,joint2=other,polycoef=fmt([0,ratio,0,0,0]),
+                    first,second=jname,other
+                    if joints[other].get('socket'):
+                        # Express thread error in radians. In metres the
+                        # solver's regularization lets a driver push the head
+                        # several mm in without turning the screw.
+                        first,second,ratio=other,jname,1/ratio
+                    sub(eq,'joint',name=jname,joint1=first,joint2=second,polycoef=fmt([0,ratio,0,0,0]),
                         solref='.004 1',solimp='.9999 .9999 .001')
                 if j['lock']:
                     sub(eq,'joint',name=jname,joint1=jname,polycoef=fmt([unit*jstart,0,0,0,0]),
                         solref='.004 1',solimp='.9999 .9999 .001')
-                poses[jname]=unit*jstart
+                poses[jname]=[unit*jstart]
             for s in b.sites:
                 sub(node,'site',name=s['id'],**loc(s['pos'],s['rot']),size='.0003',rgba='0 0 0 0',group='4')
             for k,(index,pos,quat) in enumerate(b.hit):
@@ -200,10 +223,14 @@ class Bench:
                             face=fmt(np.array(args[1]).ravel()))
                 else: raise ValueError(kind)
                 attrs=dict(mesh=meshes[index]) if kind=='mesh' else dict(size=fmt([x*.001 for x in size]))
+                if (socket and kind=='box') or (b.c["kind"]=='driver' and k==0):
+                    # Bit and six socket flats have just 30 microns of radial
+                    # play. Softer gripper contacts here let the bit slip.
+                    attrs.update(solref='.004 1',solimp='.96 .96 .001')
                 sub(node,'geom',name=f'{b.id}.{k}',**loc(pos,quat),type=shape,**attrs,group='3',
                     contype=str(code<<4),conaffinity=str(((255-code)<<4)|15),
                     mass='0',friction='0.75 0.002 0.0002')
         # MuJoCo traverses subtrees depth-first; authored order may be different.
-        order=[j.get('name') for j in world.iter('joint')]
-        sub(sub(root,'keyframe'),'key',name='aligned',qpos=fmt(poses[n] for n in order))
+        order=[j.get('name') for j in world.iter() if j.tag in ('joint','freejoint')]
+        sub(sub(root,'keyframe'),'key',name='aligned',qpos=fmt(v for n in order for v in poses[n]))
         return ET.tostring(root,encoding="unicode")

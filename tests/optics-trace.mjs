@@ -114,6 +114,11 @@ function bench(){
   close(signal().power,10**(-.4));
   state.q['W.rotate']=420;close(signal().power,10**(-.4));
   state.q['W.rotate']=30;assert(!signal());
+  // Drop the FW1A post 10 mm. Viewed from the front the beam crosses the
+  // left side; a clockwise turn lifts the empty aperture back into the ray.
+  pose('W',[0,50,-10]);
+  state.q['W.rotate']=-16;close(signal().power,1);
+  state.q['W.rotate']=16;assert(!signal());
 }
 
 // A long exposure averages slot duty, but cannot average away the solid

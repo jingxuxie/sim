@@ -7,6 +7,8 @@ Use +Y for the optical face; XZ angle is measured from X toward Z.
 from functools import lru_cache
 from math import asin, atan2, cos, degrees, hypot, pi, radians, sin, sqrt
 
+from fasteners import drive, hold_down
+
 O = (0, 0, 0)
 FACE = (-90, 0, 0)             # cylinder +Z points along +Y
 FRONT = (90, 0, 180)           # text faces +Y, +Z up
@@ -105,31 +107,6 @@ def thumb(b, pos, rot, r, width):
     face.cyl((0,-.79*r,width/2+.19),.54,.10,"white",n=10)
 
 
-@lru_cache(None)
-def fork_half(top,side):
-    """Stepped pedestal recess and open, counterbored CF125 slot."""
-    bite=13.05 if top else 16.25
-    slot=7.32 if top else 3.32
-    cap=11.5
-    first,last=27.55,59.05
-    samples=sorted(set([-3.8,0,15,19,24,34,43,50,56,last,69.6] +
-                       [bite*sin(i*pi/16) for i in range(9)] +
-                       [first-slot*cos(i*pi/12) for i in range(7)] +
-                       [last+slot*sin(i*pi/12) for i in range(7)] +
-                       [58.2+cap*sin(i*pi/16) for i in range(1,8)]))
-    pairs=[]
-    for x in samples:
-        jaw=sqrt(max(0,bite*bite-min(x,bite)**2)) if x>=0 else bite
-        clear=sqrt(max(0,slot*slot-max(0,first-x,x-last)**2))
-        outer=11+7.15*max(0,1-max(x,0)/42)**1.45+.5*max(0,(x-42)/16.2)
-        if x>58.2:
-            outer=sqrt(cap*cap-(x-58.2)**2)
-        inner=max(jaw,clear)
-        lo,hi=(inner,outer) if side>0 else (-outer,-inner)
-        pairs.append(((x,lo),(x,hi)))
-    return strip(pairs,7 if top else 4.7)
-
-
 def grid(c,x,y):
     """Offsets from the pedestal to real taps on the 25 mm table grid."""
     a=radians(c.get("yaw",0))
@@ -151,16 +128,7 @@ def fork(b,c,x,y,h):
     angle=degrees(atan2(j,i))
     c["clampAngle"]=angle
     anchor=b.child("fork",(x,y,h),(0,0,angle))
-    for top in (False,True):
-        for side in (-1,1):
-            anchor.part(fork_half(top,side),(0,0,8.2 if top else 2.35),O,"steel")
-    anchor.contact("box",(39,0,5.9),(44,22,11.6))
-    anchor.contact("cyl",(58.2,0,5.9),(11.5,11.6))
-    anchor.contact("box",(7,0,5.9),(20,32,11.6))
-    anchor.cyl((d,0,3.4),2.93,6.8,"steel",n=12)
-    anchor.cyl((d,0,5.4),6.55,1.4,"silver",n=24)
-    socket(anchor,(d,0,12.1),5,mat="black",depth=6)
-    anchor.label("CF125",(68.1,0,11.76),6.7,1.45,(0,0,90),color="#27272b")
+    hold_down(anchor,d)
 
 
 def stage_mount(b,c,x,y,h,axis):
@@ -169,13 +137,19 @@ def stage_mount(b,c,x,y,h,axis):
     travel=10 if axis=="y" else 5
     # The plate can be fixed on the grid independently of the carriage angle.
     plate=b.child("base",(x,y,h))
-    plate.box((0,0,2.5),(89,59,5),"black",hit=True,bevel=1)
-    # Countersunk heads. Depending on grid phase one or both sit under the
-    # carriage rather than overhanging the adapter or missing a table tap.
-    holes=[(i,j) for i,j in grid(c,x,y) if abs(i)<39.8 and abs(j)<24.6]
-    for side in [-1,1]:
-        i,j=max(holes,key=lambda p:p[0]*side-.015*abs(p[1]))
-        socket(plate,(i,j,5.016),4.55,mat="steel")
+    # Extend the two adapter wings to real taps, beyond the carriage's
+    # swept volume and side drive, so a hex driver can reach both screws.
+    holes=[(i,j) for i,j in grid(c,x,y) if abs(i)<75 and abs(j)<22.5]
+    edges=[]
+    for side,key in [(-1,'clamp1'),(1,'clamp2')]:
+        clearance=46 if side==sign else 36
+        i,j=min(((i,j) for i,j in holes if i*side>clearance),
+                key=lambda p:abs(p[0])+.05*abs(p[1]))
+        edges.append(i+side*8.0)
+        plate.ring((i,j,5.7),6.55,3.12,1.4,'silver',n=40)
+        drive(plate,key,(i,j,12.4))
+    plate.box(((edges[0]+edges[1])*.5,0,2.5),(edges[1]-edges[0],59,5),
+              "black",hit=True,bevel=1)
     rot=(0,0,90 if axis=="x" else 0)
     case=plate.child("rail",rot=rot)
     case.box((0,0,10),(48,54,10),"anodized",hit=True,bevel=.65)
@@ -197,12 +171,12 @@ def stage_mount(b,c,x,y,h,axis):
     return carriage
 
 
-def lock(b,pos,sign,locked=False):
-    knob=b.child("thumb",pos)
-    if not locked:
-        knob.joint("screw",(sign,0,0),0,180,title="Post lock · loosen ≥60°",mass=.009,step=5)
-    knob.cyl((-4*sign,0,0),3,9,"steel",(0,90,0),n=16)
-    thumb(knob,O,(0,90*sign,0),7.45,7.9)
+def lock(b,pos,sign):
+    # TS6H/M, local +Z outward from the socket. The screw remains
+    # operable on cage mounts even though the rods constrain their height.
+    x,y,z=pos
+    knob=drive(b,'screw',(x+sign*3.95,y,z),(0,90*sign,0),thumb=True)
+    knob.part(grip(7.27,6.92,38),(0,0,-4.04),O,"black")
 
 
 def post(b,c,pos=(0,0,-25.4),*,stage=None,locked=False):
@@ -230,7 +204,7 @@ def post(b,c,pos=(0,0,-25.4),*,stage=None,locked=False):
     b.cyl((x,y,top-1.575),12.5,3.15,"black",n=32,r2=10.75,hit=True)
     b.ring((x,y,top+.035),7.1,6.35,.13,"rubber",n=24)
     sign=c.get("sign",1)
-    lock(b,(x+19.4*sign,y,top-12.7),sign,locked)
+    lock(b,(x+19.4*sign,y,top-12.7),sign)
     shaft=b.child("post")
     if not locked:
         shaft.joint("height",(0,0,1),-10,10,kind="slide",lock="screw",
@@ -502,125 +476,228 @@ def iris(b,c):
 def tick_marks(r,zero,step):
     vertices,faces=[],[]
     for a in range(0,360,step):
-        depth=2.46 if a%10==0 else 1.46
+        depth=(3.56 if a%10==0 else 1.92) if step==2 else (
+            3.02 if a%10==0 else 2.04 if a%5==0 else 1.17)
+        w=.195 if step==2 else .126
         k=len(vertices)
         vertices.extend(rim(d,zero-a+t) for d,t in [
-            (r,.245),(r,-.245),(r-depth,-.245),(r-depth,.245)])
+            (r,w),(r,-w),(r-depth,-w),(r-depth,w)])
         faces.extend([[k,k+1,k+2],[k,k+2,k+3]])
     return mesh(vertices,faces)
 
 
-def scale(b,r,y,zero=90,step=2):
+def scale(b,r,y,zero=90,step=2,clockwise=True):
     b.part(tick_marks(r,zero,step),(0,y,0),O,"white")
-    for angle in range(0,360,20):
-        b.label(str(angle),rim(r-4.24,zero-angle,y+.021),
-                1.54*len(str(angle)),2.36,(90,zero-angle-90,180))
+    for angle in range(0,360,step*10):
+        height=3.54 if step==2 else 2.52
+        at=zero+(angle if clockwise else -angle)
+        b.label(str(angle),rim(r-1.73*height,at,y+.014),
+                (.53 if step==2 else .51)*height*len(str(angle)),height,(90,at-90,180))
 
 
-def rotating(b,c,hub,title,mass=.04,step=.1):
-    return b.child('rotor',hub).joint('rotate',(0,-1,0),None,None,start=c.get('angle',0),
-                                       title=title,step=step,mass=mass)
+def band(vertices,faces,first,last,loop):
+    """Connect two profiles; split vertices at machined creases for flat faces."""
+    start=len(vertices)
+    for p,q in zip(first,last):
+        vertices.extend((p,q))
+    end=len(vertices)
+    for i in range(start,end if loop else end-2,2):
+        j=i+2 if i+2<end else start
+        faces.extend([[i,j,j+1],[i,j+1,i+1]])
+
+
+def turned(profile,n=84):
+    """Lathe a stepped closed profile; callable radius permits milled flutes."""
+    v,f=[],[]
+    def points(r,z):
+        for i in range(n):
+            a=i*360/n
+            yield (*radial(r(a) if callable(r) else r,a),z)
+    for prev,nxt in zip(profile,profile[1:]+profile[:1]):
+        band(v,f,points(*prev),points(*nxt),True)
+    return mesh(v,f)
+
+
+@lru_cache(None)
+def hex_hub(r,height,across):
+    # A small bevel around both the top edge and a real recessed hex socket.
+    opening=lambda a:.5*across/cos(radians(a%60-30))
+    return turned([(r,0),(r,height-.23),(r-.23,height),
+                   (lambda a:opening(a)+.14,height),(opening,height-.14),(opening,0)])
+
+
+@lru_cache(None)
+def rsp_dial():
+    return turned([(26.19,5.63),(26.19,7.99),(26,8.14),(16.26,8.14),
+                   (15.74,7.63),(13.01,7.63),(12.71,7.30),(12.71,5.63)])
+
+
+def rotating(b,c,hub,title,mass=.04,step=.1,*,axis=-1):
+    return b.child('rotor',hub).joint('rotate',(0,axis,0),None,None,start=c.get('angle',0),
+                                     title=title,step=step,mass=mass)
 
 
 def waveplate(b,c):
     stage=c.get("axis","x") if c.get("stage") else None
     b=post(b,c,(0,-3,-27.7),stage=stage)
-    b.ring((0,-3,0),28.2,14.4,7.2,"anodized",FACE,hit=True,n=56)
-    b.box((0,0,-26.17),(12,11.2,3.08),"anodized",bevel=.56)
-    b.box((0,1.6,26.4),(13,8.65,2.65),"black",hit=True,bevel=.83)
-    b.box((0,5.96,26.48),(.34,.08,1.69),"white")
-    socket(b,(0,-2.83,28.37),2.31)
-    b.label("THORLABS",(0,2.8,27.78),10.3,1.85)
-    wheel=rotating(b,c,O,"Rotation · axis")
-    wheel.ring((0,.08,0),14.36,12.69,13.78,"black",FACE,n=48)
-    wheel.ring((0,6.89,0),26.4,12.69,2.44,"black",FACE,n=64)
-    wheel.part(grip(26.56,2.14,96),(0,6.88,0),FACE,"anodized")
+    b.ring((0,-3,0),28.15,14.4,7.2,"dial",FACE,hit=True,n=72)
+    b.ring((0,2.98,0),25.76,14.44,4.72,"black",FACE,n=64)
+    # Fixed overhanging arcs leave the milled edge exposed at the sides.
+    for a in [90,270]:
+        b.part(sector(28.16,26.75,a-36,a+36,7.86,48),(0,4.53,0),BACK,"dial")
+        b.box((0,8.50,27.39 if a==90 else -27.39),(.19,.06,1.40),"white")
+    b.contact("box",(0,4.43,27.28),(13,7.7,1.62))
+    socket(b,(0,-.23,28.20),1.82,mat="black")
+    # Lettering wraps the fixed tab instead of floating tangent to its crown.
+    for i,ch in enumerate("THORLABS"):
+        a=(3.5-i)*3.94
+        b.label(ch,rim(28.19,90-a,5.23),2.05,3.61,(0,-a,180))
+    # Positive rotation brings the clockwise scale past the fixed top index.
+    wheel=rotating(b,c,O,"Rotation · axis",axis=1)
+    wheel.ring((0,-.46,0),14.36,12.69,12.17,"black",FACE,n=64)
+    wheel.part(rsp_dial(),O,FACE,"dial")
+    wheel.part(grip(26.45,2.23,144),(0,6.81,0),FACE,"black")
     wheel.contact("cyl",(0,6.9,0),(26.45,2.46),FACE)
-    scale(wheel,26.06,8.16)
+    scale(wheel,25.90,8.178)
     retainer(wheel,4.3)
     retainer(wheel,-4.3,False)
     wheel.ring(O,12.64,9.98,5.9,"black",FACE,n=40)
-    wheel.cyl(O,9.97,1.92,"blueglass",FACE,n=40)
+    wheel.cyl(O,9.97,1.92,"waveglass",FACE,n=40)
     wheel.contact("cyl",O,(14.32,12.1),FACE)
     for s in [-1,1]:
-        wheel.box((10.76*s,3.0,0),(1.29,.085,.38),"white")
+        wheel.box((10.74*s,3.0,0),(1.31,.085,.29),"white")
+        wheel.box((10.74*s,-3.0,0),(1.31,.085,.29),"white")
     wheel.site(radius=9.98,outer=28.2)
+
+
+@lru_cache(None)
+def nd_dial():
+    """63.5 mm dial with 12 milled grooves and a recessed glass seat."""
+    def outer(a):
+        return 31.75-.67*max(0.,1-abs((a+15)%30-15)/2)
+    return turned([(31.0,-2.15),(outer,-1.57),(outer,1.57),(31.0,2.15),
+                   (23.56,2.15),(23.1,1.58),(23.1,-1.58),(23.54,-2.15)],360)
 
 
 def nd(b,c):
     """NDC-50C-4M. A clear sector, then OD 0.04..4 over 270 degrees."""
     cx=-14
-    b=post(b,c,(cx,-14,-8.6))
-    b.box((cx,-14,-2),(9.6,20,13.2),"black",hit=True,bevel=1)
-    b.cyl((cx,-15.8,0),4.76,28,"steel",FACE,n=24)
-    b.cyl((cx,-27.4,0),5.12,4.8,"black",FACE,n=24)
-    wheel=rotating(b,c,(cx,0,0),"ND angle · 270° ramp")
-    wheel.ring(O,31.8,23.1,4.85,"black",FACE,n=72)
-    wheel.cyl(O,4.75,6.1,"anodized",FACE,n=28)
-    socket(wheel,(0,4.04,0),3.94,FACE)
-    # Allocate more visual bands to the low-density end. The physical
-    # attenuation is continuous; these colors only depict the coating.
-    for j in range(9):
-        lo=-270*((j+1)/9)**2
-        hi=-270*(j/9)**2
-        wheel.part(sector(23.1,4.75,lo,hi,2.0,max(2,round((hi-lo)/4))),
-                   O,BACK,"nd"+str(j))
-    wheel.part(sector(23.1,4.75,0,90,2,20),O,BACK,"glass")
-    wheel.contact("cyl",O,(31.8,4.85),FACE)
-    scale(wheel,31.52,2.47,0)
-    b.site(radius=8.5,outer=31.8,diskRadius=23.1)
+    b=post(b,c,(cx,-14,-8.45))
+    b.box((cx,-12.54,-4.23),(9.5,19.5,8.46),"dial",hit=True,bevel=.29)
+    b.cyl((cx,-12.54,0),4.75,19.5,"dial",FACE,hit=True,n=36)
+    for sign in (-1,1):
+        socket(b,(cx+4.77*sign,-9.48,-4.86),1.42,(0,90*sign,0),mat="black")
+    for y,r,h,mat in [(-2.43,3.25,.73,"steel"),(-23.09,3.54,1.6,"black"),
+                      (-25.22,4.2,2.67,"anodized"),(-27.8,4.54,2.5,"black")]:
+        b.cyl((cx,y,0),r,h,mat,FACE,n=32)
+    b.part(grip(4.75,2.1,36),(cx,-27.8,0),FACE,"brushed")
+    wheel=rotating(b,c,(cx,0,0),"ND angle · 270° ramp",mass=.023)
+    wheel.part(nd_dial(),O,FACE,"dial")
+    wheel.cyl((0,.38,0),4.75,4.92,"anodized",FACE,n=36)
+    wheel.cyl((0,3.31,0),3.94,.94,"silver",FACE,n=36)
+    wheel.part(hex_hub(3.3,2.87,2.38),(0,3.78,0),FACE,"steel")
+    wheel.cyl((0,3.80,0),1.36,.02,TRUE_BLACK,FACE,n=12)
+    # The local XY coordinates are dial XZ (BACK); OD grows toward -Z
+    # from +X. At the stationary beam (+X), this equals the rotor angle.
+    wheel.ring(O,23.10,4.75,2.0,"ndgradient",BACK,n=128)
+    wheel.contact("cyl",O,(31.75,4.30),FACE)
+    wheel.contact("cyl",(0,4.36,0),(3.65,4.60),FACE)
+    # Counterclockwise graduations. As on the NDC drawing, the marked
+    # 0..90 degree quadrant is clear; joint zero is the low-OD boundary.
+    scale(wheel,30.93,2.196,90,1,clockwise=False)
+    b.site(radius=8.5,outer=31.75,diskRadius=22.75)
 
 
 @lru_cache(None)
 def wheel_sector():
-    """One sixth of a scalloped wheel, with a true off-axis circular hole."""
+    """FW1A finger cuts, rounded into the 100 mm perimeter with a bevel.
+
+    Repeat at 60° intervals. Sector edges remain coplanar, without a
+    hidden radial side wall bending the normals of the anodized face.
+    """
     def radius(a):
-        return 50.05-4.06*abs(sin(radians(a*3)))**8
+        d=radians(30-abs(a))
+        chord=12.7**2-(57.9*sin(d))**2
+        if chord<=0:return 50.
+        groove=57.9*cos(d)-sqrt(chord)
+        return min(50.,groove)-max(0.,3.2-abs(groove-50))**2/12.8
     def seq(a,b,n):
         return (a+(b-a)*i/n for i in range(n))
-    outline=[radial(x,-30) for x in seq(6,radius(-30),10)]
-    outline +=[radial(radius(a),a) for a in seq(-30,30,20)]
-    outline +=[radial(x,30) for x in seq(radius(30),6,10)]
-    outline +=[radial(6,a) for a in seq(30,-30,4)]
-    pairs=[]
-    for x,y in outline:
-        d=13.16/hypot(x-34.8,y)
-        pairs.append(((x,y),(34.8+d*(x-34.8),d*y)))
-    return strip(pairs,6.4,True)
+    arc=[(radius(a),a) for a in range(-30,31)]
+    border=[radial(x,-30) for x in seq(6,radius(-30)-.34,22)]
+    border += [radial(x-.34,a) for x,a in arc[:-1]]
+    border += [radial(x,30) for x in seq(radius(30)-.34,6,22)]
+    border += [radial(6,a) for a in seq(30,-30,6)]
+    hole=[degrees(atan2(y,x-34.8)) for x,y in border]
+    v,f=[],[]
+    def bore(r,z):
+        return [(34.8+r*cos(radians(a)),r*sin(radians(a)),z) for a in hole]
+    lip=[bore(r,z) for r,z in [(13.40,3.2),(13.14,2.94),(13.14,-2.94),(13.4,-3.2)]]
+    lip=[[(x,y,3.2) for x,y in border],*lip,[(x,y,-3.2) for x,y in border]]
+    for prev,nxt in zip(lip,lip[1:]):
+        band(v,f,prev,nxt,True)
+    wall=[[(*radial(r-c,a),z) for r,a in arc]
+          for c,z in [(.34,-3.20),(0,-2.86),(0,2.86),(.34,3.20)]]
+    for prev,nxt in zip(wall,wall[1:]):
+        band(v,f,prev,nxt,False)
+    return mesh(v,f)
+
+
+@lru_cache(None)
+def wheel_stop():
+    # Opposed spanner slots on the retaining ring's outer face.
+    return sector(13.08,12.05,2.65,177.35,.54,40)
 
 
 def wheel(b,c):
-    """FW1A wheel and hub on a post bracket (shaft axis parallel to beam)."""
+    """FW1A on a short post; axle 60.3 mm above the split mounting rail."""
     cx=-34.8
-    b=post(b,c,(cx,-11.2,-21.4))
-    b.box((cx,-11.2,-10.4),(17.7,12.3,22),"anodized",hit=True,bevel=1.2)
-    b.cyl((cx,-10.74,0),9.68,13.5,"anodized",FACE,n=32,hit=True)
-    socket(b,(cx,-17.64,0),3.49,BACK)
-    r=rotating(b,c,(cx,0,0),"Filter wheel · 60° per slot",.125,.1)
-    r.cyl(O,6.01,8.3,"black",FACE,n=24)
+    b=post(b,c,(cx,-11.2,-60.3))
+    for y in [-17.6,-1.4]:
+        b.box((cx,y,-55.7),(76.2,9.2,9.2),"dial",hit=True,bevel=.48)
+    b.box((cx,-9.50,-55.7),(22,7.0,9.2),"dial",bevel=.12)
+    b.box((cx,-9.91,-46.46),(42,12.53,9.3),"dial",hit=True,bevel=.89)
+    b.box((cx,-9.91,-21.12),(25.2,12.5,42.24),"dial",hit=True,bevel=.45)
+    b.cyl((cx,-9.89,0),12.61,12.48,"dial",FACE,n=48,hit=True)
+    for dx in (-16.5,16.5):socket(b,(cx+dx,-9.83,-41.79),2.28,mat="black")
+    b.label("THORLABS",(cx,-16.20,-27.5),22.0,4.20,BACK)
+    b.label("FW1A",(cx,-16.20,-32.4),10.6,3.06,BACK)
+    socket(b,(cx,-16.18,0),3.49,BACK)
+    r=rotating(b,c,(cx,0,0),"Filter wheel · 60° per slot",.125,.1,axis=1)
+    r.cyl((0,.21,0),6.02,7.72,"black",FACE,n=36)
     r.contact("cyl",O,(21.6,6.4),FACE)
-    r.cyl((0,7.6,0),12.7,6.25,"black",FACE,hit=True,n=32)
-    r.part(grip(12.84,5.58,40),(0,7.6,0),FACE,"steel")
-    socket(r,(0,10.82,0),3.0,FACE,mat="black")
-    r.label("FW1A",(0,10.82,8.99),6.6,1.55,FRONT)
+    r.cyl((0,4.64,0),12.65,1.20,"brushed",FACE,n=64)
+    r.part(hex_hub(12.47,6.05,4.0),(0,5.25,0),FACE,"dial")
+    r.part(grip(12.70,5.39,104),(0,8.11,0),FACE,"black")
+    r.cyl((0,5.43,0),2.33,.31,TRUE_BLACK,FACE,n=24)
+    r.contact("cyl",(0,7.71,0),(12.7,7.22),FACE)
+    r.label("FW1",(0,11.34,-10.32),4.36,1.78,(90,180,180))
+    for j,ch in enumerate("THORLABS"):
+        ang=(j-3.5)*6.85
+        r.label(ch,rim(10.46,90+ang,11.34),1.37,1.92,(90,ang,180))
     for i in range(6):
-        a=-60*i
+        a=60*i
         x,z=radial(34.8,a)
-        r.part(wheel_sector(),O,(90,-a,0),"anodized")
-        for y in (-2.52,2.52):
-            r.ring((x,y,z),13.22,12.05,1.24,"black",FACE,n=32)
-        r.label(str(i+1),rim(16.59,a,3.25),1.68,2.87,(90,a-90,180))
+        r.part(wheel_sector(),O,(90,-a,0),"dial")
+        r.ring((x,-2.68,z),13.13,12.05,.84,"black",FACE,n=72)
+        r.ring((x,1.47,z),13.11,12.05,1.42,"black",FACE,n=72)
+        for t in [a,a+180]:
+            r.part(wheel_stop(),(x,2.45,z),(90,-t,0),"anodized")
+        r.label(str(i+1),rim(15.17,a,3.25),1.74,2.82,(90,a-90,180))
         # The six individually editable inserts occupy the same station
         # centers used by the ray model. Slot 1 is clear by default.
-        r.cyl((x,0,z),12.68,2.98,"filter"+str(i),FACE,n=36)
+        r.cyl((x,-.74,z),12.68,2.98,"filter"+str(i),FACE,n=72)
         if i:
             r.contact("cyl",(x,0,z),(14.8,6.4),FACE)
         else:
-            r.ring((x,2.56,z),13.18,12.05,1.27,"black",FACE,hit=True,n=32)
-        r.contact("box",rim(31.78,a+30),(24.85,6.4,9.96),(0,-a-30,0))
+            for j in range(12):
+                ang=j*30
+                u,w=radial(13.33,ang)
+                r.contact("box",(x+u,0,z+w),(2.56,6.4,7.03),(0,-ang,0))
+        r.contact("box",rim(32.21,a+30),(25.93,6.4,9.65),(0,-a-30,0))
         for k in (-17,0,17):
             r.contact("box",rim(48 if k else 48.6,a+k),(2.3,6.4,13.53),(0,-a-k,0))
-    b.site(radius=12.05,outer=50.05)
+    b.site(radius=12.05,outer=50.0)
 
 
 def chopper(b,c):

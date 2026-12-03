@@ -2,23 +2,57 @@ import {paths} from './paths.mjs';
 import * as T from 'three';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {lighting} from '../live-studio.js?v=live2';
-import {vertexShader,fragmentShader,decals} from './pbr.mjs';
-import {shape,matrix} from './geometry.mjs';
-import {wheelSlots} from './trace.mjs';
+import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=2';
+import {shape,matrix} from './geometry.mjs?v=2';
+import {wheelSlots} from './trace.mjs?v=2';
 
-const matData=fetch('./materials.json').then(r=>r.json());
+const matData=fetch('./materials.json?v=2').then(r=>r.json());
 const hdr=lighting();
 const V=(...p)=>new T.Vector3(...p);
 const uni=value=>({value});
 const tableBase=s=>V(s.components[0].w*.5,s.components[0].d*.5,0);
 
+// Short-range ambient shadow beneath the fixed CF125 jaws and pedestal.
+// One instanced draw: 1 mm gaps are smaller than a bench shadow-map texel.
+function forkShadows(s){
+ const anchors=s.bodies.filter(b=>b.id.endsWith('.fork'));
+ const material=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+  vertexShader:`
+    varying vec2 xy;
+    void main(){
+      xy=position.xy;
+      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+    }`,
+  fragmentShader:`
+    varying vec2 xy;
+    void main(){
+      float post=length(xy)-15.88;
+      float width=11.2+6.9*(1.-smoothstep(0.,39.,xy.x))+.6*smoothstep(48.,58.,xy.x);
+      float fork=max(-3.8-xy.x,length(vec2(max(0.,xy.x-58.2),xy.y))-width);
+      float d=max(0.,min(fork,post));
+      gl_FragColor=vec4(.024,.026,.03,.37*exp(-d*.67)+.18*exp(-d*.14));
+    }`
+ });
+ const mesh=new T.InstancedMesh(new T.PlaneGeometry(138,92).translate(26,0,.006),material,anchors.length);
+ anchors.forEach((b,i)=>{
+   const {p,q}=s.start.poses[b.id];
+   mesh.setMatrixAt(i,matrix(p,q));
+ });
+ mesh.renderOrder=-1;
+ return mesh;
+}
+
 function material(mat,k,slots,all){
  if(mat.startsWith('filter')){
    const {od,min,max}=(slots||wheelSlots(k))[+mat.slice(6)];
-   return [min&&max?'#417878':max?'#584c90':min?'#953d32':od?'#292c3c':'#8eacb1',
-           .57,.065,od?1-.9*10**(-od):min||max?.67:.09];
+   return [min&&max?'#266961':max?'#514688':min?'#712d25':'#302f33',
+           .42,.065,Math.min(.999,(min||max?.54:0)+(od?1-.96*10**(-od/4.4):0))];
  }
- if(mat.startsWith('nd'))return ['#20242c',.67,.09,1-10**(-.04-3.96*((Number(mat.slice(2))+.5)/9)**2)];
+ // Reserved optical finishes computed in local, rotating coordinates.
+ if(mat==='ndgradient')return [...all[mat],-1];
+ if(mat==='waveglass')return [...all[mat].slice(0,3),-2];
+ if(mat==='brushed')return [...all[mat],1.25];
  return all[mat]||[mat==='label'?'#ffffff':mat,.30,.37];
 }
 
@@ -31,7 +65,8 @@ class Batch{
   this.color=new T.ShaderMaterial({...base,fragmentShader,
      transparent:mode==='glass',depthWrite:mode!=='glass',forceSinglePass:true});
   this.flat=new T.ShaderMaterial({...base,fragmentShader:`
-     varying vec4 style;void main(){gl_FragColor=vec4(style.w/255.,0.,0.,1.);}`});
+     varying vec4 style;varying vec2 tex;
+     void main(){if(style.z==0.)discard;gl_FragColor=vec4(style.w/255.,tex,1.);}`});
  }
  init(scene){
   const g=this.geometry;
@@ -81,6 +116,7 @@ class View{
   orbit.addEventListener('change',()=>this.redraw());
 
   this.scene=new T.Scene();
+  this.footprints=forkShadows(s);this.scene.add(this.footprints);
   this.rays=new T.Scene();
   this.batches=new Map();this.objects=[];
   this.centers=new Map(s.components.map((c,i)=>[c.id,{...c,number:i+1}]));
@@ -91,7 +127,7 @@ class View{
   this.canReflect=!this.soft&&renderer.extensions.has('EXT_color_buffer_float');
   if(this.canReflect)this.mirror=new T.WebGLRenderTarget(512,512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   this.u={room:uni(light.room),grade:uni(light.grade),atlas:uni(atlas.texture),
-    sun:uni(texture),sunMatrix:uni(new T.Matrix4()),reflectMap:uni(null),
+    sun:uni(texture),sunMatrix:uni(new T.Matrix4()),shadowScale:uni(1),reflectMap:uni(null),
     pass:uni(0),reflectMatrix:uni(new T.Matrix4()),reflected:uni(false), highlight:uni(-1)};
   this.pickTarget=new T.WebGLRenderTarget(1,1);
   const cache=new Map();
@@ -109,7 +145,16 @@ class View{
    return b;
   };
   const covers=new Set();
+  const actions=new Map();
+  for(const j of s.joints){
+   if(j.socket||['flip','port_in','port_out'].includes(j.name))actions.set(j.body,j);
+   if(j.name.startsWith('port_'))actions.set(s.bodies.find(b=>b.id===j.body).parent,j);
+  }
+  this.picks=[];
+  this.sockets=new Map(s.joints.filter(j=>j.socket).map(j=>[j.id,j]));
   for(const b of s.bodies){
+   if(!actions.has(b.id)&&actions.has(b.parent))actions.set(b.id,actions.get(b.parent));
+   const flip=b.id.endsWith('.post')&&s.joints.find(j=>j.comp===b.comp&&j.name==='flip');
    if(b.id.endsWith('.cover')||covers.has(b.parent))covers.add(b.id);
    for(const [index,pos,rot,mat] of [...b.draw,...b.hit]){
     const c=this.centers.get(b.comp),hit=!mat;
@@ -123,10 +168,16 @@ class View{
     const [x,y,z,w]=fine.dim,radius=round?Math.max(x,w):0;
     const bounds=special?g.boundingSphere:new T.Sphere(V(),round?Math.hypot(radius,z/2):Math.hypot(x,y,z)/2);
     const extent=round?radius:bounds.radius;
-    const grooves=k==='mesh'&&/\.(thumb|tipScrew|tiltScrew)$/.test(b.id);
+    const grooves=!hit&&k==='mesh'&&(/\.(tipScrew|tiltScrew)$/.test(b.id)||
+         (mat==='black'&&b.id.endsWith('.thumb'))||
+         (mat==='steel'&&/\.(thumb|clamp\d?Bolt)$/.test(b.id)));
+    // Label UVs are unused on solids. Reuse those bytes for the part
+    // actually touched, so clicking a lever doesn't toggle its neighbor.
+    const pick=this.picks.push({comp:c.id,joint:actions.get(b.id)||(flip&&pos[2]>-37?flip:null)});
     this.objects.push({local:matrix(pos,rot),world:new T.Matrix4(),bound:bounds.clone(),bounds,
        mat,cover:covers.has(b.id),b,c,hit,index,fine,far,tiny,grooves,extent,color:new T.Color(rgb),
-       props:[m,r,mat?.endsWith('holes')?2:a,c.number],rect:atlas.labels.get(index)});
+       props:[m,r,mat?.endsWith('holes')?2:mat==='brushed'&&b.id.endsWith('.fork')&&k==='mesh'?1.375:a,c.number],
+       rect:atlas.labels.get(index)||[(pick&255)/255,(pick>>8)/255,0,0]});
    }
   }
   const base=tableBase(s),floor=new Batch(this,{make:()=>new T.PlaneGeometry(),formula:0},'floor');
@@ -139,19 +190,26 @@ class View{
   this.floor=floor;
   for(const b of this.batches.values())b.init(this.scene);
 
-  const mid=tableBase(s);
-  const R=s.id==='montana'?2320:3100;
-  this.sun=new T.OrthographicCamera(-R,R,R,-R,10,9000);
-  this.sun.position.copy(mid).addScaledVector(V(-.35,-.41,.84),4200);
-  this.sun.lookAt(mid);this.sun.updateMatrixWorld();
-  this.u.sunMatrix.value.multiplyMatrices(this.sun.projectionMatrix,this.sun.matrixWorldInverse);
+  this.sun=new T.OrthographicCamera(-1,1,1,-1,10,9000);
+  this.shadowCenter=V();
   const dom=renderer.domElement;
-  let down;
-  dom.onpointerdown=e=>down=[e.clientX,e.clientY];
+  let down,last;
+  dom.onpointerdown=e=>{down=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;};
+  dom.onpointermove=e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)down=null;};
+  dom.onpointercancel=()=>{down=null;};
   dom.onclick=e=>{
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
-    const index=this.pick(e);
-    if(index)onSelect(s.components[index-1].id,e.detail===2);
+    down=null;
+    const hit=this.pick(e);
+    if(e.detail===2&&last){
+      clearTimeout(this.tap);onSelect(last.comp,true,last.joint);last=null;return;
+    }
+    if(!hit)return;
+    last=hit;
+    if(hit.joint&&!hit.joint.socket&&!e.shiftKey){
+      clearTimeout(this.tap);
+      this.tap=setTimeout(()=>onSelect(hit.comp,false,hit.joint),260);
+    }else onSelect(hit.comp,false,e.shiftKey?null:hit.joint);
   };
   const resize=()=>{
     const w=el.clientWidth,h=el.clientHeight;
@@ -163,11 +221,64 @@ class View{
   resize();
   this.frame('overview');
  }
+ // Inspect crowded boards from a clear angle. Score a cone around the
+ // target against nearby oriented collision envelopes, only when framing.
+ clearAngle(comp,target,dir,span,face){
+  const range=1.81*span,nearby=[];
+  for(const o of this.objects){
+   if(!o.hit||o.c.id===comp||o.c.kind==='driver'||o.cover&&this.flags.cut||
+      o.c.id==='hood'&&!this.flags.panels)continue;
+   const distance=target.distanceTo(o.bound.center)-o.bound.radius;
+   if(distance>range)continue;
+   const [k,x,y,z]=this.spec.shapes[o.index];
+   const half=k==='box'?V(x,y,z).multiplyScalar(.5):k==='cyl'?V(x,x,y*.5):null;
+   if(!half)continue;
+   const inv=o.world.clone().invert();
+   nearby.push({inv,half,margin:span*.22*(1-Math.max(0,distance)/range),
+                p:target.clone().applyMatrix4(inv)});
+  }
+  const ray=new T.Ray(),box=new T.Box3(),hit=V(),up=V(0,0,1);
+  let best=dir,low=Infinity;
+  for(const lift of [0,.36,.82,1.6]){
+   for(const a of [0,-.42,.42,-.78,.78,-1.10,1.10,2.45,-2.45,Math.PI]){
+    const test=dir.clone().applyAxisAngle(up,a).addScaledVector(up,lift).normalize();
+    if(face&&test.dot(face)<.61)continue; // Keep the dial and index legible.
+    let score=lift*.55+Math.abs(a)*.37;
+    if(score>=low)continue;
+    for(const {inv,half,margin,p} of nearby){
+     ray.origin.copy(p);ray.direction.copy(test).transformDirection(inv);
+     box.max.copy(half);box.min.copy(half).negate();
+     if(ray.intersectBox(box,hit)&&hit.distanceTo(p)<range)score+=10;
+     else if(!box.expandByScalar(margin).containsPoint(p)&&
+             ray.intersectBox(box,hit)&&hit.distanceTo(p)<range)score+=.65;
+     if(score>=low)break;
+    }
+    if(score<low){low=score;best=test;}
+   }
+  }
+  return best;
+ }
  frame(id){
   const c=this.centers.get(id),mtn=this.spec.id==='montana';
-  let target=tableBase(this.spec),dir=V(.20,-.86,.92),span;
+  let target=tableBase(this.spec),dir=V(.20,-.86,.92),span,face;
   const aspect=this.camera.aspect;
-  if(id==='sample'){
+  const bolt=this.sockets.get(id);
+  if(bolt){
+    const p=this.state.poses[bolt.socket.body],root=V(...this.centers.get(bolt.comp).pos);
+    target=V(...p.p);
+    const axis=V(0,0,1).transformDirection(matrix(p.p,p.q));
+    const tool=this.state.driver?.joint===id&&this.state.driver.tool;
+    const length=tool==='long'?120:tool?14:0;
+    if(Math.abs(axis.z)>.9){
+      dir=target.clone().sub(root).setZ(0).normalize().applyAxisAngle(V(0,0,1),.61);
+      dir.z=tool?.53:1.06;
+    }else{
+      dir=axis.clone().applyAxisAngle(V(0,0,1),tool?.95:.48);dir.z=.41;
+    }
+    target.addScaledVector(axis,length*.46-3);
+    span=(length>30?180:bolt.name==='screw'?44:67)*Math.max(1,1/aspect);
+    dir=this.clearAngle(bolt.comp,target,dir,span);
+  }else if(id==='sample'){
     target=V(...this.state.sites['cryo.sample'].p);
     dir=mtn?V(-.31,-1,.42):V(.18,-1,.19);span=88;
   }else if(c&&!['hood','table','services'].includes(c.kind)){
@@ -187,7 +298,24 @@ class View{
     }
     if(c.kind==='pole'){target.z+=c.length/2;span=c.length*1.25;}
     if(c.kind==='detector')span=265;
+    if(c.kind.startsWith('flip_')||c.kind==='dump'){
+     const shift=(c.sign||1)*11.5;
+     target.add(encode([c.dual?0:shift,c.dual?-12:0,(this.state.q[id+'.height']||0)-13]));
+     dir=encode([.38,1,.41]);span=c.dual?164:80;
+    }
+    if(['nd','hwp','qwp','polarizer'].includes(c.kind)||c.kind.endsWith('_wheel')){
+     const wheel=c.kind.endsWith('_wheel');
+     target.add(encode([wheel?-34.8:c.kind==='nd'?-14:0,0,(this.state.q[id+'.height']||0)-(wheel?5:3)]));
+     face=encode([0,1,0]);dir=encode([.36,1,.27]);span=wheel?149:96;
+    }
+    if(c.kind==='driver'||c.kind==='rack'){
+     if(this.state.driver?.tool===c.id){this.frame(this.state.driver.joint);return;}
+     dir.set(-.42,-1,.55);
+     target.z+=c.id==='short'?8:58;
+     span=c.id==='short'?55:206;
+    }
     span*=Math.max(1,1/aspect);
+    if(span<=365&&this.state)dir=this.clearAngle(c.id,target,dir,span,face);
   }else{
     if(!mtn)target.x+=454;
     if(id==='plan')dir.set(0,-.0001,1);
@@ -199,15 +327,36 @@ class View{
   this.orbit.update();this.redraw();
  }
  select(id){
-  this.u.highlight.value=this.centers.get(id)?.number||-1;
+  const c=this.centers.get(id);
+  this.u.highlight.value=!c||['table','board','services','rack','hood'].includes(c.kind)?-1:c.number;
   this.redraw();
  }
 
+ shadowArea(){
+  const {camera,orbit,sun,shadowCenter:mid}=this;
+  const wide=this.spec.id==='montana'?2320:3100;
+  const distance=orbit.target.distanceTo(camera.position)*Math.max(1,camera.aspect);
+  const R=distance<235?245:distance<770?800:wide;
+  if(sun.right===R&&(R===wide||mid.distanceTo(orbit.target)<.25*R))return;
+  // Zoom into a screw without magnifying 3 mm shadow pixels. Reuse the
+  // map when orbiting, and cull distant hardware from close-up updates.
+  mid.copy(R===wide?tableBase(this.spec):orbit.target);
+  sun.left=sun.bottom=-R;sun.right=sun.top=R;sun.updateProjectionMatrix();
+  sun.position.copy(mid).addScaledVector(V(-.35,-.41,.84),4200);
+  sun.lookAt(mid);sun.updateMatrixWorld();
+  this.u.sunMatrix.value.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);
+  this.u.shadowScale.value=R/wide;
+  this.dirty=true;
+ }
+
  update(state,result){
+  const prev=this.state;
   this.state=state;this.result=result;
   const world=new Map();
   for(const b of this.spec.bodies){
-   const d=b.driver,p=state.poses[b.id],m=matrix(p.p,p.q);
+   const d=b.driver,p=state.poses[b.id];
+   if(p===prev?.poses[b.id]&&(!d||prev.q[d.joint]===state.q[d.joint]))continue;
+   const m=matrix(p.p,p.q);
    if(d){
     const angle=state.q[d.joint]*d.ratio;
     m.multiply(d.kind==='slide'?new T.Matrix4().makeTranslation(...d.axis.map(a=>a*angle)):
@@ -216,8 +365,11 @@ class View{
    world.set(b.id,m);
   }
   for(const o of this.objects){
-   o.world.multiplyMatrices(world.get(o.b.id),o.local);
-   o.bound.copy(o.bounds).applyMatrix4(o.world);
+   const anchor=world.get(o.b.id);
+   if(anchor){
+    o.world.multiplyMatrices(anchor,o.local);
+    o.bound.copy(o.bounds).applyMatrix4(o.world);
+   }
    if(o.mat?.startsWith('filter')){
      const [rgb,,,alpha]=material(o.mat,o.c.kind,state.settings[o.c.id+'.optic']?.slots,this.palette);
      o.color.set(rgb);o.props[2]=alpha;
@@ -238,7 +390,7 @@ class View{
    }
   }
   this.beams();
-  this.redraw(true);
+  this.redraw(world.size>0);
  }
 
  beams(){
@@ -252,11 +404,12 @@ class View{
   const {camera,flags}=this;
   camera.updateMatrixWorld();
   const focal=this.renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
-  const visible=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const visible=new T.Frustum().setFromProjectionMatrix(shadow?this.u.sunMatrix.value:
+    new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(const b of this.batches.values())b.obj.count=0;
   for(const o of this.objects){
     if(o.hit!==flags.contacts || (o.cover&&flags.cut) || (o.c.id==='hood'&&!flags.panels))continue;
-    if(!shadow&&!visible.intersectsSphere(o.bound))continue;
+    if(!visible.intersectsSphere(o.bound))continue;
     if(shadow&&o.fine.batch.mode!=='solid')continue;
     const px=shadow?this.depth.width/(2*this.sun.right):
       focal/Math.max(1,camera.position.distanceTo(o.bound.center)-o.bounds.radius);
@@ -272,6 +425,7 @@ class View{
   this.renderer.setClearColor(pass===0?0xd1d4d4:0,pass===3?0:1);
   this.u.pass.value=pass;
   this.floor.obj.visible=pass===0;
+  this.footprints.visible=pass===0&&!this.flags.contacts;
   for(const b of this.batches.values()){
     b.obj.material=pass===1||pass===2?b.flat:b.color;
     b.obj.visible=b.obj.count>0&&(pass===0||b.mode!=='label');
@@ -286,7 +440,7 @@ class View{
   const color=new Uint8Array(4);
   renderer.readRenderTargetPixels(this.pickTarget,0,0,1,1,color);
   camera.clearViewOffset();
-  renderer.setRenderTarget(null);return color[0];
+  renderer.setRenderTarget(null);return this.picks[color[1]+256*color[2]-1];
  }
 
  redraw(shadow=false){
@@ -304,6 +458,7 @@ class View{
   }
   camera.near=Math.max(.08,this.orbit.target.distanceTo(camera.position)*.009);
   camera.updateProjectionMatrix();
+  this.shadowArea();
   if(this.dirty){this.pack(true);this.render(this.sun,this.depth,1);this.dirty=false;}
   this.pack();
   if(this.canReflect&&camera.position.z>0){

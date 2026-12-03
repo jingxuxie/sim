@@ -1,7 +1,7 @@
-import {read} from './loader.mjs';
-import {trace} from './trace.mjs';
+import {read} from './loader.mjs?v=2';
+import {trace} from './trace.mjs?v=2';
 import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs';
-import {makeControls} from './controls.mjs';
+import {makeControls} from './controls.mjs?v=2';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -10,7 +10,9 @@ const name=Object.hasOwn(names,params.get('setup'))?params.get('setup'):'montana
 document.querySelector('nav [href="?setup='+name+'"]').setAttribute('aria-current','page');
 document.querySelector('[data-frame=board]').hidden=name==='montana';
 document.title=$('heading').textContent=names[name];
-$('poster').src='data/'+name+'-preview.jpg';
+const hardwareView=params.get('view')==='hardware';
+if(hardwareView)$('stills').value='hardware';
+$('poster').src='data/'+(hardwareView?'hardware':name+'-preview')+'.jpg?v=2';
 
 function warn(e){
  $('status').textContent='Check setup';
@@ -18,7 +20,7 @@ function warn(e){
  console.error(e);
 }
 
-const graph=import('./view.mjs');
+const graph=import('./view.mjs?v=2');
 const number=(v)=>Number(v.toPrecision(4)).toString();
 function power(p){
  for(const u of ['mW','µW','nW','pW','fW']){
@@ -30,7 +32,7 @@ function power(p){
 async function open(){
  const spec=JSON.parse(await read(name,'json'));
  let state=spec.start,result,view,part,updateControls,beamList=[],pending=[],busy=true;
- const worker=new Worker('./worker.mjs',{type:'module'});
+ const worker=new Worker('./worker.mjs?v=2',{type:'module'});
  worker.postMessage({spec:{...spec,shapes:null,start:null,bodies:spec.bodies.map(({id})=>({id}))}});
  const parts=Object.fromEntries(spec.components.map(c=>[c.id,c]));
  const sites=Object.fromEntries(spec.sites.map(s=>[s.id,s]));
@@ -138,9 +140,13 @@ async function open(){
   if(live)$('stills').value='live';
   const still=$('stills').value;
   $('poster').hidden=!!view&&still==='live';
-  if(still!=='live')$('poster').src='data/'+name+still+'.jpg';
+  const hardware=still==='hardware';
+  $('models').hidden=!hardware;$('layers').hidden=hardware;
+  $('poster').alt=hardware?'Filter wheel, continuous ND filter and wave plate mount, left to right':'Bench preview';
+  if(still!=='live')$('poster').src='data/'+(hardware?'hardware':name+still)+'.jpg?v=2';
  }
  $('stills').onchange=()=>show(false);
+ show(false);
  function flag(key,val){
   show();view.flags[key]=val;
   document.querySelector('[data-flag='+key+']').setAttribute('aria-pressed',val);
@@ -165,19 +171,29 @@ async function open(){
   $('parts').replaceChildren(...groups.values());
   if(!groups.size)$('parts').add(new Option('No matches',''));
  }
- function select(id,fly=false){
+ function select(id,fly=false,socket){
   if(!Object.hasOwn(parts,id))return;
+  $('notice').hidden=true;
   part=parts[id];
   if(!Array.from($('parts').options).some(e=>e.value===id)){
     $('search').value='';list();
   }
   $('parts').value=id;
   view?.select(id);
-  if(fly)frame(id);
+  if(fly)frame(socket?.id||id);
   $('meta').textContent=part.group+' · '+part.kind.replaceAll('_',' ')+' · '+id;
   $('raypick').replaceChildren();
-  updateControls=makeControls($('controls'),part,spec,state,emit);
+  updateControls=makeControls($('controls'),part,spec,state,emit,{socket,frame,select});
   if(result)report();
+ }
+ function picked(id,fly,j){
+  if(state.driver?.tool===id){
+   j=spec.joints.find(s=>s.id===state.driver.joint);
+   id=j.comp;
+  }
+  select(id,fly,j?.socket?j:null);
+  if(j&&!j.socket&&!fly)emit({flip:j.id});
+  if(j?.socket)$('controls').querySelector('.fasteners')?.scrollIntoView({block:'nearest'});
  }
  $('parts').onchange=()=>select($('parts').value);
  $('search').oninput=e=>{
@@ -187,11 +203,30 @@ async function open(){
  };
  $('focus').onclick=()=>frame(part.id);
  $('stream').onchange=e=>{if(view){view.beamSource=e.target.value;view.beams();view.redraw();}};
- function dispatch(){
-   if(!busy&&pending.length){busy=true;worker.postMessage(pending.shift());}
+ // One command in flight. While released or turning, use wall time instead
+ // of frames so a slow display doesn't change the slip rate. Sleep at rest.
+ let clock=0,raf=0;
+ function tick(now){
+   raf=0;
+   if(busy||!state.moving||document.hidden)return;
+   if(now-clock<1000/40){raf=requestAnimationFrame(tick);return;}
+   busy=true;
+   worker.postMessage({dt:Math.min(.15,(now-clock)/1000)});
+   clock=now;
  }
+ function dispatch(){
+   if(!state.moving||document.hidden)clock=0;
+   if(busy)return;
+   if(pending.length){busy=true;worker.postMessage(pending.shift());}
+   else if(state.moving&&!document.hidden){
+    clock||=performance.now();
+    raf||=requestAnimationFrame(tick);
+   }
+ }
+ document.addEventListener('visibilitychange',dispatch);
  function emit(change){
    show();
+   $('notice').hidden=true;
    if(change.settings){
     for(const [id,values] of Object.entries(change.settings)){
       state.settings[id]={...state.settings[id],...values};
@@ -217,25 +252,34 @@ async function open(){
  worker.onmessage=({data})=>{
    busy=false;
    if(data.error){warn(data.error);return;}
-   state={...data.state,settings:state.settings};
+   const old=state.driver,d=data.state.driver;
+   state={...data.state,poses:{...state.poses,...data.state.poses},settings:state.settings};
+   if(data.notice){
+    $('notice').textContent=data.notice;$('notice').hidden=false;
+    $('notice').scrollIntoView({block:'nearest'});
+   }
    $('controls').disabled=false;
    $('status').textContent='Live · MuJoCo';
-   apply();dispatch();
+   apply();
+   if(d&&d.joint.startsWith(part.id+'.')&&(old?.joint!==d.joint||old.tool!==d.tool))frame(d.joint);
+   dispatch();
  };
  list();
  const defaultPart=name==='atto-fiber'?'quarter':name==='atto-free'?'vnd':'pump_pick';
- select(Object.hasOwn(parts,params.get('part'))?params.get('part'):defaultPart);
+ const socket=spec.joints.find(j=>j.socket&&j.id===params.get('socket'));
+ select(socket?.comp||(Object.hasOwn(parts,params.get('part'))?params.get('part'):defaultPart),false,socket);
  if(+params.get('route')>0)reset(+params.get('route'));
  apply();
  window.spectroscopy={spec,get state(){return state;},get result(){return result;},
                       get view(){return view;},emit,reset,select};
- view=await (await graph).makeView($('view'),spec,select);
+ view=await (await graph).makeView($('view'),spec,picked);
  document.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>frame(b.dataset.frame));
  document.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>flag(b.dataset.flag,!view.flags[b.dataset.flag]));
  view.update(state,result);
  view.select(part.id);
- if(params.has('view'))frame(params.get('view'));
- else if(params.has('part'))frame(part.id);
+ if(!hardwareView&&params.has('view'))frame(params.get('view'));
+ else if(socket||params.has('part'))frame(socket?.id||part.id);
+ if(socket&&matchMedia('(min-width:841px)').matches)$('controls').querySelector('.fasteners').scrollIntoView({block:'nearest'});
  show(false);
 }
 open().catch(warn);

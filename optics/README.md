@@ -20,11 +20,11 @@ keeps the main rail, but routes collection into a spectrometer side slit.
    **Reset** restores that experiment. Select another detector independently.
 2. **Follow signal path** shows the ordered surfaces from source to detector.
    Use the arrows or jump to a surface. When a detector goes dark, its last
-   illuminated route remains available. You can also click any part, double-click
-   to inspect, or search by component name or type.
+   illuminated route remains available. Click the moving optic or hinge to
+   **flip** it. The rays and readout follow the changing pose. Shift-click
+   to select without switching, double-click to inspect, or search by name.
 3. Adjust the mechanisms. **Fine** shortens the slider range; number fields
-   keep the full travel. On a post, expand **Post height**, loosen the screw,
-   move the post and tighten it again. Mirror controls turn the two rear screws
+   keep the full travel. Mirror controls turn the two rear screws
    (one turn ≈ 0.477° mirror tilt). Each wheel slot accepts a band, optical
    density, both or neither. Turn the wheel to a slot to change its contents.
 4. Expand **Beam & polarization** for power, beam radius, offset and the
@@ -35,7 +35,9 @@ keeps the main rail, but routes collection into a spectrometer side slit.
 5. **Sample** opens the cryostat cutaway. **Cutaway** also removes the
    spectrometer lids. **Panels** shows the blackout shields. **Contact shapes**
    replaces the detailed parts with MuJoCo contact surfaces. These are view
-   controls only. The three Blender stills show fixed poses.
+   controls only. The bench renders show fixed poses. The
+   [optics close-up](https://jingxuxie.com/sim/optics/?view=hardware) places
+   three assemblies side by side for comparison, with links to their live benches.
 
 For example, on the fiber table set the half-wave plate to 0° and rotate the
 quarter-wave plate from 0° through 22.5° to 45°. The outgoing polarization
@@ -43,6 +45,28 @@ changes from linear to elliptical to circular. On Montana, select **White light
 · FLIR**, open **Sample** and move sample Y by 0.04 mm to see defocus. On
 attoDRY the focus axis is Z.
 
+### Work with a driver
+
+Open the [Montana iris lock](https://jingxuxie.com/sim/optics/?socket=entry.screw)
+or click a screw head. Under **Post & bolts**, choose a socket, a 5 mm
+driver and a turn angle. **Loosen** seats the bit and backs the screw out;
+**Tighten** reverses it. **Park** returns the tool to its magnetic stand.
+The compact driver fits between closely spaced optics. A long driver can
+collide with hardware or interrupt the light, for example on the fork bolt
+under the Montana power meter. The viewer checks the seated pose; it does
+not plan an approach from the rack.
+
+The post lock releases at 60°. An unsupported post slides to its lower stop,
+faster as you loosen it. Switch on **Support post** to catch or lift it,
+set its height, and tighten the screw before withdrawing support. Turning
+the fork bolt does not release the height lock. Cage rods fix the height of
+the optics carried on them. The browser guides the driver and computes
+passive descent between commands; the clock pauses when the tab is hidden.
+
+Try the [DPSS flip mirror](https://jingxuxie.com/sim/optics/?part=pump_pick),
+[six-position wheel](https://jingxuxie.com/sim/optics/?part=nd1),
+[rotation mount](https://jingxuxie.com/sim/optics/?setup=atto-fiber&part=quarter)
+and [continuous ND dial](https://jingxuxie.com/sim/optics/?setup=atto-free&part=vnd).
 
 ## Native MuJoCo / robot experiments
 
@@ -72,17 +96,50 @@ resulting joint positions. `trace()` takes the current measured poses and
 `lab.settings` as input; `lab.reset(i)` selects a preset. Pure Node and browser
 code can call [trace.mjs](trace.mjs) directly.
 
-[The native test](../tests/optics-native.py) adds a fingertip to the MJCF and
-moves an iris by contact. Components are fixed to the table at their bases,
-with separate contact solids on movable parts. Mass, inertia and friction are
-estimates. Height locks use a 60° release threshold. Table holes are rendered
-on a solid surface except for the opening above the attoDRY probe. Screws
-fastening bases to the table, cables and hoses are not removable or deformable
-robot targets. Iris leaves and slit blades are visual followers.
+To back out a vertical fork bolt by contact, start the short driver in the
+socket and apply torque to the driver body:
+
+```python
+from lab import Lab
+from drivers import seat, park
+
+lab = Lab.load("montana")
+seat(lab, "entry.clamp", "short")
+grip = lab.model.body("short.root").id
+lab.data.xfrc_applied[grip, 5] = 0.002  # N m around world +Z
+lab.step(120)
+print(lab.value("entry.clamp"), lab.value("entry.clamp_lead"))  # deg, mm
+lab.data.xfrc_applied[grip] = 0
+park(lab, "short")
+```
+
+Both [drivers](drivers.py) have a free joint and a 5 mm hex bit. `seat`
+releases the stand's weld and places the bit in a socket, rejecting an
+obstructed pose. It does not weld the bit to the screw or plan an approach.
+For a pickup task, disable the stand weld directly, e.g.
+`lab.data.eq_active[lab.model.equality("short.park").id] = 0`.
+`park` restores the tool pose and weld. The driver in the example seats under
+its own weight. For a horizontal post screw, the grasp must support the tool
+and keep the bit engaged as the head advances. [The native
+test](../tests/optics-native.py) turns both screws in both directions with
+each driver by applying forces and torques only to the tool.
+
+Counterclockwise as viewed from the head is positive. Each turn advances
+the head outwards by 1 mm. The post lock (`.screw`) is captive at two turns;
+the fork bolt (`.clamp`) at six. Releasing the post lock by 60° lets the post
+slide under gravity. The slide has less drag as the screw backs out, and
+tightening below 60° locks the current height. A gripper can lift or support
+the released optic by contact. The fork bolt does not control post height;
+bases stay fixed even when their bolts are loose. Mass, inertia, screw
+resistance, release threshold and slip rates are estimates.
+
+Table holes are rendered on a solid surface except for the opening above
+the attoDRY probe. Cables and hoses are fixed. Iris leaves and slit blades
+are visual followers.
 
 For a standalone visual model, save `Lab.load(name, visual=True).xml` to
-a file. Load keyframe `aligned`. Outside `Lab`, you must update the lock
-equalities and visual followers when you step; see [lab.py](lab.py) and
+a file. Load keyframe `aligned`. Outside `Lab`, update the lock equalities,
+slide damping, gravity compensation and visual followers as you step; see [lab.py](lab.py) and
 [native.py](native.py). MuJoCo geom group 3 contains contact surfaces.
 To rebuild portable data run `python lab.py`. To generate an editable Blender
 scene and stills use, e.g., `blender -b -P render.py -- montana --blend montana.blend`.

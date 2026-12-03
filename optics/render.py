@@ -41,8 +41,7 @@ def material(name):
         rgb = ("#a6d7df","#ebac44","#cd492f","#379dbf","#4aae91","#af5480")[int(name[6:])]
         metal,rough=.32,.07
     elif name.startswith("nd"):
-        tuning = int(name[2:])/8
-        rgb,metal,rough = "#48556d", .28 + .2*tuning, .08
+        rgb,metal,rough = FINISH["ndgradient"]
     else:
         rgb,metal,rough,*_ = FINISH.get(name,(name,.28,.36))
     m = bpy.data.materials.new(name)
@@ -58,10 +57,15 @@ def material(name):
     if name.startswith("filter"):
         bs.inputs["Transmission Weight"].default_value=.72
         return m
-    if name.endswith('glass') or name.startswith('nd'):
+    if name=="waveglass":
+        bs.inputs['Transmission Weight'].default_value=1
+        bs.inputs['IOR'].default_value=1.46
+        m.diffuse_color=(*color(rgb)[:3],FINISH[name][3])
+        return m
+    if name.endswith('glass'):
         base,a = {"glass":("#e0f5ff",.98), "blueglass":("#7699c7",.77),
-                  "darkglass":("#383549",.42)}.get(name,("#8099bc",1))
-        bs.inputs['Transmission Weight'].default_value = 10**(-3*tuning) if name.startswith('nd') else a
+                  "darkglass":("#383549",.42)}[name]
+        bs.inputs['Transmission Weight'].default_value = a
         bs.inputs['Base Color'].default_value = color(base)
         bs.inputs['Metallic'].default_value = .01 if name=='glass' else .21
         bs.inputs['Roughness'].default_value = .032
@@ -83,6 +87,24 @@ def material(name):
         s=nodes.new('ShaderNodeSeparateXYZ')
         link(value,s.inputs[0])
         return s.outputs
+    if name.startswith("nd"):
+        if name=="ndgradient":
+            xy=split(nodes.new("ShaderNodeTexCoord").outputs["Object"])
+            angle=op("ARCTAN2",op("MULTIPLY",xy[1],-1),xy[0])
+            turn=op("FRACT",op("DIVIDE",angle,2*math.pi))
+            od=op("MULTIPLY",op("LESS_THAN",turn,.75),op("ADD",.04,op("MULTIPLY",turn,3.96/.75)))
+        else:
+            od=float(name[2:])
+        # Rays traverse both faces of the substrate. A rotating, angularly
+        # varying coat on the actual solid avoids radial wedge seams.
+        trans=op("POWER",10,op("MULTIPLY",od,-.5))
+        mix=nodes.new("ShaderNodeMixShader")
+        link(trans,mix.inputs[0]);link(bs.outputs[0],mix.inputs[1])
+        glass=nodes.new("ShaderNodeBsdfGlass")
+        glass.inputs['IOR'].default_value=1.46
+        link(glass.outputs[0],mix.inputs[2])
+        link(mix.outputs[0],nodes['Material Output'].inputs[0])
+        return m
     coords = nodes.new("ShaderNodeNewGeometry")
     noise = nodes.new("ShaderNodeTexNoise")
     noise.inputs['Scale'].default_value = 5200
@@ -94,7 +116,14 @@ def material(name):
     link(noise.outputs[0],bump.inputs["Height"])
     link(bump.outputs[0],bs.inputs["Normal"])
     link(op("ADD",rough-.085,op("MULTIPLY",noise.outputs[0],.17)),bs.inputs["Roughness"])
-    if name in ("aluminum","steel","silver","holes"):
+    if name=="brushed":
+        tex=nodes.new("ShaderNodeTexCoord");stretch=nodes.new("ShaderNodeVectorMath")
+        stretch.operation="MULTIPLY"
+        stretch.inputs[1].default_value=(.048,2.69,2.69)
+        link(tex.outputs["Object"],stretch.inputs[0])
+        link(stretch.outputs["Vector"],noise.inputs[0])
+        bs.inputs['Anisotropic'].default_value=.46
+    elif name in ("aluminum","steel","silver","holes"):
         bs.inputs['Anisotropic'].default_value=.26
     if name in ("holes","blackholes"):
         # A single metric tap grid across every piece of the board.
@@ -246,7 +275,7 @@ def model(spec):
             if mat=="filter0":
                 continue  # clear station
             if mat.startswith("filter") and kinds[comp]=="nd_wheel":
-                mat="nd"+str((0,1,2,3,5,8)[int(mat[6:])])
+                mat="nd"+str((0,.3,.6,1,2,3)[int(mat[6:])])
             s=spec["shapes"][idx]
             if (idx,mat) not in cache:
                 cache[idx,mat]=shape(idx,s,mat)
