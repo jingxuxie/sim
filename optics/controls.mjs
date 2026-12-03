@@ -51,13 +51,20 @@ function filterTitle(f){
   return [pass,od?'OD '+od:''].filter(Boolean).join(' · ')||'Clear';
 }
 
+// During travel toggle the intended stop, so another click reverses motion.
+const drawerOpen=s=>(s.drawerTarget??s.q['drawer.pull'])>=169.9;
+export function toggleDrawer(state,drawer,emit){
+  emit({q:{'drawer.pull':drawerOpen(state)?0:drawer.pull}},false,true);
+}
+
 function kitControls(el,c,spec,initial,emit,frame,select){
-  const {stack,taps,pull}=spec.components.find(c=>c.id==='drawer');
+  const kit=spec.components.find(c=>c.id==='drawer');
+  const {stack,taps}=kit;
   const title=id=>spec.components.find(c=>c.id===id).title;
   const {box,row}=field(el,'Alignment iris kit');
   const drawer=press(row,'Open drawer',()=>{
     frame('drawer');
-    emit({q:{'drawer.pull':state.q['drawer.pull']<170?pull:0}});
+    toggleDrawer(state,kit,emit);
   });
   const dump=press(row,'Block excitation',()=>{
     emit({q:{'stop.flip':state.q['stop.flip']>45?0:90}});
@@ -97,15 +104,16 @@ function kitControls(el,c,spec,initial,emit,frame,select){
     }
     const k=parts.value,inDrawer=a.parked.includes(k),mounted=a.mounted.includes(k),held=a.held===k;
     const closed=s.q['drawer.pull']<169.9,blocked=s.q['stop.flip']<45;
-    drawer.textContent=closed?'Open drawer':'Close drawer';
+    drawer.textContent=drawerOpen(s)?'Close drawer':'Open drawer';
     dump.textContent=blocked?'Unblock excitation':'Block excitation';
     drawer.disabled=!!a.moving;dump.disabled=!!a.moving;
     tap.disabled=a.tap!=null;
     if(a.tap!=null)tap.value=a.tap;
     tapsRow.hidden=k!=='kit_holder';parts.disabled=!!(a.moving||a.held);
     pick.hidden=!inDrawer;place.hidden=back.hidden=!held;remove.hidden=!mounted;
-    pick.disabled=back.disabled=closed||!!s.driver||!!a.moving;
-    place.disabled=remove.disabled=!!s.driver||!!a.moving;
+    const busy=!!s.driver||!!a.moving||s.drawerTarget!=null;
+    pick.disabled=back.disabled=closed||busy;
+    place.disabled=remove.disabled=busy;
     note.textContent=a.moving?'Moving '+title(a.moving)+'.':
       s.driver?'Park the driver before moving a part.':
       held?'Held above the bench.':mounted?'Fitted to the mount.':

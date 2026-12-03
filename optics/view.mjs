@@ -168,7 +168,7 @@ class View{
   const covers=new Set();
   const actions=new Map();
   for(const j of s.joints){
-   if(j.socket||['flip','port_in','port_out'].includes(j.name))actions.set(j.body,j);
+   if(j.socket||j.id==='drawer.pull'||['flip','port_in','port_out'].includes(j.name))actions.set(j.body,j);
    if(j.name.startsWith('port_'))actions.set(s.bodies.find(b=>b.id===j.body).parent,j);
   }
   this.picks=[];

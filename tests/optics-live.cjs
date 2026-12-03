@@ -23,17 +23,18 @@ async function main(){
              !document.querySelector('#controls').disabled,null,{timeout:90000});
   }
   const frame=part=>page.evaluate(id=>spectroscopy.view.frame(id),part);
-  async function point(key,inset=0){
+  async function point(key,inset=0,offset){
     await wait(()=>!spectroscopy.view.pending);
-    return page.evaluate(([id,inset])=>{
+    return page.evaluate(([id,inset,offset])=>{
       const {view:v,state}=spectroscopy;
       const pose=state.sites[id]||state.poses[id];
       const pt=v.camera.position.clone().fromArray(pose.p);
       if(inset)pt.addScaledVector(pt.clone().fromArray(pose.n),-inset);
+      if(offset)pt.add(pt.clone().fromArray(offset));
       pt.project(v.camera);
       const r=v.renderer.domElement.getBoundingClientRect();
       return [r.x+r.width*(1+pt.x)/2,r.y+r.height*(1-pt.y)/2];
-    },[key,inset]);
+    },[key,inset,offset]);
   }
   const light=(id,on)=>wait(([id,on])=>spectroscopy.result.segments.some(l=>l.from===id)===on,[id,on]);
   await open('setup=montana&part=pump_pick');
@@ -235,6 +236,26 @@ async function main(){
   assert(!await page.evaluate(()=>spectroscopy.result.signals['vrc7.optic']));
   await parkCard();
   console.log('Montana: steering moves the spot on a fixed VRC2; VRC7 blocks 532 nm without a spot; parking restores CCD');
+
+  // Open by the pull handle, select a stored post, and close by the front panel.
+  await frame('drawer');
+  const handle=()=>point('drawer.tray',0,[0,-107.3,32]);
+  const postY=()=>page.evaluate(()=>spectroscopy.state.poses['kit_post.root'].p[1]);
+  const stored=await postY();
+  await page.keyboard.down('Shift');await page.mouse.click(...await handle());await page.keyboard.up('Shift');
+  assert.equal(await page.inputValue('#parts'),'drawer');
+  await page.mouse.dblclick(...await handle());
+  await page.waitForTimeout(400);
+  assert.equal(await value('drawer.pull'),0,'Inspection must not extend the drawer');
+  await page.mouse.click(...await handle());await at('drawer.pull',180);
+  assert(Math.abs(await postY()-stored+180)<.01);
+  await page.mouse.click(...await point('kit_post.root',0,[38,0,0]));
+  assert.equal(await page.inputValue('#parts'),'kit_post');
+  await page.waitForTimeout(400);
+  assert.equal(await value('drawer.pull'),180,'Picking a loose part must not close the drawer');
+  await page.mouse.click(...await point('drawer.tray',0,[68,-78,47]));await at('drawer.pull',0);
+  assert(Math.abs(await postY()-stored)<.01);
+  console.log('Montana: drawer handle and front toggle extension; stored post follows and selects independently');
 
   for(const [name,part] of [['atto-free','ultra'],['atto-fiber','img_pick']]){
     await open('setup='+name+'&part='+part);

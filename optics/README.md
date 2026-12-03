@@ -202,8 +202,10 @@ and [continuous ND dial](https://jingxuxie.com/sim/optics/?setup=atto-free&part=
 [Relocate a misplaced iris](https://jingxuxie.com/sim/optics/?task=mt.kit-remount) ·
 [Open drawer](data/montana-drawer.jpg) · [Assembled mount](data/montana-iris.jpg)
 
-In Montana free play, open **Tools → Parts drawer · alignment iris**.
-The drawer is under the front edge of the table. The installation site is
+In Montana free play, click the [drawer](https://jingxuxie.com/sim/optics/?setup=montana&part=drawer)
+front or handle in Live 3D to slide it out or back in. Click a stored part
+to select it. You can also find the drawer under **Tools → Parts drawer ·
+alignment iris**. It sits under the front edge of the table. The installation site is
 between the two polarization rail mirrors.
 
 1. **Block excitation** and **Open drawer**. Choose the middle tap at

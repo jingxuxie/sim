@@ -1,7 +1,7 @@
 import {read} from './loader.mjs?v=7';
 import {trace} from './trace.mjs?v=7';
 import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs?v=7';
-import {makeControls} from './controls.mjs?v=7';
+import {makeControls,toggleDrawer} from './controls.mjs?v=8';
 import {cardControls,cardStatus,drawPad,stopPicking} from './card-ui.mjs?v=6';
 
 const $=id=>document.getElementById(id);
@@ -26,7 +26,7 @@ function warn(e){
  console.error(e);
 }
 
-const graph=import('./view.mjs?v=7');
+const graph=import('./view.mjs?v=8');
 const number=(v)=>Number(v.toPrecision(4)).toString();
 function power(p){
  for(const u of ['mW','µW','nW','pW','fW']){
@@ -39,9 +39,10 @@ async function open(){
  const spec=JSON.parse(await read(name,'json'));
  let state=spec.start,result,reference,view,part,updateControls,beamList=[],pending=[],busy=true;
  let benchmark,inflight,challengeVersion=0;
- const worker=new Worker('./worker.mjs?v=7',{type:'module'});
+ const worker=new Worker('./worker.mjs?v=8',{type:'module'});
  worker.postMessage({spec:{...spec,shapes:null,start:null,bodies:spec.bodies.map(({id})=>({id}))}});
  const parts=Object.fromEntries(spec.components.map(c=>[c.id,c]));
+ $('drawer-hint').hidden=!parts.drawer;
  const sites=Object.fromEntries(spec.sites.map(s=>[s.id,s]));
  function caption(id){
   const s=sites[id],c=parts[s.comp];
@@ -355,7 +356,10 @@ async function open(){
     clearTimeout(switchTimer);
     switchTimer=setTimeout(()=>$('switched').textContent='',2100);
   }
-  if(j&&!j.socket&&!fly)emit({flip:j.id});
+  if(j&&!j.socket&&!fly){
+    if(j.id==='drawer.pull')toggleDrawer(state,parts.drawer,emit);
+    else emit({flip:j.id});
+  }
   if(j?.socket)$('controls').querySelector('.fasteners')?.scrollIntoView({block:'nearest'});
  }
  $('parts').onchange=()=>select($('parts').value);
@@ -388,7 +392,7 @@ async function open(){
    }
  }
  document.addEventListener('visibilitychange',dispatch);
- function emit(change,demo=false){
+ function emit(change,demo=false,tween=demo){
    if(benchmark&&!benchmark.accept(change,demo)){
      updateControls?.(state);
      return;
@@ -408,7 +412,7 @@ async function open(){
    }
    const key=Object.keys(change.q||{}).join();
    if(key&&key===Object.keys(pending.at(-1)?.q||{}).join())pending.pop();
-   pending.push(demo&&change.q?{...change,tween:true}:change);dispatch();
+   pending.push(tween&&change.q?{...change,tween:true}:change);dispatch();
  }
 
  function reset(index){
