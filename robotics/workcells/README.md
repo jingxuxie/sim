@@ -200,6 +200,25 @@ outside the policy: they include ground truth.
 | `("yam7","yam")` | 7 angles + one jaw half-opening (up to 47.5 mm) |
 | `("yam7","wuji")` or `("yam7","sharpa")` | 7 arm + 20 or 22 finger angles, respectively |
 
+**YAM-7 motion.** The viewer and Python runtime both coordinate the seven
+arm joints and ramp their speed up and down. The requested angles remain
+targets: the servos move the links under load, and measured angles can lag
+or overshoot. With no contact, a 10 mm upward jog at the AFM start pose
+with a Sharpa hand peaked at 10.03 mm, down from 14.32 mm.
+[Motion plot](https://jingxuxie.com/sim/validation/bench9/yam7-response.png) ·
+[Repeat the browser checks](https://github.com/jingxuxie/sim/blob/main/tests/yam7-response.mjs).
+Other poses and loads can give different results.
+
+The arm uses the joint PD gain values in I2RT's
+[left](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/yam_7dof_left_v1.yml)
+and [right](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/config/yam_7dof_right_v1.yml)
+configs. Its [position move](https://github.com/i2rt-robotics/i2rt/blob/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robots/motor_chain_robot.py#L808)
+interpolates all joints over a common interval. Here, the slowest joint
+determines the travel time at the requested speed limit. Two successive
+first-order filters with a 160 ms time constant smooth the commanded
+angles. The filter duration is a simulation setting, not a hardware
+specification. Finger targets retain their own rate limits and model gains.
+
 RGB-D requires OpenGL; set `MUJOCO_GL=egl` before launching on headless
 Linux with EGL. `capture_all()` returns synchronized `overhead`,
 `left_wrist` and `right_wrist` frames, plus `head` on the crossbar.

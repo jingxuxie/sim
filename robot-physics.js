@@ -67,10 +67,35 @@ class Arm {
     this.allowedPads=new Set((sim.spec.allowed||s?.allowed||[]).map(n=>sim.geoms[n].id));
     this.setTarget(home(spec,seed,sim.spec.jitter,this.dof));
     this.home=this.target.slice(0,this.n);this.setpoint=this.target.slice();
+    this.ramp=sim.spec.robots?.[this.side]?.[0]==='yam7'?{
+      waypoint:this.home.slice(0,this.dof),filtered:this.home.slice(0,this.dof),
+      alpha:-Math.expm1(-sim.opt.timestep/.160)
+    }:null;
     this.arm.forEach(({q},i)=>{sim.d.qpos[q]=this.target[i];});
     this.engaged=false;this.mask=this.hold=0;
     this.loads=[0,0];this.lastContact=null;this.contactTravel=0;
     this.stats=stats();this.phase=s?'Ready':'Hold position';
+  }
+  advanceSetpoint(h){
+    // Move the YAM-7 joints together, then filter twice to ramp velocity
+    // up and down. Keep both stages across jogs and mid-motion reversals.
+    const {arm,target,setpoint,ramp,dof}=this;
+    if(ramp){
+      const {waypoint,filtered,alpha}=ramp;
+      let steps=1;
+      for(let i=0;i<dof;i++)
+        steps=Math.max(steps,Math.abs(target[i]-waypoint[i])/(arm[i].rate*h));
+      for(let i=0;i<dof;i++){
+        const limit=arm[i].rate*h;
+        waypoint[i]+=(target[i]-waypoint[i])/steps;
+        filtered[i]+=alpha*(waypoint[i]-filtered[i]);
+        setpoint[i]+=clamp(alpha*(filtered[i]-setpoint[i]),-limit,limit);
+      }
+    }
+    for(let i=ramp?dof:0;i<arm.length;i++){
+      const limit=arm[i].rate*h;
+      setpoint[i]+=clamp(target[i]-setpoint[i],-limit,limit);
+    }
   }
   baseline(t){
     let from=this.home,last=0;
@@ -228,13 +253,15 @@ export class ArmPhysics extends Simulation {
   beforeStep(){
     super.beforeStep();
     const {ctrl,qfrc_bias,qfrc_gravcomp}=this.d;
-    for(const r of this.robots)for(let i=0;i<r.arm.length;i++){
-      const {v,drive,kp,rate}=r.arm[i],max=rate*this.opt.timestep;
-      r.setpoint[i]+=clamp(r.target[i]-r.setpoint[i],-max,max);
-      if(drive==null)continue;
-      let bias=qfrc_bias[v]-qfrc_gravcomp[v];
-      if(r.follower&&i>=r.dof)bias+=qfrc_bias[r.follower.v]-qfrc_gravcomp[r.follower.v];
-      ctrl[drive]=r.setpoint[i]+bias/kp;
+    for(const r of this.robots){
+      r.advanceSetpoint(this.opt.timestep);
+      for(let i=0;i<r.arm.length;i++){
+        const {v,drive,kp}=r.arm[i];
+        if(drive==null)continue;
+        let bias=qfrc_bias[v]-qfrc_gravcomp[v];
+        if(r.follower&&i>=r.dof)bias+=qfrc_bias[r.follower.v]-qfrc_gravcomp[r.follower.v];
+        ctrl[drive]=r.setpoint[i]+bias/kp;
+      }
     }
   }
   checkNikonContacts(){

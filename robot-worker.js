@@ -2,7 +2,7 @@
 // are optional except for the two camera tasks, which grade optical state.
 import loadMuJoCo from './vendor/mujoco/mujoco.js';
 import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
-import {ArmPhysics} from './robot-physics.js?v=force1';
+import {ArmPhysics} from './robot-physics.js?v=yam7ramp';
 let sim,specs,py,auto=false,paused=true,last=0,waiting=false;
 const status=message=>postMessage({type:'status',message});
 async function read(url){
