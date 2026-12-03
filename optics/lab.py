@@ -24,10 +24,16 @@ def blockers(spec):
         if kinds[b['comp']]=='driver':
             # Coaxial shaft and grip proxies; circumscribe the hex bit.
             # Their frame follows the free tool in both MuJoCo runtimes.
-            for index,(_,_,z),_ in b['hit']:
+            for part,(index,(_,_,z),_) in enumerate(b['hit']):
                 s=spec['shapes'][index]
                 if s[0]=='mesh':
                     xyz=np.array(s[1])
+                    if part:
+                        # L keys: the bend and crossbar are authored in body
+                        # coordinates. A cylinder here would fill the open L.
+                        yield dict(comp=b['comp'],body=b['id'],
+                                   min=xyz.min(axis=0).tolist(),max=xyz.max(axis=0).tolist())
+                        continue
                     r=np.linalg.norm(xyz[:,:2],axis=1).max()
                     lo,hi=z+xyz[:,2].min(),z+xyz[:,2].max()
                 else:

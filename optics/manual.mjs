@@ -6,35 +6,79 @@ export class Manual {
   this.bodies=new Map(lab.poses);
   this.tools=new Map();
   const {m,mj}=lab;
-  for(const c of lab.spec.components.filter(c=>c.kind==='driver')){
+  for(const c of lab.spec.components.filter(c=>c.kind==='driver'||c.kind==='card')){
    const k=mj.mj_name2id(m,mj.mjtObj.mjOBJ_JOINT.value,c.id+'.pose');
-   this.tools.set(c.id,{hex:c.hex,body:this.bodies.get(c.id+'.root'),idx:m.jnt_qposadr[k],
+   this.tools.set(c.id,{kind:c.kind,hex:c.hex,reach:c.reach,body:this.bodies.get(c.id+'.root'),
+      idx:m.jnt_qposadr[k],vel:m.jnt_dofadr[k],
       park:mj.mj_name2id(m,mj.mjtObj.mjOBJ_EQUALITY.value,c.id+'.park')});
   }
   this.driver=null;
+  this.cards={};
   this.supported=new Set();
   this.turns=new Map();
  }
  forward(){const {mj,m,d}=this.lab;mj.mj_forward(m,d);}
- park(){
-  if(!this.driver)return;
-  const {m,d}=this.lab,{idx,park}=this.tools.get(this.driver.tool);
+ returnTool(tool){
+  const {m,d}=this.lab,{idx,park,vel}=this.tools.get(tool);
   d.eq_active[park]=1;
   d.qpos.set(m.qpos0.subarray(idx,idx+7),idx);
-  this.turns.delete(this.driver.joint);
-  this.driver=null;
+  d.qvel.fill(0,vel,vel+6);
   this.forward();
  }
- follow(){
+ park(){
   if(!this.driver)return;
-  const {joint,tool}=this.driver,{lab}=this,{m,d}=lab;
+  this.returnTool(this.driver.tool);
+  this.turns.delete(this.driver.joint);
+  this.driver=null;
+ }
+ placeCard({tool,gap,fraction=.5,uv=[0,0],roll=0,park=false}){
+  const t=this.tools.get(tool);
+  if(t?.kind!=='card')throw Error('Unknown viewing card');
+  if(park){this.returnTool(tool);delete this.cards[tool];return;}
+  const {a,b}=gap,axis=b.map((u,i)=>u-a[i]),len=Math.hypot(...axis);
+  if(![...a,...b,fraction,...uv,roll,len].every(Number.isFinite)||len<.001||fraction<0||fraction>1)
+    throw Error('Invalid card position');
+  // Align the front of the pad to a snapshot of the chosen beam. Keep
+  // the resulting world pose fixed even as a mirror or beam moves.
+  const y=axis.map(u=>u/len);
+  const cross=([a,b,c],[u,v,w])=>[b*w-c*v,c*u-a*w,a*v-b*u];
+  const right=cross(y,Math.abs(y[2])>.99?[0,-1,0]:[0,0,1]);
+  const x=right.map(u=>u/Math.hypot(...right)),z=cross(x,y);
+  const c=Math.cos(roll*Math.PI/180),s=Math.sin(roll*Math.PI/180);
+  const rot=y.flatMap((v,i)=>[x[i]*c-z[i]*s,v,x[i]*s+z[i]*c]);
+  const {d,mj}=this.lab,{idx}=t;
+  const old=d.qpos.slice(idx,idx+7),active=d.eq_active[t.park];
+  d.eq_active[t.park]=0;
+  for(let i=0;i<3;i++)
+    d.qpos[idx+i]=.001*(a[i]+fraction*axis[i]-uv[0]*rot[3*i]-uv[1]*rot[3*i+2]);
+  mj.mju_mat2Quat(d.qpos.subarray(idx+3,idx+7),rot);
+  this.forward();
+  const obstacle=this.obstruction(t.body);
+  if(obstacle){
+    d.qpos.set(old,idx);d.eq_active[t.park]=active;
+    this.forward();
+    return 'Card blocked by '+obstacle+'. Try another position or rotate the grip.';
+  }
+  d.qvel.fill(0,t.vel,t.vel+6);
+  this.cards[tool]={gap,fraction,uv,roll};
+ }
+ follow(z){
+  if(!this.driver)return;
+  const {joint,tool,index=0}=this.driver,{lab}=this,{m,mj,d}=lab;
   const {idx,body,park}=this.tools.get(tool);
   const socket=lab.joints.get(joint).socket,k=this.bodies.get(socket.body);
   d.eq_active[park]=0;
+  z??=-socket.depth;
   for(let i=0;i<3;i++)
-   d.qpos[idx+i]=d.xpos[3*k+i]-.001*socket.depth*d.xmat[9*k+3*i+2];
-  d.qpos.set(d.xquat.subarray(4*k,4*k+4),idx+3);
-  this.forward();
+   d.qpos[idx+i]=d.xpos[3*k+i]+.001*z*d.xmat[9*k+3*i+2];
+  const [w,x,y,v]=d.xquat.subarray(4*k,4*k+4),t=index*Math.PI/6,c=Math.cos(t),s=Math.sin(t);
+  d.qpos.set([w*c-v*s,x*c+y*s,y*c-x*s,v*c+w*s],idx+3);
+  mj.mj_kinematics(m,d);
+  mj.mj_collision(m,d);
+  return this.obstruction(body);
+ }
+ obstruction(body){
+  const {lab}=this,{m,d}=lab;
   const cs=d.contact;
   try{
    for(let i=0;i<cs.size();i++){
@@ -49,19 +93,54 @@ export class Manual {
   }finally{cs.delete();}
  }
  seat(request){
-  const {tool,joint}=request;
+  const {tool,joint,index}=request;
   const socket=this.lab.joints.get(joint)?.socket;
   if(!this.tools.has(tool)||!socket)throw Error('Unknown driver or socket');
-  if(this.tools.get(tool).hex!==socket.hex)return 'This socket takes a '+socket.hex+' mm hex driver.';
-  if(this.driver?.joint===joint&&this.driver.tool===tool)return;
+  const {hex,reach}=this.tools.get(tool);
+  if(hex!==socket.hex)return 'This socket takes a '+socket.hex+' mm hex driver.';
+  if(index!=null&&(!Number.isInteger(index)||index<0||index>5))throw Error('Hex index must be 0 through 5.');
   const old=this.driver;
+  if(old?.joint===joint&&old.tool===tool&&(index==null||index===(old.index??0)))return;
+  // Reindex by reseating, never by turning the engaged bit within the head.
+  if(old?.joint===joint&&old.tool===tool){
+   const obstacle=this.follow(-socket.depth*.5)||this.follow(.35);
+   if(obstacle){this.follow();return 'Cannot withdraw the key past '+obstacle+'.';}
+  }
   this.park();
-  this.driver={tool,joint};
-  const obstacle=this.follow();
-  if(!obstacle)return;
+  let obstacle;
+  for(const i of reach&&index==null?[0,1,2,3,4,5]:[index]){
+   this.driver=reach?{tool,joint,index:i}:{tool,joint};
+   obstacle=this.follow(.35)||this.follow(-socket.depth*.5)||this.follow();
+   if(!obstacle){this.forward();return;}
+  }
   this.park();
   if(old){this.driver=old;this.follow();}
-  return 'No clearance at '+obstacle+'. '+(tool==='long'?'Try the compact driver.':'Adjust the mount and try again.');
+  const hint=reach?(index==null?'Adjust the mount or try the screwdriver.':'Choose another key angle.'):
+                   'Try the '+hex+' mm Allen key.';
+  return 'No clearance at '+obstacle+'. '+hint;
+ }
+ limit(q){
+  if(!this.driver)return;
+  const {joint,tool}=this.driver,{lab}=this;
+  if(!(joint in q))return;
+  const {d,m,mj}=lab,j=lab.joints.get(joint),{reach,hex}=this.tools.get(tool);
+  const from=lab.value(joint),delta=q[joint]-from;
+  // Sweep in substeps so even a slow browser cannot rotate a crossbar
+  // through a post. At the free end each step spans at most half a flat.
+  const n=Math.ceil(Math.abs(delta)/(reach?90*hex/(Math.PI*reach):90));
+  const followers=lab.followers.filter(j=>j.follow[0]===joint);
+  for(let i=1;i<=n;i++){
+   const a=from+delta*i/n;
+   d.qpos[j.idx]=a*j.scale;
+   for(const f of followers)d.qpos[f.idx]=a*f.follow[1]*f.scale;
+   mj.mj_kinematics(m,d);
+   const obstacle=this.follow();
+   if(obstacle){
+    q[joint]=from+delta*(i-1)/n;
+    this.turns.delete(joint);
+    return 'Turn stopped at '+obstacle+'. '+(reach?'Reseat the key at another angle.':'Try the Allen key.');
+   }
+  }
  }
  animate(key,to,speed){
   const from=this.lab.value(key);
@@ -79,14 +158,20 @@ export class Manual {
    q[key]=t.from+(t.to-t.from)*u*u*(3-2*u);
    if(u===1){q[key]=t.to;this.turns.delete(key);}
   }
-  if(Object.keys(q).length)lab.set(q);
+  if(Object.keys(q).length){
+   const notice=this.limit(q);
+   lab.set(q);
+   return notice;
+  }
  }
- apply({reset,seat,drive,park,flip,support,steps,q,dt}){
+ apply({reset,seat,drive,park,flip,support,steps,q,dt,card}){
   const lab=this.lab;
   if(reset!==undefined){
    this.driver=null;this.supported.clear();this.turns.clear();
+   this.cards={};
    lab.reset(reset);return;
   }
+  if(card)return this.placeCard(card);
   if(park){this.park();return;}
   if(seat||drive){
    if(drive&&!Number.isFinite(drive.delta))throw Error('Specify a turn angle in degrees.');
@@ -108,11 +193,14 @@ export class Manual {
   if(steps){
    // Release any manual grasp before integrating contact dynamics.
    this.driver=null;this.supported.clear();this.turns.clear();
+   this.cards={};
    lab.step(steps);return;
   }
-  if(dt)this.advance(dt);
+  const notice=dt?this.advance(dt):null;
   if(q){
    for(const key of Object.keys(q))this.turns.delete(key);
+   // Direct joint edits are unassisted; do not teleport a seated tool.
+   if(this.driver&&this.driver.joint in q)this.park();
    lab.set(q);
   }
   const obstacle=this.follow();
@@ -120,10 +208,18 @@ export class Manual {
    this.park();
    return 'Driver returned to stand to clear '+obstacle+'.';
   }
+  for(const tool of Object.keys(this.cards)){
+   const obstacle=this.obstruction(this.tools.get(tool).body);
+   if(obstacle){
+     this.placeCard({tool,park:true});
+     return tool.toUpperCase()+' returned to the stand to clear '+obstacle+'.';
+   }
+  }
+  return notice;
  }
  observe(sent){
   const {lab}=this;
-  return {...lab.observe(sent),driver:this.driver,supported:[...this.supported],
+  return {...lab.observe(sent),driver:this.driver,cards:this.cards,supported:[...this.supported],
           moving:this.turns.size>0||lab.falling(this.supported)};
  }
 }

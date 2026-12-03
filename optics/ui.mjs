@@ -1,7 +1,8 @@
-import {read} from './loader.mjs?v=5';
-import {trace} from './trace.mjs?v=5';
+import {read} from './loader.mjs?v=6';
+import {trace} from './trace.mjs?v=6';
 import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs?v=4';
-import {makeControls} from './controls.mjs?v=5';
+import {makeControls} from './controls.mjs?v=6';
+import {cardControls,cardStatus,drawPad,stopPicking} from './card-ui.mjs?v=6';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -14,7 +15,7 @@ $('broadband-key').hidden=name!=='montana';
 document.title=$('heading').textContent=names[name];
 const hardwareView=params.get('view')==='hardware';
 if(hardwareView)$('stills').value='hardware';
-$('poster').src='data/'+(hardwareView?'hardware':name+'-preview')+'.jpg?v=3';
+$('poster').src='data/'+(hardwareView?'hardware':name+'-preview')+'.jpg?v=6';
 
 function warn(e){
  $('status').textContent='Check setup';
@@ -22,7 +23,7 @@ function warn(e){
  console.error(e);
 }
 
-const graph=import('./view.mjs?v=5');
+const graph=import('./view.mjs?v=6');
 const number=(v)=>Number(v.toPrecision(4)).toString();
 function power(p){
  for(const u of ['mW','µW','nW','pW','fW']){
@@ -33,8 +34,8 @@ function power(p){
 
 async function open(){
  const spec=JSON.parse(await read(name,'json'));
- let state=spec.start,result,view,part,updateControls,beamList=[],pending=[],busy=true;
- const worker=new Worker('./worker.mjs?v=3',{type:'module'});
+ let state=spec.start,result,reference,view,part,updateControls,beamList=[],pending=[],busy=true;
+ const worker=new Worker('./worker.mjs?v=6',{type:'module'});
  worker.postMessage({spec:{...spec,shapes:null,start:null,bodies:spec.bodies.map(({id})=>({id}))}});
  const parts=Object.fromEntries(spec.components.map(c=>[c.id,c]));
  const sites=Object.fromEntries(spec.sites.map(s=>[s.id,s]));
@@ -47,7 +48,7 @@ async function open(){
  }
  spec.presets.forEach((p,i)=>$('route').add(new Option(p.title,i)));
  for(const s of spec.sites){
-   if(['sample','detector','fiber_in'].includes(s.kind))$('detector').add(new Option(caption(s.id),s.id));
+   if(['sample','detector','fiber_in','card'].includes(s.kind))$('detector').add(new Option(caption(s.id),s.id));
    if(s.kind==='source')$('stream').add(new Option(caption(s.id),s.id));
  }
  $('detector').value=spec.presets[0].detector;
@@ -123,12 +124,14 @@ async function open(){
   }
   const montana=name==='montana';
   if(!signal&&montana&&state.q['collect_pick.flip']<1)
-    return note('Flip “Select detection train” Out to send light to FLIR.','collect_pick');
+    return note('Flip “Select detection train” Out to send light to the camera.','collect_pick');
   if(!signal&&!montana&&state.q['img_pick.flip']>89)
-    return note('Set Imaging pickoff to In to send light to FLIR.','img_pick');
+    return note('Set Imaging pickoff to In to send light to the camera.','img_pick');
   const prefix=focused?focused[0].toUpperCase()+focused.slice(1)+' only. ':'';
+  const card=Object.keys(state.cards||{}).find(tool=>result.hits[tool+'.optic']?.length);
+  if(card)return note(prefix+card.toUpperCase()+' is intercepting light. Check the card position.',card);
   if(incoming.some(h=>h.extended))
-    return note(prefix+'LED light reaches the sample, but its reflection does not reach FLIR.');
+    return note(prefix+'LED light reaches the sample, but its reflection does not reach the camera.');
   const led=sites[montana?'led2.optic':'led.optic'];
   if(montana&&state.q['led2_bs.flip']>89)
     return note(prefix+'For a sample image, put the LED 2 combiner In and turn on LED 2.','led2_bs');
@@ -137,6 +140,11 @@ async function open(){
     return note(prefix+source({source:led.id})+' is off.'+back+' Turn it on to see the sample.',led.comp);
   }
   return note(prefix+'No wide-field illumination at the sample. Check the LED power and path.',led.comp);
+ }
+ let previousMonitor;
+ function inspectCard(tool){
+  $('detector').value=tool+'.optic';monitor();
+  select(tool,true);
  }
  function monitor(){
   walk();
@@ -149,15 +157,42 @@ async function open(){
     'This sample needs a wavelength below '+number(sample.emission)+' nm to emit.';
   const id=$('detector').value,h=result.signals[id],screen=$('screen');
   const camera=id==='flir.optic',spectrum=parts[sites[id].comp].kind==='spec';
+  const card=sites[id].kind==='card';
+  if(!card)previousMonitor=id;
+  $('card-note').hidden=!card;
   $('camera-note').hidden=!camera;
   const missed=spectrum&&!h?(result.hits[id]||[]).filter(ray=>ray.outsideWindow)
        .sort((a,b)=>b.power-a.power)[0]:null;
   $('spectral-gap').hidden=!missed;
-  screen.hidden=!!missed||!camera&&!spectrum;
+  screen.hidden=!!missed||!camera&&!spectrum&&!card;
   const extra=!h?'':id==='apd.optic'?number(h.rate)+' photons/s':
      id==='cryo.sample'?power(h.emitted||0)+' collected PL':
      (h.plPower?power(h.plPower)+' PL':number(h.wavelength)+' nm');
   $('output').textContent=h?power(h.power)+' · '+extra:missed?'No signal in window':'No signal';
+  // Keep the position readout visible above the bench controls when a
+  // different component (typically an upstream mirror) is selected.
+  for(const {tool,chip} of cardChips){
+   chip.hidden=!state.cards?.[tool];
+   if(!chip.hidden){
+    const id=tool+'.optic';
+    chip.textContent=tool.toUpperCase()+' · '+cardStatus(result.signals[id],result.hits[id]);
+   }
+  }
+  if(card){
+    const tool=sites[id].comp,c=parts[tool],held=state.cards?.[tool],hits=result.hits[id];
+    const adjust=spec.joints.find(j=>j.id===held?.gap.steer+'.tip');
+    $('card-adjust').hidden=!adjust;
+    $('card-adjust').onclick=()=>picked(adjust.comp,true,adjust);
+    $('card-frame').onclick=()=>inspectCard(tool);
+    $('card-frame').textContent=held?'Inspect card':'Use card';
+    $('card-park').hidden=!held;
+    $('card-park').onclick=()=>emit({card:{tool,park:true}});
+    $('card-status').textContent=held||hits?.length?cardStatus(h,hits):'In the stand';
+    $('output').textContent=h?power(h.power)+' in band · '+number(h.wavelength)+' nm':
+      hits?.length?'Beam blocked · no glow':'No signal';
+    drawPad(screen,c,hits);
+    return;
+  }
   if(missed){
    $('rejected').textContent=kind(missed)+' at '+number(missed.wavelength)+' nm';
    $('band').textContent='Outside '+sites[id].name.toUpperCase()+' window: '+
@@ -202,8 +237,17 @@ async function open(){
   probe();
  }
  $('detector').onchange=monitor;$('raypick').onchange=probe;$('ray').ontoggle=probe;
- function apply(){
+ const cardChips=spec.components.filter(c=>c.kind==='card').map(c=>{
+  const chip=document.createElement('button');
+  chip.style.setProperty('--pad',c.pad);chip.hidden=true;
+  chip.onclick=()=>inspectCard(c.id);
+  chip.title='Inspect or return '+c.id.toUpperCase();
+  $('held').append(chip);
+  return {chip,tool:c.id};
+ });
+ function apply(newPreset=false){
   result=trace(spec,state);
+  if(newPreset||!reference)reference=result.segments;
   monitor();report();view?.update(state,result);
   if(!pending.length)updateControls?.(state);
  }
@@ -213,8 +257,13 @@ async function open(){
   $('poster').hidden=!!view&&still==='live';
   const hardware=still==='hardware';
   $('models').hidden=!hardware;$('layers').hidden=hardware;
-  $('poster').alt=hardware?'Filter wheel, continuous ND filter and wave plate mount, left to right':'Bench preview';
-  if(still!=='live')$('poster').src='data/'+(hardware?'hardware':name+still)+'.jpg?v=3';
+  $('held').hidden=still!=='live';
+  $('poster').alt=hardware?'Filter wheel, continuous ND filter and wave plate mount, left to right':
+     still==='tools'?'Two screwdrivers, two Allen keys and three laser viewing cards':'Bench preview';
+  if(still!=='live'){
+    stopPicking(view);
+    $('poster').src='data/'+(hardware||still==='tools'?still:name+still)+'.jpg?v=6';
+  }
  }
  $('stills').onchange=()=>show(false);
  show(false);
@@ -225,6 +274,7 @@ async function open(){
  }
  function frame(k){
   show();
+  if(k==='tools')select('rack');
   if(k==='sample'){flag('cut',true);select('cryo');}
   view?.frame(k);
  }
@@ -244,6 +294,7 @@ async function open(){
  }
  function select(id,fly=false,socket){
   if(!Object.hasOwn(parts,id))return;
+  stopPicking(view);
   $('notice').hidden=true;
   part=parts[id];
   if(!Array.from($('parts').options).some(e=>e.value===id)){
@@ -253,11 +304,18 @@ async function open(){
   view?.select(id);
   if(fly)frame(socket?.id||id);
   const type=part.variant==='led'?'imaging LED':part.variant==='wl'?'focused source':part.kind.replaceAll('_',' ');
-  $('meta').textContent=part.group+' · '+type+' · '+id;
+  $('meta').textContent=part.group+' · '+type+' · '+id.replace(/^flir/,'camera');
   $('raypick').replaceChildren();
-  updateControls=makeControls($('controls'),part,spec,state,emit,{socket,frame,select});
+  if(part.kind==='card'){
+    updateControls=null;
+    cardControls($('controls'),part,{spec,sites,caption,state,reference,result,
+                                      emit,frame,flag,getView:()=>view});
+  }else updateControls=makeControls($('controls'),part,spec,state,emit,{socket,frame,select});
   if(result)report();
+  if(['rack','driver','card_rack','card'].includes(part.kind)&&matchMedia('(min-width:841px)').matches)
+   $('controls').scrollIntoView({block:'nearest'});
  }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')stopPicking(view);});
  let switchTimer;
  function picked(id,fly,j,switches){
   if(state.driver?.tool===id){
@@ -338,28 +396,40 @@ async function open(){
  worker.onmessage=({data})=>{
    busy=false;
    if(data.error){warn(data.error);return;}
-   const old=state.driver,d=data.state.driver;
+   const old=state.driver,d=data.state.driver,monitored=sites[$('detector').value].comp;
+   const returned=state.cards?.[monitored]&&!data.state.cards?.[monitored];
+   const wasOpen=$('placement')?.open;
    state={...data.state,poses:{...state.poses,...data.state.poses},settings:state.settings};
+   if(returned)$('detector').value=previousMonitor;
+   if(data.placed)$('detector').value=data.placed+'.optic';
    if(data.notice){
     $('notice').textContent=data.notice;$('notice').hidden=false;
     $('notice').scrollIntoView({block:'nearest'});
    }
    $('controls').disabled=false;
    $('status').textContent='Live · MuJoCo';
-   apply();
+   apply(data.reset!==undefined);
+   if(data.placed){
+     select(data.placed,true);
+     $('placement').open=!!wasOpen;
+     if(matchMedia('(min-width:841px)').matches)$('feedback').scrollIntoView({block:'nearest'});
+   }else if(part.kind==='card'&&(returned||data.reset!==undefined)){
+     select(part.id,!!returned);
+   }
    if(d&&d.joint.startsWith(part.id+'.')&&(old?.joint!==d.joint||old.tool!==d.tool))frame(d.joint);
    dispatch();
  };
- list();
+ list();apply();
  const preset=spec.presets[+params.get('route')];
  const ledView=preset?.settings['led2.optic']?.on;
  const broadbandView=name==='montana'&&preset?.detector==='flir.optic'&&preset.q['pump_pick.flip']===90;
  const defaultPart=name==='atto-fiber'?'quarter':name==='atto-free'?'vnd':
    broadbandView?'wl':ledView?'led2':'pump_pick';
- const socket=spec.joints.find(j=>j.socket&&j.id===params.get('socket'));
- select(socket?.comp||(Object.hasOwn(parts,params.get('part'))?params.get('part'):defaultPart),false,socket);
+ const alias=id=>id?.replace(/^camera(?=[._]|$)/,'flir');
+ const socket=spec.joints.find(j=>j.socket&&j.id===alias(params.get('socket')));
+ const requested=alias(params.get('part'));
+ select(socket?.comp||(Object.hasOwn(parts,requested)?requested:defaultPart),false,socket);
  if(+params.get('route')>0)reset(+params.get('route'));
- apply();
  window.spectroscopy={spec,get state(){return state;},get result(){return result;},
                       get view(){return view;},emit,reset,select};
  view=await (await graph).makeView($('view'),spec,picked);

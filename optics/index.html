@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Optical tables · Quantum Lab</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="lab.css?v=5">
+<link rel="stylesheet" href="lab.css?v=6">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
@@ -23,15 +23,18 @@
   <div class="pill">
    <button data-frame="overview">Bench</button><button data-frame="plan">Plan</button>
    <button data-frame="board">Board</button><button data-frame="imaging" hidden>Imaging</button><button data-frame="sample">Sample</button>
+   <button data-frame="tools">Tools</button>
   </div>
   <select id="stills" aria-label="View or still render">
    <option value="live">Live 3D</option>
    <option value="">Rendered bench</option><option value="-detail">Rendered detail</option>
    <option value="-cutaway">Rendered cutaway</option>
    <option value="hardware">Optics close-up</option>
+   <option value="tools">Tools close-up</option>
   </select>
  </div>
  <div id="layers">
+  <div id="held"></div>
   <div class="pill">
    <button data-flag="beam" aria-pressed="true">Paths</button>
    <button data-flag="panels">Panels</button>
@@ -40,6 +43,7 @@
   <p>Click a light to switch power or a mount to flip · Shift-click to select · Double-click to inspect · Drag to orbit · Scroll to zoom</p>
  </div>
  <div id="switched" role="status"></div>
+ <div id="pick-hint" hidden><span></span> <button id="stop-pick">Cancel</button></div>
  <div id="models" hidden>
   <a href="?setup=montana&amp;part=nd1">FW1A · Filter wheel</a>
   <a href="?setup=atto-free&amp;part=vnd">NDC-50C-4M · ND dial</a>
@@ -59,6 +63,11 @@
   <p id="output"></p>
   <canvas id="screen" hidden></canvas>
   <p id="camera-note" hidden><span id="image-mode"></span> <button id="find-optic" hidden></button></p>
+  <div id="card-note" hidden>
+   <p id="card-status"></p>
+   <div><button id="card-adjust">Adjust mirror</button>
+    <button id="card-frame">Inspect card</button><button id="card-park">Return card</button></div>
+  </div>
   <div id="spectral-gap" hidden>
    <span id="rejected"></span>
    <span id="band"></span>
@@ -106,5 +115,5 @@
  </div>
 </aside>
 </main>
-<script type="module" src="ui.mjs?v=5"></script>
+<script type="module" src="ui.mjs?v=6"></script>
 </body></html>

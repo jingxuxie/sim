@@ -951,7 +951,7 @@ def detector(b,c):
                 q.box((17.5*s,i,0),(1.8,1.25,23),GRAPHITE,bevel=.33)
             for z in (-12,12):
                 screw(q,(14*s,-14.9,z),1.4,AY)
-        q.label("FLIR", (0,-32,16.05),26,8,(0,0,180))
+        q.label("CAMERA", (0,-32,16.05),26,6,(0,0,180))
         q.box((7,-57,0),(11,14,8),"rubber",bevel=1)
         q.cyl((-7,-53,0),4,4,"silver",AY,n=12)
         q.cyl((-11,-52,11),1.1,.9,"green",AY,n=12)

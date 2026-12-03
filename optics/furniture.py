@@ -10,9 +10,12 @@ def screws(b,p,r,rot=O):
 
 def table(b,c):
     w,d=c["w"],c["d"]
-    b.box((0,0,-140),(w-2,d-2,267),"anodized",bevel=9,hit=True)
-    b.box((0,0,-3.25),(w,d,6.5),"holes",hit=True,bevel=1)
-    b.box((0,0,-278),(w,d,9),"aluminum",bevel=3,hit=True)
+    b.box((0,0,-140),(w-2,d-2,267),"anodized",bevel=9)
+    b.box((0,0,-3.25),(w,d,6.5),"holes",bevel=1)
+    b.box((0,0,-278),(w,d,9),"aluminum",bevel=3)
+    # A dropped card can travel more than half the top skin in one step.
+    # Use one solid slab so contact always pushes it out of the tabletop.
+    b.contact("box",(0,0,-141.25),(w,d,282.5))
     for j in [-1,1]:
         for i in [-1,0,1]:
             x=.395*w*i;y=.355*d*j

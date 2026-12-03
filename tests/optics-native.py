@@ -13,19 +13,38 @@ from drivers import seat, park
 
 
 def driver_occlusion(lab):
-    """The upright long handle cuts the meter beam, the compact grip clears it."""
+    """The upright handle cuts the meter beam, the L key clears it."""
     preset=next(i for i,p in enumerate(lab.spec['presets']) if p['detector']=='meter.optic')
     lab.reset(preset)
-    seat(lab,'meter.clamp','short')
+    seat(lab,'meter.clamp','allen5')
     power=lab.trace()['signals']['meter.optic']['power']
     assert power>0
-    park(lab,'short')
+    park(lab,'allen5')
     seat(lab,'meter.clamp','long')
     trace=lab.trace()
     assert 'meter.optic' not in trace['signals']
     assert any(s.get('blocked')=='long' and s['from']=='meter_l.optic' for s in trace['segments'])
     park(lab,'long')
     assert lab.trace()['signals']['meter.optic']['power']==power
+
+
+def key_access(lab):
+    """Crowded fork: reject the straight grip and an obstructed key orientation."""
+    lab.reset()
+    bolt='opo_turn.clamp'
+    with np.testing.assert_raises(ValueError):
+        seat(lab,bolt,'long')
+    handle=seat(lab,bolt)  # Automatic fallback to the L key.
+    assert lab.data.eq_active[lab.model.equality('long.park').id]
+    assert not lab.data.eq_active[lab.model.equality('allen5.park').id]
+    before=handle.qpos.copy()
+    with np.testing.assert_raises(ValueError):
+        seat(lab,bolt,'allen5',index=3)
+    np.testing.assert_allclose(handle.qpos,before)
+    seat(lab,bolt,'allen5',index=5)
+    assert abs(before[3:] @ handle.qpos[3:])<.9
+    assert not lab.data.ncon and lab.value(bolt)==0
+    park(lab,'allen5')
 
 
 def with_finger(lab):
@@ -129,7 +148,7 @@ def turn_by_contact(lab,bolt,tool):
     pair = {k,m.body(lab.joints[bolt]["socket"]["body"]).id}
     body = d.body(k)
     start = Rotation.from_matrix(body.xmat.reshape(3,3))
-    center = body.xipos.copy()
+    origin = body.xpos.copy()
     axis = start.apply([0,0,1])
     dt = m.opt.timestep
     force = np.zeros(6)
@@ -138,7 +157,7 @@ def turn_by_contact(lab,bolt,tool):
     pitch = .3175 if adjust else 1.  # mm per turn
     # A steering correction of 30 degrees already moves the spot by microns.
     # Mirrored signs exercise both sides of the nominal adjuster position.
-    angle = {'tip':30,'tilt':-30}.get(name,180)
+    angle = {'tip':30,'tilt':-30}.get(name,90 if tool=='allen5' else 180)
     spin = -angle if adjust else angle  # CW is positive on a mirror dial.
     for turning in (True,False):
         peak,depth = 0.,0.
@@ -148,12 +167,16 @@ def turn_by_contact(lab,bolt,tool):
             t = min(i*dt/.56,1.)
             ramp = t*t*(3-2*t)
             turn = spin*(ramp if turning else 1-ramp)
+            omega = spin*(1 if turning else -1)*6*t*(1-t)/.56
             goal = start*Rotation.from_rotvec([0,0,np.deg2rad(turn)])
             R = Rotation.from_matrix(body.xmat.reshape(3,3))
-            dp = center+.001*pitch*turn/360*axis-body.xipos
+            offset = goal.apply(m.body_ipos[k])
+            dp = origin+offset+.001*pitch*turn/360*axis-body.xipos
+            dv = np.deg2rad(omega)*np.cross(axis,offset)-body.cvel[3:]
             dr = (R.inv()*goal).as_rotvec()
-            d.xfrc_applied[k,:3] = m.body_mass[k]*(225**2*dp-450*body.cvel[3:]-m.opt.gravity)
-            d.xfrc_applied[k,3:] = R.apply(m.body_inertia[k]*(300**2*dr-600*handle.qvel[3:]))
+            dw = np.array([0,0,np.deg2rad(omega)])-handle.qvel[3:]
+            d.xfrc_applied[k,:3] = m.body_mass[k]*(225**2*dp+450*dv-m.opt.gravity)
+            d.xfrc_applied[k,3:] = R.apply(m.body_inertia[k]*(300**2*dr+600*dw))
             lab.step()
             for n,geoms in enumerate(d.contact.geom):
                 if set(m.geom_bodyid[geoms])==pair:
@@ -174,7 +197,7 @@ def turn_by_contact(lab,bolt,tool):
     post = bolt.split('.')[0]+'.height'
     caught = lab.value(post)
     if bolt=="entry.screw":
-        assert caught<-.5
+        assert caught<-.3
     else:
         assert abs(caught)<.01
     d.xfrc_applied[k] = 0
@@ -191,17 +214,19 @@ def turn_by_contact(lab,bolt,tool):
 def verify(name):
     bare = Lab.load(name)
     if name=="montana":
-        for bolt,wrong in [('ex1.tip','short'),('entry.clamp','fine')]:
+        for bolt,wrong in [('ex1.tip','long'),('entry.clamp','fine'),('ex1.tilt','allen5'),('entry.screw','allen2')]:
             with np.testing.assert_raises(ValueError):
                 seat(bare,bolt,wrong)
             assert bare.data.eq_active[bare.model.equality(wrong+".park").id]
         driver_occlusion(bare)
+        key_access(bare)
         lock_post(bare)
-        for tool in ("short","long"):
+        for tool in ("allen5","long"):
             for bolt in ("entry.screw","entry.clamp"):
                 turn_by_contact(bare,bolt,tool)
-        for bolt in ('ex1.tip','ex1.tilt'):
-            turn_by_contact(bare,bolt,'fine')
+        for tool in ('fine','allen2'):
+            for bolt in ('ex1.tip','ex1.tilt'):
+                turn_by_contact(bare,bolt,tool)
         bare.reset()
         bare = with_finger(bare)
     full = Lab(bare.spec,bare.xml,visual=True)

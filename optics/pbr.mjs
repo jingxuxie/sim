@@ -56,6 +56,13 @@ export const fragmentShader=`
    vec3 base=tint,v=normalize(cameraPosition-world),n=normalize(norm);
    if(dot(n,v)<0.)n=-n;
    float m=style.x,r=style.y,alpha=style.z,ao=1.;
+   bool card=alpha==1.0625;
+   if(card&&r>.75){
+     // Fine, matte grain of the sensing strip. Fade it at small scales.
+     vec2 p=local.xz*8.;
+     float k=fract(sin(dot(floor(p),vec2(9.371,47.583)))*8945.36)-.5;
+     base*=1.+.13*k*(1.-smoothstep(.5,2.6,length(fwidth(p))));
+   }
    if(alpha==0.)discard; // Unloaded station, a real hole through the wheel.
    if(alpha==-1.){
      // One continuous Inconel coating, rotating with the glass. Match the
@@ -107,7 +114,11 @@ export const fragmentShader=`
    vec3 st=(sunMatrix*vec4(world,1.)).xyz*.5+.5;
    // A grazing dial face spreads one shadow texel over more receiver
    // depth than the tabletop. Scale the bias with slope and the zoom.
-   st.z-=.00024*shadowScale/max(.12,abs(dot(n,sunDir)));
+   // A viewing card is often thinner than a shadow texel. Bias past
+   // both skins and fade to room lighting where the key light grazes
+   // the card or only lights its back.
+   float bias=card?.00014+.00060*shadowScale:.00024*shadowScale;
+   st.z-=bias/max(.12,abs(dot(n,sunDir)));
    vec2 f=vec2(.00038, .00022);
    #ifdef CPU
    float visible=texture(sun,st);
@@ -116,6 +127,7 @@ export const fragmentShader=`
        texture(sun,st+vec3(f.y,-f.x,0.))+texture(sun,st-vec3(f.y,-f.x,0.)))*.20;
    #endif
    visible=mix(visible,1.,smoothstep(.45,.50,max(abs(st.x-.5),abs(st.y-.5))));
+   if(card)visible=mix(1.,visible,smoothstep(.14,.28,dot(n,sunDir)));
    float sky=.62+.29*n.z+.76*max(0.,dot(n,sunDir))*visible;
    vec3 d=normalize(mix(reflect(-v,n),n,r*r));
    #ifdef CPU

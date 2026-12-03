@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from bench import Bench
-import mounts, machines, furniture, drivers
+import mounts, machines, furniture, drivers, cards
 
 E=(1,0); W=(-1,0); N=(0,1); S=(0,-1)
 NE=(1,1); SW=(-1,-1); NW=(-1,1); SE=(1,-1)
@@ -139,7 +139,7 @@ def atto(fiber=False):
       out=True,baseAngle=0 if fiber else 18)
     a("led","laser","White LED",(114,y+105),S,variant='led',on=False,sign=-1)
     m("led_bs","Camera combiner",(114,y),S,W,"bs")
-    a("flir","detector","FLIR alignment camera",(210,y),W,variant="flir")
+    a("flir","detector","Camera",(210,y),W,variant="flir")
 
     if not fiber:
         a("port_i","iris","Excitation entrance",(-438,-220),W,compact=True)
@@ -179,12 +179,13 @@ def atto(fiber=False):
         t.preset("SolsTiS fiber · CCD spectrum",settings={"green_fc.optic":{"link":None},
                  "ms_fc.optic":{"link":"port.optic"}},detector="spec.ccd")
         t.preset("DPSS fiber · circular polarization",{"quarter.rotate":45},detector="cryo.sample")
-    t.preset("White LED · FLIR",{"img_pick.flip":0},{"led.optic":{"on":True}},detector="flir.optic")
+    t.preset("White LED · Camera",{"img_pick.flip":0},{"led.optic":{"on":True}},detector="flir.optic")
     t.group="Table & light shields"
     t.origin=[0,0,0]
     a("hood","hood","Removable blackout panels",(0,0,0),model=t.id)
     a("services","services","Fiber leads & wiring",(0,0,0),model=t.id)
     drivers.rack(t)
+    cards.rack(t)
     return t
 
 
@@ -238,7 +239,7 @@ def montana():
     a("tube_l","lens","Imaging lens · 300 mm",(1340,330),NW,f=300)
     m("collect_pick","Select detection train",(1420,250),SE,NE,"flip_mirror")
     m("flir_bs","LED 1 combiner",(1490,180),NE,NW,"bs")
-    a("flir","detector","FLIR image plane",(1340+300/2**.5,330-300/2**.5),NW,variant="flir")
+    a("flir","detector","Camera",(1340+300/2**.5,330-300/2**.5),NW,variant="flir")
     a("led1","laser","LED 1 · camera illumination",(1250,50),E,variant='led',on=False,baseAngle=180)
     m("led1_fold","LED 1 fold",(1360,50),E,NE)
     a("led1_field","iris","LED 1 field stop",(1425,115),SW)
@@ -279,16 +280,17 @@ def montana():
     a("hood","hood","Removable blackout panels",(0,0,0),model=t.id)
     a("services","services","Fiber leads & wiring",(0,0,0),model=t.id)
     drivers.rack(t)
+    cards.rack(t)
     t.preset("DPSS · emission spectrum",detector="spec.ccd")
-    t.preset("Broadband spot · FLIR",{"pump_pick.flip":90,"collect_pick.flip":90},detector="flir.optic")
+    t.preset("Broadband spot · Camera",{"pump_pick.flip":90,"collect_pick.flip":90},detector="flir.optic")
     t.preset("OPO · power meter",{"pump_pick.flip":90,"opo_pick.flip":0,"meter_pick.flip":0},detector="meter.optic")
     t.preset("DPSS · photon counting",{"apd_pick.flip":0},detector="apd.optic")
     t.preset("DPSS · g² fiber",{"g2_pick.flip":0},detector="g2.optic")
     t.preset("DPSS · auxiliary fiber",{"fiber_pick.flip":90},detector="fiber.optic")
     t.preset("LED 1 · inspect sample",{"collect_pick.flip":90,"stop.flip":0},{"led1.optic":{"on":True}},detector="flir.optic")
-    t.preset("LED 2 + DPSS · FLIR",{"led2_bs.flip":0,"collect_pick.flip":90},
+    t.preset("LED 2 + DPSS · Camera",{"led2_bs.flip":0,"collect_pick.flip":90},
              {"led2.optic":{"on":True}},detector="flir.optic")
-    t.preset("LED 2 + broadband · FLIR",
+    t.preset("LED 2 + broadband · Camera",
              {"pump_pick.flip":90,"led2_bs.flip":0,"collect_pick.flip":90},
              {"led2.optic":{"on":True}},detector="flir.optic")
     return t

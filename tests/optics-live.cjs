@@ -85,7 +85,7 @@ async function main(){
   await btn('Back out').click();await at('ex1.tilt',-5);
   assert.deepEqual(await page.evaluate(()=>spectroscopy.state.driver),{joint:'ex1.tilt',tool:'fine'});
   await btn('Reset').click();await at('ex1.tilt',0);
-  console.log('KM100: picked rear socket, turned both adjusters with the precision driver, recovered alignment');
+  console.log('KM100: picked rear socket, turned both adjusters with the 2 mm screwdriver, recovered alignment');
 
   await page.evaluate(()=>spectroscopy.view.frame('entry.screw'));
   await page.mouse.click(...await point('entry.thumb'));
@@ -114,6 +114,7 @@ async function main(){
   // Same hardware routing, different illumination. A return path to the
   // unpowered LED is still visible, but only the focused laser lights the sample.
   await page.selectOption('#route','7');await at('collect_pick.flip',90);
+  assert.equal(await page.textContent('#detector option:checked'),'Camera');
   await frame('led2');
   const led=()=>point('led2.optic',40);
   const camera=()=>page.locator('#screen').evaluate(c=>{
@@ -141,7 +142,7 @@ async function main(){
   await frame('green');
   await page.mouse.click(...await point('green.optic',90));await light('green.optic',false);
   assert(!await green());assert((await camera())[0]>30,'LED 2 alone still illuminates the sample');
-  console.log('Montana: LED and laser clicks switch FLIR between mixed, spot and wide-field illumination');
+  console.log('Montana: LED and laser clicks switch the camera between mixed, spot and wide-field illumination');
 
   // Click the lower-left LED and upper lamp directly from the shared plan view.
   // Both sources are white, but the upper lamp feeds the focused rail.
@@ -169,9 +170,71 @@ async function main(){
   await open('setup=montana&socket=opo_turn.clamp');
   await choose('Driver','long');await btn('Loosen').click();
   await page.locator('#notice').waitFor();
-  assert.match(await page.textContent('#notice'),/compact/);
+  assert.match(await page.textContent('#notice'),/5 mm Allen key/);
+  assert(!await page.evaluate(()=>spectroscopy.state.driver));
   assert.equal(await value('opo_turn.clamp'),0);
-  await choose('Driver','short');await btn('Loosen').click();await at('opo_turn.clamp',90);
+  await choose('Driver','allen5');await btn('Seat').click();
+  await wait(()=>spectroscopy.state.driver?.tool==='allen5');
+  const initialIndex=await page.evaluate(()=>spectroscopy.state.driver.index);
+  await choose('Key angle','3');await page.locator('#notice').waitFor();
+  assert.match(await page.textContent('#notice'),/another key angle/i);
+  assert.equal(await page.evaluate(()=>spectroscopy.state.driver.index),initialIndex);
+  await choose('Key angle','5');await wait(()=>spectroscopy.state.driver.index===5);
+  assert.equal(await value('opo_turn.clamp'),0,'Reseating the key must not turn the bolt');
+  await btn('Loosen').click();await at('opo_turn.clamp',90);await at('opo_turn.clamp_lead',.25);
+  await choose('Turn by','360');await btn('Loosen').click();
+  await page.locator('#notice').waitFor();
+  assert.match(await page.textContent('#notice'),/Turn stopped/);
+  const stopped=await value('opo_turn.clamp');
+  assert(stopped>90&&stopped<450,'Stop before the crossbar passes through the mount');
+  await btn('Reset').click();await at('opo_turn.clamp',0);
+  console.log('OPO fold: long grip blocked; Allen key reindexes and stops on contact');
+
+  // A card intercepts the beam even when its phosphor cannot detect it.
+  async function placeCard(id,pick=false){
+    await btn('Tools').click();
+    await page.getByRole('button',{name:new RegExp(id,'i')}).click();
+    if(pick){
+      await btn('Pick on path').click();
+      const a=await point('ex3.optic'),b=await point('ex4.optic');
+      await page.mouse.click((a[0]+b[0])/2,(a[1]+b[1])/2);
+    }else{
+      await choose('Beam location','ex3.optic>ex4.optic');
+      await btn('Place card').click();
+    }
+    await wait(id=>!!spectroscopy.state.cards[id],id);
+    assert.equal(await page.inputValue('#detector'),id+'.optic');
+    assert(!await green());
+    assert(!await page.evaluate(()=>spectroscopy.result.signals['spec.ccd']));
+  }
+  async function parkCard(){
+    await page.locator('#card-park').click();
+    await wait(()=>spectroscopy.result.signals['spec.ccd']?.plPower>0);
+    assert.equal(await page.inputValue('#detector'),'spec.ccd');
+    assert(Math.abs(await pl()/aligned-1)<.001);
+  }
+  await placeCard('vrc2',true);
+  const spotUV=()=>page.evaluate(()=>spectroscopy.result.signals['vrc2.optic'].uv);
+  assert(Math.hypot(...await spotUV())<.001);
+  const reticle=()=>page.locator('#screen').evaluate(c=>
+     c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[1]);
+  const bright=await reticle();
+  const position=await page.evaluate(()=>spectroscopy.state.sites['vrc2.optic'].p);
+  const before=await page.textContent('#card-status');
+  await page.locator('#card-adjust').click();
+  const tip=page.locator('[type=number][data-joint="ex3.tip"]');
+  await tip.fill('180');await tip.press('Enter');await at('ex3.tip',180);
+  assert(Math.hypot(...await spotUV())>.4,'Steering the mirror must move the spot');
+  assert.deepEqual(await page.evaluate(()=>spectroscopy.state.sites['vrc2.optic'].p),position);
+  assert.notEqual(await page.textContent('#card-status'),before);
+  assert(await reticle()<bright-20,'Card monitor must show the spot moving off the reticle');
+  await tip.fill('0');await tip.press('Enter');await at('ex3.tip',0);
+  await parkCard();
+  await placeCard('vrc7');
+  assert.match(await page.textContent('#card-status'),/out of band/i);
+  assert(!await page.evaluate(()=>spectroscopy.result.signals['vrc7.optic']));
+  await parkCard();
+  console.log('Montana: steering moves the spot on a fixed VRC2; VRC7 blocks 532 nm without a spot; parking restores CCD');
 
   for(const [name,part] of [['atto-free','ultra'],['atto-fiber','img_pick']]){
     await open('setup='+name+'&part='+part);

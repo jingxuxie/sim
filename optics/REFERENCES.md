@@ -70,11 +70,23 @@ Product pages show the part; each PDF is a dimensioned drawing. These references
 | Rotation mount and retarders | [RSP1](https://www.thorlabs.com/item/RSP1) ([PDF](https://media.thorlabs.com/globalassets/items/r/rs/rsp/rsp1/0131-e0w.pdf)) · [WPH10E-633](https://www.thorlabs.com/item/WPH10E-633) ([PDF](https://media.thorlabs.com/globalassets/items/w/wp/wph/wph10e-633/ctn002062-e0w.pdf)) · [WPQ10E-633](https://www.thorlabs.com/item/WPQ10E-633) ([PDF](https://media.thorlabs.com/globalassets/items/w/wp/wpq/wpq10e-633/ctn001522-e0w.pdf)) |
 | Continuous ND filter, six-slot wheel and chopper | [NDC-50C-4M](https://www.thorlabs.com/item/NDC-50C-4M) ([PDF](https://media.thorlabs.com/globalassets/items/n/nd/ndc/ndc-50c-4m/10656-e0w.pdf)) · [FW1A](https://www.thorlabs.com/item/FW1A) ([PDF](https://media.thorlabs.com/globalassets/items/f/fw/fw1/fw1a/0186-e0w.pdf)) · [MC1F10](https://www.thorlabs.com/item/MC1F10) ([PDF](https://media.thorlabs.com/globalassets/items/m/mc/mc1/mc1f10/2597-e0w.pdf)) |
 
-The 73.8 × 36.3 mm stainless CF125 fork has a counterbored slot with 31.5 mm of bolt adjustment and stepped fingers that grip the 4.7 mm pedestal lip. Each fork bolt sits over a tap on the 25 mm table grid. For the post and base screws, **5 mm** is the width across the flats of the blue hex drivers; **M6 × 1** specifies the thread. One counterclockwise turn backs the screw out 1 mm.
+The 73.8 × 36.3 mm stainless CF125 fork has a counterbored slot with 31.5 mm of bolt adjustment and stepped fingers that grip the 4.7 mm pedestal lip. Each fork bolt sits over a tap on the 25 mm table grid. For the post and base screws, **5 mm** is the width across the flats of the blue screwdriver’s hex tip; **M6 × 1** specifies the thread. One counterclockwise turn backs the screw out 1 mm.
 
 The [KM100 drawing](https://media.thorlabs.com/globalassets/items/k/km/km1/km100/6628-e0w.pdf) specifies ¼″-80 rear adjusters and a 5/64″ (2.0 mm) hex. Use the red **2 mm** driver (`fine`) on the upper (`tip`) or lower (`tilt`) knob. A clockwise turn from the rear advances the screw 25.4/80 = 0.3175 mm toward the mirror, steering it about 0.48° around the modeled pivot. Both knobs stay attached. The separate screw that retains the glass is not an adjustment axis.
 
-The [fasteners](fasteners.py) stay captive and the bases stay fixed. Socket depth and clearance, post slip, screw travel limits and the three [driver designs](drivers.py) are simulation choices.
+The [fasteners](fasteners.py) stay captive and the bases stay fixed. Socket depth and clearance, post slip and screw travel limits are simulation choices. The [tool tray](drivers.py) holds two straight hex screwdrivers (145 mm and 172 mm long) and a matching pair of L-shaped Allen keys. The tool dimensions and mass properties approximate generic hand tools.
+
+### Laser viewing cards
+
+The [card models](cards.py) use the dimensions, nominal 4 g mass and detection bands in the Thorlabs drawings. Each 53.3 × 86.4 mm card has a 30.5 mm high sensing strip.
+
+| Card and drawing | Wavelengths that produce a visible spot |
+| --- | --- |
+| [VRC3](https://media.thorlabs.com/globalassets/items/v/vr/vrc/vrc3/ttn351773-e0w.pdf) | 300–540 nm |
+| [VRC2](https://media.thorlabs.com/globalassets/items/v/vr/vrc/vrc2/19180-e0w.pdf) | 400–640 nm and 800–1700 nm |
+| [VRC7](https://media.thorlabs.com/globalassets/items/v/vr/vrc/vrc7/vrc7-e0w.pdf) | 700–1400 nm |
+
+The simulator shows an illustrative glow only on the front of the sensing strip. It omits charging and afterglow. The card blocks the beam even when no spot appears; light passes through the lanyard slot.
 
 ### Reading the wheels
 

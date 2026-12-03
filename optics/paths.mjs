@@ -69,7 +69,17 @@ const illumination=new T.ShaderMaterial({
    }`
 });
 
-export function paths(segments,filter){
+// Stop a virtual guide just before a viewing card. Account for foreshortening:
+// otherwise the solid cylinder hides the phosphor spot or looks like a spot
+// itself, even when the beam is outside the card's response bands.
+function visibleLength({a,b,distance,l},cards,eye,mm,radius){
+ if(!cards?.has(l.to))return distance;
+ const toward=eye.clone().sub(b).normalize(),beam=a.clone().sub(b).normalize();
+ const gap=radius+1.6*Math.max(.16,l.w1,mm);
+ return distance-gap/Math.max(.0001,toward.cross(beam).length());
+}
+
+export function paths(segments,filter,cards){
  const edges=new Map(),broad=new Map();
  for(const l of segments){
   if(l.power<1e-16||filter&&!(matches[filter]?matches[filter](l):l.source===filter))continue;
@@ -101,11 +111,15 @@ export function paths(segments,filter){
  return {line,arrow,white,draw(camera,px){
    const invFocal=2/(px*camera.projectionMatrix.elements[5]);
    line.count=arrow.count=white.count=0;
-   for(const {a,b,distance,q,l} of lamps){
+   for(const lamp of lamps){
+     const {a,b,distance,q,l}=lamp;
      mid.lerpVectors(a,b,.5);
      const mm=camera.position.distanceTo(mid)*invFocal;
      const radius=Math.max(7*mm,Math.min(3,3*l.w0,3*l.w1));
-     white.setMatrixAt(white.count++,m.compose(mid,q,scale.set(radius,distance,radius)));
+     const len=visibleLength(lamp,cards,camera.position,mm,radius);
+     if(len<=0)continue;
+     if(len<distance)mid.lerpVectors(a,b,.5*len/distance);
+     white.setMatrixAt(white.count++,m.compose(mid,q,scale.set(radius,len,radius)));
    }
    for(const {pair,lit} of e){
     const {a,b,color,distance,q,l}=pair[0];
@@ -113,17 +127,21 @@ export function paths(segments,filter){
     const mm=camera.position.distanceTo(mid)*invFocal;
     const pxRadius=l.broadband&&matches.forward(l)?1.7:.92;
     const radius=Math.max(pxRadius*mm,Math.min(.70,l.w0,l.w1));
+    const len=visibleLength(pair[0],cards,camera.position,mm,radius);
+    if(len<=0)continue;
     // A weak return mustn't paint an active white LED blue. Mark its
     // direction on the white path, keeping a solid core for focused sources.
     if(!lit||matches.forward(l)){
+      if(len<distance)mid.lerpVectors(a,b,.5*len/distance);
       line.setColorAt(line.count,color);
-      line.setMatrixAt(line.count++,m.compose(mid,q,scale.set(radius,distance,radius)));
+      line.setMatrixAt(line.count++,m.compose(mid,q,scale.set(radius,len,radius)));
     }
-    if(distance/mm<17||distance<22)continue;
-    const w=Math.min(distance*.10,Math.max(radius*2,mm*3.2));
+    if(len/mm<17||len<22)continue;
+    const w=Math.min(len*.10,Math.max(radius*2,mm*3.2));
     for(const ray of pair){
       arrow.setColorAt(arrow.count,ray.color);
-      mid.lerpVectors(ray.a,ray.b,lit?(matches.forward(ray.l)?.50:.72):pair.length===1?.52:.65);
+      const at=lit?(matches.forward(ray.l)?.50:.72):pair.length===1?.52:.65;
+      mid.lerpVectors(ray.a,ray.b,at*len/distance);
       arrow.setMatrixAt(arrow.count++,m.compose(mid,ray.q,scale.set(w,w*3.65,w)));
     }
    }

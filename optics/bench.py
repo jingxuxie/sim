@@ -165,7 +165,7 @@ class Bench:
                 sub(node,'inertial',mass=str(free['mass']),pos=fmt(np.array(free['center'])*.001),
                     diaginertia=fmt(free['inertia']))
                 sub(node,'freejoint',name=b.key('pose'))
-                sub(eq,'weld',name=b.key('park'),body1=b.id,body2='rack.root',
+                sub(eq,'weld',name=b.key('park'),body1=b.id,body2=free.get('rack','rack.root'),
                     solref='.004 1',solimp='.9999 .9999 .001')
                 poses[b.key('pose')]=[*np.asarray(a['pos'])*.001,*a['rot']]
             socket=any(j.get('socket') for j in b.joints)
@@ -227,6 +227,10 @@ class Bench:
                     # 12 µm radial play on the 2 mm bit; 30 µm on the 5 mm.
                     # Softer gripper contacts here let the bit slip.
                     attrs.update(solref='.004 1',solimp='.96 .96 .001')
+                if b.c["kind"]=="card":
+                    # Keep penetration well below the 0.8 mm PVC thickness.
+                    # The worktop's softer contacts must not override this.
+                    attrs.update(priority='1',solref='.004 1',solimp='.99 .99 .0001')
                 sub(node,'geom',name=f'{b.id}.{k}',**loc(pos,quat),type=shape,**attrs,group='3',
                     contype=str(code<<4),conaffinity=str(((255-code)<<4)|15),
                     mass='0',friction='0.75 0.002 0.0002')

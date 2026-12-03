@@ -1,10 +1,11 @@
-import {paths} from './paths.mjs?v=5';
+import {paths} from './paths.mjs?v=6';
+import {CardSpots} from './spots.mjs?v=6';
 import * as T from 'three';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {lighting} from '../live-studio.js?v=live2';
-import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=4';
+import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=6';
 import {shape,matrix} from './geometry.mjs?v=2';
-import {wheelSlots} from './trace.mjs?v=5';
+import {wheelSlots} from './trace.mjs?v=6';
 
 const matData=fetch('./materials.json?v=2').then(r=>r.json());
 const hdr=lighting();
@@ -133,6 +134,7 @@ class View{
 
   this.scene=new T.Scene();
   this.footprints=forkShadows(s);this.scene.add(this.footprints);
+  this.spots=new CardSpots(s);this.scene.add(this.spots);
   this.rays=new T.Scene();
   this.batches=new Map();this.objects=[];
   this.centers=new Map(s.components.map((c,i)=>[c.id,{...c,number:i+1}]));
@@ -178,7 +180,8 @@ class View{
    if(b.id.endsWith('.cover')||covers.has(b.parent))covers.add(b.id);
    for(const [index,pos,rot,mat] of [...b.draw,...b.hit]){
     const c=this.centers.get(b.comp),hit=!mat;
-    const [rgb,m,r,a=1]=hit?['#cf691e',.19,.36]:material(mat,c.kind,null,palette);
+    const [rgb,m,r,a=1]=hit?['#cf691e',.19,.36]:
+      mat===c.pad?[mat,0,.79]:material(mat,c.kind,null,palette);
     const mode=a<1?'glass':mat==='label'?'label':'solid';
     const fine=batch(index,mode,false,hit),far=batch(index,mode,true,hit);
     const k=s.shapes[index][0],round=k==='cyl'||k==='ring';
@@ -200,7 +203,8 @@ class View{
     const powerLabel=k==='label'&&s.shapes[index][1]==='ON'&&outputs.length?outputs:null;
     this.objects.push({local:matrix(pos,rot),world:new T.Matrix4(),bound:bounds.clone(),bounds,
        mat,cover:covers.has(b.id),b,c,hit,index,fine,far,tiny,grooves,extent,color:new T.Color(rgb),lamp,powerLabel,
-       props:[m,r,mat?.endsWith('holes')?2:mat==='brushed'&&b.id.endsWith('.fork')&&k==='mesh'?1.375:a,c.number],
+       props:[m,r,c.kind==='card'?1.0625:mat?.endsWith('holes')?2:
+         mat==='brushed'&&b.id.endsWith('.fork')&&k==='mesh'?1.375:a,c.number],
        rect:atlas.labels.get(index)||[(pick&255)/255,(pick>>8)/255,0,0]});
    }
   }
@@ -224,6 +228,7 @@ class View{
   dom.onclick=e=>{
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
     down=null;
+    if(this.onPath){clearTimeout(this.tap);last=null;this.onPath(e);return;}
     const hit=this.pick(e);
     if(e.detail===2&&last){
       clearTimeout(this.tap);onSelect(last.comp,true,last.joint);last=null;return;
@@ -247,19 +252,19 @@ class View{
  }
  // Inspect crowded boards from a clear angle. Score a cone around the
  // target against nearby oriented collision envelopes, only when framing.
- clearAngle(comp,target,dir,span,face){
+ clearAngle(comp,target,dir,span,face,aim=target){
   const range=1.81*span,nearby=[];
   for(const o of this.objects){
    if(!o.hit||o.c.id===comp||o.c.kind==='driver'||o.cover&&this.flags.cut||
       o.c.id==='hood'&&!this.flags.panels)continue;
-   const distance=target.distanceTo(o.bound.center)-o.bound.radius;
+   const distance=aim.distanceTo(o.bound.center)-o.bound.radius;
    if(distance>range)continue;
    const [k,x,y,z]=this.spec.shapes[o.index];
    const half=k==='box'?V(x,y,z).multiplyScalar(.5):k==='cyl'?V(x,x,y*.5):null;
    if(!half)continue;
    const inv=o.world.clone().invert();
    nearby.push({inv,half,margin:span*.22*(1-Math.max(0,distance)/range),
-                p:target.clone().applyMatrix4(inv)});
+                p:aim.clone().applyMatrix4(inv)});
   }
   const ray=new T.Ray(),box=new T.Box3(),hit=V(),up=V(0,0,1);
   let best=dir,low=Infinity;
@@ -273,8 +278,9 @@ class View{
     // alternative puts the camera inside a neighboring laser housing.
     if(facing<.61)score+=4+4*(.61-facing);
     if(score>=low)continue;
+    const sight=target.clone().addScaledVector(test,range).sub(aim);
     for(const {inv,half,margin,p} of nearby){
-     ray.origin.copy(p);ray.direction.copy(test).transformDirection(inv);
+     ray.origin.copy(p);ray.direction.copy(sight).transformDirection(inv);
      box.max.copy(half);box.min.copy(half).negate();
      if(ray.intersectBox(box,hit)&&hit.distanceTo(p)<range)score+=10;
      else if(!box.expandByScalar(margin).containsPoint(p)&&
@@ -286,6 +292,44 @@ class View{
   }
   return best;
  }
+ // Fit both stands, or one parked tool, to the actual canvas. Use the
+ // home poses for the stand views even while an item is away on the bench.
+ trayView(id){
+  const both=id==='tools',cards=id==='cards',rack=id==='rack';
+  const poses=both||cards||rack?this.spec.start.poses:this.state.poses;
+  const points=[];
+  for(const o of this.objects){
+   if(!o.hit)continue;
+   if(o.c.id!==id&&
+      !((both||cards)&&['card_rack','card'].includes(o.c.kind))&&
+      !((both||rack)&&['rack','driver'].includes(o.c.kind)))continue;
+   const {p,q}=poses[o.b.id],frame=matrix(p,q).multiply(o.local);
+   const [k,x,y,z]=this.spec.shapes[o.index];
+   let box;
+   if(k==='mesh'){
+     const g=o.fine.batch.geometry;
+     if(!g.boundingBox)g.computeBoundingBox();
+     box=g.boundingBox;
+   }else box=new T.Box3().setFromCenterAndSize(V(),k==='cyl'?V(2*x,2*x,y):V(x,y,z));
+   for(const a of [box.min.x,box.max.x])for(const b of [box.min.y,box.max.y])
+    for(const c of [box.min.z,box.max.z])points.push(V(a,b,c).applyMatrix4(frame));
+  }
+  const target=new T.Box3().setFromPoints(points).getCenter(V());
+  const dir=(both?(this.spec.id==='montana'?V(.10,-.84,1):V(.30,-1,.96)):
+    cards?V(-.10,-1,.42):V(.05,-.43,1)).normalize();
+  return {target,dir,span:this.fitSpan(points,target,dir)};
+ }
+ fitSpan(points,target,dir){
+  const right=V(0,0,1).cross(dir).normalize(),up=dir.clone().cross(right);
+  const focal=this.camera.projectionMatrix.elements[5];
+  let distance=0;
+  for(const p of points){
+    p.sub(target);
+    const x=Math.abs(p.dot(right))/(.92*this.camera.aspect),y=Math.abs(p.dot(up))/.74;
+    distance=Math.max(distance,p.dot(dir)+focal*Math.max(x,y));
+  }
+  return distance/1.81;
+ }
  frame(id){
   const c=this.centers.get(id),mtn=this.spec.id==='montana';
   let target=tableBase(this.spec),dir=V(.20,-.86,.92),span,face;
@@ -295,23 +339,41 @@ class View{
     const p=this.state.poses[bolt.socket.body],root=V(...this.centers.get(bolt.comp).pos);
     target=V(...p.p);
     const axis=V(0,0,1).transformDirection(matrix(p.p,p.q));
-    const tool=this.state.driver?.joint===id&&this.state.driver.tool;
-    const length=tool?this.centers.get(tool).length-bolt.socket.depth:0;
+    const tool=this.state.driver?.joint===id&&this.centers.get(this.state.driver.tool);
+    const length=tool?tool.length-bolt.socket.depth:0,reach=tool?.reach;
     const adjuster=bolt.name==='tip'||bolt.name==='tilt';
     if(Math.abs(axis.z)>.9){
       dir=target.clone().sub(root).setZ(0).normalize().applyAxisAngle(V(0,0,1),.61);
-      dir.z=tool?.53:1.06;
+      dir.z=reach?1.32:tool?.53:1.06;
     }else if(adjuster){
-      dir=axis.clone().applyAxisAngle(V(0,0,1),tool?.84:.38);dir.z+=.24;
+      dir=axis.clone().applyAxisAngle(V(0,0,1),tool&&!reach ? .84 : .38);dir.z+=.24;
       face=axis;
     }else{
-      dir=axis.clone().applyAxisAngle(V(0,0,1),tool?.95:.48);dir.z=.41;
+      dir=axis.clone().applyAxisAngle(V(0,0,1),tool&&!reach ? .95 : .48);dir.z=.41;
     }
+    const socket=target.clone();
     target.addScaledVector(axis,length*.46-3);
-    span=(length>30?180:adjuster?35:bolt.name==='screw'?44:67)*Math.max(1,1/aspect);
-    dir=this.clearAngle(bolt.comp,target,dir,span,face);
+    // A turning L-key sweeps a full circle around the screw.
+    span=(reach?2.58*reach:tool?1.41*length:adjuster?35:bolt.name==='screw'?44:67)*Math.max(1,1/aspect);
+    dir=this.clearAngle(bolt.comp,target,dir,span,face,tool?socket:target);
+  }else if(id==='tools'||['rack','card_rack','driver'].includes(c?.kind)){
+    if(this.state.driver?.tool===id)return this.frame(this.state.driver.joint);
+    ({target,dir,span}=this.trayView(id));
+  }else if(c?.kind==='card'){
+    const key=id+'.optic',p=this.state.sites[key],x=V(...p.x),z=V(...p.z);
+    face=V(...p.n).negate();
+    target=V(...p.p).addScaledVector(z,(c.length-c.rectangle[1])*.5);
+    const hit=this.result.hits[key]?.find(h=>h.accepted>0);
+    const aim=V(...(hit?.b||p.p));
+    dir=face.clone().addScaledVector(x,-.18).addScaledVector(V(0,0,1),.18);
+    span=Math.max(1.33*c.length,1.3*c.rectangle[0]/aspect);
+    dir=this.clearAngle(id,target,dir,span,face,aim);
+    const corners=[];
+    for(const i of [-.5,.5])for(const j of [-.5,.5])
+      corners.push(target.clone().addScaledVector(x,i*c.rectangle[0]).addScaledVector(z,j*c.length));
+    span=this.fitSpan(corners,target,dir);
   }else if(id==='imaging'&&mtn){
-    // Include both LEDs, the side window and FLIR across the front edge.
+    // Include both LEDs, the side window and camera along the front edge.
     target.set(1050,303,145);dir.set(0,-.62,1);
     span=Math.max(840,1220/aspect+95);
   }else if(id==='sample'){
@@ -355,12 +417,6 @@ class View{
      target.add(encode([wheel?-34.8:c.kind==='nd'?-14:0,0,(this.state.q[id+'.height']||0)-(wheel?5:3)]));
      face=encode([0,1,0]);dir=encode([.36,1,.27]);span=wheel?149:96;
     }
-    if(c.kind==='driver'||c.kind==='rack'){
-     if(this.state.driver?.tool===c.id){this.frame(this.state.driver.joint);return;}
-     dir.set(-.42,-1,.55);
-     target.z+=c.length?c.length/2:58;
-     span=c.length<30?55:206;
-    }
     span*=Math.max(1,1/aspect);
     if(span<=365&&this.state)dir=this.clearAngle(c.id,target,dir,span,face);
   }else{
@@ -375,7 +431,7 @@ class View{
  }
  select(id){
   const c=this.centers.get(id);
-  this.u.highlight.value=!c||['table','board','services','rack','hood'].includes(c.kind)?-1:c.number;
+  this.u.highlight.value=!c||['table','board','services','rack','card_rack','hood'].includes(c.kind)?-1:c.number;
   this.redraw();
  }
 
@@ -442,6 +498,7 @@ class View{
      pos.needsUpdate=true;
    }
   }
+  this.spots.update(state,result);
   this.beams();
   this.redraw(world.size>0);
  }
@@ -450,7 +507,7 @@ class View{
   // Replace only the beam instances; materials and geometry stay on the GPU.
   this.rays.children.forEach(o=>o.dispose());
   this.rays.clear();
-  this.guides=paths(this.result.segments,this.beamSource);
+  this.guides=paths(this.result.segments,this.beamSource,this.spots.targets);
   this.rays.add(this.guides.line,this.guides.arrow,this.guides.white);
  }
  pack(shadow=false){
@@ -479,6 +536,7 @@ class View{
   this.u.pass.value=pass;
   this.floor.obj.visible=pass===0;
   this.footprints.visible=pass===0&&!this.flags.contacts;
+  this.spots.visible=(pass===0||pass===3)&&!this.flags.contacts;
   for(const b of this.batches.values()){
     b.obj.material=pass===1||pass===2?b.flat:b.color;
     b.obj.visible=b.obj.count>0&&(pass===0||b.mode!=='label');

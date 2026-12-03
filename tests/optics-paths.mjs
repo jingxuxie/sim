@@ -121,6 +121,48 @@ for(const name of ['montana','atto-free','atto-fiber']){
     assert(reflected.some(l=>l.source==='led2.optic'&&l.broadband&&l.imaging.wide));
     assert(run.segments.every(l=>!l.pl||(!l.broadband&&!l.extended)));
 
+    // Move a free card into the green laser's first leg, still upstream
+    // of the cleanup filter. The solver must follow the measured pose.
+    const leg=initial.segments.find(l=>l.from==='green.optic');
+    const center=leg.a.map((a,i)=>(a+leg.b[i])/2);
+    function release(tool,pose){
+      lab.reset(0);
+      const {m,d}=lab;
+      const j=mj.mj_name2id(m,mj.mjtObj.mjOBJ_JOINT.value,tool+'.pose');
+      const eq=mj.mj_name2id(m,mj.mjtObj.mjOBJ_EQUALITY.value,tool+'.park');
+      assert(j>=0&&eq>=0&&d.eq_active[eq]);
+      d.eq_active[eq]=0;
+      d.qpos.set(pose,m.jnt_qposadr[j]);
+      mj.mj_forward(m,d);
+      assert.equal(d.ncon,0);
+    }
+    function card(tool,{u=0,v=0,back=false,wavelength=532,fwhm=0}={}){
+      const p=[center[0]-u,center[1],center[2]-v].map(x=>x/1000);
+      release(tool,[...p,back?0:1,0,0,back?1:0]);
+      const run=trace(spec,{...lab.observe(),settings:{'green.optic':{wavelength,fwhm}}});
+      const id=tool+'.optic',hit=run.hits[id]?.[0];
+      if(hit)assert(!run.signals['cryo.sample']&&!run.signals['spec.ccd']);
+      return {hit,spot:run.signals[id],ccd:run.signals['spec.ccd']};
+    }
+    const target=card('vrc3',{u:20.15,v:-8.75});
+    assert(target.spot.power>.99 && Math.abs(target.spot.uv[0]-20.15)<1e-6);
+    assert.equal(card('vrc7').hit.reason,'band');
+    assert(card('vrc7',{wavelength:700}).spot);
+    assert.equal(card('vrc2',{wavelength:720}).hit.reason,'band');
+    assert(card('vrc2',{wavelength:800}).spot);
+    const wide=card('vrc2',{wavelength:720,fwhm:188}).spot;
+    // Boundaries ~1 sigma from center: ~32% of the spectrum is accepted.
+    assert(wide.lines.length===2 && wide.power>.30 && wide.power<.33);
+    assert.equal(card('vrc2',{back:true}).hit.reason,'back');
+    assert.equal(card('vrc2',{v:32}).hit.reason,'frame');
+    assert(card('vrc2',{v:66.15}).ccd?.plPower>0,'Light goes through the lanyard slot');
+    assert(card('vrc2',{u:26.5,v:-15}).ccd?.plPower>0,'Light clears the rounded corner');
+
+    // A 1.1 mm card falling flat must rest on top of the table.
+    release('vrc2',[.65,1.88,.20,Math.SQRT1_2,-Math.SQRT1_2,0,0]);
+    lab.step(300);
+    assert(Math.abs(lab.observe().sites['vrc2.optic'].p[2]-1.1)<.05);
+
     // The manual browser clock should agree with passive MuJoCo descent
     // and preserve the actual carried pose when supported or re-tightened.
     const height=()=>lab.value('entry.height'),loose={'entry.screw':540};

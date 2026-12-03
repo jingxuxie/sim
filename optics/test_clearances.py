@@ -14,7 +14,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 import mujoco as mj
 from lab import HERE, NAMES, Lab
-from drivers import seat, park
+from drivers import seat, park, obstruction
 
 
 def neutral(model, data):
@@ -53,20 +53,22 @@ def fixtures(lab):
 
 
 def sockets(lab):
-    """Seat the matching bit in every socket and measure signed screw travel."""
+    """Probe screwdriver and short-leg key access; measure signed screw travel."""
     targets=[j for j in lab.joints.values() if j.get('socket')]
     adjust=[j for j in targets if j['name'] in ('tip','tilt')]
     assert len(adjust)==2*sum(c['kind']=='mirror' for c in lab.spec['components'])
     mounts=[j for j in targets if j['name'] not in ('tip','tilt')]
     # Positive on the mirror dials is clockwise from behind. This advances
     # the 80-TPI screw inward. The other controls count turns outward.
-    for group,tool,pitch,withdraw in ((mounts,'short',1.,.006),(adjust,'fine',-25.4/80,.003)):
+    needs_key=set()
+    blocked={}
+    for group,tool,pitch,withdraw in ((mounts,'long',1.,.006),(adjust,'fine',-25.4/80,.003)):
         lab.set({j['id']:0 for j in group})
         start={}
         for j in group:
             head=lab.data.body(j['socket']['body'])
             start[j['id']]=(head.xpos.copy(),head.xmat.reshape(3,3).copy())
-        for angle in ((0,90,'hi') if tool=='short' else (0,90,'lo','hi')):
+        for angle in ((0,90,'hi') if tool=='long' else (0,90,'lo','hi')):
             lab.set({j['id']:j[angle] if isinstance(angle,str) else angle for j in group})
             for j in group:
                 key=j['id']
@@ -76,15 +78,25 @@ def sockets(lab):
                 assert np.allclose(head.xpos-p,axial*R[:,2],atol=1e-8),key
                 if angle==90:
                     assert np.allclose(head.xmat[0::3],np.sign(pitch)*R[:,1]),key
-                bit=seat(lab,key,tool)
-                # Withdrawal clears the socket. Wrist access depends on grasp.
-                assert withdraw>.001*j['socket']['depth']
-                bit.qpos[:3]+=withdraw*R[:,2]
-                lab.forward()
-                assert not lab.data.ncon,key
-            park(lab,tool)
+                allen='allen'+str(j['socket']['hex'])
+                for driver,index in [(tool,0),*((allen,i) for i in range(6))]:
+                    try: bit=seat(lab,key,driver,index=index)
+                    except ValueError: continue
+                    # seat checks a short insertion. Require extra room
+                    # outside the head, without assuming full wrist clearance.
+                    bit.qpos[:3]+=withdraw*R[:,2]
+                    lab.forward()
+                    fits=not obstruction(lab,driver)
+                    park(lab,driver)
+                    if fits:
+                        if driver==allen:needs_key.add(key)
+                        break
+                else:
+                    blocked.setdefault(key,[]).append(round(lab.value(key),3))
         lab.reset()
-    return dict(accessible_sockets=len(targets),mirror_adjusters=len(adjust))
+    return dict(sockets=len(targets),accessible_sockets=len(targets)-len(blocked),
+                mirror_adjusters=len(adjust),requires_key=sorted(needs_key),
+                obstructed_at_degrees=blocked)
 
 
 def cables(lab):
@@ -256,9 +268,11 @@ def verify(lab):
 
 if __name__=='__main__':
     report={'scope':'Inter-assembly contact geometry only. Static threshold 0.05 mm. '
-            'Compact driver seating and withdrawal (6 mm at posts/bases, 3 mm at mirror adjusters) '
-            'sampled at zero, quarter-turn and both screw travel limits on stationary posts with '
-            'all stages centered. '
+            'Accessible sockets admit a matching screwdriver or the short leg of an Allen key '
+            'at zero, quarter-turn and both screw limits with stationary posts and centered stages. '
+            'Sampled seating and axial withdrawal (6 mm at posts/bases, 3 mm at mirror adjusters). '
+            'requires_key lists sockets needing an L key at one or more poses. Neither uninterrupted '
+            'turning strokes nor robot approach trajectories are implied. '
             '101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions '
             'with independently perturbed stages, heights and screws. Nominal presets: '
             'accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes '

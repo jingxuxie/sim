@@ -149,11 +149,65 @@ export function gratingCenter(degrees,site={},cosHalfAngle=site.cosHalfAngle??.9
   return ruling(degrees,site,cosHalfAngle).center;
 }
 
+// A card is a thin solid, with a raised front coating and a through slot.
+// Intersect its bounding box first. Most rays miss, or hit a flat face.
+function cardIntersection(s,ray,limit){
+  const offset=add(ray.p,s.p,-1),axis=[s.x,s.n,s.z];
+  const p=axis.map(a=>dot(offset,a)),d=axis.map(a=>dot(ray.d,a));
+  const [w,h]=s.rectangle,hw=w/2,lo=-h/2,hi=lo+s.length,r=s.corner;
+  const min=[-hw,0,lo],max=[hw,s.depth,hi];
+  let start=1e-5,end=limit;
+  for(let i=0;i<3;i++){
+    if(Math.abs(d[i])<1e-12){
+      if(p[i]<min[i]||p[i]>max[i])return;
+    }else{
+      const a=(min[i]-p[i])/d[i],b=(max[i]-p[i])/d[i];
+      start=Math.max(start,Math.min(a,b));end=Math.min(end,Math.max(a,b));
+      if(end<start)return;
+    }
+  }
+  const [sw,sh,sz]=s.slot,sr=sh/2,sx=sw/2-sr,eps=1e-7;
+  function surface(t){
+    const [x,y,z]=add(p,d,t);
+    if(y<s.coating-eps&&z>h/2+eps)return;
+    if(Math.hypot(Math.max(Math.abs(x)-hw+r,0),Math.max(lo+r-z,z-hi+r,0))>r+eps)return;
+    if(Math.hypot(Math.max(Math.abs(x)-sx,0),z-sz)<sr-eps)return;
+    const side=d[1]>0&&Math.abs(y)<eps?'pad':
+               d[1]<0&&y>s.depth-eps?'back':'frame';
+    return {s,t,cos:d[1],uv:[x,z],side};
+  }
+  const hit=surface(start);
+  if(hit)return hit;
+  // Oblique rays can enter through a slot wall, a rounded corner, or
+  // the step between the thinner PVC backing and the coated strip.
+  const candidates=[(s.coating-p[1])/d[1],(h/2-p[2])/d[2],
+    (sz+sr-p[2])/d[2],(sz-sr-p[2])/d[2]];
+  const a=d[0]**2+d[2]**2;
+  function boundary(x,z,radius){
+    x-=p[0];z-=p[2];
+    const b=x*d[0]+z*d[2],det=a*radius**2-(x*d[2]-z*d[0])**2;
+    if(det>=0&&a>0)candidates.push((b-Math.sqrt(det))/a,(b+Math.sqrt(det))/a);
+  }
+  for(const sign of [-1,1]){
+    boundary(sign*sx,sz,sr);
+    for(const z of [lo+r,hi-r])boundary(sign*(hw-r),z,r);
+  }
+  for(const t of candidates.filter(t=>t>start&&t<=end).sort((a,b)=>a-b)){
+    const found=surface(t);
+    if(found)return found;
+  }
+}
+
 function nearest(sites,ray){
   let result=null,dist=Infinity;
   const {d,p}=ray;
   for(const s of sites){
     if(ray.from===s.id)continue;
+    if(s.kind==='card'){
+      const hit=cardIntersection(s,ray,dist);
+      if(hit){result=hit;dist=hit.t;}
+      continue;
+    }
     const cos=dot(s.n,d);
     if(Math.abs(cos)<1e-7)continue;
     const ax=s.p[0]-p[0],ay=s.p[1]-p[1],az=s.p[2]-p[2];
@@ -289,6 +343,28 @@ function signal(signals,id,ray,{uv,w1}){
     ...(ray.broadband&&{broadband:true}),
     ...(ray.imaging&&{imaging:ray.imaging}),
     ...(ray.spectrum||{})});
+}
+
+// In-band incident mW on an initially charged phosphor. Count the two
+// VRC2 bands separately so a spectrum spanning the gap is not discarded
+// or counted twice. No transmitted ray, even on an insensitive card.
+function cardSignal(ray,{s,side,cos},hit,signals){
+  hit.cos=cos;
+  if(side!=='pad'){hit.reason=side;return;}
+  // Approximate the illuminated portion at a straight pad edge with
+  // the marginal Gaussian profiles projected onto the tilted card.
+  for(let i=0;i<2;i++){
+    const sd=hit.w1/2*Math.hypot(1,dot(ray.d,i===0?s.x:s.z)/cos);
+    const half=s.rectangle[i]/2,u=hit.uv[i];
+    ray.power*=mass((-half-u)/sd,(half-u)/sd);
+  }
+  for(const [min,max] of s.bands){
+    const line={...ray};
+    filter(line,{min,max});
+    hit.accepted+=line.power;
+    signal(signals,s.id,line,hit);
+  }
+  if(!hit.accepted)hit.reason='band';
 }
 
 // Central ray follows the reference order through the spectrometer.
@@ -433,6 +509,7 @@ export function trace(spec,{sites:poses,poses:bodies={},q={},settings={}}){
     const {s,cos,uv,offset}=loc,kind=s.kind;
     const hit={...seg,uv,accepted:0};
     (hits[s.id]??=[]).push(hit);
+    if(kind==='card'){cardSignal(ray,loc,hit,signals);continue;}
     ray.from=s.id;
     const joint=(name,fallback=0)=>q[s.comp+'.'+(s.joint??name)]??fallback;
     const mirror=kind==='mirror'||kind==='flip_mirror'||kind==='grating';

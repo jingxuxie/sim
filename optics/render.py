@@ -18,7 +18,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 HERE = Path(__file__).resolve().parent
 FINISH = json.loads((HERE/"materials.json").read_text())
-VIEWS = ("overview", "detail", "cutaway")
+VIEWS = ("overview", "detail", "cutaway", "tools")
 
 
 def meters(p):
@@ -346,10 +346,19 @@ def cameras(col,spec):
         obj.rotation_euler=(-delta).to_track_quat("-Z","Y").to_euler()
         return obj,hide
     if spec["id"]=="montana":
+        tools,hide=shot("04 | Cards and hex tools",(.640,.314,.041),(.065,-.785,1),.246,82)
+        # Frame both trays vertically, including when the camera is selected
+        # in Blender at the landscape aspect ratio of the other views.
+        tools.data.sensor_fit="VERTICAL"
+        tools.data.sensor_height=36
+        tools.data.dof.use_dof=True
+        tools.data.dof.focus_distance=.246*82/36
+        tools.data.dof.aperture_fstop=168
         return {
             "overview": shot("01 | Table",(1.5,1.09,-.30),(.5,-1,.87),4.7,75),
             "detail": shot("02 | Cold window",(.995,.655,.217),(.27,-1,.44),1.38,68),
             "cutaway": shot("03 | Cryostat", (1.108,.557,.124),(-.31,-1,.48),.14,62,("cryo","hood")),
+            "tools": (tools,hide),
         }
     sample=Vector(spec["start"]["sites"]["cryo.sample"]["p"])*.001
     if spec['id']=="atto-fiber":
@@ -409,8 +418,10 @@ def main():
     ap.add_argument("--blend",type=Path)
     ap.add_argument("--samples",type=int,default=96)
     ap.add_argument("--width",type=int,default=2250)
-    ap.add_argument("--views",nargs="*",choices=VIEWS,default=list(VIEWS))
+    ap.add_argument("--views",nargs="*",choices=VIEWS)
     args=ap.parse_args(sys.argv[sys.argv.index("--")+1:])
+    if args.setup!="montana" and args.views and "tools" in args.views:
+        ap.error("The tools close-up uses the Montana tray arrangement.")
     spec=json.loads(gzip.decompress((args.data/(args.setup+".json.gz")).read_bytes()))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
@@ -425,12 +436,13 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     def select(view):
         scene.camera,hide=lenses[view]
+        scene.render.resolution_y=args.width if view=="tools" else round(args.width*2/3)
         for name in ("Grating | ceiling bounce","Probe | reflected light"):
             if (lamp:=bpy.data.objects.get(name)):
                 lamp.hide_render=lamp.hide_viewport=view!="cutaway"
         for name,col in covers.items():
             col.hide_render=col.hide_viewport=name in hide
-        stem=args.setup+("-"+view if view!="overview" else "")
+        stem="tools" if view=="tools" else args.setup+("-"+view if view!="overview" else "")
         scene.render.filepath=str((args.out/(stem+".jpg")).resolve())
     if args.blend:
         select("overview")
@@ -445,7 +457,7 @@ def main():
         scene.render.filepath="//"+args.setup+".jpg"
         bpy.context.preferences.filepaths.save_version=0
         bpy.ops.wm.save_as_mainfile(filepath=str(args.blend.resolve()),compress=True)
-    for v in args.views:
+    for v in lenses if args.views is None else args.views:
         select(v)
         bpy.ops.render.render(write_still=True)
 

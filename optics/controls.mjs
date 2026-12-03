@@ -1,4 +1,4 @@
-import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=5';
+import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=6';
 
 const plateNames={hwp:'Half-wave plate',qwp:'Quarter-wave plate',polarizer:'Linear polarizer'};
 const decimals=x=>String(Number(x.toFixed(6)));
@@ -321,32 +321,43 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     const feed=add(details,'output','','feed');
     const {box,row:tools,label}=field(details,'');
     const tool=menu(tools,'Driver',[],()=>update(state));
-    const request=()=>({tool:tool.value,joint:list.value});
+    const angleRow=add(box,'div','','row');
+    add(angleRow,'span','Key angle');
+    const index=menu(angleRow,'Key angle',[['','Auto'],
+        ...Array.from({length:6},(_,i)=>[i,(60*i)+'°'])],()=>{
+      if(state.driver?.tool===tool.value&&state.driver.joint===list.value)
+        emit({seat:request()});
+    });
+    const request=()=>({tool:tool.value,joint:list.value,
+      ...(!angleRow.hidden&&index.value!==''&&{index:Number(index.value)})});
     const seat=press(tools,'Seat',()=>emit({seat:request()}));
     const park=press(tools,'Park',()=>emit({park:true}));
-    park.title='Return driver to the magnetic stand';
+    park.title='Return tool to the tray';
     const actions=add(box,'div','','row');
     const step=menu(actions,'Turn by',[],()=>{});
     const rotate=sign=>emit({drive:{...request(),delta:sign*Number(step.value)}});
     const minus=press(actions,'',()=>rotate(-1));
     const plus=press(actions,'',()=>rotate(1));
     const hint=add(box,'small');
-    let size;
+    let size,selected;
     refresh.push(()=>{
       const j=chosen(),id=j.id,angle=state.q[id],mirror=adjuster(j);
       if(j.socket.hex!==size){
         size=j.socket.hex;
         const fits=drivers.filter(d=>d.hex===size);
-        const names={short:'Compact',long:'Long',fine:'Precision'};
-        tool.replaceChildren(...fits.map(d=>new Option(names[d.id]||d.title,d.id)));
+        tool.replaceChildren(...fits.map(d=>new Option(d.reach?'Allen key':'Screwdriver',d.id)));
         if(fits.some(d=>d.id===state.driver?.tool))tool.value=state.driver.tool;
-        label.textContent=(mirror?'5/64″ (2 mm)':size+' mm')+' hex driver';
+        label.textContent=(mirror?'5/64″ (2 mm)':size+' mm')+' hex tool';
         const turns=mirror?[1,5,15,30,90,180,360]:[30,90,180,360];
         step.replaceChildren(...turns.map(deg=>new Option(deg+'°',deg)));
         step.value=mirror?5:90;
         minus.textContent=mirror?'Back out':'Tighten';plus.textContent=mirror?'Advance':'Loosen';
       }
       const active=state.driver?.joint===id&&state.driver.tool===tool.value;
+      angleRow.hidden=!drivers.find(d=>d.id===tool.value)?.reach;
+      if(selected!==id+tool.value)index.value='';
+      selected=id+tool.value;
+      if(active&&!angleRow.hidden)index.value=state.driver.index;
       const lead=state.q[id+'_lead'];
       feed.textContent=mirror?angle.toFixed(1)+'° · '+Math.abs(1000*lead).toFixed(1)+' µm '+(lead<0?'out':'in'):
         (angle/360).toFixed(2)+' turns · '+lead.toFixed(3)+' mm out';
@@ -358,20 +369,39 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
         'Tighten or Loosen seats the driver for you.';
     });
   }
-  if(c.kind==='rack'||c.kind==='driver'){
+  if(c.kind==='rack'||c.kind==='card_rack'){
+    for(const [title,items] of [
+      ['Hex tools',drivers],['Laser viewing cards',spec.components.filter(o=>o.kind==='card')]
+    ]){
+      const box=add(el,'div','','control tool-list');
+      add(box,'label',title);
+      for(const t of items){
+        const b=press(box,'',()=>select(t.id,true));
+        const swatch=add(b,'i');
+        swatch.style.background=t.pad||(t.reach?'#7c868f':t.hex===2?'#b2272c':'#165696');
+        add(b,'strong',t.bands?t.id.toUpperCase():t.hex+' mm '+(t.reach?'Allen key':'screwdriver'));
+        add(b,'small',t.bands?t.bands.map(band=>band.join('–')).join(', ')+' nm':
+            t.hex===2?'Mirrors':'Posts, clamps');
+      }
+    }
+  }
+  if(c.kind==='driver'){
+    add(el,'p',c.hex===2?'Fits the two rear mirror adjusters.':'Fits post locks and clamp bolts.');
     const {row}=field(el,'Choose a socket');
     const titles=new Map(spec.components.map(p=>[p.id,p.title]));
-    const bolts=spec.joints.filter(j=>j.socket&&(c.kind==='rack'||j.socket.hex===c.hex));
+    const bolts=spec.joints.filter(j=>j.socket?.hex===c.hex);
     const list=menu(row,'Choose a socket',bolts.map(j=>[j.id,titles.get(j.comp)+' · '+j.title]),()=>{});
+    const starter=c.hex===2?'ex1.tip':c.reach?'opo_turn.clamp':'entry.clamp';
+    if(bolts.some(j=>j.id===starter))list.value=starter;
     if(bolts.some(j=>j.id===state.driver?.joint))list.value=state.driver.joint;
     press(row,'Seat',()=>{
       const j=bolts.find(s=>s.id===list.value);
       select(j.comp,true,j);
-      const tool=c.kind==='driver'?c.id:drivers.find(d=>d.hex===j.socket.hex).id;
-      el.querySelector('[aria-label="Driver"]').value=tool;
-      emit({seat:{joint:j.id,tool}});
+      el.querySelector('[aria-label="Driver"]').value=c.id;
+      emit({seat:{joint:j.id,tool:c.id}});
     });
-    if(state.driver)press(row,'Park',()=>emit({park:true}));
+    const park=press(row,'Park',()=>emit({park:true}));
+    refresh.push(()=>park.hidden=state.driver?.tool!==c.id);
   }
   function update(next){state=next;refresh.forEach(f=>f());}
   update(state);
