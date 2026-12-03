@@ -15,7 +15,10 @@ def table(b,c):
     b.box((0,0,-278),(w,d,9),"aluminum",bevel=3)
     # A dropped card can travel more than half the top skin in one step.
     # Use one solid slab so contact always pushes it out of the tabletop.
-    b.contact("box",(0,0,-141.25),(w,d,282.5))
+    if b.bench.id=='montana':
+        from assembly import tapped_surface
+        tapped_surface(b,w,d)
+    else:b.contact("box",(0,0,-141.25),(w,d,282.5))
     for j in [-1,1]:
         for i in [-1,0,1]:
             x=.395*w*i;y=.355*d*j

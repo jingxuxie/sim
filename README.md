@@ -11,10 +11,15 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Optical tables
 
+[Browse 100 optics tasks and live demos](https://jingxuxie.com/sim/optics/tasks/).
+Work from a single mirror adjustment to building an alignment iris,
+restoring several shifted mounts or recording a low-power spectrum.
+Each task has manual controls, scored checkpoints and a guided replay.
+
 Operate the [Montana Cryostation](https://jingxuxie.com/sim/optics/?setup=montana),
 or choose the [free-space](https://jingxuxie.com/sim/optics/?setup=atto-free&view=board)
 or [fiber](https://jingxuxie.com/sim/optics/?setup=atto-fiber&view=board) board
-on the attocube attoDRY2100. Sixteen experiments align illumination and
+on the attocube attoDRY2100. Eighteen free-play presets align illumination and
 collection paths. Adjust an optic while watching the simulated camera,
 detector or spectrum. **Follow signal path** locates the surfaces in order.
 See the [operating and Python guide](optics/README.md) and

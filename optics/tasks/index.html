@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optics benchmark · Quantum Lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./library.css?v=7">
+</head>
+<body>
+<header>
+ <nav class="wrap" aria-label="Quantum Lab">
+  <a href="../../" aria-label="Quantum Lab instrument gallery">← Quantum Lab</a>
+  <a id="free" href="../">Free play on the bench →</a>
+ </nav>
+</header>
+<main class="wrap">
+ <div class="intro" id="top">
+  <div>
+   <h1>Optics benchmark</h1>
+   <p>Operate a bench, run a live demo or <a href="https://jingxuxie.com/sim/optics/benchmark.tar.gz">download the Python benchmark</a>.</p>
+  </div>
+  <label class="seed" for="seed">
+   <span>Task seed <small id="seed-hint">Repeat the same starting conditions</small></span>
+   <input id="seed" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" aria-label="Task seed" aria-describedby="seed-hint" required>
+  </label>
+ </div>
+ <div id="directory">
+  <div role="search" class="filters">
+   <label>Search tasks
+    <input id="q" type="search" placeholder="Mirror, 532 nm or task ID">
+   </label>
+   <label>Bench <select id="setup"><option value="">All benches</option></select></label>
+   <label>Skill <select id="group"><option value="">All skills</option></select></label>
+   <label>Level <select id="level"><option value="">All levels</option></select></label>
+   <button id="clear" type="button">Clear filters</button>
+  </div>
+  <div class="summary">
+   <span id="count" role="status">Loading tasks…</span>
+   <a id="skip" href="#skills" hidden>Browse by skill ↓</a>
+  </div>
+  <noscript>Enable JavaScript to load the task directory.</noscript>
+  <section id="featured" hidden>
+   <h2>Featured experiments</h2>
+   <div id="experiments"></div>
+  </section>
+  <div id="skills" tabindex="-1"></div>
+  <p id="empty" hidden>Try another keyword or <button type="button" id="reset">clear the filters</button> to see all tasks.</p>
+ </div>
+ <footer><a href="#top">Back to top ↑</a></footer>
+</main>
+<script type="module" src="./library.mjs?v=7" onerror="document.getElementById('count').textContent='Could not load the task directory. Reload to try again.'"></script>
+</body>
+</html>

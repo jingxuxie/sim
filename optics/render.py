@@ -19,6 +19,7 @@ from mathutils import Matrix, Quaternion, Vector
 HERE = Path(__file__).resolve().parent
 FINISH = json.loads((HERE/"materials.json").read_text())
 VIEWS = ("overview", "detail", "cutaway", "tools")
+KIT = ("drawer", "iris")
 
 
 def meters(p):
@@ -354,11 +355,17 @@ def cameras(col,spec):
         tools.data.dof.use_dof=True
         tools.data.dof.focus_distance=.246*82/36
         tools.data.dof.aperture_fstop=168
+        iris=shot("06 | Assembled iris",(.804,.300,.077),(-.12,1,.43),.193,62)
+        iris[0].data.dof.use_dof=True
+        iris[0].data.dof.focus_distance=.193*62/36-.010
+        iris[0].data.dof.aperture_fstop=45
         return {
             "overview": shot("01 | Table",(1.5,1.09,-.30),(.5,-1,.87),4.7,75),
             "detail": shot("02 | Cold window",(.995,.655,.217),(.27,-1,.44),1.38,68),
             "cutaway": shot("03 | Cryostat", (1.108,.557,.124),(-.31,-1,.48),.14,62,("cryo","hood")),
             "tools": (tools,hide),
+            "drawer": shot("05 | Parts drawer",(.790,-.118,-.328),(.015,-.154,1),.342,79),
+            "iris": iris,
         }
     sample=Vector(spec["start"]["sites"]["cryo.sample"]["p"])*.001
     if spec['id']=="atto-fiber":
@@ -418,11 +425,13 @@ def main():
     ap.add_argument("--blend",type=Path)
     ap.add_argument("--samples",type=int,default=96)
     ap.add_argument("--width",type=int,default=2250)
-    ap.add_argument("--views",nargs="*",choices=VIEWS)
+    ap.add_argument("--views",nargs="*",choices=VIEWS+KIT)
+    ap.add_argument("--pose",type=Path,help="JSON snapshot from Lab.observe()")
     args=ap.parse_args(sys.argv[sys.argv.index("--")+1:])
-    if args.setup!="montana" and args.views and "tools" in args.views:
-        ap.error("The tools close-up uses the Montana tray arrangement.")
+    if args.setup!="montana" and set(args.views or [])&{"tools",*KIT}:
+        ap.error("The tools, parts drawer and iris views use the Montana arrangement.")
     spec=json.loads(gzip.decompress((args.data/(args.setup+".json.gz")).read_bytes()))
+    if args.pose:spec['start']=json.loads(args.pose.read_text())
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
     scene.unit_settings.system="METRIC"
@@ -436,7 +445,7 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     def select(view):
         scene.camera,hide=lenses[view]
-        scene.render.resolution_y=args.width if view=="tools" else round(args.width*2/3)
+        scene.render.resolution_y=args.width if view in ("tools","iris") else round(args.width*2/3)
         for name in ("Grating | ceiling bounce","Probe | reflected light"):
             if (lamp:=bpy.data.objects.get(name)):
                 lamp.hide_render=lamp.hide_viewport=view!="cutaway"
@@ -457,7 +466,7 @@ def main():
         scene.render.filepath="//"+args.setup+".jpg"
         bpy.context.preferences.filepaths.save_version=0
         bpy.ops.wm.save_as_mainfile(filepath=str(args.blend.resolve()),compress=True)
-    for v in lenses if args.views is None else args.views:
+    for v in [k for k in lenses if k in VIEWS] if args.views is None else args.views:
         select(v)
         bpy.ops.render.render(write_still=True)
 

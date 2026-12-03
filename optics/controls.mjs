@@ -1,4 +1,4 @@
-import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=6';
+import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=7';
 
 const plateNames={hwp:'Half-wave plate',qwp:'Quarter-wave plate',polarizer:'Linear polarizer'};
 const decimals=x=>String(Number(x.toFixed(6)));
@@ -51,21 +51,94 @@ function filterTitle(f){
   return [pass,od?'OD '+od:''].filter(Boolean).join(' · ')||'Clear';
 }
 
+function kitControls(el,c,spec,initial,emit,frame,select){
+  const {stack,taps,pull}=spec.components.find(c=>c.id==='drawer');
+  const title=id=>spec.components.find(c=>c.id===id).title;
+  const {box,row}=field(el,'Alignment iris kit');
+  const drawer=press(row,'Open drawer',()=>{
+    frame('drawer');
+    emit({q:{'drawer.pull':state.q['drawer.pull']<170?pull:0}});
+  });
+  const dump=press(row,'Block excitation',()=>{
+    emit({q:{'stop.flip':state.q['stop.flip']>45?0:90}});
+  });
+  const parts=menu(add(box,'div','','row'),'Kit part',stack.map(id=>[id,title(id)]),()=>{
+    update(state);frame(parts.value);
+  });
+  const tapsRow=add(box,'div','','row');
+  const tap=menu(tapsRow,'Table tap',taps.map(y=>[y,'Tap (825, '+y+') mm']),()=>{});
+  tap.value=initial.assembly?.tap??300;
+  const actions=add(box,'div','','row');
+  function command(op,label){
+    return press(actions,label,()=>{
+      const part=parts.value;
+      frame(op==='pick'||op==='return'?'drawer':part);
+      emit({assembly:{op,part,tap:Number(tap.value)}});
+    });
+  }
+  const pick=command('pick','Pick up'),place=command('place','Fit part');
+  const remove=command('remove','Remove'),back=command('return','Return to drawer');
+  const note=add(box,'small');
+  const links=add(box,'div','','row');
+  const controls=['kit_bolt','kit_holder','kit_iris'].map((id,i)=>
+    [id,press(links,['Fork bolt','Post lock','Aperture'][i],()=>
+      select(id,true,spec.joints.find(j=>j.comp===id&&j.socket)))]);
+  let state=initial;
+  parts.value=initial.assembly?.held|| (c.id==='drawer'?initial.assembly?.parked[0]||'kit_iris':c.id);
+  function update(s){
+    const a=s.assembly;
+    if(!a)return;
+    const old=state.assembly?.held;
+    state=s;
+    if(a.held)parts.value=a.held;
+    else if(old){
+      const placed=a.mounted.includes(old);
+      parts.value=(placed?a.parked[0]:a.mounted.at(-1))||old;
+    }
+    const k=parts.value,inDrawer=a.parked.includes(k),mounted=a.mounted.includes(k),held=a.held===k;
+    const closed=s.q['drawer.pull']<169.9,blocked=s.q['stop.flip']<45;
+    drawer.textContent=closed?'Open drawer':'Close drawer';
+    dump.textContent=blocked?'Unblock excitation':'Block excitation';
+    drawer.disabled=!!a.moving;dump.disabled=!!a.moving;
+    tap.disabled=a.tap!=null;
+    if(a.tap!=null)tap.value=a.tap;
+    tapsRow.hidden=k!=='kit_holder';parts.disabled=!!(a.moving||a.held);
+    pick.hidden=!inDrawer;place.hidden=back.hidden=!held;remove.hidden=!mounted;
+    pick.disabled=back.disabled=closed||!!s.driver||!!a.moving;
+    place.disabled=remove.disabled=!!s.driver||!!a.moving;
+    note.textContent=a.moving?'Moving '+title(a.moving)+'.':
+      s.driver?'Park the driver before moving a part.':
+      held?'Held above the bench.':mounted?'Fitted to the mount.':
+      closed?'Open the drawer fully to reach this part.':'Stored in the drawer.';
+    for(const [id,b] of controls)b.hidden=!a.mounted.includes(id);
+  }
+  return update;
+}
+
 // emit requests a change; update displays actual joint positions returned by
 // the worker. A post cannot change height until its screw has been loosened.
-export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
+export function makeControls(el,c,spec,state,emit,{socket,frame,select,benchmark}){
   el.replaceChildren();
   const refresh=[];
+  if(c.kind==='drawer'||c.kind==='kit_part')
+    refresh.push(kitControls(el,c,spec,state,emit,frame,select));
   const sites=spec.sites.filter(s=>s.comp===c.id);
   const joints=spec.joints.filter(j=>j.comp===c.id&&!j.hidden);
   const settings=s=>({...c,...s,...state.settings?.[s.id]});
   const set=(s,kv)=>emit({settings:{[s.id]:kv}});
   const turn=(id,v)=>emit({q:{[id]:v}});
+  const fixed=id=>benchmark?.task.knobs&&!benchmark.task.knobs.includes(id);
+  function lockSetting(node,site,key){
+    if(benchmark&&!benchmark.allow[site]?.includes(key)){
+      node.disabled=true;node.title='Fixed for this task';
+    }
+  }
   function numeric(parent,title,s,key,def,min,max,step,scale=1){
     const row=add(parent,'div','','row');
     const l=add(row,'label',title);l.style.flex='1';
     const n=number(row,title,min,max,step);
     n.id=s.id+'-'+key;l.htmlFor=n.id;n.dataset.setting=n.id;
+    lockSetting(n,s.id,key);
     const value=()=>scale*(settings(s)[key]??def);
     checked(n,value,v=>set(s,{[key]:v/scale}));
     refresh.push(()=>rounded(n,value()));
@@ -73,6 +146,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
   function chooser(s,title,key,entries){
     const {row}=field(el,title);
     const list=menu(row,title,entries,v=>set(s,{[key]:v}));
+    lockSetting(list,s.id,key);
     refresh.push(()=>list.value=settings(s)[key]??s.kind);
   }
 
@@ -83,6 +157,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
       const mode=menu(row,'Chopper exposure',[
         ['phase','Stationary · set phase'],['average','Spinning · exposure average']
       ],v=>set(s,{average:v==='average'}));
+      lockSetting(mode,s.id,'average');
       const note=add(box,'small','50% open over a full cycle. The view shows a single phase.');
       refresh.push(()=>{
         const average=settings(s).average;
@@ -98,6 +173,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
       add(row,'label',title).style.flex='1';
       const btn=press(row,'',()=>set(s,{on:settings(s).on===false}));
       btn.setAttribute('aria-label',title+' power switch');
+      lockSetting(btn,s.id,'on');
       refresh.push(()=>{
         const on=settings(s).on!==false;
         btn.textContent=on?'On':'Off';mark(btn,on);
@@ -120,6 +196,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     const list=menu(row,'Excitation fiber',[['','Disconnected'],['ms_fc','M Squared SolsTiS'],['green_fc','532 nm DPSS']],v=>{
       emit({settings:Object.fromEntries(plugs.map(s=>[s.id,{link:s.comp===v?'port.optic':null}]))});
     });
+    lockSetting(list,plugs[0].id,'link');
     refresh.push(()=>list.value=plugs.find(s=>settings(s).link==='port.optic')?.comp??'');
   }
 
@@ -127,12 +204,18 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     const unit=j.kind==='slide'?'mm':'°';
     const title=j.title.includes('°')?j.title:j.title+' ('+unit+')';
     const {label,box,row}=field(parent,title),step=j.step||.1,periodic=j.lo==null;
+    if(j.kit&&j.name==='lever')refresh.push(()=>box.hidden=!state.assembly?.mounted.includes(c.id));
     const r=add(row,'input');r.type='range';r.min=j.lo??0;r.max=j.hi??360;r.step=step;
     const n=number(row,title,j.lo,j.hi,step);
     n.id=j.id;label.htmlFor=j.id;n.dataset.joint=r.dataset.joint=j.id;
     r.setAttribute('aria-label',title+' slider');
     const value=()=>state.q[j.id];
-    const disabled=()=>!!j.lock&&state.q[j.lock]<59.999999||
+    const assisted=benchmark?.task.tools&&['screw','clamp'].includes(j.name);
+    if(fixed(j.id)||assisted){
+      const reason=fixed(j.id)?'fixed':'use driver';
+      label.textContent+=' · '+reason;
+    }
+    const disabled=()=>!!fixed(j.id)||!!assisted||!!j.lock&&state.q[j.lock]<59.999999||
       c.kind==='chopper'&&j.name==='rotate'&&!!settings(sites[0]).average;
     // One pixel of full-travel steering or sample motion can be enough
     // to lose the signal. Zoom the slider around the measured position;
@@ -196,6 +279,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
       const row=add(box,'div','','row');
       add(row,'label','Center (nm)').style.flex='1';
       const x=number(row,'Center wavelength (nm)',null,null,.1);
+      x.disabled=!!fixed(j.id);
       const center=v=>gratingCenter(v,settings(s));
       checked(x,()=>center(value()),target=>{
         let a=j.lo,b=j.hi;
@@ -213,7 +297,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
   }
   // Put the knobs used for alignment ahead of the mounting hardware.
   const adjuster=j=>j.name==='tip'||j.name==='tilt';
-  const post=j=>j.name==='height'||(j.socket&&!adjuster(j));
+  const post=j=>j.lock||(j.socket&&!adjuster(j));
   joints.filter(j=>!post(j)).forEach(j=>joint(el,j));
 
   for(const s of sites){
@@ -252,7 +336,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
         return number(line,title,...range);
       });
       const [lo,hi,od]=fields;
-      press(add(custom,'div','','row'),'Fit filter',()=>{
+      const fit=press(add(custom,'div','','row'),'Fit filter',()=>{
         for(const f of fields)if(!Number.isFinite(f.valueAsNumber)||f.validity.rangeOverflow||f.validity.rangeUnderflow){
           f.focus();f.reportValidity();return;
         }
@@ -262,6 +346,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
         }
         install({min:+lo.value,max:+hi.value,od:+od.value});
       });
+      for(const field of [fit,list,lo,hi,od])lockSetting(field,s.id,wheel?'slots':'min');
       let previous;
       refresh.push(()=>{
         const index=wheel?chosen():0,f=wheel?slots()[index]:settings(s);
@@ -283,6 +368,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
   const screws=joints.filter(j=>j.socket).sort((a,b)=>rank(a)-rank(b));
   if(screws.length){
     const details=add(el,'details','','fasteners'),summary=add(details,'summary');
+    if(c.kind==='kit_part')refresh.push(()=>details.hidden=!state.assembly?.mounted.includes(c.id));
     const held=()=>state.supported?.includes(c.id)??false;
     const status=()=>state.q[height.lock]<59.999999?'Locked':held()?'Supported':
        state.q[height.id]<=height.lo+.000001?'Lower stop':'Sliding';
@@ -305,13 +391,25 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
       const b=press(row,'Support post',()=>emit({support:{id:c.id,on:!held()}}));
       const note=add(row,'small');
       refresh.push(()=>{
-        post.hidden=adjuster(chosen())&&!held()&&status()==='Locked';
+        post.hidden=adjuster(chosen())&&!held()&&status()==='Locked'||
+          c.kind==='kit_part'&&!state.assembly?.mounted.includes('kit_post');
         mark(b,held());
         note.textContent=held()?'Held at selected height.':status()==='Locked'?'Slides from 60° of release.':status();
       });
       joint(post,height);
-    }else if(screws.some(j=>j.name==='screw')){
+    }else if(c.kind!=='kit_part'&&screws.some(j=>j.name==='screw')){
       add(details,'small','Height fixed by cage rods.');
+    }
+    if(c.forkDistance){
+      const mount=add(details,'div','','post');
+      add(mount,'small','Loosen to 60° to move the pedestal. The bolt stays in its tap. Positive slide moves away from it.');
+      for(const name of ['slot','arc'])joint(mount,joints.find(j=>j.name===name));
+      const note=add(mount,'small');
+      refresh.push(()=>{
+        mount.hidden=chosen().name!=='clamp';
+        const p=state.poses[c.id+'.pedestal'].p;
+        note.textContent='Pedestal · X '+p[0].toFixed(2)+' · Y '+p[1].toFixed(2)+' mm';
+      });
     }
     for(const j of screws.filter(j=>!adjuster(j))){
       const area=add(details,'div');
@@ -349,8 +447,9 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
         if(fits.some(d=>d.id===state.driver?.tool))tool.value=state.driver.tool;
         label.textContent=(mirror?'5/64″ (2 mm)':size+' mm')+' hex tool';
         const turns=mirror?[1,5,15,30,90,180,360]:[30,90,180,360];
-        step.replaceChildren(...turns.map(deg=>new Option(deg+'°',deg)));
-        step.value=mirror?5:90;
+        if(c.id==='kit_bolt')turns.push(2160);
+        step.replaceChildren(...turns.map(deg=>new Option(deg===2160?'6 turns':deg+'°',deg)));
+        step.value=c.id==='kit_bolt'?2160:mirror?5:90;
         minus.textContent=mirror?'Back out':'Tighten';plus.textContent=mirror?'Advance':'Loosen';
       }
       const active=state.driver?.joint===id&&state.driver.tool===tool.value;
@@ -361,7 +460,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
       const lead=state.q[id+'_lead'];
       feed.textContent=mirror?angle.toFixed(1)+'° · '+Math.abs(1000*lead).toFixed(1)+' µm '+(lead<0?'out':'in'):
         (angle/360).toFixed(2)+' turns · '+lead.toFixed(3)+' mm out';
-      minus.disabled=angle<=j.lo+.000001;plus.disabled=angle>=j.hi-.000001;
+      minus.disabled=!!fixed(id)||angle<=j.lo+.000001;plus.disabled=!!fixed(id)||angle>=j.hi-.000001;
       seat.textContent=active?'Seated':'Seat';seat.disabled=active;
       park.disabled=!state.driver;
       hint.textContent=mirror?'Clockwise advances · '+j.socket.pitch+' mm per turn.':
@@ -370,6 +469,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     });
   }
   if(c.kind==='rack'||c.kind==='card_rack'){
+    if(spec.components.some(p=>p.kind==='drawer'))press(el,'Parts drawer · alignment iris',()=>select('drawer',true));
     for(const [title,items] of [
       ['Hex tools',drivers],['Laser viewing cards',spec.components.filter(o=>o.kind==='card')]
     ]){
@@ -403,7 +503,7 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     const park=press(row,'Park',()=>emit({park:true}));
     refresh.push(()=>park.hidden=state.driver?.tool!==c.id);
   }
-  function update(next){state=next;refresh.forEach(f=>f());}
+  function update(next){state=next;refresh.forEach(f=>f(state));}
   update(state);
   return update;
 }

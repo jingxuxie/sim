@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Optical tables · Quantum Lab</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="lab.css?v=6">
+<link rel="stylesheet" href="lab.css?v=7">
+<link rel="stylesheet" href="tasks/player.css?v=7">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
@@ -14,9 +15,11 @@
  <a href="?setup=atto-free">attoDRY · Free space</a>
  <a href="?setup=atto-fiber">attoDRY · Fiber</a>
 </nav>
+<a href="tasks/" class="catalog-link">Tasks &amp; demos</a>
 <span id="status" role="status">Opening table…</span>
 </header>
 <main>
+<div id="workspace">
 <section aria-label="Optical table">
  <div id="view"><img id="poster" alt="Bench preview"></div>
  <div id="tools">
@@ -51,17 +54,28 @@
  </div>
  <div id="tip" role="alert" hidden></div>
 </section>
+<div id="challenge" hidden></div>
+</div>
 <aside>
  <div class="panel">
  <h1 id="heading">Optical tables</h1>
+ <div id="challenge-menu" hidden></div>
+ <div id="freeplay">
  <label for="route">Experiment preset</label>
  <div class="row"><select id="route"></select><button id="reset" title="Restore this experiment">Reset</button></div>
+ <a class="bench-tasks" href="tasks/">Explore tasks &amp; demos on this table →</a>
+ </div>
   <p id="excitation"></p>
   <p id="sample-note" hidden></p>
  <div id="feedback">
   <select id="detector" aria-label="Monitor"></select>
   <p id="output"></p>
+  <p id="sample-pol" hidden></p>
   <canvas id="screen" hidden></canvas>
+  <p id="spectrum-note" hidden>
+   <span id="spectrum-stats" title="Instrumental FWHM and SNR over one line width (10 µs). LED power is integrated over the detector window."></span>
+   <button id="zoom-peak" title="Switch between the full window and the emission line after subtracting the mean background."></button>
+  </p>
   <p id="camera-note" hidden><span id="image-mode"></span> <button id="find-optic" hidden></button></p>
   <div id="card-note" hidden>
    <p id="card-status"></p>
@@ -115,5 +129,5 @@
  </div>
 </aside>
 </main>
-<script type="module" src="ui.mjs?v=6"></script>
+<script type="module" src="ui.mjs?v=7"></script>
 </body></html>

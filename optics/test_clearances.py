@@ -63,6 +63,14 @@ def sockets(lab):
     needs_key=set()
     blocked={}
     for group,tool,pitch,withdraw in ((mounts,'long',1.,.006),(adjust,'fine',-25.4/80,.003)):
+        # Stowed kit sockets are intentionally inaccessible behind the
+        # closed drawer. Check them on the middle table tap instead.
+        if tool=='long' and lab.assembly:
+            from assembly import STACK
+            lab.set({'drawer.pull':180})
+            for part in STACK[:4]:
+                for op in ('pick','place'):lab.assembly.act(dict(op=op,part=part))
+            lab.set({'drawer.pull':0})
         lab.set({j['id']:0 for j in group})
         start={}
         for j in group:
@@ -140,7 +148,9 @@ def cables(lab):
 
 def motion(lab,trials=101):
     rng=np.random.default_rng(20261202)
-    controls=[j for j in lab.joints.values() if not j['hidden']]
+    # Moving free parts and shifting fork locations are tested separately.
+    controls=[j for j in lab.joints.values() if not j['hidden'] and not j.get('kit')
+              and j['name'] not in ('slot','arc')]
     for i in range(trials):
         q={}
         for j in controls:
@@ -270,11 +280,12 @@ if __name__=='__main__':
     report={'scope':'Inter-assembly contact geometry only. Static threshold 0.05 mm. '
             'Accessible sockets admit a matching screwdriver or the short leg of an Allen key '
             'at zero, quarter-turn and both screw limits with stationary posts and centered stages. '
+            'Drawer kit sockets are checked installed at the center tap. '
             'Sampled seating and axial withdrawal (6 mm at posts/bases, 3 mm at mirror adjusters). '
             'requires_key lists sockets needing an L key at one or more poses. Neither uninterrupted '
             'turning strokes nor robot approach trajectories are implied. '
             '101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions '
-            'with independently perturbed stages, heights and screws. Nominal presets: '
+            'with fixed base locations, stowed parts, and independently perturbed stages, heights and screws. Nominal presets: '
             'accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes '
             '(0.05 mm endpoint tolerance). Excludes cables, labels and the finite beam envelope. '
             'Separately check nominal browser cables against each other and the support surfaces '

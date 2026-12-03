@@ -74,7 +74,7 @@ The 73.8 × 36.3 mm stainless CF125 fork has a counterbored slot with 31.5 mm of
 
 The [KM100 drawing](https://media.thorlabs.com/globalassets/items/k/km/km1/km100/6628-e0w.pdf) specifies ¼″-80 rear adjusters and a 5/64″ (2.0 mm) hex. Use the red **2 mm** driver (`fine`) on the upper (`tip`) or lower (`tilt`) knob. A clockwise turn from the rear advances the screw 25.4/80 = 0.3175 mm toward the mirror, steering it about 0.48° around the modeled pivot. Both knobs stay attached. The separate screw that retains the glass is not an adjustment axis.
 
-The [fasteners](fasteners.py) stay captive and the bases stay fixed. Socket depth and clearance, post slip and screw travel limits are simulation choices. The [tool tray](drivers.py) holds two straight hex screwdrivers (145 mm and 172 mm long) and a matching pair of L-shaped Allen keys. The tool dimensions and mass properties approximate generic hand tools.
+The [fasteners](fasteners.py) on the installed bench optics stay captive. On [selected pedestals](mounts.py), a 60° bolt release enables radial travel along the fork slot and up to ±20° of swivel around the original hole. The holder counter-rotates to keep the optic facing the same way. This coupling, the release and travel limits, socket clearances, and post slip are simulation choices. The [tool tray](drivers.py) holds two straight hex screwdrivers (145 mm and 172 mm long) and a matching pair of L-shaped Allen keys. The tool dimensions and mass properties approximate generic hand tools.
 
 ### Laser viewing cards
 

@@ -138,6 +138,44 @@ def lock_post(lab):
           f"Fingertip caught released iris at {supported.value('entry.height'):.3f} mm.")
 
 
+def relocate_iris(lab):
+    """An external plunger pushes the sleeve, not either alignment DOF."""
+    lab.reset()
+    xml=ET.fromstring(lab.xml)
+    base=lab.data.body('entry.pedestal').xpos.copy()
+    axis=np.array([-.8,.6,0])
+    vec=lambda x:" ".join(map(str,x))
+    finger=ET.SubElement(xml.find("worldbody"),"body",name="plunger",
+                         pos=vec(base+[0,0,.035]-.017*axis),gravcomp="1")
+    ET.SubElement(finger,"joint",name="push",type="slide",axis=vec(axis))
+    ET.SubElement(finger,"geom",name="pad",type="sphere",size=".003",mass=".03",
+                  contype="1",conaffinity="0",priority="1",solimp=".98 .98 .001",solref=".004 1")
+    key=xml.find('keyframe/key')
+    key.set('qpos',key.get('qpos')+" 0")
+    lab=Lab(lab.spec,ET.tostring(xml,encoding="unicode"))
+    d=lab.data
+    bolt=d.body("entry.clampBolt").xpos[:2].copy()
+    heading=d.site('entry.optic').xmat.copy()
+    site=d.site('entry.optic').xpos.copy()
+    for angle in (0,90,0):
+        lab.set({"entry.clamp":angle})
+        start=d.body('entry.pedestal').xpos.copy()
+        for _ in range(60):
+            d.qfrc_applied[-1]=np.clip(1100*(.008-d.qpos[-1])-28*d.qvel[-1],-3,3)
+            lab.step()
+        travel=np.linalg.norm(d.body('entry.pedestal').xpos-start)
+        if angle:
+            assert .003<travel<.010
+            print(f"Unlocked fork moved {travel*1000:.2f} mm by contact without shifting the bolt.")
+            assert abs(lab.value('entry.arc'))>1 and abs(lab.value('entry.slot'))>2
+        else:
+            assert travel<1e-5
+        np.testing.assert_allclose(d.body("entry.clampBolt").xpos[:2],bolt,atol=1e-7)
+        np.testing.assert_allclose(d.site("entry.optic").xmat,heading,atol=2e-4)
+        np.testing.assert_allclose(d.site("entry.optic").xpos-site,d.body('entry.pedestal').xpos-base,atol=1e-5)
+        assert abs(lab.value('entry.height'))<.01
+
+
 def turn_by_contact(lab,bolt,tool):
     """Turn an unwelded driver and reverse it. Never apply force to a screw."""
     lab.reset()
@@ -211,6 +249,68 @@ def turn_by_contact(lab,bolt,tool):
     assert abs(lab.value(post)-caught)<.005
 
 
+def iris_kit(lab):
+    from assembly import STACK,HOLDER,FORK,WASHER,BOLT,POST,IRIS
+    lab.reset()
+    m,d,a=lab.model,lab.data,lab.assembly
+    move=lambda op,k:a.act(dict(op=op,part=k))
+    with np.testing.assert_raises_regex(ValueError,"Open drawer"):
+        a.undock(HOLDER)
+    # Pull the handle; the stored free bodies must travel with the tray.
+    d.xfrc_applied[m.body('drawer.tray').id,1]=-5
+    lab.step(80)
+    assert lab.value('drawer.pull')>10
+    np.testing.assert_allclose(d.joint(HOLDER+'.pose').qpos[:3],a.target(HOLDER,True)[:3],atol=.00035)
+    lab.reset()
+    lab.set({'drawer.pull':180})
+    a.undock(HOLDER)
+    with np.testing.assert_raises_regex(ValueError,"tolerance"):
+        a.dock(HOLDER)
+    a.dock(HOLDER,storage=True)
+    move('pick',WASHER)
+    with np.testing.assert_raises_regex(ValueError,"preceding"):
+        move('place',WASHER)
+    move('return',WASHER)
+    for k in (HOLDER,FORK,WASHER,BOLT):
+        move('pick',k)
+        move('place',k)
+    # Actually drive this removable bolt, with its shank inside the washer.
+    seat(lab,BOLT+'.screw','long')
+    grip=m.body('long.root').id
+    d.xfrc_applied[grip,5]=-.002
+    lab.step(100)
+    d.xfrc_applied[grip,5]=0
+    assert lab.value(BOLT+'.screw')<2159
+    park(lab,'long')
+    with np.testing.assert_raises_regex(ValueError,"six turns"):
+        a.undock(BOLT)
+    lab.set({BOLT+'.screw':0,HOLDER+'.screw':180})
+    for k in (POST,IRIS):
+        move('pick',k)
+        move('place',k)
+    lab.set({HOLDER+'.height':0,IRIS+'.lever':50})
+    lab.set({HOLDER+'.screw':0})
+    lab.step(90)
+    z=lambda:1000*d.site(IRIS+'.optic').xpos[2]
+    assert abs(z()-130)<.10
+    assert lab.trace()['signals']['spec.ccd']['plPower']>85e-6
+    # The installed ID25 must actually fall with its independently free post.
+    lab.set({HOLDER+'.screw':180})
+    trajectory=[]
+    for i in range(15):
+        lab.step(20)
+        trajectory.append(z())
+    assert max(np.diff(trajectory))<0 and 125<z()<129
+    assert lab.trace()['signals']['spec.ccd']['plPower']<70e-6
+    for k in reversed(STACK):
+        if k==BOLT:lab.set({BOLT+'.screw':2160})
+        move('remove',k)
+        move('return',k)
+    lab.set({'drawer.pull':0})
+    assert a.observe()['parked']==list(STACK)
+    print("Drawer handle, assembly interlocks, threaded bolt, iris slip and teardown OK")
+
+
 def verify(name):
     bare = Lab.load(name)
     if name=="montana":
@@ -221,6 +321,8 @@ def verify(name):
         driver_occlusion(bare)
         key_access(bare)
         lock_post(bare)
+        relocate_iris(bare)
+        iris_kit(bare)
         for tool in ("allen5","long"):
             for bolt in ("entry.screw","entry.clamp"):
                 turn_by_contact(bare,bolt,tool)
@@ -229,6 +331,13 @@ def verify(name):
                 turn_by_contact(bare,bolt,tool)
         bare.reset()
         bare = with_finger(bare)
+    if name=="atto-fiber":
+        # The cryostat is close behind the cold-axis iris. Reject the
+        # whole guided move, including release, if the pedestal collides.
+        old=bare.data.qpos.copy()
+        with np.testing.assert_raises_regex(ValueError,"Mount obstructed"):
+            bare.set({"cold_i.clamp":90,"cold_i.arc":6})
+        np.testing.assert_array_equal(bare.data.qpos,old)
     full = Lab(bare.spec,bare.xml,visual=True)
     m,v = bare.model,full.model
     assert v.nq==m.nq and v.neq==m.neq

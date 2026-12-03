@@ -84,8 +84,13 @@ class Lab:
         self._q=m.jnt_qposadr[slides]
         self._dof=m.jnt_dofadr[slides]
         self._screw=m.jnt_qposadr[[m.joint(j['lock']).id for j in self.locks]]
-        self._carrier=m.jnt_bodyid[slides]
+        self._vertical=np.array([j['name']=="height" for j in self.locks],bool)
+        self._carrier=m.jnt_bodyid[slides][self._vertical]
         self._mass=m.body_subtreemass[self._carrier]
+        self.assembly=None
+        if 'drawer.pull' in self.joints:
+            from assembly import Assembly
+            self.assembly=Assembly(self)
         self.reset()
 
     @classmethod
@@ -95,6 +100,7 @@ class Lab:
 
     def reset(self,preset=0):
         mj.mj_resetDataKeyframe(self.model,self.data,0)
+        if self.assembly:self.assembly.reset()
         p=self.spec["presets"][preset]
         self.settings=json.loads(dump(p['settings']))
         self.model.eq_data[self._eq,0]=self.data.qpos[self._q]
@@ -104,7 +110,7 @@ class Lab:
         return float(self.data.joint(key).qpos[0]/scale(self.joints[key]['kind']))
 
     def locks_update(self):
-        """Update preload and guide resistance from the actual thumbscrew poses."""
+        """Clamp XY at the tapped hole; independently lock height at the sleeve."""
         m,d=self.model,self.data
         angle=np.rad2deg(d.qpos[self._screw])
         locked=angle<RELEASE_DEG
@@ -114,13 +120,15 @@ class Lab:
 
         # Child optics are balanced (gravcomp=1). Apply their uncompensated
         # weight at the sliding carrier, leaving the other DOFs balanced.
+        locked=locked[self._vertical]
         m.body_gravcomp[self._carrier]=np.where(locked,1,1-self._mass/m.body_mass[self._carrier])
         # Viscous sleeve model, not a velocity command. External loads and
         # contact still enter MuJoCo's force balance. At 90 degrees a 100 g
         # payload slips ~1.45 mm/s; at 720 degrees ~10.2 mm/s.
-        release=np.maximum(0,angle-60)
-        speed=.001*(.2+15*release/(release+330))*np.sqrt(self._mass/.1)
-        m.dof_damping[self._dof]=np.where(locked,1,9.81*self._mass/speed)
+        release=np.maximum(0,angle[self._vertical]-60)
+        mass=self.assembly.payload(self._mass) if self.assembly else self._mass
+        speed=.001*(.2+15*release/(release+330))*np.sqrt(mass/.1)
+        m.dof_damping[self._dof[self._vertical]]=np.where(locked,1,9.81*mass/speed)
 
     def step(self,steps=1):
         """Integrate actual dynamics. No control writes or teleports."""
@@ -136,20 +144,49 @@ class Lab:
 
     def set(self,requests):
         """Quasi-static fixture controls in degrees/mm. Enforces couplings and locks."""
+        travel={}
         for name,value in requests.items():
             j=self.joints[name]
+            if j.get('kit') and j['comp']!='drawer' and not self.assembly.mounted(j['comp']):
+                raise ValueError("Mount that part first")
             if (j['hidden'] or not np.isfinite(value) or
                 (j['lo'] is not None and not j['lo']<=value<=j['hi'])):
                 raise ValueError("Invalid manual control: "+name)
             if j['lock'] and requests.get(j['lock'],self.value(j['lock']))<RELEASE_DEG:
                 raise ValueError("Release "+j["lock"]+" first")
+            if j['lock'] and j['name'] in ('arc','slot'):
+                dist=abs(value-self.value(name))
+                if dist>1e-9:travel[j['comp']]=travel.get(j['comp'],0)+dist*1.1
+        start=self.data.qpos.copy() if travel else None
         for name,value in requests.items():
             self.data.joint(name).qpos[0]=value*scale(self.joints[name]['kind'])
         for j in self.follow:
             other,ratio=j['follow']
             self.data.joint(j['id']).qpos[0]=self.value(other)*ratio*scale(j['kind'])
+        if travel:self._check_base_path(start,travel)
+        if self.assembly:self.assembly.sync(requests)
         self.data.qvel[:]=0
         self.forward()
+
+    def _check_base_path(self,start,travel):
+        """Sweep a guided pedestal move before committing it, as in Mechanics.
+        At the 59 mm slot limit one degree travels just over a millimeter.
+        Contact tasks instead integrate the constrained joints with step().
+        """
+        m,d=self.model,self.data
+        goal=d.qpos.copy()
+        n=int(np.ceil(max(travel.values())))
+        for i in range(1,n+1):
+            d.qpos[:]=goal if i==n else start+(goal-start)*(i/n)
+            mj.mj_kinematics(m,d)
+            mj.mj_collision(m,d)
+            for c in d.contact:
+                if c.dist>=-1e-6:continue
+                a,b=(m.geom(g).name.split('.')[0] for g in c.geom)
+                if a not in travel and b not in travel:continue
+                d.qpos[:]=start
+                self.forward()
+                raise ValueError(f"Mount obstructed: {a} touches {b}")
 
     def observe(self):
         m,d=self.model,self.data
@@ -159,7 +196,8 @@ class Lab:
                                     n=R[1::3].tolist(),z=R[2::3].tolist())
                for i,(p,R) in enumerate(zip(d.site_xpos,d.site_xmat))}
         return dict(poses=poses,sites=sites,q={name:self.value(name) for name in self.joints},
-                    settings=self.settings,time=d.time)
+                    settings=self.settings,time=d.time,
+                    assembly=self.assembly.observe() if self.assembly else None)
 
     def trace(self):
         """Same deterministic optics as the browser. Requires Node.js (NODE_BIN)."""

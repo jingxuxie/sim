@@ -167,6 +167,10 @@ class Bench:
                 sub(node,'freejoint',name=b.key('pose'))
                 sub(eq,'weld',name=b.key('park'),body1=b.id,body2=free.get('rack','rack.root'),
                     solref='.004 1',solimp='.9999 .9999 .001')
+                if mate:=free.get('mate'):
+                    sub(eq,'weld',name=b.key('mount'),body1=mate['body'],body2=b.id,active='false',
+                        relpose=fmt([*np.asarray(mate['pos'])*.001,*mate['rot']]),
+                        solref='.004 1',solimp='.9999 .9999 .001',torquescale='.04')
                 poses[b.key('pose')]=[*np.asarray(a['pos'])*.001,*a['rot']]
             socket=any(j.get('socket') for j in b.joints)
             if b.joints:
@@ -185,6 +189,13 @@ class Bench:
                     attrs.update(range=fmt([j['lo']*unit,j['hi']*unit]),solreflimit='.006 1')
                 if j["lock"] and j["name"]=="height":
                     attrs.update(solreflimit='.004 1',solimplimit='.96 .96 .001',frictionloss='0')
+                    # The free TR3 is coupled by a weld. Its reflected
+                    # inertia stabilizes sleeve damping across that weld.
+                    if j.get('kit'):attrs['armature']='.1'
+                if j["lock"] and j["name"]=="arc":
+                    # Comparable to pushing the released fork radially
+                    # (slider friction ≈0.8 N) 40 mm from its bolt.
+                    attrs.update(damping='.002',frictionloss='.032')
                 if j['follow'] and joints[j['follow'][0]].get('socket'):
                     # The screw hinge carries the thread friction. Its lead
                     # slide and mirror pivots transmit loads through the links.
@@ -227,7 +238,7 @@ class Bench:
                     # 12 µm radial play on the 2 mm bit; 30 µm on the 5 mm.
                     # Softer gripper contacts here let the bit slip.
                     attrs.update(solref='.004 1',solimp='.96 .96 .001')
-                if b.c["kind"]=="card":
+                if b.c["kind"] in ("card","kit_part"):
                     # Keep penetration well below the 0.8 mm PVC thickness.
                     # The worktop's softer contacts must not override this.
                     attrs.update(priority='1',solref='.004 1',solimp='.99 .99 .0001')

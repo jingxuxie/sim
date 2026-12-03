@@ -1,6 +1,7 @@
 // Optical planes are evaluated at their measured MuJoCo poses. Units are mm,
 // degrees, mW and nm. This module has no renderer, engine or DOM dependency.
-const pi=Math.PI, rad=pi/180, fwhmSigma=Math.sqrt(8*Math.log(2));
+import {mass,density,fwhmSigma,photonRate,slit,lineAtSensor,quality} from './spectrum.mjs?v=7';
+const pi=Math.PI, rad=pi/180;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const mod=(x,b)=>((x%b)+b)%b;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -11,7 +12,6 @@ const unit=a=>mul(a,1/Math.sqrt(dot(a,a)));
 const perpendicular=(a,d)=>add(a,d,-dot(a,d));
 const reflect=(v,n)=>add(v,n,-2*dot(v,n));
 const horizontal=d=>unit(cross(d,Math.abs(d[2])>.9999?[0,-1,0]:[0,0,1]));
-const photonRate=(power,wavelength)=>power*wavelength*(1e-12/(6.62607015e-34*299792458));
 
 export function irisRadius(degrees){
   return 12.5-32*Math.sin(Math.asin((12.5-.7)/32)*clamp(degrees/60));
@@ -79,15 +79,6 @@ function focus(ray,offset,f){
   ray.v=k*v*f;
   turn(ray,add(ray.d,perpendicular(offset,ray.d),-1/f));
 }
-
-// 1D normal probabilities for finite slit widths and spectral passbands.
-function erf(x){
-  const a=Math.abs(x),t=1/(1+.3275911*a);
-  return Math.sign(x)*(1-t*(.254829592+t*(-.284496736+t*(1.421413741+
-    t*(-1.453152027+t*1.061405429))))*Math.exp(-a*a));
-}
-const mass=(a,b)=>.5*(erf(b/Math.SQRT2)-erf(a/Math.SQRT2));
-const density=x=>Math.exp(-.5*x*x)/Math.sqrt(2*pi);
 
 // Exact centered transmission; integrate the off-center Gaussian over
 // a disk, substituting y=R sin(t) to smooth the ends of each chord.
@@ -313,7 +304,7 @@ function transmit(ray,s,hit,cos,joint){
   }
   if(kind==='slit'){
     const half=.5*joint('slit',s.width??.10);
-    ray.power*=mass(2*(-half-x)/hit.w1,2*(half-x)/hit.w1);
+    slit(ray,x,hit.w1/2,half);
   }
   // Approximate a stop projected onto an oblique beam by an equal-area
   // disk. Preserve its edge in the physical plane.
@@ -380,16 +371,14 @@ function spectrum(ray,s,hit){
     hit.outsideWindow=[centerNm-half,centerNm+half];
     return;
   }
-  // Optical resolution is limited by the focused spot and finite slit.
-  const lineWidth=Math.hypot(ray.fwhm,hit.w1*fwhmSigma/(2*slope));
-  const pixel=(ray.wavelength-centerNm)/half;
-  ray.spectrum={center:centerNm,span:half*2,pixel,fwhmPixel:lineWidth/half};
-  return [s.radius*pixel,hit.uv[1]];
+  ray.spectrum=lineAtSensor(ray,hit.w1,slope,centerNm,half);
+  return [s.radius*ray.spectrum.pixel,hit.uv[1]];
 }
 
 function emit(s,ray=null){
   if(!ray)ray={source:s.id,power:Math.max(0,s.power??1),
     wavelength:s.wavelength??532,fwhm:s.fwhm??0,
+    led:s.variant==='led', // Keep the source identity through PL and guided paths.
     broadband:s.variant==='wl'||s.variant==='led',extended:s.variant==='led',
     reflected:false,pl:false,hops:0};
   if(s.opo){
@@ -570,6 +559,10 @@ export function trace(spec,{sites:poses,poses:bodies={},q={},settings={}}){
       hit.accepted=ray.power*=.5*(1+visibility*Math.cos(phase));
     }
     queue.push(ray);
+  }
+  for(const s of Object.values(signals)){
+    const lines=s.lines.filter(l=>Number.isFinite(l.pixel));
+    if(lines.length)s.spectrum=quality(lines);
   }
   return {segments,hits,signals,limited};
 }

@@ -1,5 +1,7 @@
 # Cryostation spectroscopy
 
+[Browse the 100 optics tasks and demos](https://jingxuxie.com/sim/optics/tasks/).
+
 Open a live optical table. No installation or port forwarding is needed.
 
 | Setup | Experiments | Start here |
@@ -13,6 +15,62 @@ component names and lists the dimensions, focal lengths, manufacturer drawings
 and assumptions. The two attoDRY entries are alternative installations of the
 same main table. The free-space version has three periscopes; the fiber version
 keeps the main rail, but routes collection into a spectrometer side slit.
+
+## Optics benchmark
+
+Choose **Start task** for manual operation or **Live demo** for a narrated
+sequence of instrument actions. Use **Pause**, **Step**, or change the speed.
+You can take over a demo; the result is marked assisted. **Restart** clears
+the readings and starts a fresh manual attempt. **Free play** removes task
+restrictions. The URL specifies the bench, task ID and seed. Seeds change
+selected alignment errors, tap positions, wavelengths and targets; calibration
+protocols with fixed inputs are identical across seeds.
+
+| Table | Tasks | Example |
+|---|---:|---|
+| [Montana](https://jingxuxie.com/sim/optics/tasks/?setup=montana) | 47 | [Build and test a six-part iris](https://jingxuxie.com/sim/optics/?task=mt.kit-build&seed=11&demo=1) |
+| [attoDRY · free space](https://jingxuxie.com/sim/optics/tasks/?setup=atto-free) | 26 | [Recommission a spatial filter](https://jingxuxie.com/sim/optics/?task=af.spatial-bench&seed=11&demo=1) |
+| [attoDRY · fiber](https://jingxuxie.com/sim/optics/tasks/?setup=atto-fiber) | 27 | [Recover circular excitation](https://jingxuxie.com/sim/optics/?task=ab.circular-recovery&seed=11&demo=1) |
+
+**Goal & checkpoints** lists tolerances and links to the task components.
+Measurements use the selected monitor: select it, then press **Record**.
+Recorded checkpoints must occur in the stated order. Live checks (such as
+signal, beam offset or lock state) must hold together at the end. Partial
+score is the fraction passing; a failure scores zero. **Save result**
+downloads the status, seed, readings and adjusted joint values in JSON.
+Open **Recorded readings** to export a camera frame (PNG) or the measured
+and expected spectrum (CSV, mW per bin). The three featured experiments
+also have [videos from seed 11](tasks/video/).
+
+Most short tasks isolate a few controls and hold the rest fixed, so raising
+the source power or changing the specimen cannot substitute for alignment.
+In the mount and assembly tasks, use the 5 mm screwdriver or Allen key on
+the mounting screws. Example sequences with independently playable subtasks:
+
+- **Build an iris**: `mt.kit-foot` → `mt.kit-fork` → `mt.kit-bolt` →
+  `mt.kit-post` → `mt.kit-head`. The full build starts from a closed drawer.
+  `mt.kit-remount` starts on the wrong tap; `mt.kit-stow` reverses the build.
+- **Prepare a weak spectrum**: `mt.card`, `mt.read-power`, `mt.fragile`
+  and `mt.linear-angle` practice skills combined in `mt.commission`.
+- **Find a peak**: `mt.peak`, `af.peak` and `ab.peak` use different optical
+  paths. The baseline measures both sides of a nonzero optimum and returns
+  to the brighter reading.
+
+In sample-protection tasks, **Peak** sums `2 P / (π w²)` for incident beams
+at the sample, with power P in mW and Gaussian radius w in µm. This is a
+conservative upper bound for separated spots. Exceeding the displayed
+limit fails the attempt until restart. Limits are illustrative instantaneous
+thresholds, not measured burn limits or a thermal/dose model. Guided
+commands are evaluated at their observed poses; native contact runs check
+every integration step. The CCD also accounts for the imaging light that
+actually enters its wavelength window; try
+[weak PL under LED illumination](https://jingxuxie.com/sim/optics/?task=mt.led-background).
+
+The [catalog](tasks/catalog.mjs) contains executable checkpoints, starting
+states and annotated demos. Run `node tasks/run.mjs --list` to list IDs or
+`node tasks/run.mjs --seed=11 --trace mt.commission` for an action-by-action
+MuJoCo WASM report. Omit the ID to run all tasks. See
+[native MuJoCo](#native-mujoco--robot-experiments) for Python and contacts.
 
 ## Operating the table
 
@@ -125,16 +183,104 @@ the fork bolt does not release the height lock. Cage rods fix the height of
 the optics carried on them. The browser guides the driver and computes
 passive descent between commands; the clock pauses when the tab is hidden.
 
+On 12 Montana mounts and 11 on each attoDRY bench, you can also move
+the whole pedestal horizontally. For example, select the
+[entrance iris fork bolt](https://jingxuxie.com/sim/optics/?socket=entry.clamp),
+then **Loosen** by 90°. Use **Fork slide** and **Swivel about bolt** to
+move in XY. Watch the pedestal coordinates and the beam offset; tighten
+the bolt to hold the new position. The bolt stays in its threaded hole.
+Guided movement checks for collisions in increments of about 1 mm or less.
+
 Try the [DPSS flip mirror](https://jingxuxie.com/sim/optics/?part=pump_pick),
 [six-position wheel](https://jingxuxie.com/sim/optics/?part=nd1),
 [rotation mount](https://jingxuxie.com/sim/optics/?setup=atto-fiber&part=quarter)
 and [continuous ND dial](https://jingxuxie.com/sim/optics/?setup=atto-free&part=vnd).
 
+### Assemble an alignment iris
+
+[Build from six parts](https://jingxuxie.com/sim/optics/?task=mt.kit-build) ·
+[Relocate a misplaced iris](https://jingxuxie.com/sim/optics/?task=mt.kit-remount) ·
+[Open drawer](data/montana-drawer.jpg) · [Assembled mount](data/montana-iris.jpg)
+
+In Montana free play, open **Tools → Parts drawer · alignment iris**.
+The drawer is under the front edge of the table. The installation site is
+between the two polarization rail mirrors.
+
+1. **Block excitation** and **Open drawer**. Choose the middle tap at
+   (825, 300) mm. **Pick up** and **Fit part** place the PH3E pedestal
+   35 mm west of the tap. Fit the CF125 fork, washer and M6 × 12 screw.
+2. Select **Fork bolt** and **Tighten** by six turns. **Park** the
+   screwdriver. Under **Post lock**, loosen the thumbscrew by 90° and
+   park the driver. Fit the TR3 post and then the ID25 iris.
+3. **Support post**, set its height to 0 mm relative to the 130 mm
+   beam, tighten the thumbscrew and withdraw support. **Aperture**
+   adjusts the lever; 50.5° gives a 5 mm opening. Park the driver,
+   close the drawer and unblock excitation. Either neighboring tap
+   offsets the bore by 17.7 mm and the housing intercepts the beam.
+
+The [assembly exercises](tasks/assembly.mjs) also cover the individual
+installation steps, post slip, aperture transmission and teardown. The
+drawer and its contents are additions for the benchmark.
+
 ## Native MuJoCo / robot experiments
+
+[Download the benchmark](https://jingxuxie.com/sim/optics/benchmark.tar.gz)
+and extract it in an empty directory. It includes the three models, Python
+runner, WASM engine, task definitions and baseline programs. Use Node.js 22
+or later. Run the commands below from the extracted `optics/` folder.
 
 Install Python with `mujoco`, `numpy`, `scipy` and `Pillow`. The optical
 solver requires Node.js on the path (or set `NODE_BIN` to its executable).
-Run in this directory:
+From this directory, list the tasks or replay one or all of the guided demos:
+
+```sh
+python benchmark.py --list
+python benchmark.py mt.recommission --seed 11 --trace
+python benchmark.py --seed 11
+```
+
+Use the [task runner](benchmark.py) for a scripted policy. It keeps a Node
+process open to evaluate the native MuJoCo poses with the same optical
+solver, capture rules and success criteria as the browser:
+
+```python
+from benchmark import Benchmark
+
+with Benchmark() as env:
+    env.reset("mt.read-power", seed=11)
+    env.act({"q": {"meter_pick.flip": 0}})
+    env.act({"capture": "meter.optic"})
+    print(env.report["records"][-1]["power"])  # mW
+    print(env.act({"q": {"meter_pick.flip": 90}})["status"])
+```
+
+For physical manipulation use `Benchmark(contact=True)`. After reset, write
+robot actuator controls to `env.lab.data.ctrl` and call `env.step(n)`.
+This advances and scores **each 2 ms step**, stopping at the first failure
+or success. Only monitor captures and task-permitted settings remain
+available through `act`. Pass `lab=Lab(spec, robot_xml)` for a custom
+workcell retaining the bench joint names and aligned keyframe. The supplied
+optics models have no robot. See the [contact scoring test](../tests/optics-benchmark.py)
+for a driver turned by external torque and an overexposure while the chopper opens.
+
+The demos use guided commands and score their endpoints. They are neither
+robot trajectories nor evidence of grasp feasibility. Python has privileged
+access to the model, settings, demo and scorer. For agent evaluation, expose
+only the allowed controls and observations; keep reset, direct pose writes
+and demo commands outside the policy.
+
+To evaluate a trusted local **fixture** policy, run
+`python evaluate.py ../tests/optics-policy.py mt.peak --seed 11 --count 5 --max-commands 16`.
+Replace the [example](../tests/optics-policy.py) with a file defining
+`policy(obs)`. It receives a copy of the task goal, controls, current
+state, signals, report with captured readings, step, remaining budget
+and last error. Return one action, such as `{"capture":"spec.ccd"}`.
+Each command counts, including invalid attempts. The demo and setup
+sequence are withheld; the policy cannot request a reset or invoke the
+demo’s best-reading helper. [The evaluator](evaluate.py) reports results
+for each task and seed, plus the overall success rate.
+
+For free operation without a task:
 
 ```python
 from lab import Lab
@@ -216,13 +362,32 @@ The post lock (`.screw`) is captive at two turns;
 the fork bolt (`.clamp`) at six. Releasing the post lock by 60° lets the post
 slide under gravity. The slide has less drag as the screw backs out, and
 tightening below 60° locks the current height. A gripper can lift or support
-the released optic by contact. The fork bolt does not control post height;
-bases stay fixed even when their bolts are loose. Mass, inertia, screw
+the released optic by contact. The fork bolt does not control post height.
+On [movable bases](mounts.py), releasing it by 60° unlocks `.slot` (radial
+distance relative to the aligned position) and `.arc` (angle around the
+tap). Their swept area depends on the 31.5 mm slot and ±20° swivel.
+A joint coupling maintains the optical heading; push the sleeve by
+contact to slide it on the table. Retightening clamps both joints at the
+new position. The other installed bases remain fixed. Mass, inertia, screw
 resistance, release threshold and slip rates are estimates.
 
-Table holes are rendered on a solid surface except for the opening above
-the attoDRY probe. Cables and hoses are fixed. Iris leaves and slit blades
-are visual followers.
+The [Montana kit](assembly.py) has six free bodies. For contact operation
+use `lab.assembly.undock("kit_holder")` after opening the drawer. Move
+the part with a gripper, then call `lab.assembly.dock("kit_holder", tap=300)`.
+Docking enables a weld only within 0.35 mm and 1° of the mating pose and
+with less than 0.03 mm penetration. Neither call moves a part. For the
+other five parts use the same operations; `dock(id, storage=True)` secures
+a part in its drawer compartment. `lab.assembly.target(id)` returns the
+expected position (meters) and quaternion (w, x, y, z).
+
+In the guided demos, transfers check intermediate poses including sideways
+insertion of the fork. The fixture indexes each part while the next is
+placed. Welds approximate the stud connection and hold partly assembled
+pieces; joint coupling models the bolt pitch. They do not simulate thread
+engagement, strip-out or a robot grasp. The three kit taps have 6.2 mm
+square contact bores 12 mm deep. Other taps are rendered on solid surfaces.
+The attoDRY probe opening is physically open. Cables and hoses are fixed.
+Iris leaves and slit blades are visual followers.
 
 For a standalone visual model, save `Lab.load(name, visual=True).xml` to
 a file. Load keyframe `aligned`. Outside `Lab`, update the lock equalities,
@@ -251,6 +416,31 @@ lobe by a Gaussian for a centered pupil. The resulting **~0.54 µm** radius
 at focus assumes an ideal aligned system. Imaging LEDs instead add an
 estimated **180 µm** source extent in quadrature with the focused radius.
 These are Gaussian intensity radii at 1/e², not measured spot sizes.
+
+The [spectrometer model](spectrum.mjs) estimates the instrumental full width
+at half maximum (FWHM) from the image of the illuminated part of the slit,
+residual spot blur, grating dispersion and pixel size. Narrowing the slit
+trades throughput for resolution. Once the slit is wider than the beam,
+opening it further does little. Passbands are ideal sharp edges. A broadband
+return keeps its transmitted spectral shape, including cutoffs from filters
+in series.
+
+On the spectrum plot, **Readout** adds simulated photon and read noise to
+the sum of the two model curves, **Source** and **PL**. **Inspect PL** zooms
+in on the line and shows electrons per bin after subtracting the expected
+background. Its shot noise remains. This view opens automatically for weak
+lines; choose **Full spectrum** to see everything on the sensor. The estimate assumes
+a 10 µs exposure, 30% quantum efficiency, 2,048 vertically binned columns
+and 3 electrons RMS read noise per column. It omits sensor saturation and
+wavelength-dependent gain. The noisy curve uses a repeatable Gaussian
+approximation; scoring uses expected counts. For pumped PL, SNR is the
+expected signal in one FWHM around the peak divided by the RMS noise from
+signal, background and readout in that interval. Without pumped PL the
+monitor uses the strongest non-LED line instead. LED background includes
+reflection and LED-excited emission over the whole detector window. Only
+light that reaches the sensor contributes. For example, on Montana with
+**LED 2 combiner** In and the 532 nm pump at OD 3, turning off LED 2 raises
+modeled PL SNR from 2.9 to 12.3 without increasing the pump power.
 
 APD reports incident photons per second. The
 GEMINI model uses ideal interference; the streak branch shows the spectrum

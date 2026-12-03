@@ -109,14 +109,41 @@ def grid(c,x,y):
             yield X*cos(a)+Y*sin(a),Y*cos(a)-X*sin(a)
 
 
+# Pedestals with operating room for lateral alignment. Cage rods, anchored
+# fibers and two-bolt stages stay fixed. The two attoDRY layouts share a rail.
+ATTO_MOVABLE = {"tun_i0","tun_i1","g1","sm2","t_i","s_i","fix_i","cold_i"}
+MOVABLE = {
+    "montana": {"entry","align","ex1","ex2","ex3","ex4","ex5","ex_iris","c_lens","pick_iris","ci1","green_m"},
+    "atto-free": ATTO_MOVABLE | {"b1","b2","r2"},
+    "atto-fiber": ATTO_MOVABLE | {"f1","r1","r2"},
+}
+
+
 def fork(b,c,x,y,h):
     u,v=radial(1,c.get("baseAngle",0 if c.get("sign",1)>0 else 180))
     holes=[(i,j,hypot(i,j)) for i,j in grid(c,x,y) if 27.54<=hypot(i,j)<=59.06]
     i,j,d=max(holes,key=lambda p:(p[0]*u+p[1]*v)/p[2]-.00005*abs(p[2]-44))
     angle=degrees(atan2(j,i))
     c["clampAngle"]=angle
-    anchor=b.child("fork",(x,y,h),(0,0,angle))
-    hold_down(anchor,d)
+    if c['id'] not in MOVABLE.get(b.bench.id, ()):
+        hold_down(b.child("fork",(x,y,h),(0,0,angle)),d)
+        return b
+
+    # The bolt and washer remain at the original table tap. The whole fork
+    # slides around its shank in the long slot and swivels about the same
+    # tap. A counter-rotation at the round pedestal holds optical heading
+    # while the operator moves in XY. No synthetic change to optical poses.
+    c['forkDistance']=d
+    tap=b.child("tap",(x+i,y+j,h),(0,0,angle))
+    pivot=tap.child("pivot").joint("arc",(0,0,1),-20,20,lock="clamp",
+                                   step=.05,title="Swivel about bolt",mass=.005)
+    anchor=pivot.child("fork",(-d,0,0)).joint("slot",(-1,0,0),
+          round(27.55-d,2),round(59.05-d,2),kind="slide",lock="clamp",
+          step=.01,title="Fork slide",mass=.101)
+    hold_down(anchor,d,tap=tap)
+    foot=anchor.child("pedestal",rot=(0,0,-angle)).joint(
+          "heading",(0,0,1),None,None,follow=("arc",-1),mass=.096)
+    return foot.child("mount",(-x,-y,-h))
 
 
 def stage_mount(b,c,x,y,h,axis):
@@ -175,11 +202,17 @@ def post(b,c,pos=(0,0,-25.4),*,stage=None,locked=False):
         b=stage_mount(b,c,x,y,h,stage)
         h+=25
     else:
-        fork(b,c,x,y,h)
+        b=fork(b,c,x,y,h)
+    def flange():
+        moving="forkDistance" in c
+        b.cyl((x,y,h+2.35),15.875,4.7,"steel",hit=not moving,n=24)
+        # A planar guide already supports the flange. Keep its contact
+        # proxy 20 µm above the table to avoid a redundant resting contact.
+        if moving:b.contact("cyl",(x,y,h+2.36),(15.875,4.68))
     if end-h>145:
         # Rigid 1-inch riser below the holder for the elevated return rail.
         span=25*round((end-h-103)/25)
-        b.cyl((x,y,h+2.35),15.875,4.7,"steel",hit=True,n=24)
+        flange()
         b.cyl((x,y,h+(span+4.7)/2),12.7,span-4.7,"steel",hit=True,n=32)
         b.cyl((x,y,h+span-3),15.8,6,"anodized",hit=True,n=24)
         h+=span
@@ -187,7 +220,7 @@ def post(b,c,pos=(0,0,-25.4),*,stage=None,locked=False):
     H=max((s for s in (30.1,42.8,55.5,80.9,106.3) if s<=length-13),default=length-12)
     H=max(H,length-40)
     top=h+H
-    b.cyl((x,y,h+2.35),15.875,4.7,"steel",hit=True,n=24)
+    flange()
     b.cyl((x,y,h+(H+1.55)/2),12.5,H-7.85,"anodized",hit=True,n=32)
     b.cyl((x,y,top-1.575),12.5,3.15,"black",n=32,r2=10.75,hit=True)
     b.ring((x,y,top+.035),7.1,6.35,.13,"rubber",n=24)
@@ -442,6 +475,11 @@ def iris(b,c):
     """
     stage=c.get('axis','x') if c.get("stage") else None
     b=post(b,c,(0,0,-21.85),stage=stage)
+    iris_head(b,c)
+
+
+def iris_head(b,c):
+    """The detachable ID25, without its supporting post."""
     b.ring(O,20.62,19.61,6.1,"black",FACE,n=44)
     for s in (-1,1):
         b.ring((0,2.1*s,0),21.85,12.54,2.3,"anodized",FACE,n=48)
@@ -465,7 +503,7 @@ def iris(b,c):
         blade.part(sector(19.13,12.5,0,109,.10,20),(-16,0,0),BACK,
                    '#293039' if j%2 else '#252c34')
     b.label('ID25',(0,3.30,-19.92),7.0,1.7,FRONT)
-    b.site(radius=12.5,outer=21.85)
+    b.site(kind="iris",radius=12.5,outer=21.85)
 
 
 @lru_cache(None)

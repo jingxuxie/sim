@@ -1,0 +1,54 @@
+#workspace{display:flex;flex-direction:column;min-width:0;min-height:0}
+#workspace section{flex:1}
+.catalog-link{font-size:13px;color:#a2dfd0}
+.bench-tasks{display:inline-block;margin-top:9px;font-size:13px}
+#heading.in-task{font-size:12px;font-weight:550;color:#425f64;margin-bottom:4px}
+#challenge{background:#122d30;color:#eef7f6;padding:12px 18px}
+.cue div,.playbar,.task-meta,.seed-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cue{font-size:13px;color:#bdd5d1}
+.cue p{font-size:15px;color:#fff;margin:4px 0 10px;min-height:1.45em}
+#challenge button,#speed{background:#234347;color:#f5fbf9;border-color:#3b6365;padding:5px 10px;font-size:13px}
+#challenge #rubric{color:#90ead6;padding:2px 9px;border-radius:20px}
+#run-mode{font-variant-numeric:tabular-nums}
+#cue-value{font:13px ui-monospace,monospace;color:#92e3d2}
+#how-to-record{margin:0 0 12px;color:#425f64}
+#challenge[data-status=pass] #rubric,#challenge #play-demo{color:#092a2a;background:#92e3d2}
+#challenge[data-status=fail] #rubric{background:#f9d1a5;color:#612a00}
+#challenge[data-status=fail] #cue{color:#ffd7aa}
+#challenge button:hover:not(:disabled){background:#406466}
+#challenge #play-demo:hover{background:#b0f7e9}
+#record{margin-left:auto}
+#record::before{content:'●';color:#ffad92;margin-right:5px}
+#speed{width:auto}
+#risk{font:12px ui-monospace,monospace;color:#ffce99}
+#sample-pol{margin:3px 8px;color:#bdd5d1;font:12px ui-monospace,monospace}
+#task-title{letter-spacing:-.02em;font-size:19px;line-height:1.24;margin:9px 0 4px}
+.task-meta{justify-content:space-between;font-size:12px}
+#brief,#readings{margin:2px 0 0;font-size:13px}
+#brief summary,#readings summary{font-size:13px;color:var(--green)}
+#checks,#log{margin:10px 0;padding:0;list-style:none;background:#f2f6f5;border-radius:6px}
+#checks li,#log li{padding:6px 10px 6px 27px;line-height:1.32;position:relative}
+#checks li+li,#log li+li{border-top:1px solid #d8e5e1}
+#checks li i{position:absolute;left:9px;font-style:normal;font-weight:700}
+#checks li small{display:block;font-variant-numeric:tabular-nums}
+#checks li.pass{color:#0b5e49;background:#e2f4ed}
+#log li{padding-left:10px}
+#log li button{display:block;font-size:12px;padding:3px 8px;margin-top:4px;color:var(--green)}
+.seed-line{margin:8px 0 12px}
+.seed-line label{margin:0}
+.seed-line input{width:90px}
+#export-run{margin-left:auto}
+@media(min-width:841px){
+ #workspace section{min-height:0}
+ #challenge{min-height:122px}
+ header nav a{padding:6px 9px}
+}
+@media(max-width:840px){
+ #workspace section{flex:none}
+ #challenge{padding:9px 10px}
+ .cue p{font-size:14px}
+ .playbar{gap:5px}
+ #challenge .playbar button,#speed{padding:5px 7px;font-size:12px}
+ #risk{order:6;width:100%}
+ #status{min-width:auto}
+}

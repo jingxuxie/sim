@@ -1,5 +1,7 @@
 // Numerical outputs are independent of the DOM. The canvas helpers use
 // the same measured signals as the native benchmark.
+import {spectrumBins,peakBins} from './spectrum.mjs?v=7';
+export {spectrumBins};
 const pi=Math.PI;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const bg='#152629',text='#dcebe6',muted='#9fb5b3',grid='#355052',mint='#6fe1bd',amber='#ffc677';
@@ -58,30 +60,39 @@ export function drawPolarization(canvas,stokes){
   });
 }
 
-// Bin power in mW; preserve the energy of lines narrower than one bin.
-// Separate luminescence and incident/reflected light for the log plot.
-export function spectrumBins(signal,n=384){
-  const lines=signal?.lines?.filter(l=>Number.isFinite(l.pixel))||[];
-  if(!lines.length)return null;
-  const {center,span}=lines[0];
-  const pl=new Float64Array(n),other=new Float64Array(n);
-  for(const l of lines){
-    const mu=.5*((l.pixel+1)*n-1),sd=Math.max(.45,.5*n*l.fwhmPixel/2.355);
-    const a=Math.max(0,Math.floor(mu-6*sd)),b=Math.min(n-1,Math.ceil(mu+6*sd));
-    const f=j=>Math.exp(-.5*((j-mu)/sd)**2);
-    let total=0;
-    for(let i=a;i<=b;i++)total+=f(i);
-    const bins=l.pl?pl:other;
-    for(let i=a;i<=b;i++)bins[i]+=l.power*f(i)/total;
+function peakPlot(ctx,w,h,signal){
+  const {from,to,pumped,net}=peakBins(signal);
+  const min=Math.min(...net,0),max=Math.max(...net,...pumped,1);
+  const x=f=>50+(w-62)*f,y=e=>34+(h-62)*(max-e)/(max-min);
+  label(ctx,'e⁻ / bin',12,19,muted);
+  label(ctx,'Net readout',w-113,19,text,'right');
+  label(ctx,'Pumped PL',w-14,19,mint,'right');
+  for(const e of [min,0,max*.5,max]){
+    if((e<0||e===max*.5)&&Math.abs(y(e)-y(0))<18)continue;
+    line(ctx,x(0),y(e),x(1),y(e),e===0?muted:grid);
+    const value=Math.abs(e)<1e4?Math.round(e):e.toExponential(1);
+    label(ctx,String(value),x(0)-5,y(e)+4,muted,'right',11);
   }
-  return {center,span,pl,other};
+  for(const f of [0,.5,1]){
+    const align=f===0?'left':f===1?'right':'center';
+    label(ctx,(from+f*(to-from)).toFixed(to-from<1?2:1)+(f===1?' nm':''),x(f),h-8,muted,align,12);
+  }
+  for(const [data,color] of [[net,text],[pumped,mint]]){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=data===pumped?1.8:1.4;
+    for(let i=0;i<data.length;i++)ctx.lineTo(x((i+.5)/data.length),y(data[i]));
+    ctx.stroke();
+  }
 }
-export function drawSpectrum(canvas,signal){
-  const w=320,h=168,ctx=surface(canvas,w,h),bins=spectrumBins(signal);
+
+export function drawSpectrum(canvas,signal,zoom=false){
+  const w=320,h=168,ctx=surface(canvas,w,h);
+  if(zoom&&signal?.spectrum?.plSNR)return peakPlot(ctx,w,h,signal);
+  const bins=spectrumBins(signal);
   if(!bins)return dark(ctx,w,h);
-  const {center,span,pl,other}=bins;
+  const {center,span,pl,other,observed}=bins;
   const x=f=>42+(w-54)*f,y=db=>30-(h-58)*clamp(db,-60,0)/60;
   label(ctx,'Relative dB',12,19,muted);
+  label(ctx,'Readout',w-124,19,text,'right');
   label(ctx,'Source',w-59,19,amber,'right');label(ctx,'PL',w-14,19,mint,'right');
   for(const d of [0,-20,-40,-60]){
     line(ctx,x(0),y(d),x(1),y(d));
@@ -91,12 +102,12 @@ export function drawSpectrum(canvas,signal){
     const align=f===0?'left':f===1?'right':'center';
     label(ctx,(center+(f-.5)*span).toFixed(1)+(f===1?' nm':''),x(f),h-8,muted,align,12);
   }
-  const peak=Math.max(...pl,...other);
-  for(const [data,color] of [[other,amber],[pl,mint]]){
-    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.6;
+  const peak=Math.max(...observed,...pl,...other);
+  for(const [data,color] of [[observed,'#dee4e7b0'],[other,amber],[pl,mint]]){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=data===observed?1:1.6;
     let last=false;
     for(let j=0;j<data.length;j++){
-      const db=10*Math.log10(data[j]/peak),show=db>-60;
+      const db=10*Math.log10(Math.max(0,data[j])/peak),show=db>-60;
       ctx[last||show?'lineTo':'moveTo'](x((j+.5)/data.length),y(db));last=show;
     }
     ctx.stroke();

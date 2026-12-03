@@ -21,12 +21,18 @@ jobs:
           python3 scripts/check_bundle.py
           node tests/optics-trace.mjs
           node tests/optics-paths.mjs
+          node tests/optics-benchmark.mjs
+          node optics/tasks/run.mjs --seed=11
       - uses: actions/configure-pages@v5
       - name: Stage the lab and current results
         run: |
           mkdir -p "$RUNNER_TEMP/site/validation"
           cp -a *.html *.css *.js *.json *.md assets vendor python robotics optics "$RUNNER_TEMP/site/"
           cp -a validation/bench9 "$RUNNER_TEMP/site/validation/"
+          tar -czf "$RUNNER_TEMP/site/optics/benchmark.tar.gz" \
+            optics/*.py optics/*.md optics/materials.json optics/*.mjs optics/tasks/*.mjs \
+            optics/data/*.gz optics/data/clearances.json vendor/mujoco \
+            tests/optics-*.mjs tests/optics-*.py
           node scripts/optimize_meshes.mjs "$RUNNER_TEMP/site"
           touch "$RUNNER_TEMP/site/.nojekyll"
           test "$(du -sb "$RUNNER_TEMP/site" | cut -f1)" -lt 1000000000

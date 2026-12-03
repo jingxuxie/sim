@@ -197,7 +197,7 @@ def cf125():
     return out.geometry()
 
 
-def hold_down(b,d):
+def hold_down(b,d,*,tap=None):
     b.part(cf125(),O,O,'brushed')
     # Heel touches the table; the stepped jaw bears on the 4.7 mm flange.
     b.box((67.3,0,.55),(2.8,9.8,1.1),'brushed',bevel=.35)
@@ -206,8 +206,9 @@ def hold_down(b,d):
         b.contact('box',(6.5,s*15.5,6.55),(19,4.4,11),(0,0,-s*10))
     b.contact('box',(18.2,0,6.55),(3.5,22,11))
     b.contact('box',(67.9,0,6.55),(3.2,8,11))
-    b.ring((d,0,5.4),6.55,3.12,1.4,'silver',n=48)
-    drive(b,"clamp",(d,0,12.1))
+    bolt,x=(b,d) if tap is None else (tap,0)
+    bolt.ring((x,0,5.4),6.55,3.12,1.4,'silver',n=48)
+    drive(bolt,"clamp",(x,0,12.1))
     # Engraving follows the radius at the toe as on the actual stainless fork.
     text="THORLABS CF125"
     for i,ch in enumerate(text):

@@ -53,6 +53,11 @@ for(const name of ['montana','atto-free','atto-fiber']){
     assert(edge.length>=2&&edge.every(h=>h.od===4),'Coincident rays must see the same coating edge');
   }
   if(name==='atto-fiber'){
+    lab.reset(0);
+    assert.throws(()=>lab.set({'cold_i.arc':1}),/fork bolt/);
+    const old=lab.d.qpos.slice();
+    assert.throws(()=>lab.set({'cold_i.arc':6,'cold_i.clamp':90}),/Mount blocked/);
+    assert.deepEqual(lab.d.qpos,old,'An obstructed command must restore the bolt, fork and optic');
     assert(Math.abs(path({'quarter.rotate':45}).signals['cryo.sample'].stokes[3])>.999);
     assert(!path({'chop2.rotate':18}).signals['cryo.sample']);
     assert(!path({'spec.port_in':0}).signals['spec.ccd']);
@@ -120,6 +125,34 @@ for(const name of ['montana','atto-free','atto-fiber']){
     assert(reflected.some(l=>l.source==='wl.optic'&&l.broadband&&!l.imaging.wide));
     assert(reflected.some(l=>l.source==='led2.optic'&&l.broadband&&l.imaging.wide));
     assert(run.segments.every(l=>!l.pl||(!l.broadband&&!l.extended)));
+
+    // Photon noise must depend on the measured return path. Merely
+    // powering up an LED with its combiner out cannot add background.
+    const contam=(on,flip=0)=>path({'led2_bs.flip':flip,'nd1.rotate':300},0,
+        {'led2.optic':{on}}).signals['spec.ccd'].spectrum;
+    const clean=contam(false),noisy=contam(true),isolated=contam(true,90);
+    assert(noisy.ledPower>80e-6 && noisy.plSNR<4 && clean.plSNR>10);
+    assert.equal(noisy.wanted,clean.wanted,'Same pump photons');
+    assert(noisy.noise>clean.noise*3);
+    assert(!isolated.ledPower && isolated.plSNR>clean.plSNR);
+
+    const narrow=path({'spec.slit':.02}).signals['spec.ccd'];
+    assert(narrow.plPower<.65*signal.plPower && narrow.spectrum.resolution<.6*signal.spectrum.resolution);
+    assert(Math.abs(path({'spec.slit':1}).signals['spec.ccd'].spectrum.resolution-signal.spectrum.resolution)<.001,
+      'An underfilled slit should no longer control resolution');
+
+    // Do not spread a clipped white continuum back out into rejected bands.
+    const band=path({'pump_pick.flip':90},0,
+        {'cw0.optic':{slots:[{min:681}]},'cw1.optic':{slots:[{max:692}]}}).signals['spec.ccd'];
+    const sliced=spectrumBins(band);
+    assert(!band.plPower && band.reflectedPower>1e-6);
+    assert(Math.abs(sliced.other.reduce((a,b)=>a+b)/band.power-1)<1e-6);
+    sliced.other.forEach((p,i)=>{
+      const nm=sliced.center+sliced.span*((i+.5)/sliced.other.length-.5);
+      if(nm<680.8||nm>692.2)assert.equal(p,0);
+    });
+    assert(sliced.observed.some((p,i)=>p!==sliced.other[i]));
+    assert.deepEqual(sliced.observed,spectrumBins(band).observed);
 
     // Move a free card into the green laser's first leg, still upstream
     // of the cleanup filter. The solver must follow the measured pose.

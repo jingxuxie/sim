@@ -281,6 +281,8 @@ def montana():
     a("services","services","Fiber leads & wiring",(0,0,0),model=t.id)
     drivers.rack(t)
     cards.rack(t)
+    import assembly
+    assembly.drawer(t)
     t.preset("DPSS · emission spectrum",detector="spec.ccd")
     t.preset("Broadband spot · Camera",{"pump_pick.flip":90,"collect_pick.flip":90},detector="flir.optic")
     t.preset("OPO · power meter",{"pump_pick.flip":90,"opo_pick.flip":0,"meter_pick.flip":0},detector="meter.optic")

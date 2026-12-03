@@ -1,12 +1,13 @@
 {
-  "scope": "Inter-assembly contact geometry only. Static threshold 0.05 mm. Accessible sockets admit a matching screwdriver or the short leg of an Allen key at zero, quarter-turn and both screw limits with stationary posts and centered stages. Sampled seating and axial withdrawal (6 mm at posts/bases, 3 mm at mirror adjusters). requires_key lists sockets needing an L key at one or more poses. Neither uninterrupted turning strokes nor robot approach trajectories are implied. 101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions with independently perturbed stages, heights and screws. Nominal presets: accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes (0.05 mm endpoint tolerance). Excludes cables, labels and the finite beam envelope. Separately check nominal browser cables against each other and the support surfaces by sampling the centerlines including spline sag (0.3 mm tolerance).",
+  "scope": "Inter-assembly contact geometry only. Static threshold 0.05 mm. Accessible sockets admit a matching screwdriver or the short leg of an Allen key at zero, quarter-turn and both screw limits with stationary posts and centered stages. Drawer kit sockets are checked installed at the center tap. Sampled seating and axial withdrawal (6 mm at posts/bases, 3 mm at mirror adjusters). requires_key lists sockets needing an L key at one or more poses. Neither uninterrupted turning strokes nor robot approach trajectories are implied. 101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions with fixed base locations, stowed parts, and independently perturbed stages, heights and screws. Nominal presets: accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes (0.05 mm endpoint tolerance). Excludes cables, labels and the finite beam envelope. Separately check nominal browser cables against each other and the support surfaces by sampling the centerlines including spline sag (0.3 mm tolerance).",
   "montana": {
-    "assemblies": 91,
+    "assemblies": 98,
     "types": {
       "bs": 2,
       "card": 3,
       "card_rack": 1,
       "detector": 3,
+      "drawer": 1,
       "driver": 4,
       "dump": 1,
       "fiber_in": 2,
@@ -17,6 +18,7 @@
       "hood": 1,
       "hwp": 1,
       "iris": 12,
+      "kit_part": 6,
       "laser": 5,
       "lens": 4,
       "mirror": 21,
@@ -32,11 +34,11 @@
       "stage_lens": 2,
       "table": 1
     },
-    "geoms": 3436,
+    "geoms": 3578,
     "neutral_overlaps": 0,
     "aligned_fasteners": 78,
-    "sockets": 194,
-    "accessible_sockets": 194,
+    "sockets": 196,
+    "accessible_sockets": 196,
     "mirror_adjusters": 42,
     "requires_key": [
       "apd.screw",
@@ -85,8 +87,8 @@
     "presets": 9,
     "clear_links": 116,
     "sha256": {
-      "json": "58d8d05e7427c89b481311a40cef8705339823e67efe7cc79d77fd02a78046b9",
-      "xml": "16e6fc229f7e6b6a92219f722e63f3c2b2fdfd244989da3e0e7388ca6d9d4856"
+      "json": "7a5554b49f9dc667755009e7b2ee1bb49b141330d0cb179a93674e970ca25c9e",
+      "xml": "e9c80a68e38e6e63d4df831ead19b0a9c32e840134a7e9a950ea3f61555e757a"
     }
   },
   "atto-free": {
@@ -184,8 +186,8 @@
     "presets": 5,
     "clear_links": 135,
     "sha256": {
-      "json": "02332c99125fe8f724d975bacba7e909cce56153520ea5e6d7dbe9b75be7e924",
-      "xml": "c0a3d17552d0804fe7b4d2c28091378fb55d8abf6d3d2924280328ba24b5a6af"
+      "json": "0f0b618f90ab545e04d8a8b0b37634b64b0280fd0c9e435dd817c99d368b3f0d",
+      "xml": "3d02f1e4ebe46436a55a9fd9f877b148354022f65df3cceedb9fc0e0d5e52658"
     }
   },
   "atto-fiber": {
@@ -271,8 +273,8 @@
     "presets": 4,
     "clear_links": 41,
     "sha256": {
-      "json": "97327836000de7c41f38dc9aad64e51ccac323f130c87b8654f53c4300da8df3",
-      "xml": "c98afdcfa76885e0568f119229e68562ae0da5d7ad0f4cdf77b5546ffeb6595d"
+      "json": "f5aea6da8ee3c9c76efe981b7e7fdbdd7951ada90f5b2bf02bdddfa0ae9a96c2",
+      "xml": "884157c81e1d2af62816848dbaf99baeea5e5c5d06b914813b2d9dcab355a1c0"
     }
   }
 }

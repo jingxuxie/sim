@@ -3,6 +3,7 @@
 export class Manual {
  constructor(lab){
   this.lab=lab;
+  this.assembly=lab.assembly;
   this.bodies=new Map(lab.poses);
   this.tools=new Map();
   const {m,mj}=lab;
@@ -96,6 +97,8 @@ export class Manual {
   const {tool,joint,index}=request;
   const socket=this.lab.joints.get(joint)?.socket;
   if(!this.tools.has(tool)||!socket)throw Error('Unknown driver or socket');
+  const j=this.lab.joints.get(joint);
+  if(j.kit&&!this.assembly.mounted(j.comp))return 'Mount that part before turning its screw.';
   const {hex,reach}=this.tools.get(tool);
   if(hex!==socket.hex)return 'This socket takes a '+socket.hex+' mm hex driver.';
   if(index!=null&&(!Number.isInteger(index)||index<0||index>5))throw Error('Hex index must be 0 through 5.');
@@ -155,7 +158,11 @@ export class Manual {
   for(const [key,t] of this.turns){
    t.elapsed+=dt;
    const u=Math.min(1,t.elapsed/t.duration);
-   q[key]=t.from+(t.to-t.from)*u*u*(3-2*u);
+   // Smoothstep can round beyond 1 just before a hard stop; an MJCF
+   // keyframe can also round a fraction of a degree beyond that stop.
+   const f=Math.min(1,u*u*(3-2*u)),j=lab.joints.get(key);
+   const v=(1-f)*t.from+f*t.to;
+   q[key]=j.lo==null?v:Math.max(j.lo,Math.min(j.hi,v));
    if(u===1){q[key]=t.to;this.turns.delete(key);}
   }
   if(Object.keys(q).length){
@@ -164,12 +171,23 @@ export class Manual {
    return notice;
   }
  }
- apply({reset,seat,drive,park,flip,support,steps,q,dt,card}){
+ apply({reset,seat,drive,park,flip,support,steps,q,dt,card,assembly}){
   const lab=this.lab;
   if(reset!==undefined){
    this.driver=null;this.supported.clear();this.turns.clear();
    this.cards={};
    lab.reset(reset);return;
+  }
+  if(this.assembly?.moving){
+   if(!dt)return 'Wait for the part to settle.';
+   lab.d.time+=dt;
+   return this.assembly.advance(dt);
+  }
+  if(assembly){
+   if(!this.assembly)return 'This table has no iris kit.';
+   if(this.driver)return 'Park the driver before moving a part.';
+   if(this.turns.size)return 'Wait until the mechanism settles.';
+   return this.assembly.act(assembly);
   }
   if(card)return this.placeCard(card);
   if(park){this.park();return;}
@@ -220,6 +238,6 @@ export class Manual {
  observe(sent){
   const {lab}=this;
   return {...lab.observe(sent),driver:this.driver,cards:this.cards,supported:[...this.supported],
-          moving:this.turns.size>0||lab.falling(this.supported)};
+          moving:!!this.assembly?.moving||this.turns.size>0||lab.falling(this.supported)};
  }
 }

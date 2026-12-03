@@ -5,7 +5,7 @@ import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {lighting} from '../live-studio.js?v=live2';
 import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=6';
 import {shape,matrix} from './geometry.mjs?v=2';
-import {wheelSlots} from './trace.mjs?v=6';
+import {wheelSlots} from './trace.mjs?v=7';
 
 const matData=fetch('./materials.json?v=2').then(r=>r.json());
 const hdr=lighting();
@@ -29,7 +29,7 @@ function powerTargets(outputs,b,c,pos,shape,mat){
  return outputs;
 }
 
-// Short-range ambient shadow beneath the fixed CF125 jaws and pedestal.
+// Short-range ambient shadow beneath the CF125 jaws and pedestal.
 // One instanced draw: 1 mm gaps are smaller than a bench shadow-map texel.
 function forkShadows(s){
  const anchors=s.bodies.filter(b=>b.id.endsWith('.fork'));
@@ -52,6 +52,7 @@ function forkShadows(s){
     }`
  });
  const mesh=new T.InstancedMesh(new T.PlaneGeometry(138,92).translate(26,0,.006),material,anchors.length);
+ mesh.forks=new Map(anchors.map((b,i)=>[b.id,i]));
  anchors.forEach((b,i)=>{
    const {p,q}=s.start.poses[b.id];
    mesh.setMatrixAt(i,matrix(p,q));
@@ -356,6 +357,18 @@ class View{
     // A turning L-key sweeps a full circle around the screw.
     span=(reach?2.58*reach:tool?1.41*length:adjuster?35:bolt.name==='screw'?44:67)*Math.max(1,1/aspect);
     dir=this.clearAngle(bolt.comp,target,dir,span,face,tool?socket:target);
+  }else if(c?.kind==='drawer'||c?.kind==='kit_part'){
+    if(c.kind==='drawer'||this.state.assembly?.parked.includes(id)){
+      target.set(790,-103,-318);dir.set(.16,-1,1.85);span=Math.max(292,342/aspect);
+    }else{
+      const held=this.state.assembly?.held||this.state.assembly?.moving;
+      const tall=this.state.assembly?.mounted.includes('kit_post');
+      target.set(805,(this.state.assembly?.tap??300)-(held?35:0),held?118:tall?78:37);
+      // Look from behind the pump rail. The LED combiner obscures the
+      // bolt from the front, and the holder screw faces the back.
+      dir.set(held?-.65:tall?-.27:-.12,1,held?.86:tall?.64:.77);
+      span=(held?341:tall?207:147)*Math.max(1,1/aspect);
+    }
   }else if(id==='tools'||['rack','card_rack','driver'].includes(c?.kind)){
     if(this.state.driver?.tool===id)return this.frame(this.state.driver.joint);
     ({target,dir,span}=this.trayView(id));
@@ -381,7 +394,7 @@ class View{
     dir=mtn?V(-.31,-1,.42):V(.18,-1,.19);span=88;
   }else if(c&&!['hood','table','services'].includes(c.kind)){
     span=185;
-    target=V(...c.pos);
+    target=V(...(c.forkDistance?this.state.sites[id+'.optic'].p:c.pos));
     const yaw=c.yaw*Math.PI/180;
     const encode=(p)=>V(...p).applyAxisAngle(V(0,0,1),yaw);
     dir=encode(c.kind.includes('mirror')?[.68,-1,.52]:[.60,1,.5]);
@@ -455,6 +468,9 @@ class View{
  update(state,result){
   const prev=this.state;
   this.state=state;this.result=result;
+  // Cut from the open drawer to the lifted part, then frame the mating
+  // surfaces when it lands. Do not recenter during normal manipulation.
+  if(prev?.assembly?.moving&&!state.assembly?.moving)this.frame(prev.assembly.moving);
   const world=new Map();
   for(const b of this.spec.bodies){
    const d=b.driver,p=state.poses[b.id];
@@ -466,6 +482,12 @@ class View{
         new T.Matrix4().makeRotationAxis(V(...d.axis),angle*Math.PI/180));
    }
    world.set(b.id,m);
+   const fork=this.footprints.forks.get(b.id);
+   if(fork!=null){
+    this.footprints.setMatrixAt(fork,m);
+    this.footprints.instanceMatrix.needsUpdate=true;
+    this.footprints.boundingSphere=null;
+   }
   }
   for(const o of this.objects){
    const anchor=world.get(o.b.id);

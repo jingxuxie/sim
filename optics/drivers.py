@@ -142,6 +142,22 @@ def obstruction(lab,tool):
             return m.geom(g2 if driver==m.geom_bodyid[g1] else g1).name
 
 
+def follow(lab,joint,tool,index=0,offset=None):
+    """Fixture only: match the bit to the measured socket pose. Return
+    a blocking geom if any. The caller handles retraction or rollback.
+    """
+    d,m=lab.data,lab.model
+    socket=lab.joints[joint]["socket"]
+    head=d.body(socket["body"])
+    pose=d.joint(tool+".pose").qpos
+    z=-socket["depth"] if offset is None else offset
+    pose[:3]=head.xpos+.001*z*head.xmat.reshape(3,3)[:,2]
+    mj.mju_mulQuat(pose[3:],head.xquat,np.array(q((0,0,index*60))))
+    mj.mj_kinematics(m,d)
+    mj.mj_collision(m,d)
+    return obstruction(lab,tool)
+
+
 def seat(lab,joint,tool=None,*,index=None):
     """Seat without welding, trying the matching screwdriver then the L key.
 
@@ -157,7 +173,6 @@ def seat(lab,joint,tool=None,*,index=None):
     if index is not None and index not in range(6):
         raise ValueError("Hex index must be 0 through 5")
     d,m=lab.data,lab.model
-    head=d.body(socket["body"])
     for candidate in tools:
         name=candidate['id']
         j=d.joint(name+".pose")
@@ -167,14 +182,10 @@ def seat(lab,joint,tool=None,*,index=None):
         j.qvel[:]=0
         indices=range(6 if candidate.get('reach') else 1) if index is None else [index]
         for i in indices:
-            mj.mju_mulQuat(j.qpos[3:],head.xquat,np.array(q((0,0,i*60))))
             # Check a short axial insertion, not just the engaged position.
             depth=socket["depth"]
             for z in (.35,-.5*depth,-depth):
-                j.qpos[:3]=head.xpos+.001*z*head.xmat.reshape(3,3)[:,2]
-                mj.mj_kinematics(m,d)
-                mj.mj_collision(m,d)
-                blocked=obstruction(lab,name)
+                blocked=follow(lab,joint,name,i,z)
                 if blocked:break
             if not blocked:
                 lab.forward()

@@ -1,13 +1,16 @@
-import {read} from './loader.mjs?v=6';
-import {trace} from './trace.mjs?v=6';
-import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs?v=4';
-import {makeControls} from './controls.mjs?v=6';
+import {read} from './loader.mjs?v=7';
+import {trace} from './trace.mjs?v=7';
+import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs?v=7';
+import {makeControls} from './controls.mjs?v=7';
 import {cardControls,cardStatus,drawPad,stopPicking} from './card-ui.mjs?v=6';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const names={'montana':'Montana Cryostation','atto-free':'attoDRY2100 · Free space','atto-fiber':'attoDRY2100 · Fiber'};
-const name=Object.hasOwn(names,params.get('setup'))?params.get('setup'):'montana';
+const taskId=params.get('task');
+const name=Object.hasOwn(names,params.get('setup'))?params.get('setup'):
+  taskId?.startsWith('ab.')?'atto-fiber':taskId?.startsWith('af.')?'atto-free':'montana';
+document.querySelector('.bench-tasks').href='tasks/?setup='+name;
 document.querySelector('nav [href="?setup='+name+'"]').setAttribute('aria-current','page');
 document.querySelector('[data-frame=board]').hidden=name==='montana';
 document.querySelector('[data-frame=imaging]').hidden=name!=='montana';
@@ -15,7 +18,7 @@ $('broadband-key').hidden=name!=='montana';
 document.title=$('heading').textContent=names[name];
 const hardwareView=params.get('view')==='hardware';
 if(hardwareView)$('stills').value='hardware';
-$('poster').src='data/'+(hardwareView?'hardware':name+'-preview')+'.jpg?v=6';
+$('poster').src='data/'+(hardwareView?'hardware':name+'-preview')+'.jpg?v=7';
 
 function warn(e){
  $('status').textContent='Check setup';
@@ -23,7 +26,7 @@ function warn(e){
  console.error(e);
 }
 
-const graph=import('./view.mjs?v=6');
+const graph=import('./view.mjs?v=7');
 const number=(v)=>Number(v.toPrecision(4)).toString();
 function power(p){
  for(const u of ['mW','µW','nW','pW','fW']){
@@ -35,7 +38,8 @@ function power(p){
 async function open(){
  const spec=JSON.parse(await read(name,'json'));
  let state=spec.start,result,reference,view,part,updateControls,beamList=[],pending=[],busy=true;
- const worker=new Worker('./worker.mjs?v=6',{type:'module'});
+ let benchmark,inflight,challengeVersion=0;
+ const worker=new Worker('./worker.mjs?v=7',{type:'module'});
  worker.postMessage({spec:{...spec,shapes:null,start:null,bodies:spec.bodies.map(({id})=>({id}))}});
  const parts=Object.fromEntries(spec.components.map(c=>[c.id,c]));
  const sites=Object.fromEntries(spec.sites.map(s=>[s.id,s]));
@@ -146,6 +150,7 @@ async function open(){
   $('detector').value=tool+'.optic';monitor();
   select(tool,true);
  }
+ let inspectPeak;
  function monitor(){
   walk();
   const sample=result.signals['cryo.sample'];
@@ -156,15 +161,29 @@ async function open(){
   if(!$('sample-note').hidden)$('sample-note').textContent=
     'This sample needs a wavelength below '+number(sample.emission)+' nm to emit.';
   const id=$('detector').value,h=result.signals[id],screen=$('screen');
+  const atSample=id==='cryo.sample'&&!!h;
+  $('sample-pol').hidden=!atSample;
+  if(atSample)$('sample-pol').textContent='Normalized Stokes · S₁ = Q · S₂ = U · S₃ = V';
   const camera=id==='flir.optic',spectrum=parts[sites[id].comp].kind==='spec';
   const card=sites[id].kind==='card';
   if(!card)previousMonitor=id;
   $('card-note').hidden=!card;
   $('camera-note').hidden=!camera;
+  const stats=h?.spectrum,zoom=!!stats?.plSNR&&(inspectPeak??(stats.plSNR<35));
+  $('spectrum-note').hidden=!stats;
+  if(stats){
+    const snr=stats.wanted?(stats.plSNR?'PL':'Source')+' SNR '+number(stats.snr):'No pumped signal';
+    const led=stats.ledPower?' · LED background '+power(stats.ledPower):'';
+    $('spectrum-stats').textContent=snr+' · Resolution '+stats.resolution.toFixed(3)+' nm'+led;
+    $('zoom-peak').hidden=!stats.plSNR;
+    $('zoom-peak').textContent=zoom?'Full spectrum':'Inspect PL';
+    $('zoom-peak').onclick=()=>{inspectPeak=!zoom;monitor();};
+  }
   const missed=spectrum&&!h?(result.hits[id]||[]).filter(ray=>ray.outsideWindow)
        .sort((a,b)=>b.power-a.power)[0]:null;
   $('spectral-gap').hidden=!missed;
-  screen.hidden=!!missed||!camera&&!spectrum&&!card;
+  screen.hidden=!!missed||!camera&&!spectrum&&!card&&!atSample;
+  if(atSample)drawPolarization(screen,h.stokes);
   const extra=!h?'':id==='apd.optic'?number(h.rate)+' photons/s':
      id==='cryo.sample'?power(h.emitted||0)+' collected PL':
      (h.plPower?power(h.plPower)+' PL':number(h.wavelength)+' nm');
@@ -200,7 +219,7 @@ async function open(){
    return;
   }
   if(camera){drawCamera(screen,h,result);cameraNote(h,incoming);}
-  if(spectrum)drawSpectrum(screen,h);
+  if(spectrum)drawSpectrum(screen,h,zoom);
  }
  function probe(){
   const l=beamList[+$('raypick').value];
@@ -245,11 +264,12 @@ async function open(){
   $('held').append(chip);
   return {chip,tool:c.id};
  });
- function apply(newPreset=false){
+ function apply(newPreset=false,action){
   result=trace(spec,state);
   if(newPreset||!reference)reference=result.segments;
   monitor();report();view?.update(state,result);
   if(!pending.length)updateControls?.(state);
+  benchmark?.assess(state,result,action);
  }
  function show(live=true){
   if(live)$('stills').value='live';
@@ -262,7 +282,7 @@ async function open(){
      still==='tools'?'Two screwdrivers, two Allen keys and three laser viewing cards':'Bench preview';
   if(still!=='live'){
     stopPicking(view);
-    $('poster').src='data/'+(hardware||still==='tools'?still:name+still)+'.jpg?v=6';
+    $('poster').src='data/'+(hardware||still==='tools'?still:name+still)+'.jpg?v=7';
   }
  }
  $('stills').onchange=()=>show(false);
@@ -310,7 +330,7 @@ async function open(){
     updateControls=null;
     cardControls($('controls'),part,{spec,sites,caption,state,reference,result,
                                       emit,frame,flag,getView:()=>view});
-  }else updateControls=makeControls($('controls'),part,spec,state,emit,{socket,frame,select});
+  }else updateControls=makeControls($('controls'),part,spec,state,emit,{socket,frame,select,benchmark});
   if(result)report();
   if(['rack','driver','card_rack','card'].includes(part.kind)&&matchMedia('(min-width:841px)').matches)
    $('controls').scrollIntoView({block:'nearest'});
@@ -354,35 +374,45 @@ async function open(){
    if(busy||!state.moving||document.hidden)return;
    if(now-clock<1000/40){raf=requestAnimationFrame(tick);return;}
    busy=true;
-   worker.postMessage({dt:Math.min(.15,(now-clock)/1000)});
+   inflight={dt:Math.min(.15,(now-clock)/1000)*(benchmark?.speed||1)};
+   worker.postMessage(inflight);
    clock=now;
  }
  function dispatch(){
    if(!state.moving||document.hidden)clock=0;
    if(busy)return;
-   if(pending.length){busy=true;worker.postMessage(pending.shift());}
+   if(pending.length){busy=true;inflight=pending.shift();worker.postMessage(inflight);}
    else if(state.moving&&!document.hidden){
     clock||=performance.now();
     raf||=requestAnimationFrame(tick);
    }
  }
  document.addEventListener('visibilitychange',dispatch);
- function emit(change){
+ function emit(change,demo=false){
+   if(benchmark&&!benchmark.accept(change,demo)){
+     updateControls?.(state);
+     return;
+   }
    show();
    $('switched').textContent='';
    $('notice').hidden=true;
+   if(change.capture){
+    if(!busy&&!pending.length&&!state.moving)benchmark?.assess(state,result,change);
+    return;
+   }
    if(change.settings){
     for(const [id,values] of Object.entries(change.settings)){
       state.settings[id]={...state.settings[id],...values};
     }
-    apply();return;
+    apply(false,change);return;
    }
    const key=Object.keys(change.q||{}).join();
    if(key&&key===Object.keys(pending.at(-1)?.q||{}).join())pending.pop();
-   pending.push(change);dispatch();
+   pending.push(demo&&change.q?{...change,tween:true}:change);dispatch();
  }
 
  function reset(index){
+   if(benchmark){benchmark.restart();return;}
    const p=spec.presets[index];
    if(!p)return;
    $('route').value=index;$('detector').value=p.detector;
@@ -395,20 +425,32 @@ async function open(){
  worker.onerror=e=>warn(e.message);
  worker.onmessage=({data})=>{
    busy=false;
+   const action=inflight;inflight=null;
    if(data.error){warn(data.error);return;}
    const old=state.driver,d=data.state.driver,monitored=sites[$('detector').value].comp;
    const returned=state.cards?.[monitored]&&!data.state.cards?.[monitored];
    const wasOpen=$('placement')?.open;
    state={...data.state,poses:{...state.poses,...data.state.poses},settings:state.settings};
+   const fresh=data.challenge&&action.version===challengeVersion;
+   if(fresh){
+     state.settings=data.challenge.settings;
+     reference=data.challenge.reference;
+     history.clear();
+   }
    if(returned)$('detector').value=previousMonitor;
    if(data.placed)$('detector').value=data.placed+'.optic';
    if(data.notice){
+    benchmark?.error(data.notice);
     $('notice').textContent=data.notice;$('notice').hidden=false;
     $('notice').scrollIntoView({block:'nearest'});
    }
    $('controls').disabled=false;
    $('status').textContent='Live · MuJoCo';
-   apply(data.reset!==undefined);
+   apply(data.reset!==undefined,data.notice||fresh?undefined:action);
+   if(fresh){
+     benchmark.begin(reference);
+     benchmark.assess(state,result);
+   }
    if(data.placed){
      select(data.placed,true);
      $('placement').open=!!wasOpen;
@@ -431,7 +473,7 @@ async function open(){
  select(socket?.comp||(Object.hasOwn(parts,requested)?requested:defaultPart),false,socket);
  if(+params.get('route')>0)reset(+params.get('route'));
  window.spectroscopy={spec,get state(){return state;},get result(){return result;},
-                      get view(){return view;},emit,reset,select};
+                      get view(){return view;},get benchmark(){return benchmark;},emit,reset,select};
  view=await (await graph).makeView($('view'),spec,picked);
  document.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>frame(b.dataset.frame));
  document.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>flag(b.dataset.flag,!view.flags[b.dataset.flag]));
@@ -442,5 +484,25 @@ async function open(){
  else if(!hardwareView&&(ledView||broadbandView))frame(broadbandView?'plan':'imaging');
  if(socket&&matchMedia('(min-width:841px)').matches)$('controls').querySelector('.fasteners').scrollIntoView({block:'nearest'});
  show(false);
+ if(taskId){
+  const {player}=await import('./tasks/player.mjs?v=7');
+  function taskFrame(key,detector){
+    if(detector&&sites[detector]){$('detector').value=detector;monitor();}
+    if(!key)return;
+    const joint=spec.joints.find(j=>j.id===key&&j.socket);
+    if(key==='sample'||key==='cryo')frame('sample');
+    else if(joint)select(joint.comp,true,joint);
+    else select(key,true);
+    if(parts[key]?.kind==='spec')flag('cut',true);
+    if(!document.querySelector('#brief')?.open)document.querySelector('aside').scrollTop=0;
+  }
+  benchmark=player(spec,{
+    start(challenge){
+      pending=[{challenge,version:++challengeVersion}];dispatch();
+    },
+    name:key=>key==='sample'?'Sample':parts[key.split('.')[0]]?.title??key,
+    frame:taskFrame,send:emit,idle:()=>!busy&&!pending.length&&!state.moving,caption,power
+  },taskId,Number(params.get('seed')||0),params.get('demo')==='1');
+ }
 }
 open().catch(warn);
