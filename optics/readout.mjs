@@ -183,43 +183,46 @@ function level(l,u,v){
   return (1-h)*(tex[k]+f*(tex[k+1]-tex[k]))+h*(tex[k+n]+f*(tex[k+n+1]-tex[k+n]));
 }
 
-// Monochrome 7.2 mm sensor through a nominal 50× relay. LED illumination
-// is extended, a narrowband laser or PL makes a spot. The intensity scale
-// and spatial specimen are illustrative, not a measured sensor response.
+// Monochrome 7.2 mm sensor through a nominal 50× relay. Sum irradiance
+// from independent fields before applying the camera's display curve.
+// The gain and specimen are illustrative, not a calibrated sensor response.
 export function cameraImage(signal,traceResult,width=320,height=240){
   const data=new Uint8ClampedArray(width*height*4),pitch=field/width;
-  let broad=0,imaging=null,lod=0;
-  const spots=[];
+  let total=0,blur=0,center;
+  const fields=[],spots=[];
+  // A Gaussian separates in X and Y. Evaluate its exponential once per
+  // column/row rather than per pixel while the optics are moving.
+  const profile=(n,offset,v)=>Float32Array.from({length:n},(_,i)=>
+    Math.exp(-.5*(pitch*(i+.5-n/2)-offset)**2/v));
   for(const l of signal?.lines||[]){
     const m=l.imaging;
     const na=m?.na??.5;
     const psf2=(.21*l.wavelength*.001/na)**2+
       (500*na*(m?.focus??0))**2+pitch*pitch/12;
+    const w=m?m.waist:l.radius/50,v=psf2+(500*w)**2;
+    const [x,y]=m?m.uv.map((u,k)=>1000*(u-m.center[k])):l.uv.map(u=>20*u);
+    const beam={x:profile(width,x,v),y:profile(height,-y,v),peak:1.1e6*l.power/v};
     if(m?.wide&&l.reflected){
-      broad+=l.power/.0025;imaging=m;
+      fields.push(beam);
+      total+=l.power;blur+=l.power*psf2;center=m.center;
       pyramid??=specimen();
-      lod=clamp(.5*Math.log2((psf2*(N/extent)**2+.25)/(.25+1/6)),0,pyramid.length-1);
-    }else{
-      const w=m?(l.pl?Math.min(.004,m.waist):m.waist):l.radius/50;
-      const v=psf2+(500*w)**2;
-      const xy=m?m.uv.map((u,k)=>1000*(u-m.center[k])):l.uv.map(u=>20*u);
-      spots.push({x:xy[0],y:xy[1],v,peak:l.power*40000/v});
-    }
+    }else spots.push(beam);
   }
+  // Wide fields share one objective; approximate their common blur with
+  // the intensity-weighted variance. Beam offsets still add separately.
+  const lod=total?clamp(.5*Math.log2((blur/total*(N/extent)**2+.25)/(.25+1/6)),0,pyramid.length-1):0;
   const low=Math.floor(lod),high=Math.ceil(lod),mix=lod-low;
   let seed=27;
   for(let j=0,k=0;j<height;j++)for(let i=0;i<width;i++,k+=4){
     const x=pitch*(i+.5-width/2),y=pitch*(height/2-j-.5);
     let L=0;
-    if(broad>0){
-      const u=(x+imaging.center[0]*1000)/extent+.5,v=(y+imaging.center[1]*1000)/extent+.5;
+    if(total){
+      const u=(x+center[0]*1000)/extent+.5,v=(y+center[1]*1000)/extent+.5;
       const R=u>=0&&u<=1&&v>=0&&v<=1?(1-mix)*level(low,u,v)+mix*level(high,u,v):substrate;
-      L=Math.max(R,0)*broad;
+      for(const beam of fields)L+=beam.peak*beam.x[i]*beam.y[j];
+      L*=Math.max(R,0)/substrate;
     }
-    for(const spot of spots){
-      const d2=((x-spot.x)**2+(y-spot.y)**2)/spot.v;
-      if(d2<49)L+=spot.peak*Math.exp(-.5*d2);
-    }
+    for(const spot of spots)L+=spot.peak*spot.x[i]*spot.y[j];
     L*=Math.max(.2,1-.7*(x*x+y*y)/(field*field));
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     const value=255*Math.sqrt(L/(1+L))+(seed/4294967296-.5)*5;

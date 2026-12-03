@@ -286,4 +286,6 @@ def montana():
     t.preset("DPSS · g² fiber",{"g2_pick.flip":0},detector="g2.optic")
     t.preset("DPSS · auxiliary fiber",{"fiber_pick.flip":90},detector="fiber.optic")
     t.preset("LED 1 · inspect sample",{"collect_pick.flip":90,"stop.flip":0},{"led1.optic":{"on":True}},detector="flir.optic")
+    t.preset("LED 2 + DPSS · FLIR",{"led2_bs.flip":0,"collect_pick.flip":90},
+             {"led2.optic":{"on":True}},detector="flir.optic")
     return t

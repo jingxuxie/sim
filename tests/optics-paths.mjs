@@ -13,9 +13,9 @@ for(const name of ['montana','atto-free','atto-fiber']){
   const read=ext=>gunzipSync(readFileSync(new URL(`../optics/data/${name}.${ext}.gz`,import.meta.url))).toString();
   const spec=JSON.parse(read('json'));
   const lab=new Mechanics(mj,read('xml'),spec);
-  function path(q={},preset=0){
+  function path(q={},preset=0,settings={}){
     lab.reset(preset);lab.set(q);
-    const result=trace(spec,{...lab.observe(),settings:spec.presets[preset].settings});
+    const result=trace(spec,{...lab.observe(),settings:{...spec.presets[preset].settings,...settings}});
     assert(!result.limited);
     return result;
   }
@@ -76,6 +76,26 @@ for(const name of ['montana','atto-free','atto-fiber']){
   assert(detail(.04)<.8*detail(0));
 
   if(name==='montana'){
+    // With the combiner in, PL can reach an unpowered LED from the
+    // sample. That return must not illuminate the field on the camera.
+    const mixed=spec.presets.findIndex(p=>p.settings['led2.optic']?.on);
+    const noLaser={'green.optic':{on:false}};
+    const laser=path({},mixed,{'led2.optic':{on:false}});
+    assert(laser.hits['led2.optic'].some(h=>h.pl));
+    function fieldDetail(run){
+      const {data,width,height}=cameraImage(run.signals['flir.optic'],run);
+      const row=width*(height/2),middle=width/2;
+      const field=[];
+      for(let x=middle/2;x<middle-20;x++)field.push(data[4*(row+x)]);
+      return {contrast:Math.max(...field)-Math.min(...field),center:data[4*(row+middle)]};
+    }
+    const spot=fieldDetail(laser),lit=fieldDetail(path({},mixed));
+    const led=fieldDetail(path({},mixed,noLaser));
+    assert(spot.contrast<6 && spot.center>230);
+    assert(lit.contrast>20 && lit.center>230);
+    assert(led.contrast>20 && led.center<180,'LED alone should resolve the specimen without a laser spot');
+    assert(!path({'led2_bs.flip':90},mixed,noLaser).signals['flir.optic']);
+
     // The manual browser clock should agree with passive MuJoCo descent
     // and preserve the actual carried pose when supported or re-tightened.
     const height=()=>lab.value('entry.height'),loose={'entry.screw':540};

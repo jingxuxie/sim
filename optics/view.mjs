@@ -1,16 +1,32 @@
-import {paths} from './paths.mjs';
+import {paths} from './paths.mjs?v=4';
 import * as T from 'three';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {lighting} from '../live-studio.js?v=live2';
-import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=2';
+import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=4';
 import {shape,matrix} from './geometry.mjs?v=2';
-import {wheelSlots} from './trace.mjs?v=3';
+import {wheelSlots} from './trace.mjs?v=4';
 
 const matData=fetch('./materials.json?v=2').then(r=>r.json());
 const hdr=lighting();
 const V=(...p)=>new T.Vector3(...p);
 const uni=value=>({value});
 const tableBase=s=>V(s.components[0].w*.5,s.components[0].d*.5,0);
+
+// Power switches belong to source housings and output ports. Leave the
+// mounting hardware and cables selectable without interrupting a beam.
+function powerTargets(outputs,b,c,pos,shape,mat){
+ if(!outputs.length||shape==='cable')return;
+ if(c.variant==='wl'||c.variant==='led'){
+   if(b.id===outputs[0].body&&pos[2]>=-10)return outputs;
+   return;
+ }
+ if(c.kind==='insight'){
+   const port=outputs.find(s=>b.id===c.id+'.out_'+s.name||
+     (b.id===s.body&&mat==='blueglass'&&pos[0]===s.pos[0]));
+   if(port)return [port];
+ }
+ return outputs;
+}
 
 // Short-range ambient shadow beneath the fixed CF125 jaws and pedestal.
 // One instanced draw: 1 mm gaps are smaller than a bench shadow-map texel.
@@ -65,7 +81,7 @@ class Batch{
   this.color=new T.ShaderMaterial({...base,fragmentShader,
      transparent:mode==='glass',depthWrite:mode!=='glass',forceSinglePass:true});
   this.flat=new T.ShaderMaterial({...base,fragmentShader:`
-     varying vec4 style;varying vec2 tex;
+     flat varying vec4 style;varying vec2 tex;
      void main(){if(style.z==0.)discard;gl_FragColor=vec4(style.w/255.,tex,1.);}`});
  }
  init(scene){
@@ -152,7 +168,9 @@ class View{
   }
   this.picks=[];
   this.sockets=new Map(s.joints.filter(j=>j.socket).map(j=>[j.id,j]));
+  const emitters=s.sites.filter(o=>o.kind==='source'||o.opo);
   for(const b of s.bodies){
+   const outputs=emitters.filter(o=>o.comp===b.comp);
    if(!actions.has(b.id)&&actions.has(b.parent))actions.set(b.id,actions.get(b.parent));
    const flip=b.id.endsWith('.post')&&s.joints.find(j=>j.comp===b.comp&&j.name==='flip');
    if(b.id.endsWith('.cover')||covers.has(b.parent))covers.add(b.id);
@@ -173,9 +191,13 @@ class View{
          (mat==='steel'&&/\.(thumb|clamp\d?Bolt)$/.test(b.id)));
     // Label UVs are unused on solids. Reuse those bytes for the part
     // actually touched, so clicking a lever doesn't toggle its neighbor.
-    const pick=this.picks.push({comp:c.id,joint:actions.get(b.id)||(flip&&pos[2]>-37?flip:null)});
+    const joint=actions.get(b.id)||(flip&&pos[2]>-37?flip:null);
+    const switches=joint?null:powerTargets(outputs,b,c,pos,k,mat);
+    const pick=this.picks.push({comp:c.id,joint,switches});
+    const lamp=mat==='blueglass'&&(c.variant==='wl'||c.variant==='led')&&outputs[0];
+    const powerLabel=k==='label'&&s.shapes[index][1]==='ON'&&outputs.length?outputs:null;
     this.objects.push({local:matrix(pos,rot),world:new T.Matrix4(),bound:bounds.clone(),bounds,
-       mat,cover:covers.has(b.id),b,c,hit,index,fine,far,tiny,grooves,extent,color:new T.Color(rgb),
+       mat,cover:covers.has(b.id),b,c,hit,index,fine,far,tiny,grooves,extent,color:new T.Color(rgb),lamp,powerLabel,
        props:[m,r,mat?.endsWith('holes')?2:mat==='brushed'&&b.id.endsWith('.fork')&&k==='mesh'?1.375:a,c.number],
        rect:atlas.labels.get(index)||[(pick&255)/255,(pick>>8)/255,0,0]});
    }
@@ -206,9 +228,9 @@ class View{
     }
     if(!hit)return;
     last=hit;
-    if(hit.joint&&!hit.joint.socket&&!e.shiftKey){
+    if(!e.shiftKey&&(hit.switches||hit.joint&&!hit.joint.socket)){
       clearTimeout(this.tap);
-      this.tap=setTimeout(()=>onSelect(hit.comp,false,hit.joint),260);
+      this.tap=setTimeout(()=>onSelect(hit.comp,false,hit.joint,hit.switches),260);
     }else onSelect(hit.comp,false,e.shiftKey?null:hit.joint);
   };
   const resize=()=>{
@@ -286,6 +308,10 @@ class View{
     target.addScaledVector(axis,length*.46-3);
     span=(length>30?180:adjuster?35:bolt.name==='screw'?44:67)*Math.max(1,1/aspect);
     dir=this.clearAngle(bolt.comp,target,dir,span,face);
+  }else if(id==='imaging'&&mtn){
+    // Include both LEDs, the side window and FLIR across the front edge.
+    target.set(1050,303,145);dir.set(0,-.62,1);
+    span=Math.max(840,1220/aspect+95);
   }else if(id==='sample'){
     target=V(...this.state.sites['cryo.sample'].p);
     dir=mtn?V(-.31,-1,.42):V(.18,-1,.19);span=88;
@@ -295,7 +321,11 @@ class View{
     const yaw=c.yaw*Math.PI/180;
     const encode=(p)=>V(...p).applyAxisAngle(V(0,0,1),yaw);
     dir=encode(c.kind.includes('mirror')?[.68,-1,.52]:[.60,1,.5]);
-    if(['atto','montana','board','spec','insight','laser','opo'].includes(c.kind)){
+    if(c.variant==='led'||c.variant==='wl'){
+     const lamp=c.variant==='wl';
+     target.add(encode([0,lamp?-70:-36,this.state.q[id+'.height']||0]));
+     face=encode([0,1,0]);dir=encode([.96,1,.43]);span=lamp?195:111;
+    }else if(['atto','montana','board','spec','insight','laser','opo'].includes(c.kind)){
      const [offset,r]={
       atto:[[0,-80,-620],1860],montana:[[0,-318,189],1050],board:[[0,0,74],930],
       spec:[[0,-188,0],c.variant==='streak'?920:760],insight:[[0,-435,0],1350],
@@ -389,6 +419,12 @@ class View{
      const [rgb,,,alpha]=material(o.mat,o.c.kind,state.settings[o.c.id+'.optic']?.slots,this.palette);
      o.color.set(rgb);o.props[2]=alpha;
    }
+   if(o.lamp){
+     const light=state.settings[o.lamp.id];
+     const lit=(light?.on??o.lamp.on)&&(light?.power??o.lamp.power)>0;
+     o.props[2]=lit?-3:this.palette.blueglass[3];
+   }
+   if(o.powerLabel)o.hidden=!o.powerLabel.some(s=>(state.settings[s.id]?.on??s.on)!==false);
    if((o.b.start||o.b.end)&&this.spec.shapes[o.index][0]==='cable'){
      const a=state.q[o.b.start+'.height']||0,b=state.q[o.b.end+'.height']||0;
      if(o.a===a&&o.bz===b)continue;
@@ -409,11 +445,11 @@ class View{
  }
 
  beams(){
-  // Thin solid cores for close-ups plus a continuous hairline at table scale.
-  this.rays.children.forEach(o=>{o.geometry.dispose();o.material.dispose();o.dispose?.();});
+  // Replace only the beam instances; materials and geometry stay on the GPU.
+  this.rays.children.forEach(o=>o.dispose());
   this.rays.clear();
   this.guides=paths(this.result.segments,this.beamSource);
-  this.rays.add(this.guides.line,this.guides.arrow);
+  this.rays.add(this.guides.line,this.guides.arrow,this.guides.white);
  }
  pack(shadow=false){
   const {camera,flags}=this;
@@ -423,7 +459,7 @@ class View{
     new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(const b of this.batches.values())b.obj.count=0;
   for(const o of this.objects){
-    if(o.hit!==flags.contacts || (o.cover&&flags.cut) || (o.c.id==='hood'&&!flags.panels))continue;
+    if(o.hidden||o.hit!==flags.contacts || (o.cover&&flags.cut) || (o.c.id==='hood'&&!flags.panels))continue;
     if(!visible.intersectsSphere(o.bound))continue;
     if(shadow&&o.fine.batch.mode!=='solid')continue;
     const px=shadow?this.depth.width/(2*this.sun.right):

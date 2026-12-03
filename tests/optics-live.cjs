@@ -22,16 +22,20 @@ async function main(){
     await page.waitForFunction(()=>window.spectroscopy?.view?.frames&&
              !document.querySelector('#controls').disabled,null,{timeout:90000});
   }
-  async function point(key){
+  const frame=part=>page.evaluate(id=>spectroscopy.view.frame(id),part);
+  async function point(key,inset=0){
     await wait(()=>!spectroscopy.view.pending);
-    return page.evaluate(id=>{
+    return page.evaluate(([id,inset])=>{
       const {view:v,state}=spectroscopy;
       const pose=state.sites[id]||state.poses[id];
-      const pt=v.camera.position.clone().fromArray(pose.p).project(v.camera);
+      const pt=v.camera.position.clone().fromArray(pose.p);
+      if(inset)pt.addScaledVector(pt.clone().fromArray(pose.n),-inset);
+      pt.project(v.camera);
       const r=v.renderer.domElement.getBoundingClientRect();
       return [r.x+r.width*(1+pt.x)/2,r.y+r.height*(1-pt.y)/2];
-    },key);
+    },[key,inset]);
   }
+  const light=(id,on)=>wait(([id,on])=>spectroscopy.result.segments.some(l=>l.from===id)===on,[id,on]);
   await open('setup=montana&part=pump_pick');
   const resolution=await dim();
   const green=()=>page.evaluate(()=>!!spectroscopy.result.hits['cryo.sample']?.some(h=>h.source.startsWith('green')&&h.accepted>0));
@@ -59,6 +63,9 @@ async function main(){
   await center.fill('1150');await center.press('Enter');
   await wait(()=>spectroscopy.result.signals['spec.ccd']?.reflectedPower>0);
   assert.equal(await page.evaluate(()=>spectroscopy.result.signals['spec.ccd'].plPower),0);
+  await frame('opo');
+  await page.mouse.click(...await point('opo.optic',190));await light('opo.optic',false);
+  assert(await page.evaluate(()=>spectroscopy.result.signals['opo.pump']?.power>0&&!spectroscopy.result.signals['spec.ccd']));
   await btn('Reset').click();
   await wait(()=>spectroscopy.result.signals['spec.ccd']?.plPower>0);
   assert(await page.locator('#spectral-gap').isHidden());
@@ -104,6 +111,38 @@ async function main(){
   assert.deepEqual(await dim(),resolution);
   console.log('Montana: pointer flips, detector path, screw seating, descent, catch and reset OK');
 
+  // Same hardware routing, different illumination. A return path to the
+  // unpowered LED is still visible, but only the focused laser lights the sample.
+  await page.selectOption('#route','7');await at('collect_pick.flip',90);
+  await frame('led2');
+  const led=()=>point('led2.optic',40);
+  const camera=()=>page.locator('#screen').evaluate(c=>{
+    // The broad field is visible away from the bright spot and scale bar.
+    const ctx=c.getContext('2d'),level=x=>ctx.getImageData(c.width*x,c.height*.5,1,1).data[0];
+    return [level(.25),level(.5)];
+  });
+  assert((await camera())[0]>30,'Wide-field illumination must reveal the sample');
+  await page.keyboard.down('Shift');await page.mouse.click(...await led());await page.keyboard.up('Shift');
+  await page.mouse.dblclick(...await led());
+  const [lx,ly]=await led();
+  await page.mouse.move(lx,ly);await page.mouse.down();
+  await page.mouse.move(lx+25,ly+10,{steps:4});await page.mouse.up();
+  await page.waitForTimeout(400);await light('led2.optic',true);
+  assert.deepEqual(await dim(),resolution);
+  await page.mouse.click(...await led());await light('led2.optic',false);
+  assert.equal(await btn('White light power switch').getAttribute('aria-pressed'),'false');
+  assert.match(await page.textContent('#image-mode'),/LED 2 is off/);
+  const [background,spot]=await camera();
+  assert(background<10&&spot>150,'DPSS alone should show a focused spot');
+  await btn('Find LED 2').click();
+  await page.mouse.click(...await led());await light('led2.optic',true);
+  assert.match(await page.textContent('#image-mode'),/LED 2.*laser spot/);
+  assert((await camera())[0]>30);
+  await frame('green');
+  await page.mouse.click(...await point('green.optic',90));await light('green.optic',false);
+  assert(!await green());assert((await camera())[0]>30,'LED 2 alone still illuminates the sample');
+  console.log('Montana: LED and laser clicks switch FLIR between mixed, spot and wide-field illumination');
+
   await open('setup=montana&socket=opo_turn.clamp');
   await choose('Driver','long');await btn('Loosen').click();
   await page.locator('#notice').waitFor();
@@ -129,6 +168,14 @@ async function main(){
   await dial.fill('270');await dial.press('Enter');await at('vnd.rotate',270);
   assert(await page.evaluate(()=>spectroscopy.result.hits['vnd.optic'][0].od===4));
   console.log('Optics close-up opens the working OD 0.04–4.0 attenuator');
+  await frame('x3');
+  await page.mouse.click(...await point('x3.green'));await light('x3.green',false);
+  await light('x3.red',true);
+  for(const on of [true,false]){
+    await page.mouse.click(...await point('x3.red',420));
+    await light('x3.green',on);await light('x3.red',on);
+  }
+  console.log('InSight: individual aperture and dual-output housing switches OK');
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 }

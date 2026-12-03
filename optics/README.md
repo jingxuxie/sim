@@ -22,9 +22,11 @@ keeps the main rail, but routes collection into a spectrometer side slit.
 2. **Follow signal path** shows the ordered surfaces from source to detector.
    Use the arrows or jump to a surface. If light is outside the detector's
    wavelength window you can still follow its route; if the path is broken,
-   its last illuminated route remains available. Click the moving optic or hinge to
-   **flip** it. The rays and readout follow the changing pose. Shift-click
-   to select without switching, double-click to inspect, or search by name.
+   its last illuminated route remains available. In Live 3D, click a light
+   source to switch it **On / Off**, or a flip mount to move it **In / Out**.
+   Shift-click to select without switching; double-click to inspect. Click
+   the InSight housing for both outputs or an aperture for just that output.
+   The OPO output requires light from the Ti:sapphire pump.
 3. Adjust the mechanisms. **Fine** shortens the slider range; number fields
    keep the full travel. Mirror controls turn the two rear screws
    (one turn ≈ 0.477° mirror tilt). Each wheel slot accepts a band, optical
@@ -32,8 +34,10 @@ keeps the main rail, but routes collection into a spectrometer side slit.
 4. Expand **Beam & polarization** for power, beam radius, offset and the
    polarization ellipse of a selected incoming or outgoing beam.
    **Paths to show** separates excitation, reflection and emission. Arrows
-   can point both ways on the same line. Path colors identify branches and
-   include invisible wavelengths; displayed widths are enlarged for visibility.
+   can point both ways on the same line. The soft white path is LED or lamp
+   illumination; narrow colored paths show lasers. Cyan marks reflection
+   and blue marks emission from the sample. Colors identify channels even
+   for invisible wavelengths; widths are enlarged for visibility.
 5. **Sample** opens the cryostat cutaway. **Cutaway** also removes the
    spectrometer lids. **Panels** shows the blackout shields. **Contact shapes**
    replaces the detailed parts with MuJoCo contact surfaces. These are view
@@ -46,6 +50,16 @@ quarter-wave plate from 0° through 22.5° to 45°. The outgoing polarization
 changes from linear to elliptical to circular. On Montana, select **White light
 · FLIR**, open **Sample** and move sample Y by 0.04 mm to see defocus. On
 attoDRY the focus axis is Z.
+
+Open [LED 2 + DPSS · FLIR](https://jingxuxie.com/sim/optics/?setup=montana&route=7)
+to see the flake and the focused laser spot. **Imaging** frames both LEDs,
+the cryostat window and camera. Click LED 2 on the left to turn it off:
+only the spot remains. A blue arrow toward LED 2 shows light returning
+from the sample, even when the LED is off. Turn LED 2 back on and switch
+off the 532 nm DPSS to inspect the flake without the spot. For this route,
+keep **LED 2 combiner** In and **Select detection train** Out.
+
+![Simulated FLIR images at fixed exposure: laser alone, laser with LED 2, and LED 2 alone](data/flir-illumination.png)
 
 On Montana, switching **Select DPSS** out and **Select OPO** in replaces
 the 532 nm pump with 1150 nm light. The simulated sample cannot generate
@@ -173,7 +187,11 @@ plate can make linear light circular or elliptical. The plates and fibers
 are ideal; sample emission is unpolarized. Model defaults include a synthetic
 4 µm emitting region centered at 720 nm, 3 nm linewidth, 0.1% collected
 photon yield and 4% elastic reflectance. FLIR images use a synthetic sample
-with focus-dependent blur. APD reports incident photons per second. The
+with focus-dependent blur. For LEDs and lamps the model adds an estimated
+180 µm illumination radius in quadrature with the focused beam radius
+at the sample. This broadens the reflected image and reduces the fraction
+of incident light that excites the small emitting region. APD reports
+incident photons per second. The
 GEMINI model uses ideal interference; the streak branch shows the spectrum
 at its sensor, without time-resolved streak electronics. Choppers support
 stationary phase and exposure averaging. The g² branch ends at the fiber.

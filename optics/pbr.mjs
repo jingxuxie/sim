@@ -3,7 +3,7 @@ export const vertexShader=`
  attribute vec4 size,props,rect;
  uniform int formula;
  varying vec3 world,norm,tint,local;
- varying vec4 style;
+ flat varying vec4 style;
  varying vec2 tex;
  void main(){
    vec3 p=position*size.xyz,N=normal;
@@ -21,7 +21,7 @@ export const vertexShader=`
  }`;
 export const fragmentShader=`
  varying vec3 world,norm,tint,local;
- varying vec4 style;
+ flat varying vec4 style;
  varying vec2 tex;
  uniform samplerCube room;
  uniform highp sampler3D grade;
@@ -138,6 +138,11 @@ export const fragmentShader=`
    float facing=max(0.,dot(n,v)),rim=pow(1.-facing,5.);
    vec3 specular=mix(f0,max(vec3(1.-r),f0),rim);
    vec3 radiance=((1.-m)*base*sky + light*specular)*ao*(.52+.48*visible);
+   if(alpha==-3.){
+     // The emitting aperture of a powered white LED or lamp.
+     radiance+=vec3(2.5+4.*facing*facing);
+     alpha=1.;
+   }
    bool waveplate=alpha==-2.;
    if(waveplate){
      // Clear plate: each face reflects ~3.5% at normal incidence

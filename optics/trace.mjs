@@ -313,6 +313,7 @@ function spectrum(ray,s,hit){
 function emit(s,ray=null){
   if(!ray)ray={source:s.id,power:Math.max(0,s.power??1),
     wavelength:s.wavelength??532,fwhm:s.fwhm??0,
+    extended:s.variant==='wl'||s.variant==='led',
     reflected:false,pl:false,hops:0};
   if(s.opo){
     ray.convertedAt=s.id;
@@ -331,16 +332,21 @@ function emit(s,ray=null){
 
 function sample(ray,s,hit,signals,queue,objective){
   if(ray.reflected||ray.pl)return; // No cavity recirculation.
+  // The lamp/LED images many incoherent source points, not a single
+  // diffraction-limited spot. Approximate their extent at the sample by
+  // a 180 µm Gaussian radius; filtering the spectrum does not refocus it.
+  const waistAtSample=ray.extended?Math.hypot(hit.w1,.180):hit.w1;
+  if(ray.extended)hit.fieldRadius=waistAtSample;
   if(objective?.f){
     const offset=add(objective.p,s.p,-1);
     ray.imaging={focus:dot(offset,s.n)-objective.f,
-      center:[dot(offset,s.x),dot(offset,s.z)],uv:hit.uv,waist:hit.w1,
-      na:objective.radius/objective.f,wide:ray.fwhm>20};
+      center:[dot(offset,s.x),dot(offset,s.z)],uv:hit.uv,waist:waistAtSample,
+      na:objective.radius/objective.f,wide:!!ray.extended};
   }
-  signal(signals,s.id,ray,hit);
+  signal(signals,s.id,ray,{uv:hit.uv,w1:waistAtSample});
   // Synthetic uniform substrate and a Gaussian emissive domain on the
   // moving sample. Integrate the excitation intensity against that domain.
-  const patch2=(s.patch??.004)**2,total2=hit.w1**2+patch2;
+  const patch2=(s.patch??.004)**2,total2=waistAtSample**2+patch2;
   const distance2=hit.uv[0]**2+hit.uv[1]**2;
   const overlap=patch2/total2*Math.exp(-2*distance2/total2);
   const emission=s.emission??720;
@@ -353,9 +359,11 @@ function sample(ray,s,hit,signals,queue,objective){
   incident.excitablePower=(incident.excitablePower||0)+pump.power;
   incident.emitted=(incident.emitted||0)+plPower;
   if(plPower>0){
-    const spot=add(s.p,add(ray.p,s.p,-1),patch2/total2);
+    const weight=patch2/total2,spot=add(s.p,add(ray.p,s.p,-1),weight);
     const pl={...ray,p:spot,d:s.n,pl:true,stokes:unpolarized,
       wavelength:emission,fwhm:s.fwhm??3,band:null,power:plPower};
+    if(ray.imaging)pl.imaging={...ray.imaging,wide:false,
+      uv:hit.uv.map(x=>x*weight),waist:waistAtSample*Math.sqrt(weight)};
     waist(pl,s.returnBeam??.001);
     queue.push(pl);
   }
@@ -396,6 +404,7 @@ export function trace(spec,{sites:poses,poses:bodies={},q={},settings={}}){
     const b=add(a,ray.d,length);
     ray.u+=length;ray.p=b;
     const seg={from:ray.from,to:blocked?null:loc?.s.id??null,a,b,source:ray.source,
+      ...(ray.extended&&{extended:true}),
       ...(ray.convertedAt&&{convertedAt:ray.convertedAt}),
       parent:ray.parent??-1,
       power:ray.power,wavelength:ray.wavelength,stokes:ray.stokes,
@@ -430,7 +439,7 @@ export function trace(spec,{sites:poses,poses:bodies={},q={},settings={}}){
       hit.coupling=out?.opo?1:fiberCoupling(ray,s,offset,hit.w1);
       hit.accepted=ray.power*=hit.coupling;
       signal(signals,s.id,ray,hit);
-      if(out?.kind==='fiber_out')queue.push(emit(out,ray));
+      if(out?.kind==='fiber_out'&&out.on!==false)queue.push(emit(out,ray));
       continue;
     }
     if(kind==='grating'){
