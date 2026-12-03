@@ -203,6 +203,13 @@ def check_pocket(model):
     door=model.find(".//body[@name='door']")
     walls={g.get('name'):g.get('mesh') for g in door.findall('geom') if g.get('name','').startswith(pocket)}
     assert 'door__Door_pocket_front_wall' in walls and all(walls.values()) and walls==overlay
+    # All robot assemblies must carry the tapered toe to the same depth
+    # as the live blade. A stale collider would block the pickup gap.
+    latch=door.find("body[@name='door_latch']")
+    toe=latch.find("geom[@name='door_latch__Door_folding_handle_lower_grip']")
+    mesh=model.find(f".//mesh[@name='{toe.get('mesh')}']")
+    end=xyz(latch,'pos')[2]+xyz(toe,'pos','0 0 0')[2]+min(xyz(mesh,'vertex')[2::3])
+    assert abs(end-.093)<.0001
     for name,mesh in walls.items():
         pos=xyz(door.find(f"geom[@name='{name}']"),'pos')
         verts=xyz(model.find(f".//mesh[@name='{mesh}']"),'vertex')

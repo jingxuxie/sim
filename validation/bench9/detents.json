@@ -12,8 +12,8 @@
     "001_transfer_stage/transfer_station.xml": "510b1cf70c9b8f2c53d66f36bb1e3701143bc62cd656068662465d78a42559bf",
     "002_probe_station/asset.json": "5de76374fc3721d2f4b1b62602df5e0377fa93edfd69d4661a2330b669729ad5",
     "002_probe_station/probe_station.xml": "46a11530891c09ec7bcef804c20232aa972821d2860d299d342b929b5f147a68",
-    "005_afm/asset.json": "0a7dce52670a223305412fdea336b8d2a4772eab72b0149412f11168e74c928c",
-    "005_afm/cypher_s.xml": "46e206f226712d48f9a37b019471860d30afb89446e60c8784e1497cb18102cc"
+    "005_afm/asset.json": "0ba638567e8355f2237683f952d58466b7d313489a9f7ccc93f496ffa3b80b7b",
+    "005_afm/cypher_s.xml": "bac47749096c0cdc18f60732075688ea8b88807fc59cfe1753ee3cc8c4264a70"
   },
   "method": "Zero initial velocity at each valid \u00b110% pitch offset; sample on bench. Compare engine load slope at 0.1% pitch to 2\u03c0 \u00d7 peak / pitch (0.2% tolerance). After 1.5 s require error below 1% of pitch and within the objective indexing window. Exception: AFM door handle must release/close the interlock and settle within 1% of the gravity-loaded equilibrium. Errors reported relative to nominal, including gravitational sag. Tested drive released except Nikon integrated detent control. Load units N or N\u00b7m, stiffness N/m or N\u00b7m/rad.",
   "rows": [
@@ -2040,11 +2040,11 @@
           "seat": 0,
           "side": 1,
           "load": -0.0282137,
-          "initial_bias": 0.0028381,
+          "initial_bias": 0.0023926,
           "stiffness": 0.192,
           "force_passed": true,
-          "error": 0.00154177,
-          "pitch_error_pct": 0.098,
+          "error": 0.00176785,
+          "pitch_error_pct": 0.113,
           "valid": true,
           "passed": true,
           "predicted_gravity_offset_rad": 0.0
@@ -2053,14 +2053,14 @@
           "seat": 1,
           "side": -1,
           "load": 0.0282137,
-          "initial_bias": 0.0149966,
+          "initial_bias": 0.012441,
           "stiffness": 0.192,
           "force_passed": true,
-          "error": -0.08437481,
-          "pitch_error_pct": -5.371,
+          "error": -0.07033273,
+          "pitch_error_pct": -4.478,
           "valid": true,
           "passed": true,
-          "predicted_gravity_offset_rad": -0.080045
+          "predicted_gravity_offset_rad": -0.066007
         }
       ],
       "bearing_friction": 0.0008,
@@ -2118,11 +2118,11 @@
           "seat": 0,
           "side": 1,
           "load": -0.0282137,
-          "initial_bias": 0.0028381,
+          "initial_bias": 0.0023926,
           "stiffness": 0.192,
           "force_passed": true,
-          "error": 0.00154177,
-          "pitch_error_pct": 0.098,
+          "error": 0.00176785,
+          "pitch_error_pct": 0.113,
           "valid": true,
           "passed": true,
           "predicted_gravity_offset_rad": 0.0
@@ -2131,14 +2131,14 @@
           "seat": 1,
           "side": -1,
           "load": 0.0282137,
-          "initial_bias": 0.0149966,
+          "initial_bias": 0.012441,
           "stiffness": 0.192,
           "force_passed": true,
-          "error": -0.08437481,
-          "pitch_error_pct": -5.371,
+          "error": -0.07033273,
+          "pitch_error_pct": -4.478,
           "valid": true,
           "passed": true,
-          "predicted_gravity_offset_rad": -0.080045
+          "predicted_gravity_offset_rad": -0.066007
         }
       ],
       "bearing_friction": 0.0008,

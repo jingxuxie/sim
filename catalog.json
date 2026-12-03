@@ -17508,9 +17508,9 @@
       "title": "Asylum Cypher S",
       "folder": "005_afm",
       "model": "cypher_s",
-      "glb": "./assets/afm/model.glb?v=bench9",
-      "preview": "./assets/afm/preview.jpg?v=bench9",
-      "size": 29336904,
+      "glb": "./assets/afm/model.glb?v=afm83",
+      "preview": "./assets/afm/preview.jpg?v=afm83",
+      "size": 29337136,
       "controls": [
         {
           "name": "Door release",
@@ -18567,11 +18567,11 @@
               1.5707963267948966
             ]
           },
-          "mass": 0.035,
+          "mass": 0.03192307692307692,
           "inertia": [
-            2.4e-05,
-            2.5e-05,
-            1.2e-06
+            1.8210477844821522e-05,
+            1.896924775502242e-05,
+            1.0945054945054945e-06
           ],
           "collisions": [
             {
@@ -18595,22 +18595,19 @@
             },
             {
               "name": "Door folding handle lower grip",
-              "type": "box",
+              "type": "mesh",
               "pos_mm": [
-                1.6,
                 0,
-                -62
+                0,
+                0
               ],
-              "size_mm": [
-                1.8,
-                6.2,
-                21
-              ],
+              "size_mm": [],
               "axis": [
                 0,
                 0,
                 1
-              ]
+              ],
+              "mesh": "afm_handle_toe"
             },
             {
               "name": "Door handle finger lip",
@@ -18618,7 +18615,7 @@
               "pos_mm": [
                 -0.25,
                 0,
-                -84.1
+                -76.1
               ],
               "size_mm": [
                 1.3,
@@ -18673,21 +18670,21 @@
               "pos_mm": [
                 -1.4,
                 0,
-                -85.5
+                -77.5
               ]
             },
             "door_release_outer_grip": {
               "pos_mm": [
                 3.6,
                 0,
-                -77.0
+                -69.0
               ]
             }
           },
           "com_m": [
             0.0014,
             0,
-            -0.044
+            -0.04
           ]
         },
         "scanner_latch": {
@@ -19608,7 +19605,7 @@
           "description": "Load the chip, secure the enclosure, then retrieve the chip and leave the scanner closed.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/afm/full.mp4?v=bench9"
+          "demo": "./assets/afm/full.mp4?v=afm83"
         },
         {
           "id": "afm.access",
@@ -19619,7 +19616,7 @@
           "description": "Open the enclosure, lower the sample platform and withdraw the scanner.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/afm/access.mp4?v=bench9"
+          "demo": "./assets/afm/access.mp4?v=afm83"
         },
         {
           "id": "afm.place",
@@ -19630,7 +19627,7 @@
           "description": "Place the chip face up on the exposed magnetic puck.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/afm/place.mp4?v=bench9"
+          "demo": "./assets/afm/place.mp4?v=afm83"
         },
         {
           "id": "afm.load",
@@ -19641,7 +19638,7 @@
           "description": "Load the chip and leave the scanner docked, door closed and handle stowed.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/afm/load.mp4?v=bench9"
+          "demo": "./assets/afm/load.mp4?v=afm83"
         },
         {
           "id": "afm.unload",
@@ -19652,7 +19649,7 @@
           "description": "Return the chip to the table and secure the enclosure.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/afm/unload.mp4?v=bench9"
+          "demo": "./assets/afm/unload.mp4?v=afm83"
         },
         {
           "id": "afm.cycle",
@@ -19663,7 +19660,7 @@
           "description": "Open and inspect the scanner, then secure both releases.",
           "exposures": [],
           "baseline": "state-informed bench fixture",
-          "demo": "./assets/afm/cycle.mp4?v=bench9"
+          "demo": "./assets/afm/cycle.mp4?v=afm83"
         }
       ],
       "detents": [
@@ -19678,52 +19675,52 @@
           "peak": 0.072
         }
       ],
-      "render": "./assets/afm/render.png?v=bench9",
-      "detail_render": "./assets/afm/detail.png?v=bench9",
+      "render": "./assets/afm/render.png?v=afm83",
+      "detail_render": "./assets/afm/detail.png?v=afm83",
       "specimen_camera": false,
-      "physics": "./assets/afm/physics.xml?v=bench9",
-      "metadata": "./assets/afm/metadata.json?v=bench9",
-      "collision": "./assets/afm/collision.json?v=bench9",
+      "physics": "./assets/afm/physics.xml?v=afm83",
+      "metadata": "./assets/afm/metadata.json?v=afm83",
+      "collision": "./assets/afm/collision.json?v=afm83",
       "render_views": [
         {
           "label": "Door release",
-          "url": "./assets/afm/door_release.png?v=bench9"
+          "url": "./assets/afm/door_release.png?v=afm83"
         },
         {
           "label": "Door handle \u00b7 stowed",
-          "url": "./assets/afm/door_handle_stowed.png?v=bench9"
+          "url": "./assets/afm/door_handle_stowed.png?v=afm83"
         },
         {
           "label": "Door handle \u00b7 deployed",
-          "url": "./assets/afm/door_handle_deployed.png?v=bench9"
+          "url": "./assets/afm/door_handle_deployed.png?v=afm83"
         },
         {
           "label": "Open door \u00b7 handle recess",
-          "url": "./assets/afm/door_handle_pocket_open.png?v=bench9"
+          "url": "./assets/afm/door_handle_pocket_open.png?v=afm83"
         },
         {
           "label": "Door catch",
-          "url": "./assets/afm/door_latch_keeper.png?v=bench9"
+          "url": "./assets/afm/door_latch_keeper.png?v=afm83"
         },
         {
           "label": "Open scanner",
-          "url": "./assets/afm/open_scanner.png?v=bench9"
+          "url": "./assets/afm/open_scanner.png?v=afm83"
         },
         {
           "label": "Scanner release",
-          "url": "./assets/afm/scanner_release.png?v=bench9"
+          "url": "./assets/afm/scanner_release.png?v=afm83"
         },
         {
           "label": "Objective and sample \u00b7 front",
-          "url": "./assets/afm/optical_alignment_front.png?v=bench9"
+          "url": "./assets/afm/optical_alignment_front.png?v=afm83"
         },
         {
           "label": "Objective and tip \u00b7 side",
-          "url": "./assets/afm/optical_alignment_side.png?v=bench9"
+          "url": "./assets/afm/optical_alignment_side.png?v=afm83"
         },
         {
           "label": "Objective and sample \u00b7 top",
-          "url": "./assets/afm/optical_alignment_top.png?v=bench9"
+          "url": "./assets/afm/optical_alignment_top.png?v=afm83"
         }
       ]
     },

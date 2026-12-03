@@ -299,8 +299,9 @@ force (torque for hinges) is `-A sin(2πd/p)`. Potential energy is
 `Ap/(2π) × (1 − cos(2πd/p))`, approximately `½(2πA/p)d²` near a stop.
 Friction, damping and external loads affect where the mechanism settles.
 Use **Release** to disengage the fixture that holds the selected position.
-The Zeiss clip has a return spring. The AFM handle sags about 4.8° from
-upright under gravity. See [release measurements](validation/bench9/detents.json).
+The Zeiss clip has a return spring. When released near the open detent,
+the AFM handle settles about 4.0° below horizontal under gravity.
+See [release measurements](validation/bench9/detents.json).
 
 In the [earlier parallel-gripper benchmark](robotics/README.md), a Panda gripper grasps
 the transfer station's sample-X micrometer, turns it −15°, releases and retracts.
@@ -369,11 +370,12 @@ The current revision checks construction against the supplied laboratory photos
 and motion videos, including openings and moving parts that surface shading
 cannot reproduce. The original laboratory photographs and videos remain private.
 
-- **Cypher AFM:** the long door-release blade folds downward into a real vertical
-  pocket in the door edge, then lifts outward around its upper pivot. The pocket
-  has recessed walls and a back pan; its compound collision shapes leave room
-  for access. A cylindrical keeper enters real bores through the cheek, liners
-  and receiver plate. The latch interlock remains active.
+- **Cypher AFM:** the door-release handle folds down into a vertical pocket
+  and lifts outward about its upper pivot. The blade now measures 83 mm from
+  pivot to tip, leaving 18 mm below the stowed tip at the pocket entrance.
+  The collision shape follows the tapered end and the pickup lip behind it.
+  The pocket has recessed walls and a back pan. A cylindrical keeper enters
+  bores through the cheek, liners and receiver plate. The latch interlock remains active.
 - **Nikon:** the photographed left focus controls share the existing focus shafts
   and have contact shapes, rather than leaving that side of the stand bare.
 - **Zeiss:** the stage has a rounded opening running front to back and an open
@@ -393,7 +395,7 @@ cannot reproduce. The original laboratory photographs and videos remain private.
 
 Choose **More rendered views → Door handle · stowed / deployed** on the AFM
 to inspect the mechanism, or operate the door-release control in the live view.
-[Compare the previous handle with the recessed, stowed and deployed reconstruction](validation/reference5/comparison/afm-handle-comparison.jpg).
+[Compare the 91 and 83 mm handles](validation/bench9/door-release.jpg) at the same scale.
 [Earlier reference review and measured evidence](validation/reference5/assets.json)
 separate observed construction from estimated dimensions and hidden mechanisms.
 The latch uses a finite-force actuator and the existing state interlock. The

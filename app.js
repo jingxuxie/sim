@@ -482,7 +482,7 @@ async function openInstrument(item){++qualityRequest;displayPose=null;stopPhoto(
  for(const e of $('workspace').querySelectorAll('aside button,aside input,aside select'))e.disabled=true;
  $('physics-status').textContent='Starting live physics…';
  const assembly=item.robot||item.id==='tweezers'?item:
-   {...item,physics:'./robotics/workcells/surfaces/'+item.id+'.xml?v=stand1'};
+   {...item,physics:surfaceURL(item.id,'xml')};
  const init=runtime.open(assembly).then(s=>{
   if(token!==selection)return;physicsReady=true;state(s);
   if(modelReady)$('model-status').textContent='3D view ready';
@@ -702,6 +702,9 @@ function buildRenderViews(item){
  select.hidden=!item.render_views?.length;select.value='';
  select.onchange=()=>{if(!select.value)return;setRenderQuality(liveMode);photograph=true;$('poster').src=select.value;$('poster').alt='Static Blender render: '+select.selectedOptions[0].textContent;$('poster').hidden=false;$('full-render').href=select.value;};
 }
+function surfaceURL(id,extension){
+ return './robotics/workcells/surfaces/'+id+'.'+extension+'?v='+(id==='afm'?'afm83':'stand1');
+}
 function buildContactView(){
  let button=$('contact-view');
  if(!button){button=document.createElement('button');button.id='contact-view';button.title='Orange wireframes show the collision shapes used by MuJoCo. Detailed visual surfaces may extend beyond them.';$('detail').after(button);}
@@ -715,7 +718,7 @@ function buildContactView(){
     const response=await fetch(current.collision,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('HTTP '+response.status);
     const data=await response.json();if(token!==selection)return;
     if(!['tweezers','bench'].includes(current.id)){
-      const res=await fetch('./robotics/workcells/surfaces/'+current.id+'.json?v=stand1',{signal:AbortSignal.timeout(15000)});
+      const res=await fetch(surfaceURL(current.id,'json'),{signal:AbortSignal.timeout(15000)});
       if(!res.ok)throw Error('Missing instrument housings');
       data.shapes.push(...(await res.json()).shapes);if(token!==selection)return;
     }
@@ -740,7 +743,8 @@ function buildControls(item){
  if(item.id!=='tweezers'){
   nikonPanel=new BenchPanel(item,{send,runtime,getThree:()=>THREE,inspect:name=>{stopFollowing();inspectNikon(name);}});
   const files=document.createElement('details');
-  files.innerHTML='<summary>Benchmark downloads</summary><p><a href="./robotics/instruments.tar.gz?v=bench9" download>Native MuJoCo · all six instruments</a></p><p><a href="./robotics/'+item.id+'-examples.zip?v=bench9" download>Example trajectories for this instrument</a></p>';
+  const revision=item.id==='afm'?'afm83':'bench9';
+  files.innerHTML='<summary>Benchmark downloads</summary><p><a href="./robotics/instruments.tar.gz?v=afm83" download>Native MuJoCo · all six instruments</a></p><p><a href="./robotics/'+item.id+'-examples.zip?v='+revision+'" download>Example trajectories for this instrument</a></p>';
   $('controls').append(files);
   return;
  }
@@ -911,7 +915,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=force1'),import('./robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=afm83'),import('./robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);

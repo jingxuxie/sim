@@ -82,6 +82,7 @@
     <mesh name="blade_right_10" vertex="0.00305 0.078 -0.00235 0.00305 0.078 0.00235 0.00361 0.078 0.00235 0.00361 0.078 -0.00235 0.00317 0.086 -0.0017 0.00317 0.086 0.0017 0.00361 0.086 0.0017 0.00361 0.086 -0.0017" />
     <mesh name="blade_right_11" vertex="0.00317 0.086 -0.0017 0.00317 0.086 0.0017 0.00361 0.086 0.0017 0.00361 0.086 -0.0017 0.00314 0.093 -0.000865 0.00314 0.093 0.000865 0.00348 0.093 0.000865 0.00348 0.093 -0.000865" />
     <mesh name="blade_right_12" vertex="0.00314 0.093 -0.000865 0.00314 0.093 0.000865 0.00348 0.093 0.000865 0.00348 0.093 -0.000865 0.00313636498209 0.096 -0.00065 0.00313636498209 0.096 0.00065 0.00341636498209 0.096 0.00065 0.00341636498209 0.096 -0.00065" />
+    <mesh name="afm_handle_toe" vertex="-0.0002 -0.00635 -0.041 -0.0002 0.00635 -0.041 0.0034 -0.00635 -0.041 0.0034 0.00635 -0.041 -0.0002 -0.0064 -0.07 -0.0002 0.0064 -0.07 0.0034 -0.0064 -0.07 0.0034 0.0064 -0.07 -0.0002 -0.0059 -0.078 -0.0002 0.0059 -0.078 0.0034 -0.0059 -0.078 0.0034 0.0059 -0.078 -0.0002 -0.0033 -0.083 -0.0002 0.0033 -0.083 0.0034 -0.0033 -0.083 0.0034 0.0033 -0.083" />
   </asset>
   <worldbody>
     <body name="tool_fixture" mocap="true" pos="0.132 -0.299 0.0035" />
@@ -140,14 +141,14 @@
         <geom name="door__Door_receiver_plate_upper_rim" type="box" pos="0.298 0.0107 0.18545" size="0.0064 0.0006 0.00305" class="contact" />
         <body name="door_latch" pos="0.3176 -0.005 0.176" euler="0 0 0">
           <joint name="door_latch_angle" type="hinge" axis="0 -1 0" damping="0.01" frictionloss="0.0008" range="0 1.570796327" />
-          <inertial mass="0.035" pos="0.0014 0 -0.044" diaginertia="2.4e-05 2.5e-05 1.2e-06" />
+          <inertial mass="0.03192307692307692" pos="0.0014 0 -0.04" diaginertia="1.821047784e-05 1.896924776e-05 1.094505495e-06" />
           <geom name="door_latch__Door_folding_handle_upper_grip" type="box" pos="0.0016 0 -0.021" size="0.0018 0.006 0.02" class="contact" />
-          <geom name="door_latch__Door_folding_handle_lower_grip" type="box" pos="0.0016 0 -0.062" size="0.0018 0.0062 0.021" class="contact" />
-          <geom name="door_latch__Door_handle_finger_lip" type="box" pos="-0.00025 0 -0.0841" size="0.0013 0.0054 0.00375" class="contact" />
+          <geom name="door_latch__Door_folding_handle_lower_grip" type="mesh" mesh="afm_handle_toe" pos="0 0 0" class="contact" />
+          <geom name="door_latch__Door_handle_finger_lip" type="box" pos="-0.00025 0 -0.0761" size="0.0013 0.0054 0.00375" class="contact" />
           <geom name="door_latch__Door_release_hinge_barrel" type="cylinder" pos="0 0 0" size="0.0032 0.0062" zaxis="0 1 0" class="contact" />
           <geom name="door_latch__Enclosure_latch_cam_shaft" type="cylinder" pos="0 0.0102 0" size="0.002 0.0052" zaxis="0 1 0" class="contact" />
-          <site name="door_release" pos="-0.0014 0 -0.0855" size=".0006" group="4" rgba=".1 .8 .4 1" />
-          <site name="door_release_outer_grip" pos="0.0036 0 -0.077" size=".0006" group="4" rgba=".1 .8 .4 1" />
+          <site name="door_release" pos="-0.0014 0 -0.0775" size=".0006" group="4" rgba=".1 .8 .4 1" />
+          <site name="door_release_outer_grip" pos="0.0036 0 -0.069" size=".0006" group="4" rgba=".1 .8 .4 1" />
         </body>
       </body>
       <body name="scanner_latch" pos="0.119 -0.079 0.206" euler="0 0 0">

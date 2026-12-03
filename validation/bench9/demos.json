@@ -989,10 +989,10 @@
     "afm.full": {
       "seed": 0,
       "duration_s": 79.45,
-      "video_sha256": "ea0807a494140352d7c09d4010abf3d6e54899bbef685fd259394c7cecff16de",
+      "video_sha256": "22c3a1ae902ebd3fc64f7d72865d1a9221f8a69870c326dce30e9e2b0c59c719",
       "frames": 1589,
       "exposure_times_s": [],
-      "simulation_s": 63.22,
+      "simulation_s": 63.18,
       "events": [
         {
           "event": "handle_lifted",
@@ -1000,49 +1000,57 @@
         },
         {
           "event": "door_open",
-          "time": 2.64
+          "time": 2.62
         },
         {
           "event": "platform_lowered",
-          "time": 5.08
+          "time": 5.06
         },
         {
           "event": "scanner_released",
-          "time": 5.98
+          "time": 5.96
         },
         {
           "event": "drawer_out",
-          "time": 8.4
+          "time": 8.38
+        },
+        {
+          "event": "tips_opened",
+          "time": 10.08
+        },
+        {
+          "event": "edge_grip",
+          "time": 11.6
         },
         {
           "event": "chip_lifted",
-          "time": 12.02
+          "time": 12.0
         },
         {
           "event": "chip_on_puck",
-          "time": 16.76
+          "time": 16.74
         },
         {
           "event": "loaded_and_closed",
-          "time": 31.24
+          "time": 31.22
         },
         {
           "event": "retrieved",
-          "time": 47.18
+          "time": 47.14
         },
         {
           "event": "chip_returned",
-          "time": 52.08
+          "time": 52.06
         }
       ]
     },
     "afm.access": {
       "seed": 0,
       "duration_s": 15.3,
-      "video_sha256": "fa719e8fdb63d8f0bd41f21c09ddc29910e2cf279955c214ebaf497cbd1e4f27",
+      "video_sha256": "47267e411a237555117417efd842fd674f958996e9517f9eabe725a1c07eea48",
       "frames": 306,
       "exposure_times_s": [],
-      "simulation_s": 8.68,
+      "simulation_s": 8.66,
       "events": [
         {
           "event": "handle_lifted",
@@ -1050,26 +1058,26 @@
         },
         {
           "event": "door_open",
-          "time": 2.64
+          "time": 2.62
         },
         {
           "event": "platform_lowered",
-          "time": 5.08
+          "time": 5.06
         },
         {
           "event": "scanner_released",
-          "time": 5.98
+          "time": 5.96
         },
         {
           "event": "drawer_out",
-          "time": 8.4
+          "time": 8.38
         }
       ]
     },
     "afm.place": {
       "seed": 0,
       "duration_s": 18,
-      "video_sha256": "e5262dbaeeee6c279a20114850be08b16417442b6c2af0d5251920c990537f85",
+      "video_sha256": "231832fb2608d206cb7c491bcc81b652e60a6c0fc1f32c2b1bb3f34439ae1cfb",
       "frames": 360,
       "exposure_times_s": [],
       "simulation_s": 8.18,
@@ -1095,6 +1103,14 @@
           "time": 0.02
         },
         {
+          "event": "tips_opened",
+          "time": 1.3
+        },
+        {
+          "event": "edge_grip",
+          "time": 2.82
+        },
+        {
           "event": "chip_lifted",
           "time": 3.22
         },
@@ -1107,10 +1123,10 @@
     "afm.load": {
       "seed": 0,
       "duration_s": 42.25,
-      "video_sha256": "9681f46c2426b01c785dbebcf0e179e8d881bd353674bbe1560c5a59c2eaa49a",
+      "video_sha256": "e8927bc6ce734ba78797eb62f92ca78e7b5507a5b916244f5c9204de5aeab181",
       "frames": 845,
       "exposure_times_s": [],
-      "simulation_s": 31.52,
+      "simulation_s": 31.5,
       "events": [
         {
           "event": "handle_lifted",
@@ -1118,41 +1134,49 @@
         },
         {
           "event": "door_open",
-          "time": 2.64
+          "time": 2.62
         },
         {
           "event": "platform_lowered",
-          "time": 5.08
+          "time": 5.06
         },
         {
           "event": "scanner_released",
-          "time": 5.98
+          "time": 5.96
         },
         {
           "event": "drawer_out",
-          "time": 8.4
+          "time": 8.38
+        },
+        {
+          "event": "tips_opened",
+          "time": 10.08
+        },
+        {
+          "event": "edge_grip",
+          "time": 11.6
         },
         {
           "event": "chip_lifted",
-          "time": 12.02
+          "time": 12.0
         },
         {
           "event": "chip_on_puck",
-          "time": 16.76
+          "time": 16.74
         },
         {
           "event": "loaded_and_closed",
-          "time": 31.24
+          "time": 31.22
         }
       ]
     },
     "afm.unload": {
       "seed": 0,
       "duration_s": 42.65,
-      "video_sha256": "c882d84a3dbeef4d229920759fe71753b8847105b2297068c1664a1aada9d99f",
+      "video_sha256": "31cb79f113bc6201a63460bac6e28ed618897d1a026ea9060dca3d69f51d498d",
       "frames": 853,
       "exposure_times_s": [],
-      "simulation_s": 32.02,
+      "simulation_s": 32.0,
       "events": [
         {
           "event": "loaded_and_closed",
@@ -1164,41 +1188,49 @@
         },
         {
           "event": "door_open",
-          "time": 3.38
+          "time": 3.36
         },
         {
           "event": "platform_lowered",
-          "time": 5.82
+          "time": 5.8
         },
         {
           "event": "scanner_released",
-          "time": 6.72
+          "time": 6.7
         },
         {
           "event": "drawer_out",
-          "time": 9.14
+          "time": 9.12
+        },
+        {
+          "event": "tips_opened",
+          "time": 12.82
+        },
+        {
+          "event": "edge_grip",
+          "time": 15.84
         },
         {
           "event": "chip_lifted",
-          "time": 15.86
+          "time": 15.84
         },
         {
           "event": "retrieved",
-          "time": 16.14
+          "time": 16.12
         },
         {
           "event": "chip_returned",
-          "time": 20.94
+          "time": 20.92
         }
       ]
     },
     "afm.cycle": {
       "seed": 0,
       "duration_s": 25.15,
-      "video_sha256": "4ad48d912e94226063eaffd28e25f75ed661267b3d9ad2528b861cca18607c26",
+      "video_sha256": "31a8cc40b3bcaa05083c98ae992ea2ed623f96710f4a8735c139399ee0f1628a",
       "frames": 503,
       "exposure_times_s": [],
-      "simulation_s": 17.68,
+      "simulation_s": 17.66,
       "events": [
         {
           "event": "handle_lifted",
@@ -1206,19 +1238,19 @@
         },
         {
           "event": "door_open",
-          "time": 2.64
+          "time": 2.62
         },
         {
           "event": "platform_lowered",
-          "time": 5.08
+          "time": 5.06
         },
         {
           "event": "scanner_released",
-          "time": 5.98
+          "time": 5.96
         },
         {
           "event": "drawer_out",
-          "time": 8.4
+          "time": 8.38
         }
       ]
     }
@@ -1250,9 +1282,9 @@
       "xml_sha256": "ea64eee828cbf818fbc1339c999ff700b6f83219c89502ab8c57f0f252b8fb8b"
     },
     "afm": {
-      "sha256": "25f16e6d1ca3951b13ebfc74832c24c908f858444c178ec35ae34b2a8edff038",
-      "model_sha256": "4ecb37cad210e1bb9683815e04c036d821f5c571560d8e10cfafd84305ace751",
-      "xml_sha256": "569c2e5ad16c0e7165df6549e5659678573688ff935fffb9933f68c034664890"
+      "sha256": "655ec8983124acbbee9b10c9a78ef1cde78269565629ee04f1d3b98a229e5d79",
+      "model_sha256": "75e28967625ced3c39531190b6ca28275e166a40a4abd50c0c5eeec6bbb980ed",
+      "xml_sha256": "9a8558d1a57900c682a11ff6bb5f1c58e47724f732642ef2999a4980bfbb3c9e"
     }
   }
 }
