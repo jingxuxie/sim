@@ -120,7 +120,7 @@ def lock_post(lab):
 
 
 def turn_by_contact(lab,bolt,tool):
-    """Turn a seated, unwelded driver half a turn and back. Never drive the bolt."""
+    """Turn an unwelded driver and reverse it. Never apply force to a screw."""
     lab.reset()
     m,d = lab.model,lab.data
     handle = seat(lab,bolt,tool)
@@ -133,17 +133,24 @@ def turn_by_contact(lab,bolt,tool):
     axis = start.apply([0,0,1])
     dt = m.opt.timestep
     force = np.zeros(6)
-    for loosen in (True,False):
+    name = lab.joints[bolt]['name']
+    adjust = name in ('tip','tilt')
+    pitch = .3175 if adjust else 1.  # mm per turn
+    # A steering correction of 30 degrees already moves the spot by microns.
+    # Mirrored signs exercise both sides of the nominal adjuster position.
+    angle = {'tip':30,'tilt':-30}.get(name,180)
+    spin = -angle if adjust else angle  # CW is positive on a mirror dial.
+    for turning in (True,False):
         peak,depth = 0.,0.
         for i in range(round(.605/dt)):
             # Compliant grasp at the tool COM. Follow the nominal thread
             # pitch with a smooth ramp, then hold briefly to measure backlash.
             t = min(i*dt/.56,1.)
             ramp = t*t*(3-2*t)
-            half = ramp if loosen else 1-ramp
-            goal = start*Rotation.from_rotvec([0,0,np.pi*half])
+            turn = spin*(ramp if turning else 1-ramp)
+            goal = start*Rotation.from_rotvec([0,0,np.deg2rad(turn)])
             R = Rotation.from_matrix(body.xmat.reshape(3,3))
-            dp = center+.0005*half*axis-body.xipos
+            dp = center+.001*pitch*turn/360*axis-body.xipos
             dr = (R.inv()*goal).as_rotvec()
             d.xfrc_applied[k,:3] = m.body_mass[k]*(225**2*dp-450*body.cvel[3:]-m.opt.gravity)
             d.xfrc_applied[k,3:] = R.apply(m.body_inertia[k]*(300**2*dr-600*handle.qvel[3:]))
@@ -153,12 +160,19 @@ def turn_by_contact(lab,bolt,tool):
                     mj.mj_contactForce(m,d,n,force)
                     peak = max(peak,force[0])
                     depth = max(depth,-d.contact[n].dist)
-            assert abs(lab.value(bolt+"_lead")-lab.value(bolt)/360)<.01
+            assert abs(lab.value(bolt+"_lead")-pitch*lab.value(bolt)/360)<.01
         assert peak>.02 and depth<.00008
-        assert abs(lab.value(bolt)-(180 if loosen else 0))<6
+        assert abs(lab.value(bolt)-(angle if turning else 0))<(3 if adjust else 6)
+        if adjust:
+            # The measured optical pose must follow the contact-driven dial.
+            uv=lab.trace()['signals']['cryo.sample']['uv']
+            offset=uv[1] if name=='tip' else -uv[0]
+            if turning:assert offset>.001
+            else:assert abs(offset)<.0005
         print(f"{tool} × {bolt}: {lab.value(bolt):.1f}°, "
               f"{lab.value(bolt+'_lead'):.3f} mm, peak {peak:.2f} N")
-    caught = lab.value("entry.height")
+    post = bolt.split('.')[0]+'.height'
+    caught = lab.value(post)
     if bolt=="entry.screw":
         assert caught<-.5
     else:
@@ -171,17 +185,23 @@ def turn_by_contact(lab,bolt,tool):
         assert abs(lab.value(bolt+"_lead")-lab.value(bolt)/360)<.01
     park(lab,tool)
     lab.step(50)
-    assert abs(lab.value("entry.height")-caught)<.005
+    assert abs(lab.value(post)-caught)<.005
 
 
 def verify(name):
     bare = Lab.load(name)
     if name=="montana":
+        for bolt,wrong in [('ex1.tip','short'),('entry.clamp','fine')]:
+            with np.testing.assert_raises(ValueError):
+                seat(bare,bolt,wrong)
+            assert bare.data.eq_active[bare.model.equality(wrong+".park").id]
         driver_occlusion(bare)
         lock_post(bare)
         for tool in ("short","long"):
             for bolt in ("entry.screw","entry.clamp"):
                 turn_by_contact(bare,bolt,tool)
+        for bolt in ('ex1.tip','ex1.tilt'):
+            turn_by_contact(bare,bolt,'fine')
         bare.reset()
         bare = with_finger(bare)
     full = Lab(bare.spec,bare.xml,visual=True)

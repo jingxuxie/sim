@@ -1,4 +1,4 @@
-"""Metric CF125 clamp, M6 socket bolt and TS6H/M holder thumbscrew.
+"""CF125 clamp and hex socket heads for hold-downs, post locks and KM100s.
 
 Dimensions in mm from the CF125 and PH2E drawings (mounts.SOURCES).
 Metric thumb: https://www.thorlabs.com/item/TS6H/M
@@ -37,7 +37,7 @@ def polar(r, a, z):
 
 
 @lru_cache(None)
-def head(radius,height,thumb):
+def head(radius,height,shoulder,flat,depth):
     """Circular OD with a chamfer, real internal hex flats and sloped lead-in."""
     out=Surface()
     angles=[i*pi/24 for i in range(48)]
@@ -47,12 +47,16 @@ def head(radius,height,thumb):
         return [polar(flat/cos((a+pi/6)%(pi/3)-pi/6),a,z) for a in angles]
 
     # End face is the local XY plane, +X normal to the first flat.
-    shoulder=.46 if thumb else .30
     rings=[circle(radius-.20,-height),circle(radius,-height+.20),
-           circle(radius,-shoulder),circle(radius-shoulder,0),
-           hexagon(2.83,0),hexagon(2.53,-.3),hexagon(2.53,-3.12)]
+           circle(radius,-shoulder),circle(radius-shoulder,0)]
+    # The small KM100 socket is set back inside a round, countersunk knob.
+    if flat<2:
+        rings.extend((circle(2.43,0),circle(1.82,-.42),hexagon(flat+.17,-.42),
+                      hexagon(flat,-.58),hexagon(flat,-depth)))
+    else:
+        rings.extend((hexagon(flat+.30,0),hexagon(flat,-.3),hexagon(flat,-depth)))
     for i,(a,b) in enumerate(zip(rings,rings[1:])):
-        if i>=4:
+        if i>=len(rings)-3:
             for side in range(6):
                 idx=[(8*side-4+j)%48 for j in range(9)]
                 out.band([a[j] for j in idx],[b[j] for j in idx])
@@ -62,15 +66,33 @@ def head(radius,height,thumb):
 
 
 @lru_cache(None)
-def thread(turns):
-    """Truncated right-handed V crest, one revolution per mm of axial feed."""
+def thread(turns,pitch=1.,radius=3.):
+    """Truncated right-handed V crest on a metric or fine-pitch adjuster."""
     out=Surface()
     layers=[]
-    for dz,r in [(-.38,2.53),(-.066,2.984),(.066,2.984),(.38,2.53)]:
-        layers.append([polar(r,i*pi/10,dz+i/20) for i in range(20*turns+1)])
+    for dz,dr in [(-.38,-.47),(-.066,-.016),(.066,-.016),(.38,-.47)]:
+        layers.append([polar(radius+pitch*dr,i*pi/10,pitch*(dz+i/20)) for i in range(20*turns+1)])
     for a,b in zip(layers,layers[1:]):
         out.band(a,b)
     return out.geometry()
+
+
+def wrench_head(body,R,H,mat,*,size=5,pitch=1.,shoulder=.30):
+    """Head origin at the mouth; local +Z outwards. Clear each hex flat
+    by 0.6% of the bit width so a seated key can take up the backlash."""
+    depth,seat=(2.35,1.9) if size==2 else (3.12,2.65)
+    body.joints[0]['socket']=dict(body=body.id,hex=size,depth=seat,pitch=pitch)
+    # Six walls and a floor allow physical torque transfer. A single MuJoCo
+    # mesh collision hull would instead seal off the entire socket.
+    flat=.506*size
+    outer=R*cos(pi/6)
+    for i in range(6):
+        body.contact('box',polar((flat+outer)*.5,i*pi/3,-depth*.5),
+                     (outer-flat,R,depth),(0,0,i*60))
+    bottom=(0,0,-(H+depth)*.5)
+    body.contact('cyl',bottom,(R,H-depth))
+    body.part(head(R,H,shoulder,flat,depth),O,O,mat)
+    body.cyl(bottom,R-.20,H-depth,'#12151a',n=48)
 
 
 def drive(base,key,point,rot=O,*,thumb=False):
@@ -82,17 +104,8 @@ def drive(base,key,point,rot=O,*,thumb=False):
     body=slide.child(name)
     title="Post lock" if thumb else ("Fork bolt" if key=='clamp' else "Base bolt "+key[-1])
     body.joint(key,(0,0,1),0,turns*360,step=1,mass=.008,title=title)
-    body.joints[0]['socket']=dict(body=body.id,hex=5,depth=2.65,pitch=1.)
     R,H=(7.04,7.9) if thumb else (5.,6.)
-    # Split the wrench recess into six solids so a real hex bit can seat and
-    # transfer torque. Do not let a solid cylinder/convex hull fill the socket.
-    outer=R*cos(pi/6)
-    for i in range(6):
-        body.contact('box',polar((2.53+outer)*.5,i*pi/3,-1.56),
-                     (outer-2.53,R,3.12),(0,0,i*60))
-    body.contact('cyl',(0,0,-(H+3.12)*.5),(R,H-3.12))
-    body.part(head(R,H,thumb),O,O,'anodized' if thumb else 'black')
-    body.cyl((0,0,-(H+3.12)*.5),R-.20,H-3.12,'#12151a',n=48)
+    wrench_head(body,R,H,'anodized' if thumb else 'black',shoulder=.46 if thumb else .30)
     # Shank threads disappear into the tapped holder/table. Only the exposed
     # length needs visible crests. The mating thread is a joint constraint.
     length=9.1 if thumb else 16

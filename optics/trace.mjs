@@ -297,6 +297,12 @@ function spectrum(ray,s,hit){
   if(!(slope>0))return;
   const centerNm=center-hit.uv[0]/slope,half=s.radius/slope;
   filter(ray,{min:centerNm-half,max:centerNm+half});
+  if(!ray.power){
+    // Dispersion puts this light off the active area. Preserve the reason
+    // on the traced hit without recording a signal on the sensor.
+    hit.outsideWindow=[centerNm-half,centerNm+half];
+    return;
+  }
   // Optical resolution is limited by the focused spot and finite slit.
   const lineWidth=Math.hypot(ray.fwhm,hit.w1*fwhmSigma/(2*slope));
   const pixel=(ray.wavelength-centerNm)/half;
@@ -309,6 +315,7 @@ function emit(s,ray=null){
     wavelength:s.wavelength??532,fwhm:s.fwhm??0,
     reflected:false,pl:false,hops:0};
   if(s.opo){
+    ray.convertedAt=s.id;
     ray.wavelength=s.wavelength??720;ray.fwhm=s.fwhm??1;
     ray.band=null;
     ray.power*=s.conversion??.12;
@@ -342,6 +349,8 @@ function sample(ray,s,hit,signals,queue,objective){
   const plPower=pump.power*clamp(s.yield??.001)*overlap*pump.wavelength/emission;
   hit.overlap=overlap;
   const incident=signals[s.id];
+  incident.emission=emission;
+  incident.excitablePower=(incident.excitablePower||0)+pump.power;
   incident.emitted=(incident.emitted||0)+plPower;
   if(plPower>0){
     const spot=add(s.p,add(ray.p,s.p,-1),patch2/total2);
@@ -387,6 +396,7 @@ export function trace(spec,{sites:poses,poses:bodies={},q={},settings={}}){
     const b=add(a,ray.d,length);
     ray.u+=length;ray.p=b;
     const seg={from:ray.from,to:blocked?null:loc?.s.id??null,a,b,source:ray.source,
+      ...(ray.convertedAt&&{convertedAt:ray.convertedAt}),
       parent:ray.parent??-1,
       power:ray.power,wavelength:ray.wavelength,stokes:ray.stokes,
       w0,w1:width(ray),pl:ray.pl,reflected:ray.reflected};

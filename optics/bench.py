@@ -186,8 +186,8 @@ class Bench:
                 if j["lock"] and j["name"]=="height":
                     attrs.update(solreflimit='.004 1',solimplimit='.96 .96 .001',frictionloss='0')
                 if j['follow'] and joints[j['follow'][0]].get('socket'):
-                    # Apply thread friction on the hinge only; the slide
-                    # resolves axial reaction forces through the pitch link.
+                    # The screw hinge carries the thread friction. Its lead
+                    # slide and mirror pivots transmit loads through the links.
                     attrs['frictionloss']='0'
                 sub(node,'joint',name=jname,type=j['kind'],axis=fmt(j["axis"]),**attrs)
                 jstart=j["start"]
@@ -197,9 +197,9 @@ class Bench:
                     ratio=k*unit/scale(joints[other]['kind'])
                     first,second=jname,other
                     if joints[other].get('socket'):
-                        # Express thread error in radians. In metres the
-                        # solver's regularization lets a driver push the head
-                        # several mm in without turning the screw.
+                        # Express the residual in screw radians. Referencing
+                        # the small travel of the slide or mirror pivot makes
+                        # the coupling too soft under a driver load.
                         first,second,ratio=other,jname,1/ratio
                     sub(eq,'joint',name=jname,joint1=first,joint2=second,polycoef=fmt([0,ratio,0,0,0]),
                         solref='.004 1',solimp='.9999 .9999 .001')
@@ -224,8 +224,8 @@ class Bench:
                 else: raise ValueError(kind)
                 attrs=dict(mesh=meshes[index]) if kind=='mesh' else dict(size=fmt([x*.001 for x in size]))
                 if (socket and kind=='box') or (b.c["kind"]=='driver' and k==0):
-                    # Bit and six socket flats have just 30 microns of radial
-                    # play. Softer gripper contacts here let the bit slip.
+                    # 12 µm radial play on the 2 mm bit; 30 µm on the 5 mm.
+                    # Softer gripper contacts here let the bit slip.
                     attrs.update(solref='.004 1',solimp='.96 .96 .001')
                 sub(node,'geom',name=f'{b.id}.{k}',**loc(pos,quat),type=shape,**attrs,group='3',
                     contype=str(code<<4),conaffinity=str(((255-code)<<4)|15),

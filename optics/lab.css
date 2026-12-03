@@ -40,6 +40,14 @@ small,#meta,#spot,#arrival,.legend{color:#425f64;font-size:12px}
 #feedback{margin-top:16px;background:#0e262a;color:#e4eeeb;border-radius:8px;overflow:hidden;padding:8px}
 #feedback select{background:#193439;border:0;color:#edf3ee;font-size:13px}
 #output{font:13px/1.6 ui-monospace,monospace;margin:4px 8px;color:#9df1cc}
+#excitation,#sample-note{font-size:13px;color:#425f64}
+#sample-note{margin-top:2px;color:#874500}
+#spectral-gap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ aspect-ratio:320/168;margin-top:6px;text-align:center;background:#152629;border-radius:5px}
+#rejected{font-weight:600;color:#ffc677}
+#band{font-size:13px;color:#bfd1d0}
+#tune{margin-top:6px;font-size:12px;padding:5px 10px;background:#234347;border-color:#3b6365;color:#e4eeeb}
+#tune:hover{background:#31575b}
 aside canvas{width:100%;display:block;border-radius:5px;margin-top:6px}
 #meta{margin:7px 0 13px}
 #search{margin-bottom:6px}
@@ -53,7 +61,7 @@ button.picked{background:#e0f2ed;color:var(--green);border-color:#77b2a0}
 input:disabled,button:disabled{opacity:.5;cursor:default}
 summary{padding:7px 0;font-weight:600}
 .fasteners[open]{padding:0 10px 12px;background:#f4f7f7;border:1px solid var(--edge);border-radius:8px}
-.fasteners .socket-choice,.fasteners .control{margin-top:9px}
+.fasteners .socket-choice,.fasteners .control,.fasteners .post{margin-top:9px}
 .fasteners .feed{display:block;font:12px/1.6 ui-monospace,monospace;color:#27565b}
 .fasteners select,.fasteners button{font-size:13px;padding:5px 7px}
 .row button{flex:none}
@@ -75,5 +83,5 @@ summary{padding:7px 0;font-weight:600}
  #tools select{max-width:110px;font-size:12px}
  .pill button{font-size:12px;padding:6px}
  #layers p{display:none}
- aside{border:0}aside canvas{max-width:430px}
+ aside{border:0}aside canvas,#spectral-gap{max-width:430px}
 }

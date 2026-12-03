@@ -7,7 +7,7 @@ Use +Y for the optical face; XZ angle is measured from X toward Z.
 from functools import lru_cache
 from math import asin, atan2, cos, degrees, hypot, pi, radians, sin, sqrt
 
-from fasteners import drive, hold_down
+from fasteners import drive, hold_down, thread, wrench_head
 
 O = (0, 0, 0)
 FACE = (-90, 0, 0)             # cylinder +Z points along +Y
@@ -93,18 +93,6 @@ def grip(r, width, count):
         a=180*i/count
         pairs.append((radial(r-i%2*.23,a),radial(r-.3,a)))
     return strip(pairs,width,True)
-
-
-def thumb(b, pos, rot, r, width):
-    # Knurled knob body plus a recessed driver socket and angular index.
-    b.cyl(pos,r-.15,width,"black",rot,n=40)
-    b.part(grip(r,width-.85,34),pos,rot,"anodized")
-    b.contact("cyl",pos,[r,width],rot)
-    face=b.child(b.id.rsplit('.',1)[-1]+"Cap",pos,rot)
-    face.ring((0,0,width/2),r-.28,2.35,.34,"black",n=32)
-    face.cyl((0,0,width/2+.03),2.31,.08,TRUE_BLACK,n=6)
-    face.label("THORLABS",(0,3.67,width/2+.22),9.1,1.55)
-    face.cyl((0,-.79*r,width/2+.19),.54,.10,"white",n=10)
 
 
 def grid(c,x,y):
@@ -271,14 +259,22 @@ def mirror(b,c):
             b.cyl((sx,yy,sz),2.33,.44,"steel",FACE,n=12)
         b.cyl((sx,-21.79,sz),2.06,.59,TRUE_BLACK,FACE,n=16)
         b.box((sx,-22.1,sz),(.66,.72,7.2) if name=="tip" else (7.2,.72,.66),"silver")
-        drive=b.child(name+"Lead",(x,-35.1,z))
-        drive.joint(name+"_lead",(0,1,0),None,None,kind="slide",mass=.003,
-                    follow=(name,.3175/360))
-        screw=drive.child(name+"Screw").joint(name,(0,1,0),-2880,2880,
+        # Mouth frame: +Z points out, local -Z preserves the KM100
+        # controls' positive clockwise turn and inward slide.
+        lead=b.child(name+"Lead",(x,-38.8,z),BACK)
+        lead.joint(name+"_lead",(0,0,-1),None,None,kind="slide",mass=.003,
+                   follow=(name,.3175/360))
+        screw=lead.child(name+"Screw").joint(name,(0,0,-1),-2880,2880,
                      title=txt,mass=.009,step=1)
-        screw.cyl((0,16,0),3.15,22.4,"steel",FACE,n=18)
-        screw.cyl((0,5.3,0),5.7,3.5,"black",FACE,n=24)
-        thumb(screw,O,BACK,7.4,7.4)
+        wrench_head(screw,7.17,7.4,"black",size=2,pitch=.3175,shoulder=.42)
+        screw.part(grip(7.4,6.5,54),(0,0,-3.7),O,"anodized")
+        screw.cyl((0,0,-9.0),5.7,3.5,"black",n=36)
+        screw.cyl((0,0,-19.7),3.03,22.4,"steel",n=32)
+        screw.part(thread(26,.3175,3.175),(0,0,-18.92),O,"steel")
+        for i,ch in enumerate("THORLABS"):
+            angle=22.5*(3.5-i)
+            screw.label(ch,(*radial(4.79,90+angle),.019),1.83,2.32,(0,0,angle))
+        screw.cyl((0,-5.07,.016),.78,.032,"white",n=16)
     b.label("KM100",(0,-21.73,-23.3),7.2,1.4,BACK)
 
 

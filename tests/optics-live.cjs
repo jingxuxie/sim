@@ -47,6 +47,39 @@ async function main(){
   await page.mouse.click(...await optic());
   await at('pump_pick.flip',0);assert(await green());
 
+  // Reproduce an OPO reflection entering the slit with the grating
+  // still set for the DPSS emission experiment. Retune, then restore PL.
+  await page.evaluate(()=>spectroscopy.emit({q:{'pump_pick.flip':90,'opo_pick.flip':0}}));
+  await page.locator('#spectral-gap').waitFor();
+  assert.match(await page.textContent('#excitation'),/OPO 1150 nm/);
+  assert.match(await page.textContent('#rejected'),/Reflection at 1150 nm/);
+  assert.match(await page.textContent('#band'),/665.7–774.3 nm/);
+  await btn('Adjust grating').click();
+  const center=page.getByLabel('Center wavelength (nm)',{exact:true});
+  await center.fill('1150');await center.press('Enter');
+  await wait(()=>spectroscopy.result.signals['spec.ccd']?.reflectedPower>0);
+  assert.equal(await page.evaluate(()=>spectroscopy.result.signals['spec.ccd'].plPower),0);
+  await btn('Reset').click();
+  await wait(()=>spectroscopy.result.signals['spec.ccd']?.plPower>0);
+  assert(await page.locator('#spectral-gap').isHidden());
+  console.log('OPO: spectrometer receives an out-of-band reflection; grating scan recovers it');
+
+  await page.evaluate(()=>spectroscopy.view.frame('ex1'));
+  await page.mouse.click(...await point('ex1.tipScrew'));
+  assert.equal(await page.getByLabel('Driver',{exact:true}).inputValue(),'fine');
+  const pl=()=>page.evaluate(()=>spectroscopy.result.signals['spec.ccd'].plPower);
+  const aligned=await pl();
+  await btn('Advance').click();await at('ex1.tip',5);
+  await at('ex1.tip_lead',5*.3175/360);
+  assert(await pl()<aligned*.8);
+  await btn('Back out').click();await at('ex1.tip',0);
+  assert(Math.abs(await pl()/aligned-1)<.001);
+  await choose('Socket','ex1.tilt');
+  await btn('Back out').click();await at('ex1.tilt',-5);
+  assert.deepEqual(await page.evaluate(()=>spectroscopy.state.driver),{joint:'ex1.tilt',tool:'fine'});
+  await btn('Reset').click();await at('ex1.tilt',0);
+  console.log('KM100: picked rear socket, turned both adjusters with the precision driver, recovered alignment');
+
   await page.evaluate(()=>spectroscopy.view.frame('entry.screw'));
   await page.mouse.click(...await point('entry.thumb'));
   assert.equal(await page.getByLabel('Socket',{exact:true}).inputValue(),'entry.screw');

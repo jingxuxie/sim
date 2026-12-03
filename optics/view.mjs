@@ -4,7 +4,7 @@ import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {lighting} from '../live-studio.js?v=live2';
 import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=2';
 import {shape,matrix} from './geometry.mjs?v=2';
-import {wheelSlots} from './trace.mjs?v=2';
+import {wheelSlots} from './trace.mjs?v=3';
 
 const matData=fetch('./materials.json?v=2').then(r=>r.json());
 const hdr=lighting();
@@ -168,7 +168,7 @@ class View{
     const [x,y,z,w]=fine.dim,radius=round?Math.max(x,w):0;
     const bounds=special?g.boundingSphere:new T.Sphere(V(),round?Math.hypot(radius,z/2):Math.hypot(x,y,z)/2);
     const extent=round?radius:bounds.radius;
-    const grooves=!hit&&k==='mesh'&&(/\.(tipScrew|tiltScrew)$/.test(b.id)||
+    const grooves=!hit&&k==='mesh'&&((mat!=='black'&&/\.(tipScrew|tiltScrew)$/.test(b.id))||
          (mat==='black'&&b.id.endsWith('.thumb'))||
          (mat==='steel'&&/\.(thumb|clamp\d?Bolt)$/.test(b.id)));
     // Label UVs are unused on solids. Reuse those bytes for the part
@@ -240,10 +240,14 @@ class View{
   const ray=new T.Ray(),box=new T.Box3(),hit=V(),up=V(0,0,1);
   let best=dir,low=Infinity;
   for(const lift of [0,.36,.82,1.6]){
-   for(const a of [0,-.42,.42,-.78,.78,-1.10,1.10,2.45,-2.45,Math.PI]){
+   for(const a of [0,-.42,.42,-.78,.78,-.93,.93,-1.10,1.10,2.45,-2.45,Math.PI]){
     const test=dir.clone().applyAxisAngle(up,a).addScaledVector(up,lift).normalize();
-    if(face&&test.dot(face)<.61)continue; // Keep the dial and index legible.
+    const facing=face?test.dot(face):1;
+    if(facing<.14)continue;
     let score=lift*.55+Math.abs(a)*.37;
+    // Prefer a legible front view but allow oblique views if the
+    // alternative puts the camera inside a neighboring laser housing.
+    if(facing<.61)score+=4+4*(.61-facing);
     if(score>=low)continue;
     for(const {inv,half,margin,p} of nearby){
      ray.origin.copy(p);ray.direction.copy(test).transformDirection(inv);
@@ -268,16 +272,20 @@ class View{
     target=V(...p.p);
     const axis=V(0,0,1).transformDirection(matrix(p.p,p.q));
     const tool=this.state.driver?.joint===id&&this.state.driver.tool;
-    const length=tool==='long'?120:tool?14:0;
+    const length=tool?this.centers.get(tool).length-bolt.socket.depth:0;
+    const adjuster=bolt.name==='tip'||bolt.name==='tilt';
     if(Math.abs(axis.z)>.9){
       dir=target.clone().sub(root).setZ(0).normalize().applyAxisAngle(V(0,0,1),.61);
       dir.z=tool?.53:1.06;
+    }else if(adjuster){
+      dir=axis.clone().applyAxisAngle(V(0,0,1),tool?.84:.38);dir.z+=.24;
+      face=axis;
     }else{
       dir=axis.clone().applyAxisAngle(V(0,0,1),tool?.95:.48);dir.z=.41;
     }
     target.addScaledVector(axis,length*.46-3);
-    span=(length>30?180:bolt.name==='screw'?44:67)*Math.max(1,1/aspect);
-    dir=this.clearAngle(bolt.comp,target,dir,span);
+    span=(length>30?180:adjuster?35:bolt.name==='screw'?44:67)*Math.max(1,1/aspect);
+    dir=this.clearAngle(bolt.comp,target,dir,span,face);
   }else if(id==='sample'){
     target=V(...this.state.sites['cryo.sample'].p);
     dir=mtn?V(-.31,-1,.42):V(.18,-1,.19);span=88;
@@ -298,6 +306,13 @@ class View{
     }
     if(c.kind==='pole'){target.z+=c.length/2;span=c.length*1.25;}
     if(c.kind==='detector')span=265;
+    if(c.kind==='mirror'&&this.sockets.has(id+'.tip')){
+     const at=key=>this.state.poses[this.sockets.get(id+'.'+key).socket.body];
+     const a=at('tip'),b=at('tilt');
+     face=V(0,0,1).transformDirection(matrix(a.p,a.q));
+     target.lerpVectors(V(...a.p),V(...b.p),.5).addScaledVector(face,-11);
+     dir=face.clone().applyAxisAngle(V(0,0,1),.35);dir.z+=.31;span=103;
+    }
     if(c.kind.startsWith('flip_')||c.kind==='dump'){
      const shift=(c.sign||1)*11.5;
      target.add(encode([c.dual?0:shift,c.dual?-12:0,(this.state.q[id+'.height']||0)-13]));
@@ -311,8 +326,8 @@ class View{
     if(c.kind==='driver'||c.kind==='rack'){
      if(this.state.driver?.tool===c.id){this.frame(this.state.driver.joint);return;}
      dir.set(-.42,-1,.55);
-     target.z+=c.id==='short'?8:58;
-     span=c.id==='short'?55:206;
+     target.z+=c.length?c.length/2:58;
+     span=c.length<30?55:206;
     }
     span*=Math.max(1,1/aspect);
     if(span<=365&&this.state)dir=this.clearAngle(c.id,target,dir,span,face);

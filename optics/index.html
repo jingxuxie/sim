@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Optical tables · Quantum Lab</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="lab.css?v=2">
+<link rel="stylesheet" href="lab.css?v=3">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
@@ -49,12 +49,19 @@
 <aside>
  <div class="panel">
  <h1 id="heading">Optical tables</h1>
- <label for="route">Experiment</label>
+ <label for="route">Experiment preset</label>
  <div class="row"><select id="route"></select><button id="reset" title="Restore this experiment">Reset</button></div>
+  <p id="excitation"></p>
+  <p id="sample-note" hidden></p>
  <div id="feedback">
   <select id="detector" aria-label="Monitor"></select>
   <p id="output"></p>
   <canvas id="screen" hidden></canvas>
+  <div id="spectral-gap" hidden>
+   <span id="rejected"></span>
+   <span id="band"></span>
+   <button id="tune">Adjust grating</button>
+  </div>
  </div>
  <details id="walk">
   <summary>Follow signal path</summary>
@@ -94,5 +101,5 @@
  </div>
 </aside>
 </main>
-<script type="module" src="ui.mjs?v=2"></script>
+<script type="module" src="ui.mjs?v=3"></script>
 </body></html>

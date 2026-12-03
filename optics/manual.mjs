@@ -8,7 +8,7 @@ export class Manual {
   const {m,mj}=lab;
   for(const c of lab.spec.components.filter(c=>c.kind==='driver')){
    const k=mj.mj_name2id(m,mj.mjtObj.mjOBJ_JOINT.value,c.id+'.pose');
-   this.tools.set(c.id,{body:this.bodies.get(c.id+'.root'),idx:m.jnt_qposadr[k],
+   this.tools.set(c.id,{hex:c.hex,body:this.bodies.get(c.id+'.root'),idx:m.jnt_qposadr[k],
       park:mj.mj_name2id(m,mj.mjtObj.mjOBJ_EQUALITY.value,c.id+'.park')});
   }
   this.driver=null;
@@ -50,7 +50,9 @@ export class Manual {
  }
  seat(request){
   const {tool,joint}=request;
-  if(!this.tools.has(tool)||!this.lab.joints.get(joint)?.socket)throw Error('Unknown driver or socket');
+  const socket=this.lab.joints.get(joint)?.socket;
+  if(!this.tools.has(tool)||!socket)throw Error('Unknown driver or socket');
+  if(this.tools.get(tool).hex!==socket.hex)return 'This socket takes a '+socket.hex+' mm hex driver.';
   if(this.driver?.joint===joint&&this.driver.tool===tool)return;
   const old=this.driver;
   this.park();
@@ -87,6 +89,7 @@ export class Manual {
   }
   if(park){this.park();return;}
   if(seat||drive){
+   if(drive&&!Number.isFinite(drive.delta))throw Error('Specify a turn angle in degrees.');
    const fail=this.seat(seat||drive);
    if(fail||!drive)return fail;
    const {joint,delta}=drive,j=lab.joints.get(joint);

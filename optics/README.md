@@ -16,11 +16,13 @@ keeps the main rail, but routes collection into a spectrometer side slit.
 
 ## Operating the table
 
-1. Choose an **Experiment** to align a measurement path and monitor its detector.
-   **Reset** restores that experiment. Select another detector independently.
+1. Choose an **Experiment preset** to align a measurement path and monitor
+   its detector. **At sample** shows the current illumination, even after
+   you move a mirror. **Reset** restores the preset.
 2. **Follow signal path** shows the ordered surfaces from source to detector.
-   Use the arrows or jump to a surface. When a detector goes dark, its last
-   illuminated route remains available. Click the moving optic or hinge to
+   Use the arrows or jump to a surface. If light is outside the detector's
+   wavelength window you can still follow its route; if the path is broken,
+   its last illuminated route remains available. Click the moving optic or hinge to
    **flip** it. The rays and readout follow the changing pose. Shift-click
    to select without switching, double-click to inspect, or search by name.
 3. Adjust the mechanisms. **Fine** shortens the slider range; number fields
@@ -45,7 +47,21 @@ changes from linear to elliptical to circular. On Montana, select **White light
 · FLIR**, open **Sample** and move sample Y by 0.04 mm to see defocus. On
 attoDRY the focus axis is Z.
 
+On Montana, switching **Select DPSS** out and **Select OPO** in replaces
+the 532 nm pump with 1150 nm light. The simulated sample cannot generate
+720 nm emission with that pump. Its reflection (cyan) reaches the slit but
+falls outside the default 665.7–774.3 nm CCD window. Restore the DPSS to
+see emission (blue), or use **Adjust grating** to center the simulated
+spectrometer on the reflection. The model does not include the wavelength
+response of a specific CCD.
+
 ### Work with a driver
+
+Click either [rear mirror adjuster](https://jingxuxie.com/sim/optics/?socket=ex1.tip)
+or expand **Mirror drivers & post**. **Advance** turns the red 5/64″
+(2 mm) driver clockwise and **Back out** reverses it. Changes to the
+two independent adjusters steer the beam; watch the spot or detector as
+you turn. The default increment is 5° of screw rotation.
 
 Open the [Montana iris lock](https://jingxuxie.com/sim/optics/?socket=entry.screw)
 or click a screw head. Under **Post & bolts**, choose a socket, a 5 mm
@@ -113,19 +129,23 @@ lab.data.xfrc_applied[grip] = 0
 park(lab, "short")
 ```
 
-Both [drivers](drivers.py) have a free joint and a 5 mm hex bit. `seat`
-releases the stand's weld and places the bit in a socket, rejecting an
-obstructed pose. It does not weld the bit to the screw or plan an approach.
+Each [driver](drivers.py) has a free joint. `seat(lab, "ex1.tip")`
+selects the 2 mm tool (`fine`); post and clamp sockets take 5 mm
+(`short` or `long`). `seat` releases the stand's weld and places the bit
+in a socket, rejecting a size mismatch or an obstructed pose. It does
+not weld the bit to the screw or plan an approach.
 For a pickup task, disable the stand weld directly, e.g.
 `lab.data.eq_active[lab.model.equality("short.park").id] = 0`.
 `park` restores the tool pose and weld. The driver in the example seats under
 its own weight. For a horizontal post screw, the grasp must support the tool
 and keep the bit engaged as the head advances. [The native
-test](../tests/optics-native.py) turns both screws in both directions with
-each driver by applying forces and torques only to the tool.
+test](../tests/optics-native.py) steers a mirror and operates a post and
+fork bolt by applying forces and torques only to the appropriate tool.
 
-Counterclockwise as viewed from the head is positive. Each turn advances
-the head outwards by 1 mm. The post lock (`.screw`) is captive at two turns;
+For the mirror adjusters (`.tip`, `.tilt`), positive is clockwise from
+the head and advances 0.3175 mm per turn. For the mounting screws,
+positive is counterclockwise and backs the head out 1 mm per turn.
+The post lock (`.screw`) is captive at two turns;
 the fork bolt (`.clamp`) at six. Releasing the post lock by 60° lets the post
 slide under gravity. The slide has less drag as the screw backs out, and
 tightening below 60° locks the current height. A gripper can lift or support

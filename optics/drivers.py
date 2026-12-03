@@ -1,12 +1,14 @@
-"""Two free 5 mm hex drivers. +Z points from the bit tip to the grip."""
+"""Free 5 and 2 mm hex drivers. +Z points from the bit tip to the grip."""
 from math import cos, sin, pi
 import numpy as np
 import mujoco as mj
 
 
 def bit(b,length):
-    # 5 mm across flats. Small insertion chamfer; six actual torque faces.
-    p=[(a*cos(t),a*sin(t),z) for a,z in ((2.55,0),(5/3**.5,.29),(5/3**.5,length))
+    # 'hex' is across flats. Small insertion chamfer; six torque faces.
+    size=b.c['hex']
+    corners=size/3**.5
+    p=[(a*cos(t),a*sin(t),z) for a,z in ((size*.51,0),(corners,size*.058),(corners,length))
        for t in (pi/6+i*pi/3 for i in range(6))]
     f=[]
     for i in range(1,5):
@@ -18,19 +20,24 @@ def bit(b,length):
     b.mesh(p,f,'steel',hit=True)
 
 
-def short(b):
+def compact(b):
     from mounts import grip
-    b.rec['free']=dict(mass=.013,center=[0,0,9],inertia=[4e-7,4e-7,2e-7])
-    bit(b,6)
-    b.contact('cyl',(0,0,11.5),[6.5,11])
-    b.cyl((0,0,6.5),5.35,1,'anodized',r2=6.25)
-    b.cyl((0,0,11.5),6.25,9,'blue')
-    b.part(grip(6.5,6,32),(0,0,11),(0,0,0),'blue')
-    b.cyl((0,0,16.5),6.25,1,'blue',r2=5.3)
-    b.ring((0,0,15),6.28,6,.42,'silver')
-    b.cyl((0,0,17.01),4.67,.04,'black')
-    b.label("5 mm",(0,0,17.06),7.4,2.5)
-    b.box((4.48,0,17.07),(1.3,.53,.05),'white')
+    precision=b.c['hex']==2
+    shaft,r,finish=(5,6.4,'red') if precision else (6,6.5,'blue')
+    end=b.c['length']
+    center=(shaft+end)/2
+    b.rec['free']=(dict(mass=.010,center=[0,0,9.7],inertia=[2e-7]*3) if precision else
+                   dict(mass=.013,center=[0,0,9],inertia=[4e-7,4e-7,2e-7]))
+    bit(b,shaft)
+    b.contact('cyl',(0,0,center),[r,end-shaft])
+    b.cyl((0,0,shaft+.5),r-1.15,1,'anodized',r2=r-.25)
+    b.cyl((0,0,center),r-.25,end-shaft-2,finish)
+    b.part(grip(r,6,32),(0,0,center-.5),(0,0,0),finish)
+    b.cyl((0,0,end-.5),r-.25,1,finish,r2=r-1.2)
+    b.ring((0,0,end-2),r-.22,r-.5,.42,'silver')
+    b.cyl((0,0,end+.01),4.67,.04,'black')
+    b.label(str(b.c['hex'])+' mm',(0,0,end+.06),7.4,2.5)
+    b.box((4.48,0,end+.07),(1.3,.53,.05),'white')
 
 
 def long(b):
@@ -53,15 +60,19 @@ def long(b):
 
 def rack(bench):
     x,y=(640,178) if bench.id=='montana' else (1175,145)
-    def add(id,title,dx=0,z=0):
+    def add(id,title,dx=0,z=0,**info):
         return bench.add(dict(id=id,kind='rack' if id=='rack' else 'driver',
-                              title=title,group='Hex drivers',pos=[x+dx,y,z],height=z,yaw=0))
+                              title=title,group='Hex drivers',pos=[x+dx,y,z],height=z,yaw=0,**info))
     b=add("rack","Magnetic driver stand")
     b.box((0,0,8),(80,47,16),"anodized",bevel=2,hit=True)
-    b.label("HEX     /     5 mm",(0,-23.54,8),52,6,(90,0,0))
-    for fn,dx,n in ((short,-18,4.85),(long,18,23)):
-        b.ring((dx,0,16+n/2),8,3.42,n,"brushed",hit=True)
-        fn(add(fn.__name__,"5 mm hex · "+("compact" if fn==short else "long"),dx,16.08))
+    b.label("HEX DRIVERS",(0,-23.54,8),43,5.4,(90,0,0))
+    for id,title,size,length,dx,n in [
+        ('fine','mirror',2,15,-26,4.1),('short','compact',5,17,0,4.85),('long','long',5,122,26,23)
+    ]:
+        b.ring((dx,0,16+n/2),8,1.62 if size==2 else 3.42,n,"brushed",hit=True)
+        b.label(str(size)+" mm",(dx,-14.5,16.04),13,3.5)
+        tool=add(id,f"{size} mm hex · {title}",dx,16.08,hex=size,length=length)
+        (long if id=='long' else compact)(tool)
 
 
 def park(lab,tool):
@@ -74,13 +85,17 @@ def park(lab,tool):
     lab.forward()
 
 
-def seat(lab,joint,tool="short"):
+def seat(lab,joint,tool=None):
     """Initialize a grasp at the socket, without welding the bit to the bolt.
 
     To drive by contact a robot must hold the tool and maintain engagement.
     This is an initial pose for such tasks, not an approach trajectory.
     """
     socket=lab.joints[joint]["socket"]
+    if tool is None:
+        tool="fine" if socket["hex"]==2 else "short"
+    if not any(c['id']==tool and c.get('hex')==socket['hex'] for c in lab.spec['components']):
+        raise ValueError(f"{joint} needs a {socket['hex']} mm hex driver")
     d,m=lab.data,lab.model
     head=d.body(socket["body"])
     j=d.joint(tool+".pose")

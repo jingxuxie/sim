@@ -53,31 +53,38 @@ def fixtures(lab):
 
 
 def sockets(lab):
-    """Seat the compact bit in every socket and measure actual thread travel."""
+    """Seat the matching bit in every socket and measure signed screw travel."""
     targets=[j for j in lab.joints.values() if j.get('socket')]
-    start={}
-    for j in targets:
-        head=lab.data.body(j['socket']['body'])
-        start[j['id']]=(head.xpos.copy(),head.xmat.reshape(3,3).copy())
-    for angle in (0,90,None):
-        lab.set({j['id']:angle if angle is not None else j['hi'] for j in targets})
-        for j in targets:
-            id=j['id']
+    adjust=[j for j in targets if j['name'] in ('tip','tilt')]
+    assert len(adjust)==2*sum(c['kind']=='mirror' for c in lab.spec['components'])
+    mounts=[j for j in targets if j['name'] not in ('tip','tilt')]
+    # Positive on the mirror dials is clockwise from behind. This advances
+    # the 80-TPI screw inward. The other controls count turns outward.
+    for group,tool,pitch,withdraw in ((mounts,'short',1.,.006),(adjust,'fine',-25.4/80,.003)):
+        lab.set({j['id']:0 for j in group})
+        start={}
+        for j in group:
             head=lab.data.body(j['socket']['body'])
-            p,R=start[id]
-            axial=.001*lab.value(id)/360
-            assert np.allclose(head.xpos-p,axial*R[:,2],atol=1e-8),id
-            if angle==90:
-                assert np.allclose(head.xmat[0::3],R[:,1]),id
-            bit=seat(lab,id)
-            # Withdraw only far enough to disengage the bit. Access of a
-            # full robot wrist is task- and grasp-dependent.
-            bit.qpos[:3]+=.006*R[:,2]
-            lab.forward()
-            assert not lab.data.ncon,id
-        park(lab,'short')
-    lab.reset()
-    return len(targets)
+            start[j['id']]=(head.xpos.copy(),head.xmat.reshape(3,3).copy())
+        for angle in ((0,90,'hi') if tool=='short' else (0,90,'lo','hi')):
+            lab.set({j['id']:j[angle] if isinstance(angle,str) else angle for j in group})
+            for j in group:
+                key=j['id']
+                head=lab.data.body(j['socket']['body'])
+                p,R=start[key]
+                axial=.001*pitch*lab.value(key)/360
+                assert np.allclose(head.xpos-p,axial*R[:,2],atol=1e-8),key
+                if angle==90:
+                    assert np.allclose(head.xmat[0::3],np.sign(pitch)*R[:,1]),key
+                bit=seat(lab,key,tool)
+                # Withdrawal clears the socket. Wrist access depends on grasp.
+                assert withdraw>.001*j['socket']['depth']
+                bit.qpos[:3]+=withdraw*R[:,2]
+                lab.forward()
+                assert not lab.data.ncon,key
+            park(lab,tool)
+        lab.reset()
+    return dict(accessible_sockets=len(targets),mirror_adjusters=len(adjust))
 
 
 def cables(lab):
@@ -242,15 +249,16 @@ def verify(lab):
     counts=Counter(c['kind'] for c in lab.spec['components'])
     return dict(assemblies=len(lab.spec['components']),types=dict(sorted(counts.items())),
                 geoms=lab.model.ngeom,neutral_overlaps=0,aligned_fasteners=fixtures(lab),
-                accessible_sockets=sockets(lab),nominal_cables=cables(lab),
+                **sockets(lab),nominal_cables=cables(lab),
                 contact_free_poses=motion(lab),presets=len(lab.spec['presets']),
                 clear_links=alignment(lab))
 
 
 if __name__=='__main__':
     report={'scope':'Inter-assembly contact geometry only. Static threshold 0.05 mm. '
-            'Compact driver insertion and disengagement sampled at zero, quarter-turn and full '
-            'screw travel on stationary posts with all stages centered. '
+            'Compact driver seating and withdrawal (6 mm at posts/bases, 3 mm at mirror adjusters) '
+            'sampled at zero, quarter-turn and both screw travel limits on stationary posts with '
+            'all stages centered. '
             '101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions '
             'with independently perturbed stages, heights and screws. Nominal presets: '
             'accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes '

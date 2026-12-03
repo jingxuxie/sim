@@ -1,7 +1,7 @@
-import {read} from './loader.mjs?v=2';
-import {trace} from './trace.mjs?v=2';
+import {read} from './loader.mjs?v=3';
+import {trace} from './trace.mjs?v=3';
 import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs';
-import {makeControls} from './controls.mjs?v=2';
+import {makeControls} from './controls.mjs?v=3';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -12,7 +12,7 @@ document.querySelector('[data-frame=board]').hidden=name==='montana';
 document.title=$('heading').textContent=names[name];
 const hardwareView=params.get('view')==='hardware';
 if(hardwareView)$('stills').value='hardware';
-$('poster').src='data/'+(hardwareView?'hardware':name+'-preview')+'.jpg?v=2';
+$('poster').src='data/'+(hardwareView?'hardware':name+'-preview')+'.jpg?v=3';
 
 function warn(e){
  $('status').textContent='Check setup';
@@ -20,7 +20,7 @@ function warn(e){
  console.error(e);
 }
 
-const graph=import('./view.mjs?v=2');
+const graph=import('./view.mjs?v=3');
 const number=(v)=>Number(v.toPrecision(4)).toString();
 function power(p){
  for(const u of ['mW','µW','nW','pW','fW']){
@@ -32,7 +32,7 @@ function power(p){
 async function open(){
  const spec=JSON.parse(await read(name,'json'));
  let state=spec.start,result,view,part,updateControls,beamList=[],pending=[],busy=true;
- const worker=new Worker('./worker.mjs?v=2',{type:'module'});
+ const worker=new Worker('./worker.mjs?v=3',{type:'module'});
  worker.postMessage({spec:{...spec,shapes:null,start:null,bodies:spec.bodies.map(({id})=>({id}))}});
  const parts=Object.fromEntries(spec.components.map(c=>[c.id,c]));
  const sites=Object.fromEntries(spec.sites.map(s=>[s.id,s]));
@@ -50,26 +50,32 @@ async function open(){
  }
  $('detector').value=spec.presets[0].detector;
 
+ function source(h){
+  if(h.convertedAt)return 'OPO';
+  return h.source==='green.optic'?'DPSS':caption(h.source);
+ }
+ const kind=h=>h.pl?'Emission':h.reflected?'Reflection':'Incident light';
+
  // Keep a detector's last successful path when it loses signal.
  const history=new Map();
  function walk(){
   const id=$('detector').value,menu=$('channels'),stop=$('stop');
-  const hits=(result.hits[id]||[]).filter(h=>h.accepted>0)
-    .sort((a,b)=>Number(b.pl)-Number(a.pl)||b.accepted-a.accepted);
-  if(hits.length){
-   history.set(id,hits.map(hit=>{
+  const misses=!result.signals[id]&&(result.hits[id]||[]).some(h=>h.outsideWindow);
+  const hits=(result.hits[id]||[]).filter(h=>misses?h.outsideWindow:h.accepted>0)
+    .sort((a,b)=>Number(b.pl)-Number(a.pl)||b.power-a.power);
+  const routes=hits.length?hits.map(hit=>{
     const path=[];
     for(let seg=hit;seg;seg=result.segments[seg.parent]){
      if(path.at(-1)!==seg.to)path.push(seg.to);
      path.push(seg.from);
     }
-    return {path:path.reverse(),name:(hit.pl?'Emission':hit.reflected?'Reflection':'Incident')+' · '+caption(hit.source)};
-   }));
-  }
-  const routes=history.get(id);
+    return {path:path.reverse(),name:kind(hit)+' · '+source(hit)};
+   }):history.get(id);
+  if(hits.length&&!misses)history.set(id,routes);
   $('walk').hidden=!routes;
   if(!routes||!$('walk').open)return;
-  $('history').textContent=hits.length?'Source → detector':'Last illuminated route · no signal now';
+  $('history').textContent=misses?'Current route · outside detector window':
+     hits.length?'Source → detector':'Last illuminated route · no signal now';
   const channel=menu.selectedOptions[0]?.text;
   menu.replaceChildren(...routes.map(({name},k)=>new Option(name,k)));
   menu.selectedIndex=Math.max(0,routes.findIndex(r=>r.name===channel));
@@ -88,15 +94,35 @@ async function open(){
  }
  $('walk').ontoggle=walk;$('channels').onchange=walk;
  $('stop').onchange=()=>follow(0);$('prev').onclick=()=>follow(-1);$('next').onclick=()=>follow(1);
+ $('tune').onclick=()=>{
+  select(sites[$('detector').value].comp);
+  $('controls').querySelector('[aria-label="Center wavelength (nm)"]').focus();
+ };
  function monitor(){
   walk();
+  const sample=result.signals['cryo.sample'];
+  const incoming=(result.hits['cryo.sample']||[]).filter(h=>h.accepted>0&&!h.pl&&!h.reflected);
+  const pumps=new Set(incoming.map(h=>source(h)+' '+number(h.wavelength)+' nm'));
+  $('excitation').textContent='At sample: '+(sample?[...pumps].join(' + '):'No illumination');
+  $('sample-note').hidden=!sample||sample.excitablePower>0;
+  if(!$('sample-note').hidden)$('sample-note').textContent=
+    'This sample needs a wavelength below '+number(sample.emission)+' nm to emit.';
   const id=$('detector').value,h=result.signals[id],screen=$('screen');
   const camera=id==='flir.optic',spectrum=parts[sites[id].comp].kind==='spec';
-  screen.hidden=!camera&&!spectrum;
+  const missed=spectrum&&!h?(result.hits[id]||[]).filter(ray=>ray.outsideWindow)
+       .sort((a,b)=>b.power-a.power)[0]:null;
+  $('spectral-gap').hidden=!missed;
+  screen.hidden=!!missed||!camera&&!spectrum;
   const extra=!h?'':id==='apd.optic'?number(h.rate)+' photons/s':
      id==='cryo.sample'?power(h.emitted||0)+' collected PL':
      (h.plPower?power(h.plPower)+' PL':number(h.wavelength)+' nm');
-  $('output').textContent=h?power(h.power)+' · '+extra:'No signal';
+  $('output').textContent=h?power(h.power)+' · '+extra:missed?'No signal in window':'No signal';
+  if(missed){
+   $('rejected').textContent=kind(missed)+' at '+number(missed.wavelength)+' nm';
+   $('band').textContent='Outside '+sites[id].name.toUpperCase()+' window: '+
+        missed.outsideWindow.map(v=>v.toFixed(1)).join('–')+' nm';
+   return;
+  }
   if(camera)drawCamera(screen,h,result);
   if(spectrum)drawSpectrum(screen,h);
  }
@@ -119,7 +145,7 @@ async function open(){
      .sort((a,b)=>isLocal(b.from)-isLocal(a.from)||b.power-a.power);
   const selector=$('raypick'),still=selector.selectedOptions[0]?.text;
   selector.replaceChildren(...beamList.map((l,i)=>{
-    const tag=l.pl?'Emission':l.reflected?'Reflection':caption(l.source);
+    const tag=l.pl?'Emission':l.reflected?'Reflection':source(l);
     const way=isLocal(l.from)?'Out → '+(l.to?caption(l.to):l.blocked?parts[l.blocked]?.title:'Escapes'):'In ← '+caption(l.from);
     return new Option(way+' · '+tag,i);
   }));
@@ -143,7 +169,7 @@ async function open(){
   const hardware=still==='hardware';
   $('models').hidden=!hardware;$('layers').hidden=hardware;
   $('poster').alt=hardware?'Filter wheel, continuous ND filter and wave plate mount, left to right':'Bench preview';
-  if(still!=='live')$('poster').src='data/'+(hardware?'hardware':name+still)+'.jpg?v=2';
+  if(still!=='live')$('poster').src='data/'+(hardware?'hardware':name+still)+'.jpg?v=3';
  }
  $('stills').onchange=()=>show(false);
  show(false);

@@ -1,7 +1,7 @@
 import loadMuJoCo from '../vendor/mujoco/mujoco.js';
 import {Mechanics} from './mechanics.mjs?v=2';
-import {Manual} from './manual.mjs?v=2';
-import {read} from './loader.mjs?v=2';
+import {Manual} from './manual.mjs?v=3';
+import {read} from './loader.mjs?v=3';
 let controls;
 const sent={};
 onmessage=async ({data})=>{

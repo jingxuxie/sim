@@ -1,11 +1,11 @@
 {
-  "scope": "Inter-assembly contact geometry only. Static threshold 0.05 mm. Compact driver insertion and disengagement sampled at zero, quarter-turn and full screw travel on stationary posts with all stages centered. 101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions with independently perturbed stages, heights and screws. Nominal presets: accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes (0.05 mm endpoint tolerance). Excludes cables, labels and the finite beam envelope. Separately check nominal browser cables against each other and the support surfaces by sampling the centerlines including spline sag (0.3 mm tolerance).",
+  "scope": "Inter-assembly contact geometry only. Static threshold 0.05 mm. Compact driver seating and withdrawal (6 mm at posts/bases, 3 mm at mirror adjusters) sampled at zero, quarter-turn and both screw travel limits on stationary posts with all stages centered. 101 simultaneous manual poses per bench including 37 flip, port, lever and dial positions with independently perturbed stages, heights and screws. Nominal presets: accepted chief-ray segments checked against opaque boxes, cylinders, rings and meshes (0.05 mm endpoint tolerance). Excludes cables, labels and the finite beam envelope. Separately check nominal browser cables against each other and the support surfaces by sampling the centerlines including spline sag (0.3 mm tolerance).",
   "montana": {
-    "assemblies": 85,
+    "assemblies": 86,
     "types": {
       "bs": 2,
       "detector": 3,
-      "driver": 2,
+      "driver": 3,
       "dump": 1,
       "fiber_in": 2,
       "flip_bs": 1,
@@ -30,28 +30,29 @@
       "stage_lens": 2,
       "table": 1
     },
-    "geoms": 3153,
+    "geoms": 3419,
     "neutral_overlaps": 0,
     "aligned_fasteners": 78,
-    "accessible_sockets": 152,
+    "accessible_sockets": 194,
+    "mirror_adjusters": 42,
     "nominal_cables": 32,
     "contact_free_poses": 101,
     "presets": 7,
     "clear_links": 109,
     "sha256": {
-      "json": "4f09ac335e78fb8cc7f0b63c1298e8bf7b61acff2f65ff41c408b401a0e8af56",
-      "xml": "fa07c66202e941d79953a1f8d014a1ecb91b29a0c1a7bf7d0fd7a6f0be37fe46"
+      "json": "29715da5b5eaa63b5329bb2c8e54bfb8f6401da0c9fab816aff61676b1e13d66",
+      "xml": "a1be046c1481b309d53ab522d05b9d660084ff0fffcb21b6e661fa68337516b8"
     }
   },
   "atto-free": {
-    "assemblies": 98,
+    "assemblies": 99,
     "types": {
       "atto": 1,
       "board": 1,
       "bs": 4,
       "chopper": 2,
       "detector": 2,
-      "driver": 2,
+      "driver": 3,
       "dump": 2,
       "fiber_in": 2,
       "flip_bs": 1,
@@ -75,28 +76,29 @@
       "table": 1,
       "tube": 1
     },
-    "geoms": 3488,
+    "geoms": 3922,
     "neutral_overlaps": 0,
     "aligned_fasteners": 77,
-    "accessible_sockets": 158,
+    "accessible_sockets": 228,
+    "mirror_adjusters": 70,
     "nominal_cables": 40,
     "contact_free_poses": 101,
     "presets": 5,
     "clear_links": 135,
     "sha256": {
-      "json": "1313b8768e7ebf8a2fe630c9575b1d3457d56892b229230f8892930a96aaf06a",
-      "xml": "f5a2e69a620949cf9f048cc809e72f146058565f70f4092e145c1bc9e7c5d3b6"
+      "json": "94b56e8ee02875a896a93e6f59cbe949e6e09e737c78ebb9f7f31a0753957336",
+      "xml": "c018ebce43efe8ef6e40c48c3d86e83ddce2e076a88d18888334101471b99c0d"
     }
   },
   "atto-fiber": {
-    "assemblies": 89,
+    "assemblies": 90,
     "types": {
       "atto": 1,
       "board": 1,
       "bs": 4,
       "chopper": 2,
       "detector": 2,
-      "driver": 2,
+      "driver": 3,
       "dump": 1,
       "fiber_in": 3,
       "fiber_out": 1,
@@ -118,17 +120,18 @@
       "stage_lens": 2,
       "table": 1
     },
-    "geoms": 3306,
+    "geoms": 3704,
     "neutral_overlaps": 0,
     "aligned_fasteners": 71,
-    "accessible_sockets": 144,
+    "accessible_sockets": 208,
+    "mirror_adjusters": 64,
     "nominal_cables": 42,
     "contact_free_poses": 101,
     "presets": 4,
     "clear_links": 41,
     "sha256": {
-      "json": "446409e366277065f0398f30f6e6f59cb3a91412091235ebe7c3bf295630e9a4",
-      "xml": "49d7a94d227eb7b7b6be96a4a79e245f17453c690372e0adff09e4b4948f2dd3"
+      "json": "ca34b68067e514d69b0ee55188925138cabcd7cefd227b2624cdc84c059e4c1c",
+      "xml": "ea5bef46684f92df2651f51f0d7a68472171495deef031c20e339743a40a44fe"
     }
   }
 }

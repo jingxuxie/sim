@@ -1,4 +1,4 @@
-import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=2';
+import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=3';
 
 const plateNames={hwp:'Half-wave plate',qwp:'Quarter-wave plate',polarizer:'Linear polarizer'};
 const decimals=x=>String(Number(x.toFixed(6)));
@@ -209,7 +209,8 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     }
   }
   // Put the knobs used for alignment ahead of the mounting hardware.
-  const post=j=>j.name==='height'||j.socket;
+  const adjuster=j=>j.name==='tip'||j.name==='tilt';
+  const post=j=>j.name==='height'||(j.socket&&!adjuster(j));
   joints.filter(j=>!post(j)).forEach(j=>joint(el,j));
 
   for(const s of sites){
@@ -274,76 +275,96 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     }
   }
   const height=joints.find(j=>j.name==='height');
-  const screws=joints.filter(j=>j.socket).sort((a,b)=>Number(b.name==='screw')-Number(a.name==='screw'));
+  const drivers=spec.components.filter(c=>c.kind==='driver');
+  const rank=j=>adjuster(j)?0:j.name==='screw'?1:2;
+  const screws=joints.filter(j=>j.socket).sort((a,b)=>rank(a)-rank(b));
   if(screws.length){
     const details=add(el,'details','','fasteners'),summary=add(details,'summary');
     const held=()=>state.supported?.includes(c.id)??false;
     const status=()=>state.q[height.lock]<59.999999?'Locked':held()?'Supported':
        state.q[height.id]<=height.lo+.000001?'Lower stop':'Sliding';
     const current=screws.find(j=>j.id===state.driver?.joint);
+    const steering=screws.some(adjuster);
     details.open=!!(socket||current||held());
     refresh.push(()=>{
-      summary.textContent=height?'Post & bolts · '+status():'Mounting screws';
+      summary.textContent=steering?'Mirror drivers & post':height?'Post & bolts · '+status():'Mounting screws';
     });
-    if(height){
-      const row=add(details,'div','','row');
-      const b=press(row,'Support post',()=>emit({support:{id:c.id,on:!held()}}));
-      const note=add(row,'small');
-      refresh.push(()=>{
-        mark(b,held());
-        note.textContent=held()?'Held at selected height.':'Slides from 60° of release.';
-      });
-      joint(details,height);
-    }else if(screws.some(j=>j.name==='screw')){
-      add(details,'small','Height fixed by cage rods.');
-    }
     const row=add(details,'div','','row socket-choice');
     const list=menu(row,'Socket',screws.map(j=>[j.id,j.title]),id=>{
       frame(id);update(state);
     });
-    list.value=(socket||current||screws[0]).id;
+    const chosen=()=>screws.find(s=>s.id===list.value);
+    list.value=socket?.id||current?.id||(held()?height.lock:screws[0].id);
     press(row,'Close-up',()=>frame(list.value));
-    for(const j of screws){
+    if(height){
+      const post=add(details,'div','','post');
+      const row=add(post,'div','','row');
+      const b=press(row,'Support post',()=>emit({support:{id:c.id,on:!held()}}));
+      const note=add(row,'small');
+      refresh.push(()=>{
+        post.hidden=adjuster(chosen())&&!held()&&status()==='Locked';
+        mark(b,held());
+        note.textContent=held()?'Held at selected height.':status()==='Locked'?'Slides from 60° of release.':status();
+      });
+      joint(post,height);
+    }else if(screws.some(j=>j.name==='screw')){
+      add(details,'small','Height fixed by cage rods.');
+    }
+    for(const j of screws.filter(j=>!adjuster(j))){
       const area=add(details,'div');
       refresh.push(()=>area.hidden=list.value!==j.id);
       joint(area,j);
     }
     const feed=add(details,'output','','feed');
-    const {box,row:tools}=field(details,'5 mm hex driver');
-    const tool=menu(tools,'Driver',[['short','Compact'],['long','Long']],()=>update(state));
-    tool.value=state.driver?.tool??'short';
+    const {box,row:tools,label}=field(details,'');
+    const tool=menu(tools,'Driver',[],()=>update(state));
     const request=()=>({tool:tool.value,joint:list.value});
     const seat=press(tools,'Seat',()=>emit({seat:request()}));
     const park=press(tools,'Park',()=>emit({park:true}));
     park.title='Return driver to the magnetic stand';
     const actions=add(box,'div','','row');
-    const step=menu(actions,'Turn by',[[30,'30°'],[90,'90°'],[180,'180°'],[360,'360°']],()=>{});
-    step.value=90;
+    const step=menu(actions,'Turn by',[],()=>{});
     const rotate=sign=>emit({drive:{...request(),delta:sign*Number(step.value)}});
-    const tighten=press(actions,'Tighten',()=>rotate(-1));
-    const loosen=press(actions,'Loosen',()=>rotate(1));
+    const minus=press(actions,'',()=>rotate(-1));
+    const plus=press(actions,'',()=>rotate(1));
     const hint=add(box,'small');
+    let size;
     refresh.push(()=>{
-      const id=list.value,j=screws.find(s=>s.id===id),angle=state.q[id];
+      const j=chosen(),id=j.id,angle=state.q[id],mirror=adjuster(j);
+      if(j.socket.hex!==size){
+        size=j.socket.hex;
+        const fits=drivers.filter(d=>d.hex===size);
+        const names={short:'Compact',long:'Long',fine:'Precision'};
+        tool.replaceChildren(...fits.map(d=>new Option(names[d.id]||d.title,d.id)));
+        if(fits.some(d=>d.id===state.driver?.tool))tool.value=state.driver.tool;
+        label.textContent=(mirror?'5/64″ (2 mm)':size+' mm')+' hex driver';
+        const turns=mirror?[1,5,15,30,90,180,360]:[30,90,180,360];
+        step.replaceChildren(...turns.map(deg=>new Option(deg+'°',deg)));
+        step.value=mirror?5:90;
+        minus.textContent=mirror?'Back out':'Tighten';plus.textContent=mirror?'Advance':'Loosen';
+      }
       const active=state.driver?.joint===id&&state.driver.tool===tool.value;
-      feed.textContent=(angle/360).toFixed(2)+' turns · '+state.q[id+'_lead'].toFixed(3)+' mm out';
-      tighten.disabled=angle<=.000001;loosen.disabled=angle>=j.hi-.000001;
+      const lead=state.q[id+'_lead'];
+      feed.textContent=mirror?angle.toFixed(1)+'° · '+Math.abs(1000*lead).toFixed(1)+' µm '+(lead<0?'out':'in'):
+        (angle/360).toFixed(2)+' turns · '+lead.toFixed(3)+' mm out';
+      minus.disabled=angle<=j.lo+.000001;plus.disabled=angle>=j.hi-.000001;
       seat.textContent=active?'Seated':'Seat';seat.disabled=active;
       park.disabled=!state.driver;
-      hint.textContent=active?'Counterclockwise loosens · 1 mm per turn.':
+      hint.textContent=mirror?'Clockwise advances · '+j.socket.pitch+' mm per turn.':
+        active?'Counterclockwise loosens · '+j.socket.pitch+' mm per turn.':
         'Tighten or Loosen seats the driver for you.';
     });
   }
   if(c.kind==='rack'||c.kind==='driver'){
     const {row}=field(el,'Choose a socket');
     const titles=new Map(spec.components.map(p=>[p.id,p.title]));
-    const bolts=spec.joints.filter(j=>j.socket);
+    const bolts=spec.joints.filter(j=>j.socket&&(c.kind==='rack'||j.socket.hex===c.hex));
     const list=menu(row,'Choose a socket',bolts.map(j=>[j.id,titles.get(j.comp)+' · '+j.title]),()=>{});
-    if(state.driver)list.value=state.driver.joint;
+    if(bolts.some(j=>j.id===state.driver?.joint))list.value=state.driver.joint;
     press(row,'Seat',()=>{
       const j=bolts.find(s=>s.id===list.value);
       select(j.comp,true,j);
-      const tool=c.kind==='driver'?c.id:'short';
+      const tool=c.kind==='driver'?c.id:drivers.find(d=>d.hex===j.socket.hex).id;
       el.querySelector('[aria-label="Driver"]').value=tool;
       emit({seat:{joint:j.id,tool}});
     });
