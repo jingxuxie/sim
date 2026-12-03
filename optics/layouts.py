@@ -196,9 +196,9 @@ def montana():
     a("opo","opo","Optical parametric oscillator",(160,1570),N,wavelength=1150)
     off=(970,225)
     m("opo_turn","OPO fold",(160,1785),N,off)
-    a("wl","laser","White-light lamp",(1480,2200),S,variant="wl")
-    m("wl1","Lamp · first fold",(1480,2130),S,W)
-    m("wl2","Lamp · second fold",(1130,2130),W,S)
+    a("wl","laser","Broadband white source",(1480,2200),S,variant="wl")
+    m("wl1","Broadband · first fold",(1480,2130),S,W)
+    m("wl2","Broadband · second fold",(1130,2130),W,S)
     m("opo_pick","Select OPO",(1130,2010),off,S,"flip_mirror",out=True)
     a("green","laser","532 nm DPSS",(1480,1810),N,variant="532")
     m("green_m","Pump fold",(1480,1905),N,W)
@@ -280,12 +280,15 @@ def montana():
     a("services","services","Fiber leads & wiring",(0,0,0),model=t.id)
     drivers.rack(t)
     t.preset("DPSS · emission spectrum",detector="spec.ccd")
-    t.preset("White light · FLIR",{"pump_pick.flip":90,"collect_pick.flip":90},detector="flir.optic")
+    t.preset("Broadband spot · FLIR",{"pump_pick.flip":90,"collect_pick.flip":90},detector="flir.optic")
     t.preset("OPO · power meter",{"pump_pick.flip":90,"opo_pick.flip":0,"meter_pick.flip":0},detector="meter.optic")
     t.preset("DPSS · photon counting",{"apd_pick.flip":0},detector="apd.optic")
     t.preset("DPSS · g² fiber",{"g2_pick.flip":0},detector="g2.optic")
     t.preset("DPSS · auxiliary fiber",{"fiber_pick.flip":90},detector="fiber.optic")
     t.preset("LED 1 · inspect sample",{"collect_pick.flip":90,"stop.flip":0},{"led1.optic":{"on":True}},detector="flir.optic")
     t.preset("LED 2 + DPSS · FLIR",{"led2_bs.flip":0,"collect_pick.flip":90},
+             {"led2.optic":{"on":True}},detector="flir.optic")
+    t.preset("LED 2 + broadband · FLIR",
+             {"pump_pick.flip":90,"led2_bs.flip":0,"collect_pick.flip":90},
              {"led2.optic":{"on":True}},detector="flir.optic")
     return t

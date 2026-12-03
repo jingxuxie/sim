@@ -17,7 +17,7 @@ The diagrams determine the optical connections. Photos guide the shape, finish a
 
 | Diagram feature | Component IDs in beam order |
 |---|---|
-| White lamp; Ti:sapphire and OPO; 532 nm DPSS | `wl` → `wl1` → `wl2`; `tisa` → `opo` → `opo_turn` → `opo_pick`; `green` → `green_m` → `clean` → `pump_pick` |
+| Focused broadband white source; Ti:sapphire and OPO; 532 nm DPSS | `wl` → `wl1` → `wl2`; `tisa` → `opo` → `opo_turn` → `opo_pick`; `green` → `green_m` → `clean` → `pump_pick` |
 | Common excitation rail | `entry` → `stop` → `pump_spec` → `pump_pol` → `align` → `nd1`–`nd3` → `ex1`–`ex5` |
 | Diagonal expander and power-meter branch | `ex_iris` → `exp1` (75 mm) → `stop_xy` → `exp2` (125 mm) → `meter_pick`; diverted beam → `meter_l` (125 mm) → `meter` |
 | Space for polarization optics, LED 2 and cryostat | `launch` → `m1` → `led2_bs` → `m2` → `window0` → `window1` → `bs` → `cryo.objective` → `cryo.sample`. `led2` → `led2_fold` joins at `led2_bs`. The extra rail space is left open. |

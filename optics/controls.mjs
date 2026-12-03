@@ -1,4 +1,4 @@
-import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=4';
+import {irisRadius,ndOD,wheelIndex,wheelSlots,gratingCenter} from './trace.mjs?v=5';
 
 const plateNames={hwp:'Half-wave plate',qwp:'Quarter-wave plate',polarizer:'Linear polarizer'};
 const decimals=x=>String(Number(x.toFixed(6)));
@@ -92,7 +92,8 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
     if(s.kind==='source'||s.opo){
       const white=s.polarization===null;
       const tunable=s.name==='red'||['tisa','msquared'].includes(c.variant)||s.opo;
-      const title=s.opo?'Converted output':white?'White light':tunable?'Tunable output':'Fixed output · '+s.wavelength+' nm';
+      const title=s.opo?'Converted output':c.variant==='wl'?'Broadband white':white?'White light':
+        tunable?'Tunable output':'Fixed output · '+s.wavelength+' nm';
       const box=add(el,'div','','control'),row=add(box,'div','','row');
       add(row,'label',title).style.flex='1';
       const btn=press(row,'',()=>set(s,{on:settings(s).on===false}));
@@ -103,6 +104,9 @@ export function makeControls(el,c,spec,state,emit,{socket,frame,select}){
       });
       if(s.opo)add(box,'small','Requires the Ti:sapphire pump.');
       else numeric(box,'Power (mW)',s,'power',1,0,10000,.01);
+      if(white)add(box,'small',c.variant==='wl'?
+        'Nearly parallel light enters the objective and focuses to a spot.':
+        'Illuminates a wide field at the sample.');
       if(tunable){
         const range=s.opo?[950,2400]:s.name==='red'?[680,1300]:[670,1050];
         numeric(box,'Wavelength (nm)',s,'wavelength',700,...range,1);

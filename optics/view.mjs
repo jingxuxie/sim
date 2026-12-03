@@ -1,10 +1,10 @@
-import {paths} from './paths.mjs?v=4';
+import {paths} from './paths.mjs?v=5';
 import * as T from 'three';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {lighting} from '../live-studio.js?v=live2';
 import {vertexShader,fragmentShader,decals} from './pbr.mjs?v=4';
 import {shape,matrix} from './geometry.mjs?v=2';
-import {wheelSlots} from './trace.mjs?v=4';
+import {wheelSlots} from './trace.mjs?v=5';
 
 const matData=fetch('./materials.json?v=2').then(r=>r.json());
 const hdr=lighting();
@@ -145,7 +145,9 @@ class View{
   this.u={room:uni(light.room),grade:uni(light.grade),atlas:uni(atlas.texture),
     sun:uni(texture),sunMatrix:uni(new T.Matrix4()),shadowScale:uni(1),reflectMap:uni(null),
     pass:uni(0),reflectMatrix:uni(new T.Matrix4()),reflected:uni(false), highlight:uni(-1)};
-  this.pickTarget=new T.WebGLRenderTarget(1,1);
+  // A one-pixel border avoids clipping away a curved housing at the
+  // pointer in the plan view. Only the center pixel selects a component.
+  this.pickTarget=new T.WebGLRenderTarget(3,3);
   const cache=new Map();
   const batch=(index,mode,coarse,contact)=>{
    const code=[index,mode,coarse,contact].join(':');
@@ -486,10 +488,10 @@ class View{
  pick(event){
   const {renderer,camera}=this;
   const {left,top,width:w,height:h}=renderer.domElement.getBoundingClientRect();
-  camera.setViewOffset(w,h,event.clientX-left,event.clientY-top,1,1);
+  camera.setViewOffset(w,h,event.clientX-left-1,event.clientY-top-1,3,3);
   this.render(camera,this.pickTarget,2);
   const color=new Uint8Array(4);
-  renderer.readRenderTargetPixels(this.pickTarget,0,0,1,1,color);
+  renderer.readRenderTargetPixels(this.pickTarget,1,1,1,1,color);
   camera.clearViewOffset();
   renderer.setRenderTarget(null);return this.picks[color[1]+256*color[2]-1];
  }

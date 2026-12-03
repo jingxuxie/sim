@@ -5,7 +5,36 @@ const category=l=>l.pl?2:l.reflected?1:3;
 
 // Keep geometry and programs when retracing; only the instances change.
 const cylinder=new T.CylinderGeometry(1,1,1,8),cone=new T.ConeGeometry(1,1,8);
-const plane=new T.PlaneGeometry(2,1),solid=new T.MeshBasicMaterial();
+const plane=new T.PlaneGeometry(2,1);
+// Give a focused white ray a crisp grey rim, even on a white LED path.
+// Project each cross-section onto the screen; the rim tapers with the cone.
+const solid=new T.ShaderMaterial({
+  vertexShader:`
+   varying vec3 tint;
+   varying vec2 rim;
+   void main(){
+    mat4 frame=modelViewMatrix*instanceMatrix;
+    gl_Position=projectionMatrix*frame*vec4(position,1.);
+    tint=instanceColor;
+    rim=vec2(0.,1.);
+    if(all(greaterThan(tint,vec3(.99)))){
+     vec3 across=cross(frame[3].xyz,frame[1].xyz);
+     vec2 side=vec2(dot(across,frame[0].xyz),dot(across,frame[2].xyz));
+     side*=inversesqrt(max(1e-12,dot(side,side)));
+     rim.x=dot(position.xz,side);
+     rim.y=abs(normal.y)>.99?1.:length(position.xz);
+    }
+   }`,
+  fragmentShader:`
+   varying vec3 tint;
+   varying vec2 rim;
+   void main(){
+    gl_FragColor=vec4(tint,1.);
+    #include <colorspace_fragment>
+    float edge=smoothstep(.45,.83,abs(rim.x)/max(.0001,rim.y));
+    gl_FragColor.rgb*=1.-.69*edge;
+   }`
+});
 // Camera-facing ribbons put a soft white beam behind coincident
 // laser cores and return arrows. Feather the edge in grey so it stays legible
 // over bright steel. Draw the direction chevron in the same pass.
@@ -55,7 +84,7 @@ export function paths(segments,filter){
   beams.set(index,edge);
   const other=edge[dir];
   if(other&&(category(other.l)>category(l)||category(other.l)===category(l)&&other.l.power>=l.power))continue;
-  const color=new T.Color(l.pl?'#0289ff':l.reflected?'#00a9be':
+  const color=new T.Color(l.pl?'#0289ff':l.reflected?'#00a9be':l.broadband?'#ffffff':
     /green|ms[.]/.test(l.source)?'#18c24e':'#f73246');
   const q=new T.Quaternion().setFromUnitVectors(v(0,1,0),b.clone().sub(a).normalize());
   edge[dir]={l,a,b,color,distance,q};
@@ -82,9 +111,10 @@ export function paths(segments,filter){
     const {a,b,color,distance,q,l}=pair[0];
     mid.lerpVectors(a,b,.5);
     const mm=camera.position.distanceTo(mid)*invFocal;
-    const radius=Math.max(.92*mm,Math.min(.70,l.w0,l.w1));
+    const pxRadius=l.broadband&&matches.forward(l)?1.7:.92;
+    const radius=Math.max(pxRadius*mm,Math.min(.70,l.w0,l.w1));
     // A weak return mustn't paint an active white LED blue. Mark its
-    // direction on the white path, keeping a solid core only for lasers.
+    // direction on the white path, keeping a solid core for focused sources.
     if(!lit||matches.forward(l)){
       line.setColorAt(line.count,color);
       line.setMatrixAt(line.count++,m.compose(mid,q,scale.set(radius,distance,radius)));
@@ -98,6 +128,7 @@ export function paths(segments,filter){
     }
    }
    for(const mesh of [line,arrow,white]){
+    mesh.visible=mesh.count>0;
     mesh.instanceMatrix.needsUpdate=true;
     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
    }

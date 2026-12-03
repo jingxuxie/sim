@@ -1,7 +1,7 @@
-import {read} from './loader.mjs?v=4';
-import {trace} from './trace.mjs?v=4';
+import {read} from './loader.mjs?v=5';
+import {trace} from './trace.mjs?v=5';
 import {drawSpectrum,drawCamera,drawPolarization} from './readout.mjs?v=4';
-import {makeControls} from './controls.mjs?v=4';
+import {makeControls} from './controls.mjs?v=5';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -10,6 +10,7 @@ const name=Object.hasOwn(names,params.get('setup'))?params.get('setup'):'montana
 document.querySelector('nav [href="?setup='+name+'"]').setAttribute('aria-current','page');
 document.querySelector('[data-frame=board]').hidden=name==='montana';
 document.querySelector('[data-frame=imaging]').hidden=name!=='montana';
+$('broadband-key').hidden=name!=='montana';
 document.title=$('heading').textContent=names[name];
 const hardwareView=params.get('view')==='hardware';
 if(hardwareView)$('stills').value='hardware';
@@ -21,7 +22,7 @@ function warn(e){
  console.error(e);
 }
 
-const graph=import('./view.mjs?v=4');
+const graph=import('./view.mjs?v=5');
 const number=(v)=>Number(v.toPrecision(4)).toString();
 function power(p){
  for(const u of ['mW','µW','nW','pW','fW']){
@@ -104,7 +105,9 @@ async function open(){
  function cameraNote(signal,incoming){
   const lines=signal?.lines||[];
   const field=lines.filter(l=>l.reflected&&l.imaging?.wide);
-  const spot=lines.some(l=>l.reflected&&l.imaging&&!l.imaging.wide);
+  const spots=new Set(lines.filter(l=>l.reflected&&l.imaging&&!l.imaging.wide)
+    .map(l=>l.broadband?'broadband spot':'laser spot'));
+  const focused=[...spots].join(' + ');
   const find=$('find-optic');
   function note(text,part){
    $('image-mode').textContent=text;
@@ -116,16 +119,16 @@ async function open(){
   }
   if(field.length){
     const names=[...new Set(field.map(source))].join(' + ');
-    return note('Sample image · '+names+' reflection'+(spot?' + laser spot':''));
+    return note('Sample image · '+names+' reflection'+(focused?' + '+focused:''));
   }
   const montana=name==='montana';
   if(!signal&&montana&&state.q['collect_pick.flip']<1)
     return note('Flip “Select detection train” Out to send light to FLIR.','collect_pick');
   if(!signal&&!montana&&state.q['img_pick.flip']>89)
     return note('Set Imaging pickoff to In to send light to FLIR.','img_pick');
-  const prefix=spot?'Laser spot only. ':'';
+  const prefix=focused?focused[0].toUpperCase()+focused.slice(1)+' only. ':'';
   if(incoming.some(h=>h.extended))
-    return note(prefix+'White light reaches the sample, but its reflection does not reach FLIR.');
+    return note(prefix+'LED light reaches the sample, but its reflection does not reach FLIR.');
   const led=sites[montana?'led2.optic':'led.optic'];
   if(montana&&state.q['led2_bs.flip']>89)
     return note(prefix+'For a sample image, put the LED 2 combiner In and turn on LED 2.','led2_bs');
@@ -133,13 +136,13 @@ async function open(){
     const back=result.hits[led.id]?.some(h=>h.pl)?' Blue arrows show light returning to it.':'';
     return note(prefix+source({source:led.id})+' is off.'+back+' Turn it on to see the sample.',led.comp);
   }
-  return note(prefix+'No white light at the sample. Check the LED power and path.',led.comp);
+  return note(prefix+'No wide-field illumination at the sample. Check the LED power and path.',led.comp);
  }
  function monitor(){
   walk();
   const sample=result.signals['cryo.sample'];
   const incoming=(result.hits['cryo.sample']||[]).filter(h=>h.accepted>0&&!h.pl&&!h.reflected);
-  const pumps=new Set(incoming.map(h=>source(h)+(h.extended?'':' '+number(h.wavelength)+' nm')));
+  const pumps=new Set(incoming.map(h=>source(h)+(h.broadband?'':' '+number(h.wavelength)+' nm')));
   $('excitation').textContent='At sample: '+(sample?[...pumps].join(' + '):'No illumination');
   $('sample-note').hidden=!sample||sample.excitablePower>0;
   if(!$('sample-note').hidden)$('sample-note').textContent=
@@ -171,7 +174,9 @@ async function open(){
   const site=entering?l.to:l.from;
   const hit=entering?result.hits[site].find(h=>h.from===l.from&&h.source===l.source&&h.power===l.power):null;
   const radius=hit?.fieldRadius??(entering?l.w1:l.w0);
-  const values=[number(l.wavelength)+' nm',power(l.power),'r = '+number(radius)+' mm'];
+  const band=number(l.wavelength)+' nm'+(l.broadband?' center · '+number(l.fwhm)+' nm FWHM':'');
+  const size=radius<1?number(radius*1000)+' µm':number(radius)+' mm';
+  const values=[band,power(l.power),'r = '+size];
   if(hit)values.push('Offset ('+hit.uv.map(number).join(', ')+') mm',power(hit.accepted)+' accepted');
   $('spot').textContent=values.join(' · ');
   if($('ray').open)drawPolarization($('ellipse'),l.stokes);
@@ -247,7 +252,7 @@ async function open(){
   $('parts').value=id;
   view?.select(id);
   if(fly)frame(socket?.id||id);
-  const type=part.variant==='led'?'LED':part.variant==='wl'?'lamp':part.kind.replaceAll('_',' ');
+  const type=part.variant==='led'?'imaging LED':part.variant==='wl'?'focused source':part.kind.replaceAll('_',' ');
   $('meta').textContent=part.group+' · '+type+' · '+id;
   $('raypick').replaceChildren();
   updateControls=makeControls($('controls'),part,spec,state,emit,{socket,frame,select});
@@ -346,8 +351,11 @@ async function open(){
    dispatch();
  };
  list();
- const ledView=spec.presets[+params.get('route')]?.settings['led2.optic']?.on;
- const defaultPart=name==='atto-fiber'?'quarter':name==='atto-free'?'vnd':ledView?'led2':'pump_pick';
+ const preset=spec.presets[+params.get('route')];
+ const ledView=preset?.settings['led2.optic']?.on;
+ const broadbandView=name==='montana'&&preset?.detector==='flir.optic'&&preset.q['pump_pick.flip']===90;
+ const defaultPart=name==='atto-fiber'?'quarter':name==='atto-free'?'vnd':
+   broadbandView?'wl':ledView?'led2':'pump_pick';
  const socket=spec.joints.find(j=>j.socket&&j.id===params.get('socket'));
  select(socket?.comp||(Object.hasOwn(parts,params.get('part'))?params.get('part'):defaultPart),false,socket);
  if(+params.get('route')>0)reset(+params.get('route'));
@@ -361,7 +369,7 @@ async function open(){
  view.select(part.id);
  if(!hardwareView&&params.has('view'))frame(params.get('view'));
  else if(socket||params.has('part'))frame(socket?.id||part.id);
- else if(ledView&&!hardwareView)frame('imaging');
+ else if(!hardwareView&&(ledView||broadbandView))frame(broadbandView?'plan':'imaging');
  if(socket&&matchMedia('(min-width:841px)').matches)$('controls').querySelector('.fasteners').scrollIntoView({block:'nearest'});
  show(false);
 }

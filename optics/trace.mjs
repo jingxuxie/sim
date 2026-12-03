@@ -286,6 +286,7 @@ function signal(signals,id,ray,{uv,w1}){
   s.radius=Math.sqrt(other*s.radius**2+share*w1*w1+2*other*share*d2);
   for(let j=0;j<2;j++)s.uv[j]=other*s.uv[j]+share*uv[j];
   s.lines.push({source,power,wavelength,fwhm:ray.fwhm,pl,reflected,stokes,uv,radius:w1,
+    ...(ray.broadband&&{broadband:true}),
     ...(ray.imaging&&{imaging:ray.imaging}),
     ...(ray.spectrum||{})});
 }
@@ -313,12 +314,12 @@ function spectrum(ray,s,hit){
 function emit(s,ray=null){
   if(!ray)ray={source:s.id,power:Math.max(0,s.power??1),
     wavelength:s.wavelength??532,fwhm:s.fwhm??0,
-    extended:s.variant==='wl'||s.variant==='led',
+    broadband:s.variant==='wl'||s.variant==='led',extended:s.variant==='led',
     reflected:false,pl:false,hops:0};
   if(s.opo){
     ray.convertedAt=s.id;
     ray.wavelength=s.wavelength??720;ray.fwhm=s.fwhm??1;
-    ray.band=null;
+    ray.band=null;ray.broadband=ray.extended=false;
     ray.power*=s.conversion??.12;
   }
   if(!ray.stokes||s.opo){
@@ -330,13 +331,28 @@ function emit(s,ray=null){
   return ray;
 }
 
+function sampleRadius(ray,hit,objective){
+  // Imaging LEDs illuminate an extended distribution of source points.
+  if(ray.extended)return Math.hypot(hit.w1,.180);
+  if(!ray.broadband||!objective?.f)return hit.w1;
+  // The collimated white beam can overfill the objective. Approximate
+  // the central lobe by a Gaussian with the same on-axis curvature.
+  // For a centered pupil of radius a and field exp(-r²/w²), the
+  // amplitude-weighted mean r² is w² [1 - k/expm1(k)], k = a²/w².
+  const k=(objective.radius/hit.w0)**2;
+  const pupil=k<1e-4?k*(.5-k/12):1-k/Math.expm1(k);
+  const z=Math.hypot(...add(hit.b,hit.a,-1));
+  // Separate the geometric (defocus) and diffraction terms of w(z)².
+  // Average the diffraction variance over the transmitted spectrum.
+  const d=z*1e-6/(pi*hit.w0),mean2=(d*ray.wavelength)**2;
+  const geometric=Math.max(0,hit.w1**2-mean2);
+  return Math.sqrt(pupil*geometric+(mean2+(d*ray.fwhm/fwhmSigma)**2)/pupil);
+}
+
 function sample(ray,s,hit,signals,queue,objective){
   if(ray.reflected||ray.pl)return; // No cavity recirculation.
-  // The lamp/LED images many incoherent source points, not a single
-  // diffraction-limited spot. Approximate their extent at the sample by
-  // a 180 µm Gaussian radius; filtering the spectrum does not refocus it.
-  const waistAtSample=ray.extended?Math.hypot(hit.w1,.180):hit.w1;
-  if(ray.extended)hit.fieldRadius=waistAtSample;
+  const waistAtSample=sampleRadius(ray,hit,objective);
+  if(ray.broadband)hit.fieldRadius=waistAtSample;
   if(objective?.f){
     const offset=add(objective.p,s.p,-1);
     ray.imaging={focus:dot(offset,s.n)-objective.f,
@@ -360,7 +376,7 @@ function sample(ray,s,hit,signals,queue,objective){
   incident.emitted=(incident.emitted||0)+plPower;
   if(plPower>0){
     const weight=patch2/total2,spot=add(s.p,add(ray.p,s.p,-1),weight);
-    const pl={...ray,p:spot,d:s.n,pl:true,stokes:unpolarized,
+    const pl={...ray,p:spot,d:s.n,pl:true,broadband:false,extended:false,stokes:unpolarized,
       wavelength:emission,fwhm:s.fwhm??3,band:null,power:plPower};
     if(ray.imaging)pl.imaging={...ray.imaging,wide:false,
       uv:hit.uv.map(x=>x*weight),waist:waistAtSample*Math.sqrt(weight)};
@@ -404,6 +420,7 @@ export function trace(spec,{sites:poses,poses:bodies={},q={},settings={}}){
     const b=add(a,ray.d,length);
     ray.u+=length;ray.p=b;
     const seg={from:ray.from,to:blocked?null:loc?.s.id??null,a,b,source:ray.source,
+      ...(ray.broadband&&{broadband:true,fwhm:ray.fwhm}),
       ...(ray.extended&&{extended:true}),
       ...(ray.convertedAt&&{convertedAt:ray.convertedAt}),
       parent:ray.parent??-1,

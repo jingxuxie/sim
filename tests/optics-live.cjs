@@ -143,6 +143,29 @@ async function main(){
   assert(!await green());assert((await camera())[0]>30,'LED 2 alone still illuminates the sample');
   console.log('Montana: LED and laser clicks switch FLIR between mixed, spot and wide-field illumination');
 
+  // Click the lower-left LED and upper lamp directly from the shared plan view.
+  // Both sources are white, but the upper lamp feeds the focused rail.
+  await open('setup=montana&route=8');await at('pump_pick.flip',90);
+  assert.match(await page.textContent('#image-mode'),/LED 2.*broadband spot/i);
+  const [field,peak]=await camera();
+  assert(field>30&&peak>field+30);
+  await page.mouse.click(...await led());await light('led2.optic',false);
+  assert.match(await page.textContent('#image-mode'),/broadband spot only/i);
+  const [dark,whiteSpot]=await camera();
+  assert(dark<10&&whiteSpot>150,'Upper lamp alone must not reveal the entire specimen');
+  await page.mouse.click(...await led());await light('led2.optic',true);
+  // A one-pixel pick frustum used to miss the cylinder here and select its clamp.
+  await page.mouse.click(...await point('wl.optic',70));await light('wl.optic',false);
+  assert.equal(await btn('Broadband white power switch').getAttribute('aria-pressed'),'false');
+  const [image,centerOnly]=await camera();
+  assert(image>30&&centerOnly<peak-30,'Switching off the upper lamp must remove the spot, not the image');
+  assert.match(await page.textContent('#image-mode'),/LED 2 reflection$/);
+  await page.mouse.click(...await led());await light('led2.optic',false);
+  assert.equal(await page.textContent('#output'),'No signal');
+  await btn('Reset').click();await light('wl.optic',true);
+  assert.deepEqual(await camera(),[field,peak]);
+  console.log('Montana: upper broadband spot and LED 2 sample image switch independently; reset restores both');
+
   await open('setup=montana&socket=opo_turn.clamp');
   await choose('Driver','long');await btn('Loosen').click();
   await page.locator('#notice').waitFor();

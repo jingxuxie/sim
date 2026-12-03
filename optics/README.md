@@ -4,7 +4,7 @@ Open a live optical table. No installation or port forwarding is needed.
 
 | Setup | Experiments | Start here |
 |---|---|---|
-| [Montana Cryostation](https://jingxuxie.com/sim/optics/?setup=montana) | Ti:sapphire → OPO, 532 nm DPSS, lamp and LED illumination; power, imaging, photon counting, two collection fibers and spectroscopy | [Side window & sample](https://jingxuxie.com/sim/optics/?setup=montana&view=sample) |
+| [Montana Cryostation](https://jingxuxie.com/sim/optics/?setup=montana) | Ti:sapphire → OPO, 532 nm DPSS, focused broadband light and imaging LEDs; power, imaging, photon counting, two collection fibers and spectroscopy | [LED 2 + broadband · FLIR](https://jingxuxie.com/sim/optics/?setup=montana&route=8) |
 | [attoDRY2100 · free space](https://jingxuxie.com/sim/optics/?setup=atto-free) | InSight X3+, elevated transfer tubes and pinhole relay; FLIR, CCD/CMOS, streak and GEMINI/APD detection | [Raised board](https://jingxuxie.com/sim/optics/?setup=atto-free&view=board) |
 | [attoDRY2100 · fiber](https://jingxuxie.com/sim/optics/?setup=atto-fiber) | Patch the DPSS or SolsTiS into the raised board, rotate the retarders and collect through fiber | [Circular polarization at the sample](https://jingxuxie.com/sim/optics/?setup=atto-fiber&route=2&view=board) |
 
@@ -34,8 +34,9 @@ keeps the main rail, but routes collection into a spectrometer side slit.
 4. Expand **Beam & polarization** for power, beam radius, offset and the
    polarization ellipse of a selected incoming or outgoing beam.
    **Paths to show** separates excitation, reflection and emission. Arrows
-   can point both ways on the same line. The soft white path is LED or lamp
-   illumination; narrow colored paths show lasers. Cyan marks reflection
+   can point both ways on the same line. Soft white paths show imaging LEDs.
+   A thin white line shows the focused broadband source, and thin colored
+   lines show lasers. Cyan marks reflection
    and blue marks emission from the sample. Colors identify channels even
    for invisible wavelengths; widths are enlarged for visibility.
 5. **Sample** opens the cryostat cutaway. **Cutaway** also removes the
@@ -47,9 +48,18 @@ keeps the main rail, but routes collection into a spectrometer side slit.
 
 For example, on the fiber table set the half-wave plate to 0° and rotate the
 quarter-wave plate from 0° through 22.5° to 45°. The outgoing polarization
-changes from linear to elliptical to circular. On Montana, select **White light
-· FLIR**, open **Sample** and move sample Y by 0.04 mm to see defocus. On
-attoDRY the focus axis is Z.
+changes from linear to elliptical to circular. To see defocus on Montana,
+open [Sample](https://jingxuxie.com/sim/optics/?setup=montana&route=8&view=sample)
+and move sample Y by 0.04 mm. On attoDRY the focus axis is Z.
+
+Open [LED 2 + broadband · FLIR](https://jingxuxie.com/sim/optics/?setup=montana&route=8)
+in **Plan** view. Click the upper source to remove the bright spot. Click
+the lower-left LED 2 to remove the flake image. The upper source follows
+the excitation rail; LED 2 joins it near the cryostat. **LED 2 combiner**
+is In; **Select DPSS**, **Select OPO** and **Select detection train** are Out.
+LED 1 at the lower right is off.
+
+![Simulated FLIR at fixed focus and exposure: upper source only, LED 2 only, both](data/flir-broadband.png)
 
 Open [LED 2 + DPSS · FLIR](https://jingxuxie.com/sim/optics/?setup=montana&route=7)
 to see the flake and the focused laser spot. **Imaging** frames both LEDs,
@@ -59,7 +69,7 @@ from the sample, even when the LED is off. Turn LED 2 back on and switch
 off the 532 nm DPSS to inspect the flake without the spot. For this route,
 keep **LED 2 combiner** In and **Select detection train** Out.
 
-![Simulated FLIR images at fixed exposure: laser alone, laser with LED 2, and LED 2 alone](data/flir-illumination.png)
+[Compare the DPSS and LED 2 camera images](data/flir-illumination.png).
 
 On Montana, switching **Select DPSS** out and **Select OPO** in replaces
 the 532 nm pump with 1150 nm light. The simulated sample cannot generate
@@ -187,11 +197,19 @@ plate can make linear light circular or elliptical. The plates and fibers
 are ideal; sample emission is unpolarized. Model defaults include a synthetic
 4 µm emitting region centered at 720 nm, 3 nm linewidth, 0.1% collected
 photon yield and 4% elastic reflectance. FLIR images use a synthetic sample
-with focus-dependent blur. For LEDs and lamps the model adds an estimated
-180 µm illumination radius in quadrature with the focused beam radius
-at the sample. This broadens the reflected image and reduces the fraction
-of incident light that excites the small emitting region. APD reports
-incident photons per second. The
+with focus-dependent blur.
+
+The two white sources in the Montana FLIR example share an estimated
+555 nm spectral center and 145 nm FWHM. The upper source starts as a
+nearly parallel beam of 1.4 mm radius. The model propagates it through
+the 75/125 mm relay and estimates the focal spot from the objective pupil,
+defocus and transmitted bandwidth. It approximates the central diffraction
+lobe by a Gaussian for a centered pupil. The resulting **~0.54 µm** radius
+at focus assumes an ideal aligned system. Imaging LEDs instead add an
+estimated **180 µm** source extent in quadrature with the focused radius.
+These are Gaussian intensity radii at 1/e², not measured spot sizes.
+
+APD reports incident photons per second. The
 GEMINI model uses ideal interference; the streak branch shows the spectrum
 at its sensor, without time-resolved streak electronics. Choppers support
 stationary phase and exposure averaging. The g² branch ends at the fiber.

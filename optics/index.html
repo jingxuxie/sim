@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Optical tables · Quantum Lab</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="lab.css?v=4">
+<link rel="stylesheet" href="lab.css?v=5">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
@@ -97,11 +97,14 @@
   <option value="forward">Excitation only</option><option value="back">Sample reflection only</option>
   <option value="pl">Sample emission only</option>
  </select>
- <p class="legend"><span><i></i> Laser</span><span><i class="white"></i> LED / lamp</span><span><i class="back"></i> Reflection</span><span><i class="pl"></i> Emission</span></p>
+ <p class="legend">
+  <span><i></i> Laser</span><span id="broadband-key" hidden><i class="focused"></i> Broadband spot</span>
+  <span><i class="white"></i> Imaging LED</span><span><i class="back"></i> Reflection</span><span><i class="pl"></i> Emission</span>
+ </p>
  <small>Arrows show travel direction. Colors identify channels, including infrared. Images and powers are simulated.</small>
  <p><a href="https://github.com/jingxuxie/sim/tree/main/optics#readme">Model notes &amp; Python access ↗</a></p>
  </div>
 </aside>
 </main>
-<script type="module" src="ui.mjs?v=4"></script>
+<script type="module" src="ui.mjs?v=5"></script>
 </body></html>

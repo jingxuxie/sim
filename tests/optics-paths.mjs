@@ -63,7 +63,8 @@ for(const name of ['montana','atto-free','atto-fiber']){
   }
 
   // Image detail depends on the actual axial sample position.
-  const imagePreset=spec.presets.findIndex(p=>p.detector==='flir.optic');
+  const imagingLED=name==='montana'?'led1.optic':'led.optic';
+  const imagePreset=spec.presets.findIndex(p=>p.settings[imagingLED]?.on);
   const focus=name==='montana'?'cryo.y':'cryo.z';
   function detail(mm){
     const run=path({[focus]:mm},imagePreset);
@@ -95,6 +96,30 @@ for(const name of ['montana','atto-free','atto-fiber']){
     assert(lit.contrast>20 && lit.center>230);
     assert(led.contrast>20 && led.center<180,'LED alone should resolve the specimen without a laser spot');
     assert(!path({'led2_bs.flip':90},mixed,noLaser).signals['flir.optic']);
+
+    // The upper white lamp traverses the excitation telescope. Its
+    // bandwidth does not imply wide-field imaging or broadband PL.
+    const lampRoute=spec.presets.findIndex(p=>p.detector==='flir.optic'&&p.q['pump_pick.flip']===90);
+    const lamp=path({},lampRoute),lampView=fieldDetail(lamp);
+    const incidence=lamp.signals['cryo.sample'];
+    assert.equal(incidence.lines.length,1);
+    assert.equal(incidence.lines[0].source,'wl.optic');
+    assert(incidence.lines[0].broadband&&incidence.lines[0].fwhm>100);
+    assert(Math.hypot(...incidence.stokes.slice(1))<.001);
+    assert(incidence.radius<.005 && lampView.center>230 && lampView.contrast<6);
+    const stopped=path({},lampRoute,{'cryo.objective':{radius:1}}).signals['cryo.sample'];
+    assert(stopped.power<incidence.power && stopped.radius>1.5*incidence.radius,
+      'Halving the overfilled pupil should dim and broaden the spot');
+    const defocused=path({'cryo.y':.010},lampRoute).signals['cryo.sample'];
+    assert(defocused.radius>2*incidence.radius && defocused.emitted<incidence.emitted);
+
+    const both=spec.presets.findIndex(p=>p.settings['led2.optic']?.on&&p.q['pump_pick.flip']===90);
+    const run=path({},both),combined=fieldDetail(run);
+    assert(combined.contrast>20 && combined.center>230);
+    const reflected=run.signals['flir.optic'].lines.filter(l=>l.reflected);
+    assert(reflected.some(l=>l.source==='wl.optic'&&l.broadband&&!l.imaging.wide));
+    assert(reflected.some(l=>l.source==='led2.optic'&&l.broadband&&l.imaging.wide));
+    assert(run.segments.every(l=>!l.pl||(!l.broadband&&!l.extended)));
 
     // The manual browser clock should agree with passive MuJoCo descent
     // and preserve the actual carried pose when supported or re-tightened.
