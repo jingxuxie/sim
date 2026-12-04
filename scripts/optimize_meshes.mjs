@@ -151,7 +151,10 @@ function keepsFaces(x,y,ix) {
 
 function prepare(doc,layout) {
   if (lossless) return;
-  assert(!doc.skins && !doc.animations && !doc.nodes.some(n=>n.scale||n.matrix));
+  // Narrowed lettering on front panels only *contracts* local position
+  // error. Preserve the authored scale and reject amplifying transforms.
+  assert(!doc.skins && !doc.animations &&
+         !doc.nodes.some(n=>n.matrix||n.scale?.some(s=>s<=0||s>1)));
   const stream=id=>layout.get(doc.bufferViews[doc.accessors[id]?.bufferView]);
   const primitives=doc.meshes.flatMap(m=>m.primitives);
   for (const p of primitives) {
@@ -271,16 +274,17 @@ function optimize(glb,file,urls) {
 }
 
 const lossless=process.argv[3]==='--lossless';
-assert(process.argv.length===(lossless?4:3),'Usage: node scripts/optimize_meshes.mjs <staged site> [--lossless]');
+const instrumentsOnly=process.argv[3]==='--instruments';
+assert(process.argv.length===(lossless||instrumentsOnly?4:3),'Usage: node scripts/optimize_meshes.mjs <staged site> [--lossless | --instruments]');
 const site=realpathSync(process.argv[2]);
 const source=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 assert(site!==source && !site.startsWith(source+'/'),'Run on a staging copy only');
 const cells=join(site,'robotics/workcells');
 const assets=readdirSync(join(site,'assets'),{recursive:true})
   .filter(name=>/^[^/]+\/model\.glb$/.test(name)).map(name=>join(site,'assets',name));
-const robots=readdirSync(cells,{recursive:true})
+const robots=instrumentsOnly?[]:readdirSync(cells,{recursive:true})
   .filter(name=>name.endsWith('.glb')).map(name=>join(cells,name));
-assert(assets.length && robots.length,'No staged instrument/robot models');
+assert(assets.length && (instrumentsOnly||robots.length),'No staged instrument/robot models');
 await Promise.all([MeshoptEncoder.ready,MeshoptDecoder.ready]);
 const files=[...assets,...robots].sort();
 const images=sharedImages(files), manifest={}, used=new Set();

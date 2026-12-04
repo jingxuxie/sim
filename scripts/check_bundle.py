@@ -433,6 +433,41 @@ assert (cells/'hardware/rm75.LICENSE').is_file()
 assert json.loads((cells/'stands/flexure.json').read_text())['shapes']
 assert {name for name,side in wrists}==sensors.keys()
 print(f'{len(wrists)} wrist cameras verified in {len(sensors)} assembled robot models.')
+
+# A selected still can drive the live bench to its capture time. Check
+# the recording, camera and mesh dependencies together before publishing.
+fab = ROOT/'fabrication'
+benches = json.loads((fab/'views.json').read_text())
+assert len(benches) == 10 and sum(len(b['tasks']) for b in benches.values()) == 19
+for key, bench in benches.items():
+    folder = fab/'assets'/key
+    meta = json.loads((folder/'meta.json').read_text())
+    data = (folder/'model.glb').read_bytes()
+    assert len(data) == bench['size_bytes'] == meta['size_bytes']
+    gltf = json.loads(data[20:20 + struct.unpack_from('<I', data, 12)[0]])
+    for image in gltf.get('images', []):
+        if 'uri' in image:
+            tex = (folder/image['uri']).resolve()
+            assert tex.is_relative_to(fab/'assets') and tex.is_file(), tex
+    assert meta['tasks'] == bench['tasks'] and meta['gzip']
+    ET.parse(folder/'physics.xml')
+    bundled_file(fab,'robot/robotics/workcells/models/stand-yam7-sharpa-'+key+'.xml.gz')
+    ends = {}
+    for task in bench['tasks']:
+        tid = task['id']
+        rec = json.loads(gzip.decompress(bundled_file(folder,'tasks/'+tid+'.json.gz').read_bytes()))
+        assert rec['task'] == tid and rec['native']['success']
+        ends[tid] = rec['init']['time'] + len(rec['actions']) * rec['dt']
+    cameras = {v['name'] for v in bench['views']}
+    assert {'overview',bench['hero']} <= bench['images'].keys()
+    for name, pose in bench['images'].items():
+        assert pose['view'] in cameras, (key,name)
+        if 'task' in pose:
+            assert 0 <= pose['time_s'] <= ends[pose['task']] + .001, (key,name)
+        for size in ('stills','thumbs'):
+            bundled_file(folder,size+'/'+name+'.jpg')
+print('Fabrication: 19 tasks,',sum(len(b['images']) for b in benches.values()),'rendered views.')
+
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:
         assert path.stat().st_size < 100*1024*1024, path

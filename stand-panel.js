@@ -42,6 +42,10 @@ export function gallery(configs,instruments,open,path){
   intro.querySelector('.eyebrow').textContent='TWO ARMS · FLOOR MOUNTS';
   intro.querySelector('h1').textContent='Floor stands';
   intro.querySelector('h1 + p').textContent='Choose a setup, then use the Workbench menu to switch between a chip and tweezers on an open table and six lab instruments.';
+  const fabrication=document.createElement('a');
+  fabrication.href='./fabrication/robot/';
+  fabrication.textContent='Open the ten fabrication and electronics stations with YAM-7 Duo arms →';
+  intro.querySelector('h1 + p').append(document.createElement('br'),fabrication);
   cards.className='floor-gallery';
   cards.replaceChildren();
   const makeGroup=(title,description,cls)=>{

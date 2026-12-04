@@ -1,0 +1,567 @@
+<mujoco model="wafer_transfer">
+  <compiler angle="radian"/>
+
+  <option timestep="0.001" impratio="10" tolerance="1e-10" integrator="implicitfast" cone="elliptic" iterations="80" noslip_iterations="4">
+    <flag multiccd="enable"/>
+  </option>
+
+  <visual>
+    <global offwidth="1280" offheight="1120"/>
+  </visual>
+
+  <statistic extent="0.9" center="0 0 0.12"/>
+
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+    </default>
+    <default class="contact">
+      <geom contype="2" condim="4" group="3" friction="0.8 0.002" solref="0.003" solimp="0.95 0.995 0.0001" rgba="0.8 0.3 0.1 0.3"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="ivory" specular="0.29" rgba="0.847059 0.835294 0.788235 1"/>
+    <material name="white" specular="0.29" rgba="0.901961 0.901961 0.87451 1"/>
+    <material name="warm" specular="0.29" rgba="0.858824 0.827451 0.729412 1"/>
+    <material name="alloy" specular="0.675" rgba="0.72549 0.760784 0.780392 1"/>
+    <material name="steel" specular="0.71" rgba="0.819608 0.839216 0.847059 1"/>
+    <material name="brushed" specular="0.67" rgba="0.670588 0.709804 0.721569 1"/>
+    <material name="darkmetal" specular="0.625" rgba="0.266667 0.286275 0.32549 1"/>
+    <material name="black" specular="0.38" rgba="0.0901961 0.105882 0.12549 1"/>
+    <material name="rubber" specular="0.255" rgba="0.0862745 0.101961 0.117647 1"/>
+    <material name="graphite" specular="0.42" rgba="0.203922 0.219608 0.231373 1"/>
+    <material name="purple" specular="0.275" rgba="0.160784 0.2 0.403922 1"/>
+    <material name="blue" rgba="0.160784 0.337255 0.545098 1"/>
+    <material name="cyan" specular="0.49" rgba="0.172549 0.572549 0.768627 1"/>
+    <material name="bluepaint" specular="0.38" rgba="0.113725 0.329412 0.560784 1"/>
+    <material name="bronze" specular="0.65" rgba="0.690196 0.592157 0.388235 1"/>
+    <material name="orange" specular="0.36" rgba="0.709804 0.294118 0.164706 1"/>
+    <material name="copper" specular="0.625" rgba="0.733333 0.509804 0.403922 1"/>
+    <material name="gold" specular="0.655" rgba="0.788235 0.65098 0.32549 1"/>
+    <material name="ink" specular="0.265" rgba="0.0823529 0.113725 0.145098 1"/>
+    <material name="paper" specular="0.255" rgba="0.933333 0.917647 0.870588 1"/>
+    <material name="red" specular="0.35" rgba="0.741176 0.247059 0.180392 1"/>
+    <material name="green" specular="0.37" rgba="0.156863 0.466667 0.286275 1"/>
+    <material name="yellow" specular="0.355" rgba="0.847059 0.721569 0.172549 1"/>
+    <material name="violet" specular="0.375" rgba="0.4 0.376471 0.631373 1"/>
+    <material name="optic" specular="0.45" rgba="0.160784 0.231373 0.333333 1"/>
+    <material name="glass" specular="0.275" rgba="0.631373 0.756863 0.772549 1"/>
+    <material name="window" specular="0.295" rgba="0.2 0.305882 0.25098 1"/>
+    <material name="led" specular="0.3" rgba="0.486275 0.886275 0.584314 1"/>
+    <material name="screen" specular="0.275" rgba="0.282353 0.4 0.231373 1"/>
+    <material name="screenink" specular="0.25" rgba="0.0941176 0.176471 0.129412 1"/>
+    <material name="ceramic" specular="0.26" rgba="0.901961 0.87451 0.792157 1"/>
+    <material name="wafer" specular="0.75" rgba="0.580392 0.603922 0.666667 1"/>
+    <material name="wire" specular="0.3" rgba="0.160784 0.180392 0.196078 1"/>
+    <material name="foil" specular="0.7" rgba="0.701961 0.721569 0.737255 1"/>
+    <material name="etched" specular="0.325" rgba="0.615686 0.670588 0.694118 1"/>
+    <material name="tape" specular="0.255" rgba="0.835294 0.823529 0.74902 1"/>
+    <material name="vermiculite" specular="0.26" rgba="0.45098 0.384314 0.254902 1"/>
+    <material name="polypropylene" specular="0.25" rgba="0.862745 0.870588 0.835294 0.75"/>
+    <material name="esdmat" specular="0.255" rgba="0.258824 0.407843 0.533333 1"/>
+    <material name="benchtop" specular="0.27" rgba="0.14902 0.164706 0.172549 1"/>
+    <material name="peek" specular="0.265" rgba="0.156863 0.14902 0.156863 1"/>
+    <material name="anodized" specular="0.56" rgba="0.203922 0.219608 0.243137 1"/>
+    <material name="silicon_back" specular="0.705" rgba="0.521569 0.537255 0.572549 1"/>
+    <material name="magnesium" specular="0.39" rgba="0.133333 0.137255 0.152941 1"/>
+    <material name="amberlens" specular="0.27" rgba="0.501961 0.215686 0.0392157 1"/>
+    <material name="redlens" specular="0.275" rgba="0.388235 0.0784314 0.0784314 1"/>
+    <material name="pilots" specular="0.31" rgba="0 0.345098 0.580392 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.4 -0.5 1.1" dir="-0.268328 0.357771 -0.894427" diffuse="0.75 0.74 0.71"/>
+    <body name="base">
+      <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
+      <geom name="base__Bench_top" class="contact" size="0.45 0.258 0.015" pos="0.04 0.038 0.015" type="box"/>
+      <geom name="base__ESD_tool_mat" class="contact" size="0.065 0.19 0.0015" pos="0.125 -0.01 0.0315" type="box"/>
+      <geom name="base__Tool_rest_wand_0" class="contact" size="0.028 0.006 0.014" pos="0.15 0.123 0.047" type="box" contype="1" conaffinity="3" friction="0.9 0.003"/>
+      <geom name="base__Tool_rest_wand_1" class="contact" size="0.028 0.006 0.014" pos="0.15 -0.005 0.047" type="box" contype="1" conaffinity="3" friction="0.9 0.003"/>
+      <geom name="base__Tool_rest_tweezer_0" class="contact" size="0.028 0.006 0.014" pos="0.095 -0.144 0.047" type="box" contype="1" conaffinity="3" friction="0.9 0.003"/>
+      <geom name="base__Tool_rest_tweezer_1" class="contact" size="0.028 0.006 0.014" pos="0.095 -0.052 0.047" type="box" contype="1" conaffinity="3" friction="0.9 0.003"/>
+      <geom name="base__Charging_base" class="contact" size="0.037 0.0215" pos="0.14 0.242 0.0515" type="cylinder"/>
+      <geom name="base__Load_station_pedestal" class="contact" size="0.12 0.116 0.017" pos="0.33 0 0.047" type="box"/>
+      <geom name="base__Cassette_stage_plate" class="contact" size="0.11 0.11 0.003" pos="0.33 0 0.067" type="box"/>
+      <geom name="base__H-bar_nest_block" class="contact" size="0.03805 0.01 0.00125" pos="0.33 -0.0134 0.07125" type="box"/>
+      <geom name="base__H-bar_nest_block_2" class="contact" size="0.03805 0.01 0.00125" pos="0.33 0.0134 0.07125" type="box"/>
+      <geom name="base__Etcher_front_panel" class="contact" size="0.15 0.014 0.17" pos="0.33 0.136 0.2" type="box"/>
+      <geom name="base__Load_port_casing" class="contact" size="0.13 0.068 0.164" pos="0.33 0.218 0.194" type="box"/>
+      <geom name="base__Stop_button" class="contact" size="0.0185 0.0125" pos="0.41 0.109 0.308" quat="0.707107 0.707107 0 0" type="cylinder"/>
+      <site name="bench_surface" pos="0 0 0.03" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="station_nest" pos="0.33 0 0.07" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+    <body name="cassette_a" pos="-0.3 -0.071 0.03">
+      <inertial pos="0 0.071 0.08" mass="0.28" diaginertia="0.0015 0.0018 0.00156"/>
+      <joint name="cassette_a_free" type="free"/>
+      <geom name="cassette_a__Rail_left" class="contact" size="0.004225 0.071 0.00896699" pos="-0.040225 0.071 0.00896699" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Wall_left" class="contact" size="0.0015 0.069 0.056583" pos="-0.0777 0.073 0.114717" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Flange_left" class="contact" size="0.00475 0.069 0.00315" pos="-0.08395 0.073 0.16815" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_left" class="contact" size="0.0284257 0.069 0.0015" pos="-0.0571607 0.073 0.0369733" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_00_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_00_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_00" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0121187 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_01_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_01_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_01" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0168813 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_02_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_02_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_02" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0216437 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_03_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_03_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_03" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0264062 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_04_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_04_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_04" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0311687 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_05_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_05_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_05" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0359312 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_06_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_06_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_06" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0406938 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_07_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_07_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_07" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0454562 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_08_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_08_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_08" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0502187 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_09_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_09_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_09" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0549813 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_10_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_10_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_10" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0597437 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_11_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_11_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_11" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0645063 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_12_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_12_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_12" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0692688 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_13_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_13_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_13" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0740313 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_14_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_14_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_14" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0787937 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_15_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_15_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_15" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0835562 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_16_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_16_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_16" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0883188 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_17_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_17_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_17" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0930813 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_18_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_18_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_18" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0978437 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_19_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_19_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_19" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.102606 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_20_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_20_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_20" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.107369 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_21_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_21_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_21" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.112131 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_22_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_22_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_22" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.116894 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_23_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_23_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_23" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.121656 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_24_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_24_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_24" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.126419 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_25_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_left_25_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_left_25" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.131181 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Rail_right" class="contact" size="0.004225 0.071 0.00896699" pos="0.040225 0.071 0.00896699" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Wall_right" class="contact" size="0.0015 0.069 0.056583" pos="0.0777 0.073 0.114717" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Flange_right" class="contact" size="0.00475 0.069 0.00315" pos="0.08395 0.073 0.16815" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_right" class="contact" size="0.0284257 0.069 0.0015" pos="0.0571607 0.073 0.0369733" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_00_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_00_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_00" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0121187 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_01_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_01_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_01" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0168813 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_02_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_02_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_02" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0216437 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_03_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_03_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_03" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0264062 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_04_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_04_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_04" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0311687 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_05_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_05_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_05" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0359312 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_06_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_06_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_06" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0406938 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_07_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_07_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_07" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0454562 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_08_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_08_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_08" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0502187 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_09_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_09_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_09" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0549813 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_10_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_10_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_10" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0597437 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_11_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_11_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_11" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0645063 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_12_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_12_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_12" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0692688 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_13_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_13_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_13" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0740313 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_14_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_14_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_14" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0787937 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_15_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_15_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_15" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0835562 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_16_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_16_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_16" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0883188 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_17_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_17_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_17" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0930813 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_18_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_18_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_18" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0978437 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_19_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_19_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_19" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.102606 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_20_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_20_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_20" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.107369 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_21_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_21_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_21" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.112131 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_22_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_22_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_22" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.116894 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_23_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_23_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_23" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.121656 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_24_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_24_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_24" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.126419 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_25_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Tooth_right_25_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Seat_tooth_right_25" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.131181 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__H-bar_leg_left" class="contact" size="0.003 0.0035 0.08565" pos="-0.04145 0.0035 0.08565" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__H-bar_leg_right" class="contact" size="0.003 0.0035 0.08565" pos="0.04145 0.0035 0.08565" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__H-bar_crossbar" class="contact" size="0.03845 0.0035 0.003" pos="0 0.0035 0.08565" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__H-end_top_bar" class="contact" size="0.0887 0.003 0.006" pos="0 0.007 0.1653" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__H-end_lower_tie" class="contact" size="0.04445 0.003 0.009" pos="0 0.007 0.009" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Far-end_top_bar" class="contact" size="0.0887 0.003 0.006" pos="0 0.139 0.1653" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_a__Far-end_tie_bar" class="contact" size="0.04445 0.003 0.009" pos="0 0.139 0.009" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <site name="cassette_a_grip" pos="0 0.071 0.1" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="cassette_a_hbar" pos="0 0 0.08565" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="cassette_a_slot1" pos="0 0.0145 0.088" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+    <body name="cassette_b" pos="-0.08 -0.071 0.03">
+      <inertial pos="0 0.071 0.08" mass="0.28" diaginertia="0.0015 0.0018 0.00156"/>
+      <joint name="cassette_b_free" type="free"/>
+      <geom name="cassette_b__Rail_left" class="contact" size="0.004225 0.071 0.00896699" pos="-0.040225 0.071 0.00896699" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Wall_left" class="contact" size="0.0015 0.069 0.056583" pos="-0.0777 0.073 0.114717" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Flange_left" class="contact" size="0.00475 0.069 0.00315" pos="-0.08395 0.073 0.16815" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_left" class="contact" size="0.0284257 0.069 0.0015" pos="-0.0571607 0.073 0.0369733" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_00_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_00_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_00" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0121187 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_01_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_01_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_01" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0168813 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_02_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_02_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_02" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0216437 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_03_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_03_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_03" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0264062 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_04_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_04_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_04" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0311687 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_05_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_05_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_05" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0359312 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_06_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_06_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_06" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0406938 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_07_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_07_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_07" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0454562 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_08_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_08_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_08" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0502187 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_09_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_09_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_09" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0549813 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_10_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_10_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_10" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0597437 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_11_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_11_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_11" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0645063 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_12_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_12_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_12" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0692688 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_13_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_13_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_13" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0740313 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_14_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_14_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_14" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0787937 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_15_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_15_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_15" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0835562 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_16_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_16_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_16" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0883188 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_17_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_17_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_17" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0930813 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_18_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_18_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_18" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.0978437 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_19_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_19_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_19" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.102606 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_20_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_20_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_20" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.107369 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_21_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_21_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_21" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.112131 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_22_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_22_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_22" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.116894 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_23_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_23_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_23" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.121656 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_24_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_24_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_24" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.126419 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_25_root" class="contact" size="0.0025 0.00132344 0.049433" pos="-0.0737 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_left_25_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="-0.0687 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_left_25" class="contact" size="0.0284257 0.00126187 0.003" pos="-0.0539787 0.131181 0.0401553" quat="0.92388 0 0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Rail_right" class="contact" size="0.004225 0.071 0.00896699" pos="0.040225 0.071 0.00896699" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Wall_right" class="contact" size="0.0015 0.069 0.056583" pos="0.0777 0.073 0.114717" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Flange_right" class="contact" size="0.00475 0.069 0.00315" pos="0.08395 0.073 0.16815" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_right" class="contact" size="0.0284257 0.069 0.0015" pos="0.0571607 0.073 0.0369733" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_00_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_00_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0121187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_00" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0121187 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_01_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_01_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0168813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_01" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0168813 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_02_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_02_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0216437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_02" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0216437 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_03_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_03_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0264062 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_03" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0264062 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_04_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_04_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0311687 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_04" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0311687 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_05_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_05_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0359312 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_05" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0359312 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_06_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_06_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0406938 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_06" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0406938 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_07_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_07_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0454562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_07" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0454562 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_08_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_08_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0502187 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_08" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0502187 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_09_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_09_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0549813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_09" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0549813 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_10_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_10_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0597437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_10" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0597437 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_11_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_11_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0645063 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_11" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0645063 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_12_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_12_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0692688 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_12" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0692688 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_13_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_13_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0740313 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_13" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0740313 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_14_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_14_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0787937 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_14" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0787937 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_15_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_15_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0835562 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_15" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0835562 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_16_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_16_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0883188 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_16" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0883188 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_17_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_17_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0930813 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_17" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0930813 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_18_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_18_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.0978437 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_18" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.0978437 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_19_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_19_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.102606 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_19" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.102606 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_20_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_20_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.107369 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_20" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.107369 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_21_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_21_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.112131 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_21" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.112131 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_22_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_22_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.116894 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_22" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.116894 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_23_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_23_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.121656 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_23" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.121656 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_24_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_24_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.126419 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_24" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.126419 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_25_root" class="contact" size="0.0025 0.00132344 0.049433" pos="0.0737 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Tooth_right_25_tip" class="contact" size="0.0025 0.000707812 0.049433" pos="0.0687 0.131181 0.107567" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Seat_tooth_right_25" class="contact" size="0.0284257 0.00126187 0.003" pos="0.0539787 0.131181 0.0401553" quat="0.92388 0 -0.382683 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__H-bar_leg_left" class="contact" size="0.003 0.0035 0.08565" pos="-0.04145 0.0035 0.08565" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__H-bar_leg_right" class="contact" size="0.003 0.0035 0.08565" pos="0.04145 0.0035 0.08565" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__H-bar_crossbar" class="contact" size="0.03845 0.0035 0.003" pos="0 0.0035 0.08565" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__H-end_top_bar" class="contact" size="0.0887 0.003 0.006" pos="0 0.007 0.1653" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__H-end_lower_tie" class="contact" size="0.04445 0.003 0.009" pos="0 0.007 0.009" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Far-end_top_bar" class="contact" size="0.0887 0.003 0.006" pos="0 0.139 0.1653" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <geom name="cassette_b__Far-end_tie_bar" class="contact" size="0.04445 0.003 0.009" pos="0 0.139 0.009" type="box" contype="1" conaffinity="3" friction="0.3"/>
+      <site name="cassette_b_grip" pos="0 0.071 0.1" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="cassette_b_hbar" pos="0 0 0.08565" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="cassette_b_slot1" pos="0 0.0145 0.088" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+    <body name="wafer_1" pos="-0.3 -0.03745 0.11802" quat="0.707107 -0.707107 0 0">
+      <inertial pos="0 0 0" mass="0.0274329" diaginertia="3.86546e-05 3.86546e-05 7.71549e-05"/>
+      <joint name="wafer_1_free" type="free"/>
+      <geom name="wafer_1__disc" class="contact" size="0.075 0.0003375" type="cylinder" contype="1" conaffinity="3" friction="0.3" solref="0.002"/>
+      <site name="wafer_1_center" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+    <body name="wafer_2" pos="-0.3 -0.0136375 0.11802" quat="0.707107 -0.707107 0 0">
+      <inertial pos="0 0 0" mass="0.0274329" diaginertia="3.86546e-05 3.86546e-05 7.71549e-05"/>
+      <joint name="wafer_2_free" type="free"/>
+      <geom name="wafer_2__disc" class="contact" size="0.075 0.0003375" type="cylinder" contype="1" conaffinity="3" friction="0.3" solref="0.002"/>
+      <site name="wafer_2_center" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+    <body name="wafer_3" pos="-0.3 0.010175 0.11802" quat="0.707107 -0.707107 0 0">
+      <inertial pos="0 0 0" mass="0.0274329" diaginertia="3.86546e-05 3.86546e-05 7.71549e-05"/>
+      <joint name="wafer_3_free" type="free"/>
+      <geom name="wafer_3__disc" class="contact" size="0.075 0.0003375" type="cylinder" contype="1" conaffinity="3" friction="0.3" solref="0.002"/>
+      <site name="wafer_3_center" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+    <body name="tweezer" pos="0.095 -0.15 0.06305" quat="0.707107 0 0 0.707107">
+      <inertial pos="0.055 0 -0.0014" mass="0.016" diaginertia="4e-07 1.9e-05 1.9e-05"/>
+      <joint name="tweezer_free" type="free"/>
+      <geom name="tweezer__Heel" class="contact" size="0.006 0.0045 0.002" pos="0.006 0 0" type="box" contype="1" conaffinity="3"/>
+      <geom name="tweezer__Paddle_arm" class="contact" size="0.0415 0.006 0.0004" pos="0.0535 0 -0.0016" type="box" contype="1" conaffinity="3"/>
+      <geom name="tweezer__Paddle" class="contact" size="0.015 0.0099 0.00025" pos="0.11 0 -0.00175" type="box" contype="1" conaffinity="3"/>
+      <geom name="tweezer__Paddle_pad_11" class="contact" size="0.0004" pos="0.1135 -0.0075 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_12" class="contact" size="0.0004" pos="0.1135 -0.0025 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_13" class="contact" size="0.0004" pos="0.1135 0.0025 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_14" class="contact" size="0.0004" pos="0.1135 0.0075 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_21" class="contact" size="0.0004" pos="0.1185 -0.0075 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_22" class="contact" size="0.0004" pos="0.1185 -0.0025 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_23" class="contact" size="0.0004" pos="0.1185 0.0025 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_24" class="contact" size="0.0004" pos="0.1185 0.0075 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_31" class="contact" size="0.0004" pos="0.123 -0.0075 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_32" class="contact" size="0.0004" pos="0.123 -0.0025 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_33" class="contact" size="0.0004" pos="0.123 0.0025 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <geom name="tweezer__Paddle_pad_34" class="contact" size="0.0004" pos="0.123 0.0075 -0.0016" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+      <site name="tweezer_grip" pos="0.045 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="tweezer_paddle" pos="0.118 0 -0.0012" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="tweezer_stop" pos="0.111 0 -0.0012" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <body name="tweezer_jaw" pos="0.008 0 0.0012" quat="0.99955 0 -0.0299955 0">
+        <inertial pos="0.05 0 0.0004" mass="0.012" diaginertia="3e-07 1.4e-05 1.4e-05"/>
+        <joint name="tweezer_jaw_angle" pos="0 0 0" axis="0 1 0" solreflimit="0.002" solimplimit="0.99999 0.999999 1e-06" stiffness="0.6" range="0 0.08" damping="0.05" frictionloss="2e-05"/>
+        <geom name="tweezer_jaw__Finger_1" class="contact" size="0.004 0.0011 0.000175" pos="0.107 -0.00825 -0.00125" type="box" contype="1" conaffinity="3"/>
+        <geom name="tweezer_jaw__Finger_pad_11" class="contact" size="0.000325" pos="0.1102 -0.00825 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_pad_12" class="contact" size="0.000325" pos="0.1078 -0.00825 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_2" class="contact" size="0.00225 0.0011 0.000175" pos="0.10525 -0.00495 -0.00125" type="box" contype="1" conaffinity="3"/>
+        <geom name="tweezer_jaw__Finger_pad_21" class="contact" size="0.000325" pos="0.1067 -0.00495 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_pad_22" class="contact" size="0.000325" pos="0.1043 -0.00495 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_3" class="contact" size="0.004 0.0011 0.000175" pos="0.107 -0.00165 -0.00125" type="box" contype="1" conaffinity="3"/>
+        <geom name="tweezer_jaw__Finger_pad_31" class="contact" size="0.000325" pos="0.1102 -0.00165 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_pad_32" class="contact" size="0.000325" pos="0.1078 -0.00165 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_4" class="contact" size="0.00225 0.0011 0.000175" pos="0.10525 0.00165 -0.00125" type="box" contype="1" conaffinity="3"/>
+        <geom name="tweezer_jaw__Finger_pad_41" class="contact" size="0.000325" pos="0.1067 0.00165 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_pad_42" class="contact" size="0.000325" pos="0.1043 0.00165 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_5" class="contact" size="0.004 0.0011 0.000175" pos="0.107 0.00495 -0.00125" type="box" contype="1" conaffinity="3"/>
+        <geom name="tweezer_jaw__Finger_pad_51" class="contact" size="0.000325" pos="0.1102 0.00495 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_pad_52" class="contact" size="0.000325" pos="0.1078 0.00495 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_6" class="contact" size="0.00225 0.0011 0.000175" pos="0.10525 0.00825 -0.00125" type="box" contype="1" conaffinity="3"/>
+        <geom name="tweezer_jaw__Finger_pad_61" class="contact" size="0.000325" pos="0.1067 0.00825 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Finger_pad_62" class="contact" size="0.000325" pos="0.1043 0.00825 -0.0014" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <geom name="tweezer_jaw__Upper_arm" class="contact" size="0.0555 0.006 0.0004" pos="0.0475 0 0.0004" type="box" contype="1" conaffinity="3"/>
+        <geom name="tweezer_jaw__Back_wall" class="contact" size="0.0004 0.0099 0.0015" pos="0.1026 0 -0.0007" type="box" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002"/>
+        <site name="tweezer_fingers" pos="0.108 0 -0.001725" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+    </body>
+    <body name="wand" pos="0.15 0.145 0.07305" quat="0.707107 0 0 -0.707107">
+      <inertial pos="0.098 0 0" mass="0.145" diaginertia="2.3e-05 0.00062 0.00062"/>
+      <joint name="wand_free" type="free"/>
+      <geom name="wand__Body" class="contact" size="0.08 0.0175 0.012" pos="0.08 0 0" type="box" contype="1" conaffinity="3"/>
+      <geom name="wand__Nose" class="contact" size="0.008 0.024" pos="0.184 0 0" quat="0.707107 0 0.707107 0" type="cylinder" contype="1" conaffinity="3"/>
+      <geom name="wand__Tip_shank" class="contact" size="0.034 0.0035 0.0012" pos="0.242 0 0" type="box" contype="1" conaffinity="3"/>
+      <geom name="wand__Tip_head" class="contact" size="0.018 0.018 0.00095" pos="0.294 0 0.0003" type="box" contype="1" conaffinity="3" friction="0.5"/>
+      <site name="wand_grip" pos="0.095 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="wand_tip_end" pos="0.312 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <body name="wand_cup" pos="0.294 0 -0.00125">
+        <inertial pos="0.294 0 -0.00125" mass="0" diaginertia="0 0 0"/>
+        <geom name="wand_cup__Pad_11" class="contact" size="0.0012" pos="-0.0125 -0.0125 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_12" class="contact" size="0.0012" pos="-0.0125 0 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_13" class="contact" size="0.0012" pos="-0.0125 0.0125 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_21" class="contact" size="0.0012" pos="0 -0.0125 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_22" class="contact" size="0.0012" pos="0 0 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_23" class="contact" size="0.0012" pos="0 0.0125 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_31" class="contact" size="0.0012" pos="0.0125 -0.0125 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_32" class="contact" size="0.0012" pos="0.0125 0 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <geom name="wand_cup__Pad_33" class="contact" size="0.0012" pos="0.0125 0.0125 0.0012" contype="1" conaffinity="3" friction="0.8 0.003" solref="0.002" margin="0.0004" gap="0.0004"/>
+        <site name="wand_cup_face" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+      <body name="wand_button" pos="0.163 0 0.0112">
+        <inertial pos="0 0 0" mass="0.003" diaginertia="5e-08 5e-08 8e-08"/>
+        <joint name="wand_button_travel" pos="0 0 0" axis="0 0 -1" type="slide" springref="-0.0005" solreflimit="0.002" solimplimit="0.99999 0.999999 1e-06" stiffness="800" range="0 0.003" armature="0.05" damping="4"/>
+        <geom name="wand_button__Cap" class="contact" size="0.006 0.0018" pos="0 0 0.0012" type="cylinder" contype="1" conaffinity="3"/>
+        <site name="wand_button_top" pos="0 0 0.003" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+    </body>
+    <body name="hand_fixture" pos="0 0 0.5" mocap="true">
+      <inertial pos="0 0 0.5" mass="0" diaginertia="0 0 0"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <weld name="tweezer_fixture_weld" body1="hand_fixture" body2="tweezer" anchor="0 0 0" relpose="0 0 0 0 0 0 0" torquescale="1" active="false" solref="0.004" solimp="0.99 0.999 0.0001"/>
+    <weld name="wand_fixture_weld" body1="hand_fixture" body2="wand" anchor="0 0 0" relpose="0 0 0 0 0 0 0" torquescale="1" active="false" solref="0.004" solimp="0.99 0.999 0.0001"/>
+    <weld name="cassette_a_fixture_weld" body1="hand_fixture" body2="cassette_a" anchor="0 0 0" relpose="0 0 0 0 0 0 0" torquescale="1" active="false" solref="0.004" solimp="0.99 0.999 0.0001"/>
+    <weld name="cassette_b_fixture_weld" body1="hand_fixture" body2="cassette_b" anchor="0 0 0" relpose="0 0 0 0 0 0 0" torquescale="1" active="false" solref="0.004" solimp="0.99 0.999 0.0001"/>
+  </equality>
+
+  <actuator>
+    <general name="tweezer_jaw_angle_drive" joint="tweezer_jaw_angle" ctrlrange="0 0.08" forcerange="-0.25 0.25" biastype="affine" gainprm="20" biasprm="0 -20"/>
+    <general name="wand_button_travel_drive" joint="wand_button_travel" ctrlrange="0 0.003" forcerange="-4 4" biastype="affine" gainprm="3000" biasprm="0 -3000 -6"/>
+    <general name="wand_suction" body="wand_cup" ctrllimited="true" ctrlrange="0 1" gainprm="2"/>
+  </actuator>
+
+  <sensor>
+    <jointpos joint="tweezer_jaw_angle" name="tweezer_jaw_angle_position"/>
+    <jointpos joint="wand_button_travel" name="wand_button_travel_position"/>
+    <touch site="wand_cup_face" name="wand_cup_touch"/>
+  </sensor>
+</mujoco>

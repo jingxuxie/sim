@@ -1,0 +1,127 @@
+<mujoco model="march_door">
+  <compiler angle="radian"/>
+
+  <option timestep="0.001" tolerance="1e-10" integrator="implicitfast" cone="elliptic" iterations="80">
+    <flag multiccd="enable"/>
+  </option>
+
+  <visual>
+    <global offwidth="1280" offheight="1120"/>
+  </visual>
+
+  <statistic extent="2.2" center="0 0.3 0.8"/>
+
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+    </default>
+    <default class="contact">
+      <geom contype="2" condim="4" group="3" friction="0.8 0.002" solref="0.003" solimp="0.95 0.995 0.0001" rgba="0.8 0.3 0.1 0.3"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="ivory" specular="0.29" rgba="0.847059 0.835294 0.788235 1"/>
+    <material name="white" specular="0.29" rgba="0.901961 0.901961 0.87451 1"/>
+    <material name="warm" specular="0.29" rgba="0.858824 0.827451 0.729412 1"/>
+    <material name="alloy" specular="0.675" rgba="0.72549 0.760784 0.780392 1"/>
+    <material name="steel" specular="0.71" rgba="0.819608 0.839216 0.847059 1"/>
+    <material name="brushed" specular="0.67" rgba="0.670588 0.709804 0.721569 1"/>
+    <material name="darkmetal" specular="0.625" rgba="0.266667 0.286275 0.32549 1"/>
+    <material name="black" specular="0.38" rgba="0.0901961 0.105882 0.12549 1"/>
+    <material name="rubber" specular="0.255" rgba="0.0862745 0.101961 0.117647 1"/>
+    <material name="graphite" specular="0.42" rgba="0.203922 0.219608 0.231373 1"/>
+    <material name="purple" specular="0.275" rgba="0.160784 0.2 0.403922 1"/>
+    <material name="blue" rgba="0.160784 0.337255 0.545098 1"/>
+    <material name="cyan" specular="0.49" rgba="0.172549 0.572549 0.768627 1"/>
+    <material name="bluepaint" specular="0.38" rgba="0.113725 0.329412 0.560784 1"/>
+    <material name="bronze" specular="0.65" rgba="0.690196 0.592157 0.388235 1"/>
+    <material name="orange" specular="0.36" rgba="0.709804 0.294118 0.164706 1"/>
+    <material name="copper" specular="0.625" rgba="0.733333 0.509804 0.403922 1"/>
+    <material name="gold" specular="0.655" rgba="0.788235 0.65098 0.32549 1"/>
+    <material name="ink" specular="0.265" rgba="0.0823529 0.113725 0.145098 1"/>
+    <material name="paper" specular="0.255" rgba="0.933333 0.917647 0.870588 1"/>
+    <material name="red" specular="0.35" rgba="0.741176 0.247059 0.180392 1"/>
+    <material name="green" specular="0.37" rgba="0.156863 0.466667 0.286275 1"/>
+    <material name="yellow" specular="0.355" rgba="0.847059 0.721569 0.172549 1"/>
+    <material name="violet" specular="0.375" rgba="0.4 0.376471 0.631373 1"/>
+    <material name="optic" specular="0.45" rgba="0.160784 0.231373 0.333333 1"/>
+    <material name="glass" specular="0.275" rgba="0.79 0.84 0.87 0.18"/>
+    <material name="window" specular="0.295" rgba="0.2 0.305882 0.25098 1"/>
+    <material name="led" specular="0.3" rgba="0.486275 0.886275 0.584314 1"/>
+    <material name="screen" specular="0.275" rgba="0.282353 0.4 0.231373 1"/>
+    <material name="screenink" specular="0.25" rgba="0.0941176 0.176471 0.129412 1"/>
+    <material name="ceramic" specular="0.26" rgba="0.901961 0.87451 0.792157 1"/>
+    <material name="wafer" specular="0.6" rgba="0.243137 0.25098 0.360784 1"/>
+    <material name="wire" specular="0.3" rgba="0.160784 0.180392 0.196078 1"/>
+    <material name="foil" specular="0.7" rgba="0.701961 0.721569 0.737255 1"/>
+    <material name="etched" specular="0.325" rgba="0.615686 0.670588 0.694118 1"/>
+    <material name="tape" specular="0.255" rgba="0.835294 0.823529 0.74902 1"/>
+    <material name="vermiculite" specular="0.26" rgba="0.45098 0.384314 0.254902 1"/>
+    <material name="cream" specular="0.265" rgba="0.858824 0.843137 0.792157 1"/>
+    <material name="chamber" specular="0.64" rgba="0.662745 0.662745 0.647059 1"/>
+    <material name="hmi" specular="0.25" rgba="0.733333 0.878431 0.917647 1"/>
+    <material name="selector" specular="0.26" rgba="0.678431 0.152941 0.188235 1"/>
+    <material name="run" specular="0.29" rgba="0 0.501961 0.384314 1"/>
+    <material name="warning" specular="0.26" rgba="0.87451 0.470588 0.0509804 1"/>
+    <material name="stop" specular="0.27" rgba="0.635294 0.113725 0.145098 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.4 -0.5 1.1" dir="-0.268328 0.357771 -0.894427" diffuse="0.75 0.74 0.71"/>
+    <body name="base">
+      <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
+      <geom name="base__Floor" class="contact" size="0.9 0.9 0.005" pos="0 0.3 -0.005" type="box"/>
+      <geom name="base__Lower_cabinet" class="contact" size="0.32 0.485 0.265" pos="0 0.385 0.317" type="box"/>
+      <geom name="base__Control_band" class="contact" size="0.32 0.435 0.077" pos="0 0.435 0.653" type="box"/>
+      <geom name="base__Sloping_console" class="contact" size="0.32 0.036 0.088" pos="0 -0.0201708 0.635845" quat="0.956187 -0.292755 0 0" type="box"/>
+      <geom name="base__Header" class="contact" size="0.3 0.41 0.07" pos="0 0.41 1.29" type="box"/>
+      <geom name="base__Sill" class="contact" size="0.3 0.41 0.035" pos="0 0.41 0.765" type="box"/>
+      <geom name="base__Upper_side" class="contact" size="0.044 0.41 0.21" pos="-0.256 0.41 1.01" type="box"/>
+      <geom name="base__Upper_side_2" class="contact" size="0.044 0.41 0.21" pos="0.256 0.41 1.01" type="box"/>
+      <geom name="base__Chamber_rear_volume" class="contact" size="0.2135 0.207 0.211" pos="0 0.613 1.01" type="box"/>
+      <geom name="base__Back_liner" class="contact" size="0.212 0.0045 0.21" pos="0 0.4015 1.01" type="box"/>
+      <geom name="base__Chamber_side" class="contact" size="0.009 0.198 0.208" pos="-0.203 0.198 1.01" type="box"/>
+      <geom name="base__Chamber_liner" class="contact" size="0.194 0.198 0.022" pos="0 0.198 0.822" type="box"/>
+      <geom name="base__Insulated_shelf_rack" class="contact" size="0.007 0.01 0.145" pos="-0.187 0.058 1.01" type="box"/>
+      <geom name="base__Insulated_shelf_rack_2" class="contact" size="0.007 0.01 0.145" pos="-0.187 0.333 1.01" type="box"/>
+      <geom name="base__Chamber_side_2" class="contact" size="0.009 0.198 0.208" pos="0.203 0.198 1.01" type="box"/>
+      <geom name="base__Chamber_liner_2" class="contact" size="0.194 0.198 0.022" pos="0 0.198 1.198" type="box"/>
+      <geom name="base__Insulated_shelf_rack_3" class="contact" size="0.007 0.01 0.145" pos="0.187 0.058 1.01" type="box"/>
+      <geom name="base__Insulated_shelf_rack_4" class="contact" size="0.007 0.01 0.145" pos="0.187 0.333 1.01" type="box"/>
+      <geom name="base__Electrode_shelf" class="contact" size="0.1785 0.165 0.004" pos="0 0.195 0.887" type="box"/>
+      <geom name="base__Electrode_shelf_2" class="contact" size="0.1785 0.165 0.004" pos="0 0.195 0.98" type="box"/>
+      <geom name="base__Electrode_shelf_3" class="contact" size="0.1785 0.165 0.004" pos="0 0.195 1.073" type="box"/>
+      <geom name="base__Latch_keeper_base" class="contact" size="0.01 0.005 0.026" pos="-0.29 -0.005 1.05" type="box"/>
+      <geom name="base__Latch_keeper_lip" class="contact" size="0.01 0.003 0.013" pos="-0.29 -0.061 1.05" type="box" friction="0.3"/>
+      <site name="keeper" pos="-0.29 -0.058 1.05" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <body name="door" pos="0.27 -0.015 1.01">
+        <inertial pos="-0.27 0 0" mass="14" diaginertia="0.291667 0.315467 0.607133"/>
+        <joint name="door_angle" pos="0 0 0" axis="0 0 1" solreflimit="0.004" solimplimit="0.99 0.999 0.0001" range="0 1.91986" damping="4" frictionloss="2"/>
+        <geom name="door__Door_plate" class="contact" size="0.26 0.014 0.25" pos="-0.27 0 0" type="box" contype="1" conaffinity="3"/>
+        <site name="door_centre" pos="-0.27 -0.014 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+        <site name="door_free_edge" pos="-0.53 -0.014 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+        <body name="latch" pos="-0.532 -0.031 0.04">
+          <inertial pos="0.045 0 0" mass="0.35" diaginertia="6e-05 0.0006 0.0006"/>
+          <joint name="latch_angle" pos="0 0 0" axis="0 0 -1" solreflimit="0.004" solimplimit="0.99 0.999 0.0001" stiffness="1" range="0 1.39626" damping="0.05" frictionloss="0.25"/>
+          <geom name="latch__Lever" class="contact" size="0.046 0.007 0.0175" pos="0.076 -0.012 0" type="box" contype="1" conaffinity="3"/>
+          <geom name="latch__Lever_neck" class="contact" size="0.008 0.013 0.0175" pos="0.032 -0.006 0" type="box" contype="1" conaffinity="3"/>
+          <geom name="latch__Lever_root" class="contact" size="0.022 0.007 0.0175" pos="0.01 0 0" type="box" contype="1" conaffinity="3"/>
+          <geom name="latch__Hook" class="contact" size="0.017 0.007 0.012" pos="-0.021 0 0" type="box" contype="1" conaffinity="3" friction="0.3"/>
+          <site name="latch_handle" pos="0.1 -0.024 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+          <site name="latch_hook" pos="-0.021 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <general name="door_angle_drive" joint="door_angle" ctrlrange="0 1.91986" forcerange="-30 30" biastype="affine" gainprm="300" biasprm="0 -300"/>
+    <general name="latch_angle_drive" joint="latch_angle" ctrlrange="0 1.39626" forcerange="-5 5" biastype="affine" gainprm="40" biasprm="0 -40"/>
+  </actuator>
+
+  <sensor>
+    <jointpos joint="door_angle" name="door_angle_position"/>
+    <jointpos joint="latch_angle" name="latch_angle_position"/>
+  </sensor>
+</mujoco>

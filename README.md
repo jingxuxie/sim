@@ -9,6 +9,23 @@ Explore benchtop and cryogenic instruments, scanning probes and optical tables w
 No Python server, account, or VS Code port forwarding is needed. Each visitor has
 their own simulation; this is not a shared remote desktop or a recorded animation.
 
+## Fabrication and electronics
+
+[Ten workbenches and 19 manipulation tasks](https://jingxuxie.com/sim/fabrication/)
+include a spin coater, two plasma systems, wafer handling, glassware, dispensers,
+a mirror mount, a lock-in amplifier, an SMA panel and a cryostat sample holder.
+[Compare the previous and rebuilt coater and plasma systems.](fabrication/comparison.jpg)
+Choose **Rendered stills** to see close-ups. **Inspect pose in 3D** resets
+the instrument, runs its bench controller to the selected moment and pauses.
+Orbit the part, resume the task or take over with the manual controls.
+
+[Dual arms](https://jingxuxie.com/sim/fabrication/robot/) opens the same equipment
+with a YAM-7 Duo, two Sharpa Wave hands, wrist cameras and an overhead camera.
+The bench baselines use virtual grips or joint drives, not robot demonstrations.
+Surfaces such as engraved markings, threads and cable jackets add visual detail;
+MuJoCo uses simpler contact shapes. The etchers simulate chamber access, and
+the coater simulates handling the lid and chuck. Process readouts are illustrative.
+
 ## Advanced instruments
 
 [Explore seven configurations and 21 mechanical tasks](https://jingxuxie.com/sim/advanced/).
