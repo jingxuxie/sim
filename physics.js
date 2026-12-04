@@ -164,29 +164,42 @@ export class Simulation {
       this.d.qpos[this.joints[name].qposadr[0]]=value;
       if(name in this.drives){this.targets[name]=value;this.d.ctrl[this.drives[name]]=value;}
     }
-    if(this.asset==='tweezers'){
-      this.d.mocap_pos.set(this.mocapTarget);this.d.mocap_quat.set(this.quatTarget);
-      this.d.qpos.set(this.quatTarget,this.joints.tool_free.qposadr[0]+3);
-    }
+    if(this.asset==='tweezers')this.holdTweezers(false);
     if(this.asset==='nikon'){
       for(const name of slides.slice(2))this.d.qpos[this.joints[name].qposadr[0]]=this.targets[name]=this.d.ctrl[this.drives[name]]=.006;
     }
     if(this.sample)this.syncSampleReset();
     this.mj.mj_forward(this.m,this.d);return this.snapshot();
   }
+  holdTweezers(hold){
+    const d=this.d,eq=this.equalities.tool_fixture_weld.id,q=this.joints.tool_free.qposadr[0];
+    if(hold&&d.eq_active[eq])return;
+    this.mocapTarget=Array.from(d.qpos.slice(q,q+3));this.quatTarget=Array.from(d.qpos.slice(q+3,q+7));
+    d.mocap_pos.set(this.mocapTarget);d.mocap_quat.set(this.quatTarget);
+    d.eq_active[eq]=Number(hold);
+    if(!hold)for(const name of jaws){
+      this.release(name);this.targets[name]=d.ctrl[this.drives[name]]=0;
+    }
+  }
   command(action){
     const accepted={};
     for(const [name,raw] of Object.entries(action)){
+      if(this.asset==='tweezers'&&name==='grip'){
+        if(typeof raw!=='boolean')throw Error('grip must be a boolean');
+        this.holdTweezers(raw);accepted.grip=raw;continue;
+      }
       if(name==='release'){this.release(raw);accepted[name]=raw;continue;}
       if(this.mechanism&&name.startsWith('aux_')){accepted[name]=raw;continue;}
       if(name==='tool_position'||name==='tool_quaternion'){
         const length=name==='tool_position'?3:4;
         if(!this.joints.tool_free||!Array.isArray(raw)||raw.length!==length||!raw.every(Number.isFinite))throw Error('Invalid tool fixture command');
+        if(name==='tool_quaternion'&&!Math.hypot(...raw))throw Error('Tool quaternion must be nonzero');
+        if(this.asset==='tweezers')this.holdTweezers(true);
         if(name==='tool_position'){
           const limits=this.sample?[[-.8,.8],[-.8,.8],[-.001,.65]]:[[-.14,.14],[-.14,.14],[.005,.08]];
           this.mocapTarget=raw.map((x,i)=>clamp(x,...limits[i]));
         }
-        else {const norm=Math.hypot(...raw);if(!norm)throw Error('Tool quaternion must be nonzero');this.quatTarget=raw.map(x=>x/norm);}
+        else {const norm=Math.hypot(...raw);this.quatTarget=raw.map(x=>x/norm);}
         accepted[name]=name==='tool_position'?this.mocapTarget:this.quatTarget;continue;
       }
       let value=Number(raw);if(!Number.isFinite(value))throw Error('Commands must be finite');
@@ -338,9 +351,10 @@ export class Simulation {
       if(this.audit){
         this.audit.steps++;
         for(const c of this.contacts()){
-          const names=c.a+c.b;
+          const geoms=[c.a,c.b];
           this.audit.peak_contact_N=Math.max(this.audit.peak_contact_N,c.normal_N);
-          if(['jaw_left__','jaw_right__','tool__'].some(x=>names.includes(x))&&names.includes('base__')){
+          if(geoms.some(g=>/^(blade_|tip_|tool_heel)/.test(g))&&
+             geoms.some(g=>g.startsWith('base__')&&(g!=='base__Handling_tile'||c.penetration_m>2e-5))){
             this.audit.unintended_contacts++;
             if(this.audit.examples.length<5)this.audit.examples.push({time:this.d.time,...c});
           }

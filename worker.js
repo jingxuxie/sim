@@ -1,5 +1,5 @@
 import loadMuJoCo from './vendor/mujoco/mujoco.js';
-import {Simulation} from './physics.js?v=stand1';
+import {Simulation} from './physics.js?v=tdi1';
 import {loadPyodide} from './vendor/pyodide/pyodide.mjs';
 
 let sim, py, pythonCore, pythonLoading, task=false, auto=false, paused=false, lastTick=performance.now(), lastPost=0, lastState;
@@ -64,7 +64,7 @@ async function loadPython(){
     const modules=['sim','tasks','imaging','optics','session','nikon_tasks'];
     if(sim.sample)modules.push('nikon_handling','nikon_optics','bench_handling','survey');
     if(sim.meta.sample_support)modules.push(sim.asset+'_tasks',...(sim.meta.python_modules||[]));
-    const sources=await Promise.all(modules.map(async name=>[name+'.py',await fetchText(new URL('./python/'+name+'.py?v=stand1',import.meta.url))]));
+    const sources=await Promise.all(modules.map(async name=>[name+'.py',await fetchText(new URL('./python/'+name+'.py?v='+ (name==='tasks'?'tdi1':'stand1'),import.meta.url))]));
     runtime.FS.mkdirTree('/app');for(const [name,source] of sources)runtime.FS.writeFile('/app/'+name,source);
     runtime.runPython("import sys\nsys.path.insert(0, '/app')\nimport session");py=runtime;
     status('Task and optical simulator ready');

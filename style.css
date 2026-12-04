@@ -25,7 +25,10 @@
 .arm-choice{display:block;margin:12px 0}
 .arm-choice select{margin-top:4px}
 #robot-camera{color:#234e42;font-weight:600}
-.card[data-robot] img{height:auto}
+/* HTML sizes reserve space during lazy loading. Scale both dimensions or
+   the intrinsic height makes object-fit crop a full instrument to a detail. */
+.card img{height:auto}
+#cards .card:not([data-robot]) img{aspect-ratio:6/5}
 .robot-card{position:relative}
 .robot-card a.card{display:flex;height:100%;flex-direction:column}
 .robot-card .caption{flex:1;display:flex;flex-direction:column}

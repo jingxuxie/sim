@@ -57,6 +57,14 @@ uniform bool mirroring,mirrorReady;
 uniform mat4 mirrorMatrix;
 uniform float mirrorY;
 uniform vec3 haze;
+#if defined(MAT_CONTACT) || defined(MAT_REFLECTION)
+uniform sampler2D matHeight;
+uniform vec4 matUV;
+#endif
+#ifdef MAT_REFLECTION
+uniform sampler2D matColor;
+uniform float matTop;
+#endif
 
 void main(){
  vec4 diffuseColor=vec4(diffuse,opacity);
@@ -121,9 +129,28 @@ void main(){
    }
  }
  #endif
+ #ifdef MAT_REFLECTION
+ // A near-vertical blade reflects the marked mat, not the studio floor.
+ // Intersect a reflection cone with that plane, widening the footprint
+ // with distance and the slope spread of the brushed steel.
+ float path=max(0.,world.y-matTop)/max(.01,-direction.y);
+ vec2 st=(world.xz+path*direction.xz-matUV.xy)*matUV.zw;
+ float blur=clamp(path*sqrt(alpha2)*matUV.w,.007,.36);
+ float edge=max(abs(st.x-.5),abs(st.y-.5));
+ float cover=(1.-smoothstep(.5-blur,.5+blur,edge))*smoothstep(.01,.26,-direction.y);
+ vec3 substrate=textureLod(matColor,st,log2(1200.*blur)).rgb*2.1;
+ substrate*=1.-.74*textureLod(matHeight,st,1.8).g;
+ reflection=mix(reflection,substrate,cover*(1.-.65*rou)/(1.+3.*blur));
+ #endif
  float ambient=.79+.21*n.y;
  vec3 linear=emissive + diffuseColor.rgb*(1.-m)*(1.-glass)*max(.2,sky)*ambient*shade
            +reflection*fresnel*mix(shade,1.,.45);
+ #ifdef MAT_CONTACT
+ vec2 at=(world.xz-matUV.xy)*matUV.zw;
+ // Wider penumbra under the raised, tapered tips than under the heel.
+ float occ=.73*textureLod(matHeight,at,1.4).r+.51*textureLod(matHeight,at,3.4).g;
+ linear*=1.-min(.84,occ)*smoothstep(.25,.85,n.y);
+ #endif
  // Limit indirect glints before downsampling the small reflected image.
  if(mirroring){gl_FragColor=vec4(min(vec3(8.),linear),diffuseColor.a);return;}
  vec3 x=sqrt(max(vec3(0.),linear)/(linear+.45));
@@ -183,6 +210,39 @@ function workSurface(model,links){
  }
 }
 
+// Look up from the mat to measure the underside of the moving leaves.
+// Two filtered height bands share one tiny pass, only when the pose changes.
+class MatContact {
+ constructor(receiver,uniforms){
+  this.receiver=receiver;
+  const box=new T.Box3().setFromObject(receiver),{x:w,z:h}=box.getSize(new T.Vector3());
+  this.target=new T.WebGLRenderTarget(512,Math.ceil(512*h/w),
+    {generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+  const c=this.camera=new T.OrthographicCamera(-w/2,w/2,h/2,-h/2,0,.02);
+  box.getCenter(c.position);c.position.y=box.max.y-.0001;
+  c.up.set(0,0,1);c.lookAt(c.position.x,c.position.y+1,c.position.z);
+  this.map=new T.ShaderMaterial({side:T.DoubleSide,
+   vertexShader:'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+   fragmentShader:`void main(){
+    float gap=max(0.,20.*gl_FragCoord.z-.1);
+    gl_FragColor=vec4(exp(-gap*1.6),exp(-gap*.36),0.,1.);
+   }`});
+  uniforms.matHeight={value:this.target.texture};
+  uniforms.matColor={value:receiver.material.map};
+  uniforms.matTop={value:box.max.y};
+  uniforms.matUV={value:new T.Vector4(box.min.x,box.min.z,1/w,1/h)};
+ }
+ update(renderer,scene){
+  const bg=scene.background,shown=this.receiver.visible;
+  try{
+   this.receiver.visible=false;scene.background=new T.Color(0);
+   scene.overrideMaterial=this.map;
+   renderer.setRenderTarget(this.target);renderer.render(scene,this.camera);
+  }finally{scene.background=bg;this.receiver.visible=shown;}
+ }
+ dispose(){this.target.dispose();this.map.dispose();}
+}
+
 // One beauty pass straight to the antialiased canvas, including the display
 // transform. Camera motion never changes the shader or the drawing buffer.
 export class LiveStudio {
@@ -208,6 +268,8 @@ export class LiveStudio {
     depthProjection:{value:new T.Matrix4().multiplyMatrices(this.key.projectionMatrix,this.key.matrixWorldInverse)},
     haze:{value:studio.scene.background.clone().convertLinearToSRGB()},
     mirroring:{value:false},mirrorReady:{value:false},mirrorY:{value:-.001},mirrorMap:{value:null},mirrorMatrix:{value:new T.Matrix4()}};
+  const mat=model.getObjectByName('base__cutting_mat_blue');
+  if(mat?.isMesh)this.matContact=new MatContact(mat,this.uniforms);
   const samples=new Map(),scratch=software&&document.createElement('canvas').getContext('2d',{willReadFrequently:true});
   const average=(map,channel)=>{
    if(!map)return 1;
@@ -218,7 +280,14 @@ export class LiveStudio {
    return samples.get(map.image)[channel]/255;
   };
   const copy=m=>{
-   if(!this.materials.has(m))this.materials.set(m,liveMaterial(m,this.uniforms,scratch?average:null));
+   if(!this.materials.has(m)){
+     // Small polished leaves need the bench reflection even on a CPU.
+     const fullProbe=this.matContact && m.name==='steel';
+     const shader=liveMaterial(m,this.uniforms,scratch&&!fullProbe?average:null);
+     if(this.matContact && m===mat.material)shader.defines.MAT_CONTACT=1;
+     if(fullProbe&&mat.material.map)shader.defines.MAT_REFLECTION=1;
+     this.materials.set(m,shader);
+   }
    return this.materials.get(m);
   };
   const add=o=>{
@@ -239,6 +308,7 @@ export class LiveStudio {
    scene.overrideMaterial=this.depthMaterial;
    renderer.setRenderTarget(this.depth);
    this.meshes.render(this.key,this.depth.height,()=>renderer.render(scene,this.key));
+   this.matContact?.update(renderer,scene);
    this.lastShadow=performance.now();this.revision=revision;
   }finally{
    renderer.setRenderTarget(null);scene.overrideMaterial=old;
@@ -307,6 +377,7 @@ export class LiveStudio {
   }
  }
  dispose(){
+  this.matContact?.dispose();
   this.meshes.dispose();
   for(const m of this.materials.values())m.dispose();
   this.depth.dispose();this.depthMaterial.dispose();this.mirror.dispose();

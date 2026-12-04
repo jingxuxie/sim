@@ -123,7 +123,7 @@ export class Arms{
       this.options.append(new Option(floorPlan,floorPlan));
       window.addEventListener('blur',this.brake);
     }
-    if(closeup)this.options.append(new Option(fingertips,fingertips));
+    this.options.append(new Option(fingertips,fingertips));
     this.options.append(new Option(workspace,workspace),
                         new Option('Left wrist · D415',rig.arms.left.camera),
                         new Option('Right wrist · D415',rig.arms.right.camera),
@@ -183,6 +183,8 @@ export class Arms{
     }
     menu.onchange=()=>{
       for(const [name,p] of Object.entries(this.panels))p.body.hidden=name!==menu.value;
+      this.side=menu.value;
+      if(this.state&&this.select.value===fingertips)this.selectCamera();
     };
     menu.onchange();
   }
@@ -190,8 +192,19 @@ export class Arms{
   selectCamera(){
     const choice=this.select.value,v=this.view,c=v.camera;
     if(this.tip)this.tip.textContent=this.normalTip;
-    if(choice===fingertips&&this.closeup){
-      v.select(fingertips,this.closeup);
+    if(choice===fingertips){
+      if(this.closeup)v.select(fingertips,this.closeup);
+      else if(this.state){
+        // Reframe from the current hand after moving either arm or base.
+        // Look across the jaw opening, from the operator side of the tool.
+        const pose=this.state.poses[this.side+'_hand'];
+        const [w,x,y,z]=pose.q,q=new T.Quaternion(x,y,z,w);
+        const target=V(0,0,79).applyQuaternion(q).add(V(...pose.p));
+        const offset=V(265,88,0).applyQuaternion(q);
+        if(offset.y>0)offset.negate();
+        offset.add(V(0,0,-51).applyQuaternion(q));
+        v.select(fingertips,{target:target.toArray(),eye:target.clone().add(offset).toArray()});
+      }
       return;
     }
     if(choice!==workspace&&choice!==floorPlan&&!this.state?.cameras[choice])return;
@@ -212,6 +225,29 @@ export class Arms{
         const {min,max}=new T.Box3().setFromObject(body);
         for(const x of [min.x,max.x])for(const y of [min.y,max.y])
           for(const z of [min.z,max.z])points.push(V(x,y,z));
+      }
+      if(choice===workspace){
+        // Include the installed instrument, which can stand much higher
+        // than the robot arms. Ignore the floor and hidden inspection parts.
+        // The instanced boxes and cylinders are scaled in the shader.
+        for(const {id,items} of v.groups.values()){
+          if(!id||v.hidden.has(id))continue;
+          for(const {bound,world,dim,batch} of items){
+            if(batch.mode===3)continue;
+            if(bound.radius<25){points.push(bound.center.clone());continue;}
+            const f=batch.paint.uniforms.formula.value,[w,h,d,t]=dim;
+            let box;
+            if(f||w!==1||h!==1||d!==1){
+              const e=f>=2?V(Math.max(w,t),Math.max(w,t),d/2):V(w/2,h/2,d/2);
+              box=new T.Box3(e.clone().negate(),e);
+            }else{
+              if(!batch.geo.boundingBox)batch.geo.computeBoundingBox();
+              box=batch.geo.boundingBox;
+            }
+            for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])
+              for(const z of [box.min.z,box.max.z])points.push(V(x,y,z).applyMatrix4(world));
+          }
+        }
       }
       const aim=v.controls.target;
       new T.Box3().setFromPoints(points).getCenter(aim);
@@ -300,7 +336,7 @@ export class Arms{
     }
     if(!this.scene.visible){
       this.scene.visible=true;
-      this.select.value=this.state.cameras?.[this.initialCamera]||this.initialCamera===workspace||
+      this.select.value=this.state.cameras?.[this.initialCamera]||this.initialCamera===workspace||this.initialCamera===fingertips||
          (this.initialCamera===floorPlan&&this.rig.arms.left.drive)
         ?this.initialCamera:this.closeup?fingertips:workspace;
       this.selectCamera();

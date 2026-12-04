@@ -1,0 +1,111 @@
+{
+  "drop": {
+    "tool_center_height_m": 0.008499997063497432,
+    "tip_gap_m": 0.007032711583044543
+  },
+  "pick": {
+    "checked_steps": 12000,
+    "metrics": {
+      "success": true,
+      "failure": null,
+      "peak_contact_N": 0.004466063904754039,
+      "unintended_tool_contact_count": 0,
+      "tip_gap_m": 0.009999694418823363,
+      "error_m": 0.024000203912181394,
+      "chip_z_m": 0.021998851833294367,
+      "bilateral_contact": true,
+      "settling_drop_m": 0.0,
+      "release": null,
+      "chip_tilt_deg": 0.0007295479571064133,
+      "tray_support_contact": false,
+      "tool_retracted": false
+    },
+    "events": [
+      {
+        "event": "jaws_opened",
+        "time": 0.64
+      },
+      {
+        "event": "bilateral_grasp",
+        "time": 3.92
+      },
+      {
+        "event": "chip_lifted",
+        "time": 4.74
+      }
+    ]
+  },
+  "place": {
+    "checked_steps": 20000,
+    "metrics": {
+      "success": true,
+      "failure": null,
+      "peak_contact_N": 0.005527259497719397,
+      "unintended_tool_contact_count": 0,
+      "tip_gap_m": 0.012850639691068514,
+      "error_m": 8.902596065521786e-06,
+      "chip_z_m": 0.009099980320978413,
+      "bilateral_contact": false,
+      "settling_drop_m": 1.350835762930179e-05,
+      "release": {
+        "time_s": 10.699999999999509,
+        "center_z_m": 0.009113488678607715,
+        "bottom_gap_m": -1.1276008882333405e-06,
+        "tilt_deg": 0.13789227169085846
+      },
+      "chip_tilt_deg": 2.2588727439225506e-06,
+      "tray_support_contact": true,
+      "tool_retracted": true
+    },
+    "events": [
+      {
+        "event": "jaws_opened",
+        "time": 0.64
+      },
+      {
+        "event": "bilateral_grasp",
+        "time": 3.92
+      },
+      {
+        "event": "chip_lifted",
+        "time": 4.74
+      },
+      {
+        "event": "chip_released",
+        "time": 10.7
+      },
+      {
+        "event": "chip_settled_on_tray",
+        "time": 10.72
+      },
+      {
+        "event": "tool_retracted",
+        "time": 12.28
+      }
+    ]
+  },
+  "no_open": {
+    "checked_steps": 0,
+    "metrics": {
+      "success": false,
+      "failure": null,
+      "peak_contact_N": 5.969670600542984,
+      "unintended_tool_contact_count": 0,
+      "tip_gap_m": 0.007032729094034997,
+      "error_m": 0.02400708121757925,
+      "chip_z_m": 0.009499549181592484,
+      "bilateral_contact": false,
+      "settling_drop_m": 0.0,
+      "release": null,
+      "chip_tilt_deg": 4.450282334700548e-05,
+      "tray_support_contact": false,
+      "tool_retracted": true
+    },
+    "events": [
+      {
+        "event": "bilateral_grasp",
+        "time": 3.0
+      }
+    ]
+  }
+}

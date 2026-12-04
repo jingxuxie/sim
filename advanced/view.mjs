@@ -6,7 +6,7 @@ import {lighting} from '../live-studio.js?v=live2';
 import {shape,matrix} from '../optics/geometry.mjs?v=2';
 import {vertexShader as template,decals} from '../optics/pbr.mjs?v=6';
 import {Faces} from './section.mjs';
-import {screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js';
+import {roomShader,screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js?v=room3';
 
 const V=(...v)=>new T.Vector3(...v), uni=value=>({value});
 const sunDir=V(-.48,-.37,.79).normalize();
@@ -46,6 +46,7 @@ const shadeShader=shared+`
  uniform int formula;
  uniform samplerCube room;
  uniform highp sampler3D grade;
+${roomShader}
  uniform highp sampler2DShadow keyDepth;
  uniform sampler2D footprint;
  uniform mat4 sun;
@@ -79,10 +80,7 @@ const shadeShader=shared+`
                  .35*textureLod(footprint,uv,scale+6.6).g+
                  .33*textureLod(footprint,uv,scale+8.45).b;
      shade*=1.-smoothstep(.42,.50,max(abs(uv.x-.5),abs(uv.y-.5)));
-     vec3 bg=mix(vec3(.039,.061,.085),vec3(.31,.373,.448),
-                 smoothstep(.018,.54,abs(view.z)));
-     bg*=.91+.09*clamp(1.-.00017*length(world.xy),0.,1.);
-     gl_FragColor=vec4(bg*(1.-1.43*shade),.79);
+     gl_FragColor=vec4(studioBench(world.xy,1.24*shade),.93);
      return;
    }
    if(dot(n,view)<0.)n=-n;
@@ -132,22 +130,7 @@ const shadeShader=shared+`
    float rim=pow(1.-clamp(facing,0.,1.),5.);
    vec3 f0=mix(vec3(.044),albedo,m);
    vec3 fresnel=mix(f0,max(vec3(1.-r),f0),rim);
-   // Two extended light banks to either side of the instrument. The
-   // low grazing highlights describe milled metal even on vertical walls.
-   float angle=r*r, width=.102+.89*angle;
-   vec2 dx=vec2(dot(d.xy,vec2(.784,-.62)),dot(d.xy,vec2(.126,.992)));
-   float height=1.-smoothstep(.48,.61+angle,abs(d.z-.14));
-   vec2 bank=(1.-smoothstep(vec2(.047),vec2(width),abs(dx)))*
-             vec2(step(d.x,0.),step(0.,d.x))*height/(1.+12.*angle);
-   reflected=.92*reflected+bank.x*vec3(3.6,3.25,2.85)+bank.y*vec3(2.5,2.95,3.5);
-   float sky=1.09-.226*n.x+1.01*n.z+.23*n.x*n.z+.54*n.x*n.y+.39*n.z*n.z;
-   vec3 light=max(.27,sky)*mix(vec3(.42,.51,.62),vec3(.91,.89,.86),key*.8+.18);
-   vec3 linear=(1.-m)*albedo*light+reflected*fresnel*(.68+.32*key);
-   vec3 u=sqrt(clamp(linear/(linear+.49),0.,1.));
-   // Blender display lookup is sRGB; write linear color to an sRGB
-   // render target so that MSAA and alpha blending use linear light.
-   vec3 rgb=texture(grade,u*(31./32.)+(.5/32.)).rgb;
-   rgb=mix(rgb/12.92,pow((rgb+.055)/1.055,vec3(2.4)),step(.04045,rgb));
+   vec3 rgb=display((1.-m)*albedo*irradiance(n,key)+reflected*fresnel*(.78+.22*key));
    float gloss=(m*.66+.30*rim)*(1.-smoothstep(.17,.47,r));
    gl_FragColor=vec4(rgb,mode==2?mix(style.z,1.,rim*.6):1.-gloss);
  }`;
@@ -226,7 +209,8 @@ function geometry(view,spec){
     }
     if(body===floor){
       const batch=get('floor',()=>new T.PlaneGeometry(),0,4);
-      add(batch,[48000,48000,1,0],new T.Matrix4().makeTranslation(0,0,-.02),
+      // Beyond even the furthest orbit + far clip; no floor edge in the AO pass.
+      add(batch,[112000,112000,1,0],new T.Matrix4().makeTranslation(0,0,-.02),
           [0,1,1,0],new T.Color(0xffffff));
       break;
     }
@@ -264,7 +248,7 @@ export class View {
     container.append(canvas);this.container=container;
     Object.assign(canvas.style,{display:'block',width:'100%',height:'100%'});
     this.scene=new T.Scene();this.passScene=new T.Scene();
-    this.scene.background=new T.Color(.037,.057,.082);
+    this.scene.background=new T.Color(.063,.065,.067);
     this.model=new T.Group();this.scene.add(this.model);
     this.robotCaster=new T.ShaderMaterial({
       vertexShader:`varying vec3 world;
@@ -296,7 +280,7 @@ export class View {
     this.refined=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
     this.refined.texture.colorSpace=T.SRGBColorSpace;
     this.uniforms={sun:uni(new T.Matrix4()),bias:uni(0),texel:uni(1/n),keyDepth:uni(sunTex),
-      room:uni(null),grade:uni(null),atlas:uni(null),casting:uni(false),footprint:uni(this.shadow.texture),
+      roomScale:uni(3400),room:uni(null),grade:uni(null),atlas:uni(null),casting:uni(false),footprint:uni(this.shadow.texture),
       cut:uni(new T.Vector4(0,0,0,0)),mm:uni(1)};
     this.post={depth:uni(this.frame.depthTexture),colors:uni(this.frame.texture),
       size:uni(new T.Vector2()),aoSize:uni(new T.Vector2()),limits:uni(new T.Vector2()),
@@ -332,6 +316,7 @@ export class View {
 
   async setScene(spec){
     await this.softLight;
+    this.uniforms.roomScale.value=['atom','transport'].includes(spec.id)?2550:3400;
     this.batches.forEach(b=>b.dispose());this.groups.clear();
     this.atlas?.texture.dispose();this.atlas=decals(T,spec);
     this.uniforms.atlas.value=this.atlas.texture;
@@ -353,7 +338,9 @@ export class View {
     const half=this.post.aoSize.value.copy(size).multiplyScalar(.5).ceil();
     this.frame.setSize(size.x,size.y);this.ao.setSize(half.x,half.y);
     this.refined.setSize(size.x,size.y);
-    this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
+    this.camera.aspect=w/h;
+    if(this.overviewFov && this.controls.enabled)this.fitOverview();
+    this.camera.updateProjectionMatrix();
     this.draw();
   }
 
@@ -366,11 +353,19 @@ export class View {
 
   contacts(value){this.showContacts=Boolean(value);this.draw();}
 
+  fitOverview(){
+    const c=this.camera;
+    c.fov=2*Math.atan(Math.tan(this.overviewFov*Math.PI/360)*Math.max(1,1.2/c.aspect))*180/Math.PI;
+  }
+
   select(name,v=this.spec.views.find(v=>v.name===name)){
     if(!v)return;
     const c=this.camera,o=this.controls;
     o.enabled=true;o.target.set(...v.target);c.up.set(0,0,1);c.fov=42;
-    c.position.set(...v.eye).sub(o.target).multiplyScalar(Math.max(1,.95/c.aspect)).add(o.target);
+    this.overviewFov=v.vfov;
+    c.position.set(...v.eye);
+    if(v.vfov)this.fitOverview();
+    else c.position.sub(o.target).multiplyScalar(Math.max(1,.95/c.aspect)).add(o.target);
     c.zoom=1;o.update();c.updateProjectionMatrix();
     this.setLayer(v.layer,v.hide,v.section);
   }

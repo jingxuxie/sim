@@ -155,16 +155,27 @@ class InstrumentTask:
             shut=s.q('drawer_travel')<.002 and abs(s.q('door_angle'))<.025 and s.q('scanner_latch_angle')<.15 and s.q('door_latch_angle')<.15
             result.update(success=opened if n.endswith('access') else 'scanner_accessible' in self.visited and shut,drawer_m=s.q('drawer_travel'),door_rad=s.q('door_angle'))
         elif n.startswith('tweezers'):
-            obstacles=[c for c in contacts if any(k in c['a']+c['b'] for k in ('jaw_left__','jaw_right__','tool__')) and 'base__' in c['a']+c['b']]
+            # Tool–mat support at rest is intentional. Neither the blades
+            # nor their ends should hit the pickup pedestal or tray.
+            obstacles=[c for c in contacts
+                if any(g.startswith(('blade_','tip_','tool_heel')) for g in (c['a'],c['b']))
+                and any(g.startswith('base__') and (g!='base__Handling_tile' or c['penetration_m']>2e-5)
+                        for g in (c['a'],c['b']))]
             if any(c['normal_N']>.002 and c['penetration_m']>2e-5 for c in obstacles):
                 result['failure']='tool_collided_with_work_surface'
             result['unintended_tool_contact_count']=len(obstacles)
-            chip=s.site('device_chip_center');target=s.site('placement_target');err=float(np.linalg.norm(chip[:2]-target[:2]));both=all(any(side+'__Flat_precision_tip' in c['a']+c['b'] and 'chip__device_chip' in c['a']+c['b'] for c in contacts) for side in ('jaw_left','jaw_right'))
+            chip=s.site('device_chip_center');target=s.site('placement_target')
+            err=float(np.linalg.norm(chip[:2]-target[:2]))
+            gap=float(np.linalg.norm(s.site('jaw_left_tip')-s.site('jaw_right_tip')))-.00028
+            both=all(any('tip_'+side+'_' in c['a']+c['b'] and 'chip_geom' in (c['a'],c['b'])
+                         and c['normal_N']>1e-5 for c in contacts) for side in ('left','right'))
+            if gap>.010 and not both:self.event('jaws_opened')
             if both:self.event('bilateral_grasp')
-            if chip[2]>.012 and both:self.event('chip_lifted')
+            if chip[2]>.012 and both and 'jaws_opened' in self.visited:self.event('chip_lifted')
+            result['tip_gap_m']=gap
             body=s.m.body('chip').id;center=s.d.xpos[body];rotation=s.d.xmat[body].reshape(3,3)
             tilt=math.acos(float(np.clip(rotation[2,2],-1,1)))
-            bottom=float(center[2]-np.dot(np.abs(rotation[2]),s.m.geom('chip__device_chip').size))
+            bottom=float(center[2]-np.dot(np.abs(rotation[2]),s.m.geom('chip_geom').size))
             insert=s.m.geom('base__Target_insert');floor=float(insert.pos[2]+insert.size[2])
             if 'chip_lifted' in self.visited and self._tweezer_had_bilateral and not both and self._tweezer_release is None:
                 self._tweezer_release=dict(time_s=float(s.d.time),center_z_m=float(center[2]),
@@ -173,7 +184,7 @@ class InstrumentTask:
             self._tweezer_had_bilateral=both
             drop=max(0.,self._tweezer_release['center_z_m']-float(center[2])) if self._tweezer_release else 0.
             velocity=s.d.qvel[s.m.joint('chip_free').dofadr[0]:][:6]
-            supported=any('chip__device_chip' in c['a']+c['b'] and 'base__Target_insert' in c['a']+c['b'] and c['normal_N']>1e-5 for c in contacts)
+            supported=any('chip_geom' in (c['a'],c['b']) and 'base__Target_insert' in c['a']+c['b'] and c['normal_N']>1e-5 for c in contacts)
             settled='chip_lifted' in self.visited and err<.001 and abs(chip[2]-target[2])<.0006 and not both and supported and tilt<math.radians(3) and np.linalg.norm(velocity[:3])<.003 and np.linalg.norm(velocity[3:])<.3
             retracted=min(s.site(side+'_tip')[2] for side in ('jaw_left','jaw_right'))-chip[2]>.006
             if settled:self.event('chip_settled_on_tray')
@@ -286,26 +297,25 @@ class InstrumentTask:
                 if t<elapsed:return act
             return {}
         if n.startswith('tweezers'):
-            chip=s.site('device_chip_center');offset=np.array([chip[0]-.059,chip[1],0]);closed=-.042
-            if t<1.5:return dict(tool_position=(offset+[0,0,.00925]).tolist(),jaw_left_angle=0,jaw_right_angle=0)
-            if t<3.2:return dict(jaw_left_angle=closed,jaw_right_angle=closed)
-            if t<5.0:return dict(tool_position=[0,0,.022],jaw_left_angle=closed,jaw_right_angle=closed)
+            # Pick up the free tool, spread its 7 mm mouth over the
+            # 10 mm die, then lower and let the leaves close on both edges.
+            if t<.16:return {}
+            if t<1.3:return dict(tool_position=[0,-.022,.022],jaw_left_angle=.038,jaw_right_angle=.038)
+            if t<2.5:return dict(tool_position=[0,0,.022])
+            if t<3.4:return dict(tool_position=[0,0,.0095])
+            if t<4.6:return dict(jaw_left_angle=.011,jaw_right_angle=.011)
+            if t<6.:return dict(tool_position=[0,0,.022])
             if n.endswith('pick'):return {}
-            # Approach through the tray's open Y end. A slight downward pitch
-            # keeps the broad blade above the receiving surface while its tips
-            # deliver the chip close to it. The chip moves only through contact.
-            pitch=math.radians(8);half_yaw=math.pi/4
-            quaternion=[math.cos(half_yaw)*math.cos(pitch/2),-math.sin(half_yaw)*math.sin(pitch/2),math.cos(half_yaw)*math.sin(pitch/2),math.sin(half_yaw)*math.cos(pitch/2)]
-            if t<8.5:return dict(tool_position=[.062,.024-.059*math.cos(pitch),.030],tool_quaternion=quaternion)
+            if t<8.5:return dict(tool_position=[0,.024,.022])
             if t<10.5:
                 # Use the measured chip pose, including grasp slip and tilt,
                 # to leave its lowest corner 60 micrometres above the insert.
                 body=s.m.body('chip').id;rotation=s.d.xmat[body].reshape(3,3)
-                extent=float(np.dot(np.abs(rotation[2]),s.m.geom('chip__device_chip').size))
+                extent=float(np.dot(np.abs(rotation[2]),s.m.geom('chip_geom').size))
                 insert=s.m.geom('base__Target_insert');floor=float(insert.pos[2]+insert.size[2])
-                desired=np.array([.062,.024,floor+extent+.00006])
+                desired=np.array([.055,.024,floor+extent+.00006])
                 origin=s.d.xpos[s.m.body('tool').id]+desired-s.d.xpos[body]
                 return dict(tool_position=origin.tolist())
-            if t<12.0:return dict(jaw_left_angle=0,jaw_right_angle=0)
+            if t<12.0:return dict(jaw_left_angle=.036,jaw_right_angle=.036)
             return dict(tool_position=[float(s.mocap_target[0]),float(s.mocap_target[1]),.035])
         return {}

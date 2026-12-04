@@ -15,7 +15,9 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 include a spin coater, two plasma systems, wafer handling, glassware, dispensers,
 a mirror mount, a lock-in amplifier, an SMA panel and a cryostat sample holder.
 [Compare the previous and rebuilt coater and plasma systems.](fabrication/comparison.jpg)
-Choose **Rendered stills** to see close-ups. **Inspect pose in 3D** resets
+The gallery opens on the full setup. Use **Full instrument**, **Working area**,
+**Contact shapes**, **Rendered still** and **Rendered detail** below the view.
+Choose **Rendered stills** to browse all angles. **Inspect pose in 3D** resets
 the instrument, runs its bench controller to the selected moment and pauses.
 Orbit the part, resume the task or take over with the manual controls.
 
@@ -296,7 +298,7 @@ The [earlier lighting comparison](validation/lighting2/comparison.jpg) and
 | Zeiss Axioskop | Free slide, spring clip, XY and focus, four objectives, light routing, filter cassettes and lamp supply |
 | West·Bond 7700 | Separate hand lever and wedge head with an estimated 8:1 equivalent coupling; alignment and two-pad contact sequence |
 | Asylum Cypher S | Enclosure release, door, scanner release and drawer with interlocks; access and complete open/close cycle |
-| Spring tweezers | Two compliant jaws and a moving fixture; contact-based chip grasp, lift and tray placement |
+| TDI 2A-SA tweezers | Free tool resting on the mat, 7 mm resting gap, 10 mm patterned die and recessed receiving tray. Spread the tips, pinch the edges, lift and set down. |
 
 The 45 baselines are instrument-level fixture controllers, not learned robot policies.
 Success uses measured joint state, sites, contacts, force limits and held tolerances.
@@ -393,8 +395,13 @@ The same review found and repaired construction issues on other instruments:
   the front of the lens aperture sees both bond pads past the tool collet and
   yoke. The tool still occludes other sightlines. Lower optical surfaces now have
   contact shapes and a force-limited focus drive.
-- **Tweezers:** the existing geometry is retained after a fresh complete
-  pickup/placement and collision-coverage check.
+- **Tweezers:** the standalone scene now uses the same 120 mm TDI 2A-SA
+  tool and 10 × 10 × 1 mm die as the microscope workcells. Moving a handle
+  slider picks up the tool at its measured pose. “Let go of tweezers”
+  releases the tool and both jaw drives. The die moves through contact only.
+  The [native](https://github.com/jingxuxie/sim/blob/main/validation/tdi-native.json) and [browser](https://github.com/jingxuxie/sim/blob/main/validation/tdi-browser.json)
+  checks cover pickup and placement at 1 ms intervals. Dimensions, friction
+  and leaf stiffness are estimates.
 
 [Current instrument evidence](validation/alignment6/assets.json) distinguishes
 geometric sweeps, measured contact-limited motion and before/after comparisons.
@@ -453,7 +460,7 @@ clears the fixed motor blocks. The Zeiss stage clears its gearbox. Probe
 micrometers have barrel graduations and contact shapes covering their grips.
 The bonder's heater leads clear the work platform, and its reconstructed handle
 travel fits the housing. The AFM cantilever holder now lifts away from the scanner.
-Tweezers received a new complete placement/contact audit without geometry changes.
+The historical tweezer evidence below predates the shared TDI tool.
 
 Transfer, Zeiss and probe objectives now contact their relevant work surfaces;
 the probe head also contacts installed needle shanks and clamp heads. Excessive

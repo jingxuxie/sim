@@ -1,6 +1,6 @@
 // Physics worker: MuJoCo WebAssembly runs here, off the page's rendering thread.
 import loadMuJoCo from '../vendor/mujoco/mujoco.js';
-import { Lab } from './lab.js?v=14';
+import { Lab } from './lab.js?v=18';
 
 let mj, lab = null, paused = false, run = null, lastTick = 0, lastPost = 0, simSpent = 0, speed = 1;
 const post = (type, data = {}, transfer = []) => postMessage({ type, ...data }, transfer);
@@ -60,13 +60,14 @@ async function handle(op, id, p) {
       case 'load': {
         post('status', { message: 'Starting MuJoCo WebAssembly…' });
         const base = new URL(`./assets/${p.key}/`, import.meta.url);
-        const [xml, meta] = await Promise.all([fetchText(new URL('physics.xml?v=16', base)), fetchText(new URL('meta.json?v=16', base)).then(JSON.parse),
+        const [xml, meta] = await Promise.all([fetchText(new URL('physics.xml?v=18', base)), fetchText(new URL('meta.json?v=18', base)).then(JSON.parse),
           mj || loadMuJoCo().then(module=>{mj=module;})]);
         lab?.dispose(); lab = new Lab(mj, xml, meta); run = null; paused = !!p.paused; lastTick = performance.now();
         publish();
         post('loaded', { reply: id, key: p.key, info: { bodies: lab.names.bodys, mocap: Array.from(lab.m.body_mocapid), drives: lab.drives, ranges: driveRanges(), cameras: lab.names.cams, rest: lab.rest, meta: lab.meta } });
         break;
       }
+      case 'contacts': post('contacts',{reply:id,shapes:contactShapes()}); break;
       case 'command': if (run) { run = null; } lab.command(p.action); paused = false; publish({ reply: id }); break;
       case 'pause':
         paused = p.value ?? !paused;
@@ -75,7 +76,7 @@ async function handle(op, id, p) {
       case 'reset': run = null; lab.reset(); paused = !!p.paused; lastTick = performance.now(); publish({ reply: id }); break;
       case 'baseline': {
         const path = `./assets/${lab.key}/tasks/${p.task}.json` + (lab.meta.gzip?'.gz':'');
-        const response=await fetch(new URL(path+'?v=16',import.meta.url));
+        const response=await fetch(new URL(path+'?v=18',import.meta.url));
         if (!response.ok) throw Error('Could not load the task: HTTP '+response.status);
         const rec=await (lab.meta.gzip ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response).json();
         lab.applyInit(rec.init); run = { task: p.task, actions: rec.actions, k: 0, native: rec.native, native_poses: rec.native_poses, ref: 0, drift: 0, maxDrift: 0 };
@@ -89,6 +90,20 @@ async function handle(op, id, p) {
       }
     }
   } catch (e) { post('error', { reply: id, message: e.message }); }
+}
+// These ten workbenches all use primitive contacts. Use the compiled
+// orientations, including zaxis, euler and fromto, and include pads
+// whose contacts are defined by an explicit pair instead of a bitmask.
+function contactShapes(){
+  const m=lab.m,types=['plane','hfield','sphere','capsule','ellipsoid','cylinder','box'];
+  const paired=new Set([...m.pair_geom1,...m.pair_geom2]),shapes=[];
+  for(let i=0;i<m.ngeom;i++){
+    if(!(m.geom_contype[i]||m.geom_conaffinity[i]||paired.has(i)))continue;
+    shapes.push({name:lab.names.geoms[i],body:m.geom_bodyid[i],type:types[m.geom_type[i]],
+      size:m.geom_size.slice(3*i,3*i+3),pos:m.geom_pos.slice(3*i,3*i+3),
+      quat:m.geom_quat.slice(4*i,4*i+4)});
+  }
+  return shapes;
 }
 function driveRanges() {
   const m = lab.m, out = {};

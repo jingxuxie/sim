@@ -1,0 +1,139 @@
+{
+  "start": [
+    -1.0367018852447619e-10,
+    -0.02200001209848643,
+    0.008499995904515079
+  ],
+  "lift": [
+    -3.226104260094646e-15,
+    -0.022000000000062355,
+    0.0249998040750082
+  ],
+  "down": [
+    -1.0629084723032434e-05,
+    -0.022000076618013908,
+    0.00850000918347912
+  ],
+  "tweezers.place": {
+    "audit": {
+      "steps": 20000,
+      "unintended_contacts": 0,
+      "peak_contact_N": 0.1782817444969694,
+      "examples": []
+    },
+    "success": true,
+    "warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "events": [
+      {
+        "event": "jaws_opened",
+        "time": 0.64
+      },
+      {
+        "event": "bilateral_grasp",
+        "time": 3.92
+      },
+      {
+        "event": "chip_lifted",
+        "time": 4.74
+      },
+      {
+        "event": "chip_released",
+        "time": 10.7
+      },
+      {
+        "event": "chip_settled_on_tray",
+        "time": 10.72
+      },
+      {
+        "event": "tool_retracted",
+        "time": 12.28
+      }
+    ],
+    "metrics": {
+      "success": true,
+      "failure": null,
+      "peak_contact_N": 0.06422730584735432,
+      "unintended_tool_contact_count": 0,
+      "tip_gap_m": 0.012850639691310761,
+      "error_m": 6.97176263754004e-06,
+      "chip_z_m": 0.009099980320890747,
+      "bilateral_contact": false,
+      "settling_drop_m": 0,
+      "release": {
+        "time_s": 10.699999999999509,
+        "center_z_m": 0.009082490267184221,
+        "bottom_gap_m": -2.9101758265561578e-05,
+        "tilt_deg": 0.1304999561899393
+      },
+      "chip_tilt_deg": 2.4148365394514667e-06,
+      "tray_support_contact": true,
+      "tool_retracted": true
+    }
+  },
+  "tweezers.pick": {
+    "audit": {
+      "steps": 12000,
+      "unintended_contacts": 0,
+      "peak_contact_N": 0.1782817444969694,
+      "examples": []
+    },
+    "success": true,
+    "warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "events": [
+      {
+        "event": "jaws_opened",
+        "time": 0.64
+      },
+      {
+        "event": "bilateral_grasp",
+        "time": 3.92
+      },
+      {
+        "event": "chip_lifted",
+        "time": 4.74
+      }
+    ],
+    "metrics": {
+      "success": true,
+      "failure": null,
+      "peak_contact_N": 0.06422730584735432,
+      "unintended_tool_contact_count": 0,
+      "tip_gap_m": 0.009999707774499813,
+      "error_m": 0.024000272383411847,
+      "chip_z_m": 0.021999077255925124,
+      "bilateral_contact": true,
+      "settling_drop_m": 0,
+      "release": null,
+      "chip_tilt_deg": 0.0007210314317594395,
+      "tray_support_contact": false,
+      "tool_retracted": false
+    }
+  },
+  "revision": "tdi1",
+  "asset_sha256": {
+    "assets/tweezers/collision.json": "c2ba04930f62e5377f5e76beaf8c94fc716e2e1f8239a2975f3dc0ddbc7cb7c7",
+    "assets/tweezers/detail.png": "19b8256a04636f3b02d226241bb779e2fcdb6a088bd9eca46c542faabba64772",
+    "assets/tweezers/metadata.json": "cdcab61e409acd33d8a625c98f622656892c4807ee8c99f603944ec4cbf5703d",
+    "assets/tweezers/model.glb": "e9f3e01366cc6676747fd194022202cd6a6433630fe199d352b454b23c4de437",
+    "assets/tweezers/physics.xml": "799028ca27da558d0b3cde732fcbda89dbc030f497f6936c2318464ae74876ec",
+    "assets/tweezers/placement.png": "10fc9897cbdfdd80c1dd004aad83a2ab8ca9e54c8ed398ecdcc28308d94509a2",
+    "assets/tweezers/preview.jpg": "f4a9a7163195b766a787f350392048a2789898b363a3950f699db4a706531be9",
+    "assets/tweezers/render.png": "54e2705d7f6454fdeb2558f3604666b6bf9837c02dc3b9fbce283ab189f78ad0"
+  }
+}

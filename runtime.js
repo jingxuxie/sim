@@ -3,7 +3,7 @@ export class BrowserRuntime {
   constructor(onState,onStatus,onError){this.onState=onState;this.onStatus=onStatus;this.onError=onError;this.pending=new Map();this.next=0;}
   async open(item){
     this.close();
-    this.worker=new Worker(new URL('./worker.js?v=stand1',import.meta.url),{type:'module'});
+    this.worker=new Worker(new URL('./worker.js?v=tdi1',import.meta.url),{type:'module'});
     this.worker.onmessage=({data})=>{
       if(data.type==='state'){
         // Bound the live-state queue when a slow graphics driver holds the UI.

@@ -60,10 +60,18 @@ async function start(){
  $('poster').src=card.querySelector('img').src;
  $('name').textContent=card.querySelector('h2').textContent;
  document.title=$('name').textContent+' · Quantum Lab';
+ for(const c of cards)$('instrument').add(new Option(c.querySelector('h2').textContent,c.dataset.key));
+ $('instrument').value=key;
+ $('instrument').onchange=()=>{
+  const next=new URLSearchParams({scene:$('instrument').value});
+  if(robotMode())next.set('mode',demo()?'mobile':$('mode').value);
+  location.search=next.toString();
+ };
  const worker=new Worker('./worker.mjs?v=2',{type:'module'});
  worker.onerror=fail;
- const [s,{View}]=await Promise.all([read(key),import('./view.mjs?v=2')]);
+ const [s,{View}]=await Promise.all([read(key),import('./view.mjs?v=3')]);
  const taskIndex=Object.fromEntries(s.tasks.map(t=>[t.id,t]));
+ if(card.dataset.overview)Object.assign(s.views[0],JSON.parse(card.dataset.overview));
  const joints=Object.fromEntries(s.joints.map(j=>[j.id,j]));
  for(const t of s.tasks)$('task').add(new Option(t.title,t.id));
  if(taskIndex[opts.get('task')])$('task').value=opts.get('task');
@@ -81,23 +89,35 @@ async function start(){
  for(const note of s.notes)$('notes').append(el('p',note));
  for(const i of card.dataset.stills.split(','))$('photo').add(new Option(s.views[+i].name,i));
  function still(){
-  $('render').src=$('full-image').href='./data/'+key+'-'+$('photo').value+'.jpg?v=2';
+  $('render').src=$('full-image').href='./data/'+key+'-'+$('photo').value+'.jpg?v=3';
   $('render').alt=s.views[+$('photo').value].name;
  }
  $('photo').onchange=still;
+ let state,rig,arms,robots={},fields={},task,ticking=false,playing=false,session=0,actions={},idle=0;
+ let lastStage=-1,lastTick=0,ready=false,frameRequest,example;
+ function openPhoto(i){
+  if(i!=null)$('photo').value=i;
+  still();$('photos').showModal();
+ }
  $('still').onclick=()=>{
   const match=[...$('photo').options].find(o=>o.text===$('camera').value);
-  if(match)$('photo').value=match.value;
-  still();$('photos').showModal();
+  openPhoto(match?.value);
  };
+ $('render-still').onclick=()=>openPhoto(0);
+ $('detail-still').onclick=()=>{
+  const options=[...$('photo').options].filter(o=>o.value!=='0');
+  // Some steps have a live close-up but no corresponding still.
+  const fallback={modular:4,loader:3,atom:2,dilution:2,transport:3,ltstm:3,squid:3};
+  const match=options.find(o=>o.text===workShot())||options.find(o=>+o.value===fallback[key]);
+  openPhoto((match||options[0]).value);
+ };
+ $('live-shot').disabled=true;
  $('live-shot').onclick=()=>{
   $('photos').close();
   if(ready){cam.value=s.views[+$('photo').value].name;cam.dispatchEvent(new Event('change'));}
  };
  $('close').onclick=()=>$('photos').close();
  const view=new View($('viewport'),pick);
- let state,rig,arms,robots={},fields={},task,ticking=false,playing=false,session=0,actions={},idle=0;
- let lastStage=-1,lastTick=0,ready=false,frameRequest,example;
  const sceneReady=view.setScene(s);
  const assembly=$('assembly'),plane=$('plane'),depth=$('depth'),at=$('at');
  const cam=$('camera');
@@ -127,7 +147,8 @@ async function start(){
   $('inspect-title').textContent=l.static?'Inspection · task paused':'Cutaway · live physics';
   $('inspect-note').textContent=[l.note,l.static?'':'Collision surfaces stay in place.'].filter(Boolean).join(' ');
   $('workspace').classList.toggle('preview',!!l.static);
-  $('time').hidden=$('contacts').disabled=!!l.static;
+  $('time').hidden=!!l.static;
+  $('contacts').disabled=!ready||!!l.static;
  }
  view.onLayer=(l,pair)=>{
   assembly.value=l.name;
@@ -192,13 +213,17 @@ async function start(){
   arms?.contacts($('contacts').checked);
  };
  let lastShot='',autoFocus=false;
- function focus(force=false){
-  if($('camera').value!=='follow')return;
+ function workShot(){
+  if(!task)return;
   const k=Math.min(state?.stage||0,task.steps.length-1);
   const lead=Object.keys(task.steps[k].target)[0].split('.').pop();
   let idx=shots[key][lead];
   if(key==='atom'&&lead==='grip')idx=state?.q['lab.deliver']>1?6:5;
-  const name=s.views[idx]?.name||task.view;
+  return s.views[idx]?.name||task.view;
+ }
+ function focus(force=false){
+  if($('camera').value!=='follow')return;
+  const name=workShot();
   if(force||name!==lastShot)view.select(name);
   lastShot=name;
  }
@@ -210,6 +235,19 @@ async function start(){
   // Robot view selection also restores covers. Capture the address afterward.
   queueMicrotask(address);
  };
+ function quickView(name){
+  cam.value=name;
+  cam.dispatchEvent(new Event('change'));
+ }
+ $('overview').onclick=()=>quickView(s.views[0].name);
+ $('detail').onclick=()=>quickView(playback()?workShot():'follow');
+ $('whole-table').onclick=()=>quickView('Robot workspace');
+ $('hand').onclick=()=>quickView('Fingertips');
+ function enableViews(on){
+  for(const id of ['overview','detail','whole-table','hand','camera','live-shot'])$(id).disabled=!on;
+  $('whole-table').hidden=$('hand').hidden=!robotMode();
+  $('contacts').disabled=!on||!!isPreview();
+ }
  view.controls.addEventListener('start',()=>{autoFocus=false;});
  function pick(id){
   let body=s.bodies.find(b=>b.id===id);
@@ -383,6 +421,7 @@ async function start(){
    }
    plane.disabled=assembly.disabled=!view.controls.enabled;
    ready=true;
+   enableViews(true);
    $('status').hidden=$('poster').hidden=true;
    $('task').disabled=$('mode').disabled=$('reset').disabled=false;
    lastTick=performance.now();address();
@@ -414,6 +453,7 @@ async function start(){
   $('status').hidden=false;
   $('status').textContent=robotMode()?'Preparing robot workcell…':'Loading instrument…';
   ready=ticking=false;actions={};lastStage=-1;state=undefined;
+  enableViews(false);
   arms?.dispose();arms=null;
   const test=contactTest();
   if(test)example??=await read(key+'.grasp');
@@ -439,7 +479,7 @@ async function start(){
   if(robotMode()){
    const layout=mobileMode()?'mobile':'robot';
    robots[layout]??=read(key+'.'+layout);
-   const [cells,{Arms}]=await Promise.all([robots[layout],import('./arms.mjs?v=2')]);
+   const [cells,{Arms}]=await Promise.all([robots[layout],import('./arms.mjs?v=3')]);
    workcell=cells[task.id];rig=workcell.rig;
    arms=new Arms(view,$('robot'),cmd=>{
     actions.arms={...actions.arms,...cmd};wake();

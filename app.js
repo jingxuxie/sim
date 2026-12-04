@@ -1,6 +1,6 @@
 import {FlexibleDetails} from './flexible-details.js?v=speed7';
 import {ContactOverlay} from './contact-overlay.js?v=alignment6';
-import {BrowserRuntime} from './runtime.js?v=stand1';
+import {BrowserRuntime} from './runtime.js?v=tdi1';
 import {BenchPanel,readable} from './nikon-panel.js?v=bench9';
 import {instrumentReadouts} from './instrument-controls.js?v=bench9';
 import {addPads} from './mounting-pads.js?v=bench9';
@@ -281,7 +281,7 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('./motion-glass.js?v=speed7'),import('./live-studio.js?v=d415a'),robotMode?import('./camera-depth.js?v=d415a'):null]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('./vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('./motion-glass.js?v=speed7'),import('./live-studio.js?v=room3'),robotMode?import('./camera-depth.js?v=d415a'):null]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
  // Blend the far edge of the studio floor into the backdrop behind the arms.
  if(floorMode)scene.fog=new THREE.Fog(scene.background,6.5,17);
@@ -411,7 +411,14 @@ function cameraView(detail=false){if(!model)return;const box=new THREE.Box3().se
  if(!detail&&current.id==='afm'){center.x-=.07;extent*=1.12;}
  camera.near=Math.max(.0001,physicalExtent*.001);camera.far=Math.max(5,physicalExtent*20);camera.updateProjectionMatrix();
  if(occlusion){occlusion.kernelRadius=physicalExtent*.02;occlusion.minDistance=physicalExtent*.0004/(camera.far-camera.near);occlusion.maxDistance=physicalExtent*.035/(camera.far-camera.near);}
- orbit.target.copy(center);const dist=extent*2.65*Math.max(1,1/camera.aspect);camera.position.copy(center).add(new THREE.Vector3(.62,.52,1.12).normalize().multiplyScalar(dist));orbit.update();viewDirty=true;}
+ orbit.target.copy(center);
+ // A steeper angle, like the Blender overview, reveals both tips of the
+ // low-profile tool and their clearance over the two chip supports.
+ const tile=current.id==='tweezers';
+ const back=tile?new THREE.Vector3(.165,.220,.258):new THREE.Vector3(.62,.52,1.12);
+ const dist=tile?extent*2.11*Math.max(1,1.18/camera.aspect):extent*2.65*Math.max(1,1/camera.aspect);
+ camera.position.copy(center).addScaledVector(back.normalize(),dist);
+ orbit.update();viewDirty=true;}
 function disposeModel(object){const geometries=new Set(),materials=new Set(),textures=new Set(),images=new Set();object.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const material of [].concat(o.material))materials.add(material);});for(const material of materials){for(const value of Object.values(material))if(value?.isTexture)textures.add(value);material.dispose();}for(const texture of textures){texture.dispose();if(texture.image)images.add(texture.image);}for(const image of images)if(typeof image.close==='function')image.close();for(const geometry of geometries)geometry.dispose();}
 let sharedImages;
 async function preloadFinishes(id){
@@ -751,6 +758,13 @@ function buildControls(item){
  let list=item.controls.map(c=>({name:c.name,joint:item.links[c.link].joint.name,read:item.links[c.link].joint.name,limits:c.operating_limits||item.links[c.link].joint.range||[-6.283,6.283],scale:c.display_scale??(c.units==='m'?1000:180/Math.PI),unit:c.display_unit??(c.units==='m'?'mm':'°'),toggle:c.ui==='toggle',offLabel:c.off_label,onLabel:c.on_label}));
  list=list.filter(c=>c.joint!=='light_path_travel');
  if(item.light_path){const row=document.createElement('div');row.className='control';const label=document.createElement('label');label.textContent='Camera / eyepiece split';label.htmlFor='light-path-select';const select=document.createElement('select');select.id='light-path-select';for(const [i,fraction] of item.light_path.camera_fractions.entries()){const option=document.createElement('option');option.value=item.light_path.positions_m[i];option.textContent=Math.round(fraction*100)+'% camera · '+Math.round((1-fraction)*100)+'% eye';select.append(option);}select.value=.012;select.title=item.light_path.calibration;select.onchange=()=>send('command',{action:{light_path_travel:+select.value}});row.append(label,select);$('controls').append(row);}
+ if(item.id==='tweezers'){
+  const hint=document.createElement('p'),release=document.createElement('button');
+  hint.textContent='Move a handle slider to lift the tool. Its resting gap is 7 mm. Spread both jaws to +2° to clear the 10 mm chip, then ease them inward.';
+  release.textContent='Let go of tweezers';
+  release.onclick=()=>send('command',{action:{grip:false}});
+  $('controls').append(hint,release);
+ }
  if(item.id==='tweezers')for(const [i,axis] of ['X','Y','Z'].entries())list.push({name:'Handle '+axis,read:'handle_'+i,axis:i,limits:i===2?[.005,.08]:[-.14,.14],scale:1000,unit:'mm'});
  if(item.id==='tweezers')for(const [i,name] of ['Tool roll','Tool pitch','Tool yaw'].entries())list.push({name,read:'tool_rotation_'+i,rotationAxis:i,limits:i===2?[-Math.PI,Math.PI]:[-Math.PI/4,Math.PI/4],scale:180/Math.PI,unit:'°'});
  for(const c of list){const row=document.createElement('div');row.className='control';const label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output');text.textContent=c.name;label.append(text,out);const input=document.createElement('input');input.type='range';input.min=c.limits[0]*c.scale;input.max=c.limits[1]*c.scale;input.step=(input.max-input.min)/(c.toggle?1:1500);input.value=0;input.dataset.toggle=String(!!c.toggle);input.dataset.offLabel=c.offLabel||'Off';input.dataset.onLabel=c.onLabel||'On';input.setAttribute('aria-label',c.name);input.dataset.read=c.read;input.dataset.scale=c.scale;input.dataset.unit=c.unit;if(c.axis!==undefined)input.dataset.fixtureAxis=c.axis;if(c.rotationAxis!==undefined)input.dataset.rotationAxis=c.rotationAxis;input.oninput=()=>{out.textContent=controlText(input,+input.value);};input.onchange=()=>{let action;if(c.rotationAxis!==undefined){const q=lastState?.poses?.tool?.q??[1,0,0,0];const e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q[1],q[2],q[3],q[0]),'ZYX');e[['x','y','z'][c.rotationAxis]]=+input.value/c.scale;const result=new THREE.Quaternion().setFromEuler(e);action={tool_quaternion:[result.w,result.x,result.y,result.z]};}else if(c.axis!==undefined){const p=[...(lastState?.poses?.tool?.p??[0,0,.012])];p[c.axis]=+input.value/c.scale;action={tool_position:p};}else action={[c.joint]:+input.value/c.scale};send('command',{action});};row.append(label,input);$('controls').append(row);}

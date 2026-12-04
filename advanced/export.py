@@ -6,7 +6,6 @@ from PIL import Image
 from kit import SCENES, HERE
 from env import read, with_visuals
 
-hero=dict(dilution=8,modular=1,transport=0,squid=1,ltstm=4,atom=1,loader=1)
 def gallery(root):
     cards=[]
     tasks=[]
@@ -20,13 +19,17 @@ def gallery(root):
                 # Keep the original Blender JPEG; a second lossy encode
                 # softens the lettering and thin wires in the close-ups.
                 (HERE/'data'/file.name).write_bytes(file.read_bytes())
-                if i==hero[key]:
-                    im.thumbnail((560,400),Image.Resampling.LANCZOS)
-                    im.save(HERE/'data'/(key+'-preview.jpg'),quality=86,optimize=True)
-        assert str(hero[key]) in names
+                if i==0:
+                    im.thumbnail((720,600),Image.Resampling.LANCZOS)
+                    im.save(HERE/'data'/(key+'-preview.jpg'),quality=90,optimize=True)
+        assert '0' in names
+        # Match the live installation shot to the independently fitted
+        # Blender camera without touching the versioned MuJoCo scene data.
+        shot=json.loads((root/key/'overview.json').read_text())
+        overview=escape(json.dumps(shot,separators=(',',':')),quote=True)
         title=escape(s["title"])
-        cards.append(f'<a class="card" data-key="{key}" data-stills="{",".join(names)}" href="./?scene={key}">'
-             f'<img loading="lazy" src="./data/{key}-preview.jpg?v=2" alt="{title}" width="560" height="400">'
+        cards.append(f'<a class="card" data-key="{key}" data-stills="{",".join(names)}" data-overview="{overview}" href="./?scene={key}">'
+             f'<img loading="lazy" decoding="async" src="./data/{key}-preview.jpg?v=3" alt="{title}" width="720" height="600">'
              f'<div class="caption"><div class="tag">{len(s["tasks"])} tasks · live physics</div><h2>{title}</h2>'
              f'<p>{escape(s["subtitle"])}</p></div></a>')
     for path,prefix in [(HERE/'index.html','./'),(HERE.parent/'index.html','./advanced/')]:

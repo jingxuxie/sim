@@ -448,7 +448,13 @@ class Dispenser {
     this.markers.forEach((mk, i) => this.sim.d.mocap_pos.set(i < spots.length ? spots[i] : this.park, 3 * mk));
   }
   state() {
-    return { tools: Object.fromEntries(Object.entries(this.st).map(([n, s]) => [n, { force_N: this.force(n), threshold_N: this.tools[n].spec.threshold_force_N, flowing: s.flowing, reservoir_mL: s.reservoir * 1e6, pendant_uL: s.pendant * 1e9, drops: s.drops }])),
+    // Presentation data separate from the 24 fixed-size MuJoCo marker
+    // bodies. Keep the actual suspended volume and velocity of each parcel.
+    const tips = {}, mouths = {};
+    for (const [n,s] of Object.entries(this.st)) if(s.pendant>0 || s.flowing)tips[n]=this.sim.site(this.tools[n].tip);
+    for (const t of this.targets) if(this.received[t.name])mouths[t.name]=this.sim.site(t.site);
+    return { tips, mouths, parcels:this.particles.slice(-96),
+      tools: Object.fromEntries(Object.entries(this.st).map(([n, s]) => [n, { force_N: this.force(n), threshold_N: this.tools[n].spec.threshold_force_N, flowing: s.flowing, reservoir_mL: s.reservoir * 1e6, pendant_uL: s.pendant * 1e9, drops: s.drops }])),
       received_mL: Object.fromEntries(Object.entries(this.received).map(([k, v]) => [k, v * 1e6])), spilled_mL: this.spilled * 1e6,
       landings: this.landings.slice(-8).map(l => ({ target: l.target, uL: l.volume_m3 * 1e9, offset_mm: l.offset_m == null ? null : l.offset_m * 1e3 })) };
   }

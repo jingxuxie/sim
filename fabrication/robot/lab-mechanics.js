@@ -1,7 +1,7 @@
 // Instrument physics of the 007-012 assets inside the robot workcell: quasi-static liquid, laser spot,
 // button-operated vacuum wand, squeeze dispensers, the lid seal and the SMA thread catch. The hook classes are the ones of the
 // fixture page (../lab.js); this adapter gives them the names and helpers they expect from that page's Lab.
-import { Liquid, Beam, Vacuum, Seal, Dispenser, Threads, ThreadSets } from '../lab.js?v=robot3';
+import { Liquid, Beam, Vacuum, Seal, Dispenser, Threads, ThreadSets } from '../lab.js?v=18';
 
 export class Mechanism {
   constructor(sim) {

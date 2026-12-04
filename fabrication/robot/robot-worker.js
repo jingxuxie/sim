@@ -98,7 +98,7 @@ async function handle(op,p){
       const [xml,meta,core]=await Promise.all([read(p.physics),read(p.metadata).then(JSON.parse),
         null]);
       py=core;
-      const mj=await loadMuJoCo(),mechanism=(await import('./lab-mechanics.js?v=fab2')).Mechanism;
+      const mj=await loadMuJoCo(),mechanism=(await import('./lab-mechanics.js?v=18')).Mechanism;
       sim=new ArmPhysics(mj,p.asset,xml,meta,mechanism);
       specs=p.tasks;
       if(false){

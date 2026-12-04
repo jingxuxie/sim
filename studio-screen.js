@@ -1,3 +1,28 @@
+// Z-up version of the microscope's irradiance fit (live-studio.js).
+// Both workbenches use its baked HDR probe and Blender AgX lookup.
+export const roomShader=`
+ uniform float roomScale;
+ vec3 display(vec3 value){
+   vec3 t=sqrt(clamp(value/(value+.45),0.,1.));
+   vec3 s=texture(grade,t*(31./32.)+.5/32.).rgb;
+   return mix(s/12.92,pow((s+.055)/1.055,vec3(2.4)),step(.04045,s));
+ }
+ vec3 irradiance(vec3 n,float visible){
+   float sky=1.143-.226*n.x+1.108*n.z-.263*n.x*n.z+.571*n.x*n.y+
+             .417*n.z*n.z-.015*(n.x*n.x-n.y*n.y);
+   return vec3(max(.2,sky)*(.79+.21*n.z)*(.60+.40*visible));
+ }
+ vec3 studioBench(vec2 position,float shade){
+   // Pool of light from the window and ceiling. Stay attached to the
+   // floor when the user pans, and meet the horizon without a hard seam.
+   vec2 p=position/roomScale+vec2(.07,.03);
+   float r2=dot(p,p);
+   float lit=(1.-smoothstep(4.41,21.16,r2))/(1.+.84*r2);
+   return mix(vec3(.063,.065,.067),vec3(.386,.396,.408),lit)
+            *max(.22,1.-shade);
+ }
+`;
+
 // Contact shadows adapt continuously from a meter-scale floor to a
 // sub-millimeter STM probe. Only the occlusion signal is subsampled;
 // scene color/depth remain at native device pixels, including in motion.

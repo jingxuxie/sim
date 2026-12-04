@@ -2,18 +2,19 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { MeshoptDecoder } from '../vendor/meshoptimizer/meshopt_decoder.module.js';
-import { setupStudio } from './studio.js';
-import { bindDetails } from './details.js';
+import { setupStudio } from './studio.js?v=18';
+import { bindDetails } from './details.js?v=18';
+import { ContactOverlay } from '../contact-overlay.js';
 
 const $ = id => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
 const fmt = (x, d = 1) => x == null || !Number.isFinite(x) ? '–' : x.toFixed(d);
 
-const V = 16;
+const V = 18;
 const label = value=>value.replace(/_view$/,'').replaceAll('_',' ').replace(/^./, s=>s.toUpperCase());
 const opt = (value,textContent)=>h('option',{value,textContent});
 // ------------------------------------------------------------------ worker RPC
-const worker = new Worker('./worker.js?v=17', { type: 'module' });
+const worker = new Worker('./worker.js?v=18', { type: 'module' });
 let nextId = 0, latest = null, info = null, current = null, busy = 0;
 const pending = new Map();
 worker.onmessage = ({ data: d }) => {
@@ -62,7 +63,7 @@ async function fetchGLB(key, onProgress) {
 }
 
 function bind(gltf, inf) {
-  if (model) { scene.remove(model.root); model.root.traverse(o => { o.geometry?.dispose(); }); }
+  if (model) { model.overlay?.dispose();scene.remove(model.root);model.root.traverse(o=>o.geometry?.dispose()); }
   const root = new THREE.Group(), conv = new THREE.Group();
   conv.rotation.x = Math.PI / 2; conv.add(gltf.scene); root.add(conv); scene.add(root); root.updateMatrixWorld(true);
   const nodes = [];
@@ -88,7 +89,7 @@ function bind(gltf, inf) {
   const sensors=inf.cameras.map((name,i)=>opt('#'+i,label(name)));
   $('view').replaceChildren(h('optgroup',{label:'Orbit views'},...preset),
     h('optgroup',{label:'Instrument cameras'},...sensors));
-  chooseView('overview');
+  chooseView(initialView);
 }
 
 function chooseView(name){
@@ -104,6 +105,29 @@ function chooseView(name){
 $('view').onchange=e=>chooseView(e.target.value);
 $('marker').onchange=e=>{if(model?.fx)model.fx.visible=e.target.checked;redraw=true;};
 
+const contacts=$('contact-view');
+function showContacts(on){
+  if(model?.overlay)model.overlay.root.visible=on;
+  contacts.setAttribute('aria-pressed',on);
+  contacts.textContent=on?'Hide contact shapes':'Contact shapes';
+  lastApplied=null;redraw=true;
+}
+contacts.onclick=async()=>{
+  const token=busy,show=!live||!model?.overlay?.root.visible;
+  contacts.disabled=true;
+  try{
+    if(!live)await setMode(true);
+    if(token!==busy||!info||!live)return;
+    if(!model.overlay){
+      const data=await rpc('contacts');
+      if(token!==busy||!live)return;
+      model.overlay=new ContactOverlay(THREE,scene,data);
+    }
+    showContacts(show);
+  }catch(error){if(token===busy)showError(error.message);}
+  finally{if(token===busy)contacts.disabled=false;}
+};
+
 function applyState(s) {
   let changed=!lastApplied;
   for (const n of model.nodes) {
@@ -116,10 +140,20 @@ function applyState(s) {
   }
   if(s.liquid && (s.liquid.flow||lastApplied?.liquid?.flow ||
     Object.entries(s.liquid.volumes_mL).some(([k,v])=>lastApplied?.liquid?.volumes_mL[k]!==v)))changed=true;
-  if(changed){model.root.updateMatrixWorld(true);model.refresh(s.liquid);}
+  if(s.dispense?.parcels?.length || lastApplied?.dispense?.parcels?.length)changed=true;
+  if(changed){model.root.updateMatrixWorld(true);model.refresh(s.liquid,s.dispense);}
   if (model.fx && s.fixture) {
     model.fx.position.set(...s.fixture.position); model.fx.quaternion.set(s.fixture.quat[1], s.fixture.quat[2], s.fixture.quat[3], s.fixture.quat[0]);
     model.fx.children[0].material.color.set(s.fixture.gripped ? 0x22aa44 : 0xff8c00);
+  }
+  if(model.overlay?.root.visible){
+    // Shared ContactOverlay geometry is Y-up. Place it in each compiled
+    // body's world frame, including bodies with no corresponding GLB node.
+    for(const [i,group] of model.overlay.groups){
+      group.position.fromArray(s.xpos,3*i);
+      const k=i*4,q=s.xquat;
+      group.quaternion.set(q[k+1],q[k+2],q[k+3],q[k]).multiply(model.overlay.inverse);
+    }
   }
   if (cameraView != null && s.cameras) {
     const c = s.cameras[cameraView], m = c.mat;
@@ -149,7 +183,35 @@ const query=new URLSearchParams(location.search);
 for(const [k,c] of Object.entries(catalog))$('instrument').append(opt(k,c.title));
 $('instrument').onchange=e=>select(e.target.value,live?null:'overview');
 $('gallery').hidden=true;$('lab').hidden=false;
-let starting,wasRunning=false,loadingKey=null;
+let starting,wasRunning=false,loadingKey=null,initialView='overview';
+// Match close-ups to the hardware being operated. The live buttons
+// change only the camera; Inspect pose in 3D is the explicit task reset.
+const closeUps={
+  spin:'coater',lid:'chamber',door:'latch_lever',wafer:'cassette',beaker:'beakers',
+  squeeze:'droppers',mirror:'mount',lockin:'jacks',sma:'jacks_view',fridge:'sample_view',
+  'spin.chuck_mount':'shaft_view','wafer.cassette_load':'station',
+  'squeeze.wash_aim':'wash_bottle','fridge.sma_connect':'ports_view'
+};
+function detailView(){
+  const task=!live?catalog[current].images[$('image').value]?.task:info&&latest?.run?.task;
+  return closeUps[task]||closeUps[current];
+}
+function goLive(name){
+  initialView=name;
+  if(info)chooseView(name);
+  if(!live||!info)setMode(true);
+}
+$('overview').onclick=()=>goLive('overview');
+$('detail').onclick=()=>goLive(detailView());
+$('still').onclick=()=>{
+  if(!live&&$('image').value==='overview')return setMode(true);
+  $('image').value='overview';setMode(false);
+};
+$('detail-still').onclick=()=>{
+  const images=catalog[current].images,preset=detailView();
+  $('image').value=images[preset]?preset:Object.keys(images).find(k=>images[k].view===preset);
+  setMode(false);
+};
 function address(){
   const q=new URLSearchParams({scene:current});
   if(!live)q.set('still',$('image').value);
@@ -180,6 +242,7 @@ function select(key,still){
   if(!Object.hasOwn(catalog,key))key=Object.keys(catalog)[0];
   if(info&&!latest.paused)rpc('pause',{value:true});
   busy++;current=key;info=null;lastApplied=null;loadingKey=null;wasRunning=false;$('run').hidden=true;
+  showContacts(false);contacts.disabled=false;initialView='overview';
   $('inspect').disabled=$('controls').inert=false;
   const c=catalog[key];
   $('panel').scrollTop=0;$('instrument').value=key;
@@ -202,6 +265,7 @@ async function setMode(isLive){
   $('live').setAttribute('aria-pressed',live);$('stills').setAttribute('aria-pressed',!live);
   $('poster').hidden=live&&!!info;
   if(!live){
+    showContacts(false);
     if(info&&!latest.paused){wasRunning=true;rpc('pause',{value:true});}
     photo($('image').value);return;
   }
@@ -216,7 +280,7 @@ async function setMode(isLive){
   $('poster').src='./assets/'+key+'/preview.jpg?v='+V;
   $('poster').alt=c.title;$('loading').hidden=false;
   if(loadingKey===key)return;
-  $('inspect').disabled=true;
+  $('inspect').disabled=contacts.disabled=true;
   loadingKey=key;
   const token=busy, bar=$('loading').querySelector('i'), status=$('loading').querySelector('span');
   status.textContent='Opening live instrument…';bar.style.width='0';
@@ -233,7 +297,7 @@ async function setMode(isLive){
     if(token===busy){
       info=null;loadingKey=null;status.textContent=e.message+' · Try Rendered stills or retry Live 3D.';
     }
-  }finally{if(busy===token)$('inspect').disabled=false;}
+  }finally{if(busy===token)$('inspect').disabled=contacts.disabled=false;}
 }
 
 // Use the task's real commands and stop its controller at the still time.

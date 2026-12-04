@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {lighting} from '../live-studio.js';
-import {screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js';
+import {roomShader,screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js?v=room3';
 
 const u=value=>({value}),sunDir=new T.Vector3(-.48,-.37,.79).normalize();
 const vertexShader=`
@@ -28,15 +28,12 @@ uniform vec4 plane;
 uniform mat4 reflectionSpace;
 uniform sampler2D reflectedView;
 uniform vec2 pixels;
-uniform bool capturing,hasPlane,water;
+uniform bool capturing,hasPlane;
+uniform float water;
 uniform vec3 base,emission;
 uniform vec2 surface;
 uniform bool hasMap,hasMR,hasBump,sweep;
-vec3 display(vec3 value){
-  vec3 u=sqrt(clamp(value/(value+.51),0.,1.));
-  vec3 a=texture(grade,u*(31./32.)+.5/32.).rgb;
-  return mix(a/12.92,pow((a+.055)/1.055,vec3(2.4)),step(.04045,a));
-}
+${roomShader}
 // A softbox casts a tight shadow at contact and a wide penumbra far
 // from the blocking surface. Recover mean blocker height from the mip
 // pyramid; correct the receiver depth at each sample for sloped panels.
@@ -69,8 +66,7 @@ void main(){
     float u=-log2(mm);
     float shade=weight*(.46*textureLod(shadow,uv.xy,u+3.6).r+
       .34*textureLod(shadow,uv.xy,u+5.95).g+.29*textureLod(shadow,uv.xy,u+8.).b);
-    vec3 back=mix(vec3(.026,.042,.061),vec3(.29,.352,.417),smoothstep(.025,.61,abs(v.z)));
-    gl_FragColor=vec4(back*(1.-shade),.84);
+    gl_FragColor=vec4(studioBench(world.xy,shade),.93);
     return;
   }
   uv.z-=bias/max(.24,abs(dot(vec3(-.48,-.37,.79),n)));
@@ -93,31 +89,36 @@ void main(){
   vec3 d=normalize(mix(reflect(-v,n),n,spread));
   float lod=clamp(.5*log2(1.e4*spread),0.,7.);
   vec3 reflected=textureLod(room,vec3(d.x,d.z,-d.y),lod).rgb;
-  // Vertical panels leave a long highlight on cylinders and grazing glass.
-  vec2 strip=abs(vec2(dot(d.xy,vec2(.694,-.72)),dot(d.xy,vec2(.25,.968))));
-  vec2 bank=(1.-smoothstep(vec2(.056),vec2(.093+.87*width),strip))*
-    vec2(step(d.x,0.),step(0.,d.x))*(1.-smoothstep(.42,.57+width,abs(d.z-.21)))/(1.+11.*width);
-  reflected=.87*reflected+bank.x*vec3(3.9,3.54,3.25)+bank.y*vec3(3.2,3.58,4.2);
-  float sky=1.13-.228*n.x+1.07*n.z+.25*n.x*n.z+.55*n.x*n.y+.40*n.z*n.z;
-  vec3 light=max(.24,sky)*mix(vec3(.56,.60,.65),vec3(.93,.90,.86),key);
-  vec3 spec=f*reflected*(.70+.30*key);
+  vec3 light=irradiance(n,key);
+  vec3 spec=f*reflected*(.78+.22*key);
   if(glaze>0.){
     // Energy-conserving alpha for several nested surfaces (the inner and
     // outer glass wall, fluid and etched legends). Keep the rim reflective.
     float opacity=clamp(1.-glaze+.91*rim+.20*dot(spec,vec3(.3333)),.07,.95);
     vec3 value=.66*(1.-glaze)*tint*light+spec;
-    if(water){
+    if(water>0.){
       // The refracting surface sees the bench without the front wall and
       // legends. Approximate the displacement of a ray inside the water,
       // including the reversal close to a grazing edge.
       float nv=max(0.,dot(n,v));
       vec3 ray=refract(-v,n,1./1.333);
       vec2 offset=(viewMatrix*vec4(ray+v,0.)).xy;
-      vec2 coord=gl_FragCoord.xy/pixels+clamp(.19/length(cameraPosition-world),.12,.76)*offset*vec2(pixels.y/pixels.x,1.);
+      vec2 coord=gl_FragCoord.xy/pixels+min(water/length(cameraPosition-world),.85)*offset*vec2(pixels.y/pixels.x,1.);
       vec3 background=textureLod(reflectedView,clamp(coord,vec2(.001),vec2(.999)),0.).rgb;
-      float edge=1.-smoothstep(.02,.45,nv);
-      vec3 transmitted=background*vec3(.77,.84,.88)*(1.-.70*edge);
-      gl_FragColor=vec4(transmitted+display(spec)*(.76+.24*edge),.87);
+      float edge=1.-smoothstep(.03,.54,nv);
+      float fresnel=mix(.0204,1.,rim); // normal-incidence air/water IOR
+      vec3 transmitted=background*(.94-.76*edge);
+      // In a narrow jet or suspended drop the ray exits on a second
+      // curved boundary, often looking completely outside the camera view.
+      if(water<=.11){
+        vec3 exitNormal=normalize(n-2.*dot(ray,n)*ray);
+        vec3 through=refract(ray,-exitNormal,1.333);
+        if(dot(through,through)>.5){
+          vec3 lens=textureLod(room,vec3(through.x,through.z,-through.y),.8).rgb;
+          transmitted=mix(transmitted,display(lens)*(1.-.88*edge),water<.07?.28:.61);
+        }
+      }
+      gl_FragColor=vec4(transmitted+display(fresnel*reflected),.94);
     }else gl_FragColor=vec4(display(value/max(opacity,.06)),opacity);
   }else{
     vec3 value=emission+(1.-m)*tint*light+spec;
@@ -149,19 +150,21 @@ void main(){
 
 export async function setupStudio(renderer,scene,camera){
   const env=await lighting(),n=2048;
-  scene.background=new T.Color(.026,.042,.061);
+  scene.background=new T.Color(.063,.065,.067);
   const shadow=new T.WebGLRenderTarget(n,n,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const depth=shadow.depthTexture=new T.DepthTexture(n,n,T.UnsignedIntType);
   depth.compareFunction=T.LessEqualCompare;depth.minFilter=depth.magFilter=T.LinearFilter;
   const lights={room:u(env.room),grade:u(env.grade),lightSpace:u(new T.Matrix4()),depthTex:u(depth),shadow:u(shadow.texture),
-    mm:u(1),bias:u(0),rangeZ:u(new T.Vector2()),aperture:u(-1),sequence:u(0),
+    roomScale:u(1),mm:u(1),bias:u(0),rangeZ:u(new T.Vector2()),aperture:u(-1),sequence:u(0),
     vessels:u([new T.Vector4(),new T.Vector4()]),plane:u(new T.Vector4()),
     reflectionSpace:u(new T.Matrix4()),reflectedView:u(null),capturing:u(false),hasPlane:u(false),pixels:u(new T.Vector2())};
   function finish(m,ground=false){
-    const glass=({water:.44,clearwater:.88,amber:.44,glass:.988,acrylic:.967})[m.name] || (m.transmission>.5?m.transmission:0);
+    // Broad columns, narrow jets and bead-like drops have different lensing.
+    const water=({water:.115,clearwater:.19,jetwater:.064,dropwater:.11})[m.name]||0;
+    const glass=water?1:({amber:.44,glass:.988,acrylic:.967})[m.name] || (m.transmission>.5?m.transmission:0);
     const uniforms={...lights,base:u(m.color),surface:u(new T.Vector2(m.metalness||0,m.roughness??.48)),
       emission:u(m.emissive?.clone().multiplyScalar(m.emissiveIntensity)||new T.Color(0)),
-      grain:u((m.anisotropy||0)**2),glaze:u(glass),sweep:u(ground),water:u(m.name==='clearwater'),
+      grain:u((m.anisotropy||0)**2),glaze:u(glass),sweep:u(ground),water:u(water),
       hasMap:u(!!m.map),hasBump:u(!!m.normalMap),hasMR:u(!!m.roughnessMap),
       albedo:u(m.map),bump:u(m.normalMap),metalRough:u(m.roughnessMap)};
     return new T.ShaderMaterial({name:m.name,vertexShader,fragmentShader,uniforms,
@@ -228,8 +231,11 @@ export async function setupStudio(renderer,scene,camera){
     lights.reflectedView.value=reflected.texture;lights.capturing.value=false;lights.hasPlane.value=true;
   }
   function configure(root,z,meta){
+    lights.roomScale.value=({door:2.25,fridge:3.7,beaker:1.36})[meta.key]||1;
     door=meta.key==='door'?root.getObjectByName('door'):null;
     vessels=(meta.liquid?.containers||[]).map(v=>[root.getObjectByName(v.body),v.inner_radius_m+.001]);
+    for(const t of meta.dispense?.targets||[])if(t.kind==='container')
+      vessels.push([root.getObjectByName(t.name),t.radius_m+.001]);
     reflector=null;
     if(meta.key==='spin'){
       const origin=root.getObjectByName(meta.spin.spindle).getWorldPosition(V()),normal=V(0,0,1);

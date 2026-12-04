@@ -60,9 +60,29 @@ function dent(root,name){
   };
 }
 
+function interfaceMaterial(name,thickness){
+  return new T.MeshPhysicalMaterial({name,color:0xffffff,roughness:.012,ior:1.333,transmission:1,thickness});
+}
+
+const lathe=profile=>new T.LatheGeometry(profile.map(([z,r])=>new T.Vector2(r,z)),80);
+const wetRim=(z,r,h=.00068)=>[[z+h,r],[z+.54*h,r-.00024],
+  [z+.18*h,r-.0009],[z,r-.0021],[z,0]];
+
+function surface(parent,name,mat,geometry=new T.BufferGeometry()){
+  const mesh=new T.Mesh(geometry,mat);
+  mesh.name=name;mesh.visible=false;parent.add(mesh);
+  return mesh;
+}
+
 // Integrate the fill in a cylinder to find the height of a world-horizontal
 // surface. Then clip each wall and close the cut with a planar meniscus.
 function fillGeometry(radius,lo,hi,normal,volume) {
+  if(normal.y>.99999){
+    const h=Math.min(hi-lo,volume/(Math.PI*radius**2)),a=Math.min(.00068,h*.35),top=lo+h;
+    const R=z=>radius-.0045*Math.max(0,1-Math.sqrt(z/.003))**1.4;
+    const skirt=[0,.00034,.00127,.003,.004].filter(z=>z<h).map(z=>[lo+z,R(z)]);
+    return [lathe([[lo,0],...skirt,[top,R(h)],...wetRim(top,R(h+a),a)]),top];
+  }
   const sides=96,bottom=[],top=[],rim=[],positions=[],normals=[];
   const radial=Math.hypot(normal.x,normal.z);
   const chord=Array.from({length:sides},(_,i)=>{
@@ -115,34 +135,53 @@ function fillGeometry(radius,lo,hi,normal,volume) {
   return [geo,low];
 }
 
+function vessel(root,spec,paint){
+  const body=root.getObjectByName(spec.body),water=root.getObjectByName(spec.body+'__water');
+  if(water)water.visible=false;
+  const mesh=surface(body,spec.body+' fill',paint);
+  return {spec,body,mesh,normal:V(),height:0,origin:V()};
+}
+
+function level(root,c,up,vol){
+  const {spec,body,mesh,normal}=c;
+  c.pose=new T.Matrix4().copy(root.matrixWorld).invert().multiply(body.matrixWorld);
+  c.origin.setFromMatrixPosition(c.pose);
+  const n=up.clone().transformDirection(c.pose.clone().invert());
+  mesh.visible=vol>1e-10;
+  if(!mesh.visible){c.vol=0;c.height=spec.inner_bottom_z_m;return;}
+  if(vol===c.vol&&normal.distanceToSquared(n)<1e-9)return;
+  c.vol=vol;normal.copy(n);
+  mesh.geometry.dispose();
+  [mesh.geometry,c.height]=fillGeometry(spec.inner_radius_m-.00010,spec.inner_bottom_z_m+.0001,spec.rim_z_m,n,vol);
+}
+
+// Concentrate rings at bends, then taper each cross-section as the falling
+// water speeds up. Radius is in metres, relative widths are sampled per knot.
+function jet(mesh,points,radius,width){
+  const path=new T.CatmullRomCurve3(points);
+  path.getPointAt=path.getPoint;path.getTangentAt=path.getTangent;
+  mesh.geometry.dispose();
+  const geo=mesh.geometry=new T.TubeGeometry(path,32,radius,16,false);
+  const pos=geo.attributes.position,v=V();
+  for(let i=0;i<=32;i++){
+    const center=path.getPoint(i/32),u=(width.length-1)*i/32,s=Math.min(width.length-2,Math.floor(u));
+    const scale=T.MathUtils.lerp(width[s],width[s+1],u-s);
+    for(let j=i*17;j<(i+1)*17;j++){
+      v.fromBufferAttribute(pos,j).lerp(center,1-scale);
+      pos.setXYZ(j,v.x,v.y,v.z);
+    }
+  }
+}
+
 function pouring(root,meta,yUp){
   const up=yUp?V(0,1,0):V(0,0,1);
   const toRoot=([x,y,z])=>yUp?V(x,z,-y):V(x,y,z);
-  const paint=new T.MeshPhysicalMaterial({name:'clearwater',color:0xd0e4ee,roughness:.025,ior:1.333,transparent:true,opacity:.12,depthWrite:false});
-  const stream=new T.Mesh(new T.BufferGeometry(),paint);
-  stream.name='Outflow';stream.visible=false;root.add(stream);
-  const fills=meta.liquid.containers.map(spec=>{
-    const body=root.getObjectByName(spec.body);
-    const water=root.getObjectByName(spec.body+'__water');
-    if(water)water.visible=false;
-    const mesh=new T.Mesh(new T.BufferGeometry(),paint);
-    mesh.name=spec.body+' fill';mesh.visible=false;body.add(mesh);
-    return {spec,body,mesh,normal:V(),height:0,origin:V()};
-  });
+  const paint=interfaceMaterial('clearwater',.043);
+  const stream=surface(root,'Outflow',interfaceMaterial('jetwater',.003));
+  const fills=meta.liquid.containers.map(spec=>vessel(root,spec,paint));
   return liquid=>{
     for(const c of fills){
-      const {spec,body,mesh,normal}=c;
-      const vol=liquid ? liquid.volumes_mL[spec.body]*1e-6 : spec.initial_volume_m3;
-      const mat=new T.Matrix4().copy(root.matrixWorld).invert().multiply(body.matrixWorld);
-      c.pose=mat;
-      c.origin.setFromMatrixPosition(mat);
-      const n=up.clone().transformDirection(mat.clone().invert());
-      mesh.visible=vol>1e-10;
-      if(!mesh.visible){c.vol=0;c.height=spec.inner_bottom_z_m;}
-      if(!mesh.visible||vol===c.vol&&normal.distanceToSquared(n)<1e-9)continue;
-      c.vol=vol;normal.copy(n);
-      mesh.geometry.dispose();
-      [mesh.geometry,c.height]=fillGeometry(spec.inner_radius_m-.00010,spec.inner_bottom_z_m+.0001,spec.rim_z_m,normal,vol);
+      level(root,c,up,liquid ? liquid.volumes_mL[c.spec.body]*1e-6 : c.spec.initial_volume_m3);
     }
     const f=liquid?.flow;stream.visible=!!f;
     if(!f)return;
@@ -163,23 +202,125 @@ function pouring(root,meta,yUp){
     const z=dst ? dst.origin.dot(up)+dst.height : meta.deck_height_m;
     const h=Math.max(.001,lip.dot(up)-z),k=Math.min(1,h/.04);
     const edge=(x,y)=>lip.clone().addScaledVector(outward,x*k).addScaledVector(up,y);
-    const path=new T.CatmullRomCurve3([start,edge(.002,.001),edge(.005,-.008*k),
-      edge(.006,-.027*k),edge(.006,-h)]);
-    // More rings at the bend than along the straight fall. Taper the
-    // cross-section as the stream accelerates; area scales with flow rate.
-    path.getPointAt=path.getPoint;path.getTangentAt=path.getTangent;
-    const radius=Math.sqrt(f.rate/(.42*Math.PI)),width=[1.35,1,.76,.64,.52];
-    stream.geometry.dispose();
-    const geo=stream.geometry=new T.TubeGeometry(path,32,radius,16,false);
-    const pos=geo.attributes.position,v=V();
-    for(let i=0;i<=32;i++){
-      const center=path.getPoint(i/32),s=Math.min(3,Math.floor(i/8));
-      const scale=T.MathUtils.lerp(width[s],width[s+1],i/8-s);
-      for(let j=i*17;j<(i+1)*17;j++){
-        v.fromBufferAttribute(pos,j).lerp(center,1-scale);
-        pos.setXYZ(j,v.x,v.y,v.z);
+    jet(stream,[start,edge(.002,.001),edge(.005,-.008*k),edge(.006,-.027*k),edge(.006,-h)],
+      Math.sqrt(f.rate/(.42*Math.PI)),[1.35,1,.76,.64,.52]);
+  };
+}
+
+function wellFill(radius,depth,vol){
+  // The plate wells are spherical cuts. Invert the spherical cap volume
+  // to get the level of one or several deposited drops in the bowl.
+  const R=(radius*radius+depth*depth)/(2*depth);
+  let lo=0,hi=depth;
+  for(let i=0;i<20;i++){
+    const h=(lo+hi)*.5;
+    if(Math.PI*h*h*(R-h/3)<vol)lo=h;else hi=h;
+  }
+  const a=Math.min(lo*.24,.00026,depth-lo),base=-depth+.00004;
+  const skirt=Array.from({length:12},(_,j)=>{
+    const h=(lo+a)*(j/11)**2;
+    return [base+h,Math.sqrt(h*(2*R-h))];
+  });
+  const r=skirt.at(-1)[1];
+  return lathe([...skirt,[base+lo+.32*a,r*.76],[base+lo,r*.38],[base+lo,0]]);
+}
+
+function dispensing(root,spec,yUp){
+  const up=yUp?V(0,1,0):V(0,0,1);
+  const toRoot=([x,y,z])=>yUp?V(x,z,-y):V(x,y,z);
+  const gravity=up.clone().multiplyScalar(-9.81);
+  const drop=interfaceMaterial('dropwater',.004);
+  const small=interfaceMaterial('jetwater',.002);
+  const out=surface(root,'Wash jet',small);
+  const b=spec.targets.find(t=>t.kind==='container');
+  const cup=vessel(root,{body:b.name,inner_radius_m:b.radius_m,
+    inner_bottom_z_m:b.inner_bottom_z_m??.0022,rim_z_m:b.rim_z_m??.095},interfaceMaterial('clearwater',.027));
+  const wells=spec.targets.filter(t=>t.kind==='well').map(t=>{
+    const mesh=surface(root,t.name+' deposit',small);
+    mesh.quaternion.setFromUnitVectors(V(0,1,0),up);
+    return {spec:t,vol:0,mesh};
+  });
+  // Normalized pendant shape, as in glassware.py. The narrow flat end
+  // touches the orifice; on detachment surface tension rounds the drop.
+  const pear=lathe([...Array.from({length:36},(_,i)=>{
+    const t=Math.PI-(Math.PI-Math.acos(.85))*i/35,u=Math.cos(t);
+    return [1.2*(u-.85),.91*Math.sin(t)*(1-.26*u)];
+  }),[0,0]]);
+  const sphere=new T.SphereGeometry(1,32,24);
+  const marks=spec.markers.map((id,i)=>{
+    root.getObjectByName(id).visible=false; // retain MuJoCo marker poses for telemetry
+    const m=surface(root,'Drop '+(i+1),drop,sphere);
+    m.quaternion.setFromUnitVectors(V(0,1,0),up);
+    m.scale.setScalar(.002);
+    return m;
+  });
+  const pipette=root.getObjectByName('dropper__water');
+  const tube=surface(root.getObjectByName('dropper'),'Pipette load',small);
+  let reservoir=-1;
+  return (_,d)=>{
+    if(!d)return;
+    level(root,cup,up,d.received_mL[b.name]*1e-6);
+    for(const w of wells){
+      const name=w.spec.name,vol=d.received_mL[name];
+      w.mesh.visible=vol>0;
+      if(!vol)continue;
+      w.mesh.position.copy(toRoot(d.mouths[name]));
+      if(vol===w.vol)continue;
+      w.vol=vol;
+      w.mesh.geometry.dispose();
+      w.mesh.geometry=wellFill(w.spec.radius_m,w.spec.depth_m??.004,vol*1e-6);
+    }
+    if(d.tools.dropper.reservoir_mL!==reservoir){
+      reservoir=d.tools.dropper.reservoir_mL;
+      pipette.visible=false;
+      tube.visible=reservoir>0;
+      // Height follows the 0.25 mL graduations on the 5 mm bore.
+      const r=.002475,h=-.072+reservoir*1e-6/(Math.PI*.0025**2);
+      tube.geometry.dispose();
+      tube.geometry=lathe([[-.081,0],[-.081,.00087],[-.078,.00117],[-.072,r],[h,r],...wetRim(h,r,.00055)]);
+    }
+    for(const m of marks)m.visible=false;
+    let slot=0;
+    function bead(pos,vol,geometry){
+      if(slot===marks.length)return;
+      const m=marks[slot++];
+      m.visible=true;m.geometry=geometry;
+      m.position.copy(toRoot(pos));m.scale.setScalar(Math.cbrt(3*vol/(4*Math.PI)));
+    }
+    for(const [name,tool] of Object.entries(d.tools))if(tool.pendant_uL>0)
+      bead(d.tips[name],tool.pendant_uL*1e-9,pear);
+    const spray=[];
+    for(let i=d.parcels.length-1;i>=0;i--){
+      const p=d.parcels[i];
+      if(p.kind==='stream' && (!spray.length || spray.at(-1).t0-p.t0<1.5*spec.update_interval_s))spray.push(p);
+      else bead(p.p,p.vol,sphere);
+    }
+    out.visible=spray.length>=2;
+    if(!out.visible){
+      if(spray.length)bead(spray[0].p,spray[0].vol,sphere);
+      return;
+    }
+    const pts=spray.map(p=>toRoot(p.p));
+    const width=spray.map(p=>Math.sqrt(p.vol/(Math.PI*spec.update_interval_s*Math.max(.01,Math.hypot(...p.v)))));
+    // The solver consumes a parcel at the mouth. Continue that same
+    // ballistic arc to the surface (or wall) of the receiving glass.
+    const p=pts.at(-1),v=toRoot(spray.at(-1).v),mouth=d.mouths[b.name];
+    if(mouth && v.dot(up)<0){
+      const opening=toRoot(mouth),delta=p.clone().sub(opening);
+      if(delta.dot(up)>=0 && delta.dot(up)<-v.dot(up)*spec.update_interval_s+.0002 &&
+        delta.projectOnPlane(up).length()<b.radius_m){
+        const h=Math.max(0,p.dot(up)-cup.origin.dot(up)-cup.height);
+        const fall=(v.dot(up)+Math.sqrt(v.dot(up)**2+19.62*h))/9.81;
+        const w=width.at(-1);
+        for(let j=1;j<=12;j++){
+          const t=fall*j/12,q=p.clone().addScaledVector(v,t).addScaledVector(gravity,.5*t*t);
+          if(q.clone().sub(opening).projectOnPlane(up).length()>b.radius_m)break;
+          pts.push(q);
+          width.push(w*Math.sqrt(v.length()/v.clone().addScaledVector(gravity,t).length()));
+        }
       }
     }
+    jet(out,pts,.001,width.map(r=>r*1000));
   };
 }
 
@@ -188,8 +329,9 @@ export function bindDetails(root,meta,yUp=false){
   const updates=[];
   if(meta.visual_cable)updates.push(jacket(root,meta.visual_cable));
   if(meta.liquid)updates.push(pouring(root,meta,yUp));
+  if(meta.dispense)updates.push(dispensing(root,meta.dispense,yUp));
   for(const tool of meta.dispense?.tools||[])for(const joint of tool.pads)updates.push(dent(root,joint.replace('_travel','')));
-  const refresh=liquid=>{for(const update of updates)update(liquid);};
+  const refresh=(liquid,dispense)=>{for(const update of updates)update(liquid,dispense);};
   refresh();
   return refresh;
 }
