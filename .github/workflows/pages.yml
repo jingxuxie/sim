@@ -23,11 +23,12 @@ jobs:
           node tests/optics-paths.mjs
           node tests/optics-benchmark.mjs
           node optics/tasks/run.mjs --seed=11
+          node advanced/check.mjs
       - uses: actions/configure-pages@v5
       - name: Stage the lab and current results
         run: |
           mkdir -p "$RUNNER_TEMP/site/validation"
-          cp -a *.html *.css *.js *.json *.md assets vendor python robotics optics "$RUNNER_TEMP/site/"
+          cp -a *.html *.css *.js *.json *.md assets vendor python robotics optics advanced "$RUNNER_TEMP/site/"
           cp -a validation/bench9 "$RUNNER_TEMP/site/validation/"
           tar -czf "$RUNNER_TEMP/site/optics/benchmark.tar.gz" \
             optics/*.py optics/*.md optics/materials.json optics/*.mjs optics/tasks/*.mjs \

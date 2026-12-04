@@ -5,9 +5,22 @@
 Hosted by GitHub Pages from [jingxuxie/sim](https://github.com/jingxuxie/sim).
 The GitHub account’s existing custom domain supplies the public address.
 
-Seven individual instruments and two spectroscopy systems with **MuJoCo in your browser**.
+Explore benchtop and cryogenic instruments, scanning probes and optical tables with **MuJoCo in your browser**.
 No Python server, account, or VS Code port forwarding is needed. Each visitor has
 their own simulation; this is not a shared remote desktop or a recorded animation.
+
+## Advanced instruments
+
+[Explore eight configurations and 24 mechanical tasks](https://jingxuxie.com/sim/advanced/).
+Remove a [Bluefors sample carrier](https://jingxuxie.com/sim/advanced/?task=ldsl.expose&view=follow),
+exchange a [Rutgers STM tip](https://jingxuxie.com/sim/advanced/?task=rutgers.exchange&view=follow)
+or operate the LD450 bottom loader, Cornell scanning SQUID, Omicron LT STM III,
+OpenSTM, PPMS DynaCool or FAU Oxcart atom probe. Select **Play task** for a
+guided sequence or **Dual Panda** to operate two grippers from floor stands.
+[Gripper contact test](https://jingxuxie.com/sim/advanced/?scene=ldsl&mode=grasp)
+compares the same arm motion with and without fingertip contact.
+See the [robot policy interface and scoring rules](advanced/README.md),
+[task definitions](advanced/tasks.json) and [reference drawings and model assumptions](advanced/SOURCES.md).
 
 ## Optical tables
 

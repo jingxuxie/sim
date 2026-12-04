@@ -1,0 +1,1850 @@
+[
+  {
+    "scene": "ldsl",
+    "id": "ldsl.expose",
+    "title": "Expose and withdraw the sample carrier",
+    "goal": "Release the Q423 stack, lower it clear of the sample, and slide out the QCage.24.",
+    "steps": [
+      {
+        "label": "Back off the bottom retainer two turns",
+        "target": {
+          "lab.retainer": [
+            720,
+            8
+          ]
+        }
+      },
+      {
+        "label": "Lower the concentric shields",
+        "target": {
+          "lab.shield": [
+            175,
+            1.5
+          ]
+        }
+      },
+      {
+        "label": "Withdraw the carrier along the service guide",
+        "target": {
+          "lab.carrier": [
+            103,
+            1
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.shield": 0,
+      "lab.retainer": 0
+    },
+    "view": "Sample holder",
+    "robot": [
+      0,
+      -45,
+      855
+    ]
+  },
+  {
+    "scene": "ldsl",
+    "id": "ldsl.seat",
+    "title": "Install and shield a carrier",
+    "goal": "Seat both rails before raising and retaining the magnetic shield.",
+    "steps": [
+      {
+        "label": "Slide the carrier into both saddles",
+        "target": {
+          "lab.carrier": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Raise the shields to the red flange",
+        "target": {
+          "lab.shield": [
+            0,
+            0.55
+          ]
+        }
+      },
+      {
+        "label": "Tighten the bottom retainer",
+        "target": {
+          "lab.retainer": [
+            0,
+            7
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.carrier": 103
+    },
+    "view": "Sample holder",
+    "robot": [
+      0,
+      -45,
+      855
+    ]
+  },
+  {
+    "scene": "ldsl",
+    "id": "ldsl.wiring",
+    "title": "Reseat a side-loading wiring module",
+    "goal": "Withdraw one preassembled RF loom, return its blocks to the matching notches, then secure the keeper.",
+    "steps": [
+      {
+        "label": "Release the keeper below the left slot",
+        "target": {
+          "lab.loom_screw": [
+            720,
+            8
+          ]
+        }
+      },
+      {
+        "label": "Slide the module out to the left",
+        "target": {
+          "lab.wiring": [
+            260,
+            2
+          ]
+        }
+      },
+      {
+        "label": "Return the loom to all five notches",
+        "target": {
+          "lab.wiring": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Secure the keeper",
+        "target": {
+          "lab.loom_screw": [
+            0,
+            7
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Wiring port",
+    "robot": [
+      -180,
+      -34,
+      1080
+    ]
+  },
+  {
+    "scene": "rutgers",
+    "id": "rutgers.dock",
+    "title": "Dock and align the STM head",
+    "goal": "Seat the 92 g head on the ambient plug, locate the marker and stop at the coarse standoff.",
+    "steps": [
+      {
+        "label": "Seat the connector",
+        "target": {
+          "lab.dock": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Move beneath the gold marker",
+        "target": {
+          "lab.tip_x": [
+            1.25,
+            0.04
+          ],
+          "lab.tip_y": [
+            -0.7,
+            0.04
+          ]
+        }
+      },
+      {
+        "label": "Raise the tip to the standoff",
+        "target": {
+          "lab.tip_z": [
+            10,
+            0.04
+          ],
+          "lab.tip_x": [
+            1.25,
+            0.04
+          ],
+          "lab.tip_y": [
+            -0.7,
+            0.04
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.dock": 28
+    },
+    "view": "Desktop dock",
+    "robot": [
+      -324,
+      -680,
+      1036
+    ]
+  },
+  {
+    "scene": "rutgers",
+    "id": "rutgers.exchange",
+    "title": "Service the tip holder",
+    "goal": "Brace the scanner while unseating and reseating the tip holder. Refit the sample.",
+    "steps": [
+      {
+        "label": "Pull out the sample flag",
+        "target": {
+          "lab.sample": [
+            54,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Slide in the support",
+        "target": {
+          "lab.brace": [
+            31,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Lower its hooks onto the frame",
+        "target": {
+          "lab.latch": [
+            1.1,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Lift the receiver into the support",
+        "target": {
+          "lab.tip_z": [
+            7,
+            0.04
+          ]
+        }
+      },
+      {
+        "label": "Extract the tip holder",
+        "target": {
+          "lab.tip_flag": [
+            25,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Reseat the holder",
+        "target": {
+          "lab.tip_flag": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Lower the scanner out of the support",
+        "target": {
+          "lab.tip_z": [
+            0,
+            0.04
+          ]
+        }
+      },
+      {
+        "label": "Raise the hooks",
+        "target": {
+          "lab.latch": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Remove the support",
+        "target": {
+          "lab.brace": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Seat the sample",
+        "target": {
+          "lab.sample": [
+            0,
+            0.12
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Exchange detail",
+    "robot": [
+      -324,
+      -680,
+      1036
+    ]
+  },
+  {
+    "scene": "rutgers",
+    "id": "rutgers.deliver",
+    "title": "Hand off the UHV head",
+    "goal": "Turn the loaded fork toward the warm chamber and lift its carousel to accept the puck.",
+    "steps": [
+      {
+        "label": "Face the warm station",
+        "target": {
+          "lab.arm": [
+            -45,
+            0.032
+          ]
+        }
+      },
+      {
+        "label": "Extend the fork",
+        "target": {
+          "lab.extend": [
+            422,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Bring the carousel up under the head",
+        "target": {
+          "lab.lift": [
+            49.8,
+            0.02
+          ]
+        }
+      },
+      {
+        "label": "Lift the puck off the tines",
+        "target": {
+          "lab.settle": [
+            1,
+            0.025
+          ]
+        }
+      },
+      {
+        "label": "Retract the empty fork",
+        "target": {
+          "lab.retract": [
+            422,
+            0.12
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Radial transfer",
+    "robot": [
+      420,
+      -545,
+      1130
+    ]
+  },
+  {
+    "scene": "dynacool",
+    "id": "dynacool.open",
+    "title": "Open the sample port",
+    "goal": "Unlatch the KF-40 clamp and clear the baffles.",
+    "steps": [
+      {
+        "label": "Back off the captive nut",
+        "target": {
+          "lab.nut": [
+            1440,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Swing the bolt free",
+        "target": {
+          "lab.latch": [
+            85,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Spread the hinged clamp",
+        "target": {
+          "lab.jaw": [
+            60,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lift the baffles out",
+        "target": {
+          "lab.plug": [
+            410,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Center the baffles over the sleeve",
+        "target": {
+          "lab.stow": [
+            480,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lower the assembly into the sleeve",
+        "target": {
+          "lab.plug": [
+            0,
+            0.5
+          ],
+          "lab.stow": [
+            480,
+            0.5
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "KF clamp",
+    "robot": [
+      0,
+      -55,
+      1243
+    ]
+  },
+  {
+    "scene": "dynacool",
+    "id": "dynacool.index",
+    "title": "Index and seat the puck",
+    "goal": "Start at the indexing ring. Align, seat and release the keyed puck.",
+    "steps": [
+      {
+        "label": "Find the keyway",
+        "target": {
+          "lab.index": [
+            90,
+            0.18
+          ]
+        }
+      },
+      {
+        "label": "Seat the twelve sockets",
+        "target": {
+          "lab.seat": [
+            4.5,
+            0.08
+          ]
+        }
+      },
+      {
+        "label": "Flip the tool lever up",
+        "target": {
+          "lab.lever": [
+            90,
+            0.5
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.nut": 1440,
+      "lab.latch": 85,
+      "lab.jaw": 60,
+      "lab.stow": 480,
+      "lab.across": 510
+    },
+    "view": "Seat · cutaway",
+    "robot": [
+      0,
+      0,
+      1360
+    ]
+  },
+  {
+    "scene": "dynacool",
+    "id": "dynacool.exchange",
+    "title": "Install a transport puck",
+    "goal": "Load the resistivity puck, park the tool and reseal the port.",
+    "steps": [
+      {
+        "label": "Back off the captive nut",
+        "target": {
+          "lab.nut": [
+            1440,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Swing the bolt free",
+        "target": {
+          "lab.latch": [
+            85,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Spread the hinged clamp",
+        "target": {
+          "lab.jaw": [
+            60,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lift the baffles out",
+        "target": {
+          "lab.plug": [
+            410,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Center the baffles over the sleeve",
+        "target": {
+          "lab.stow": [
+            480,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lower the assembly into the sleeve",
+        "target": {
+          "lab.plug": [
+            0,
+            0.5
+          ],
+          "lab.stow": [
+            480,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lift the loaded rod out of the rack",
+        "target": {
+          "lab.raise": [
+            954,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Center the cup above the port",
+        "target": {
+          "lab.across": [
+            510,
+            0.22
+          ]
+        }
+      },
+      {
+        "label": "Lower the puck to the indexing ring",
+        "target": {
+          "lab.raise": [
+            0,
+            0.18
+          ]
+        }
+      },
+      {
+        "label": "Find the keyway",
+        "target": {
+          "lab.index": [
+            90,
+            0.18
+          ]
+        }
+      },
+      {
+        "label": "Seat the twelve sockets",
+        "target": {
+          "lab.seat": [
+            4.5,
+            0.08
+          ]
+        }
+      },
+      {
+        "label": "Flip the tool lever up",
+        "target": {
+          "lab.lever": [
+            90,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Withdraw the empty cup",
+        "target": {
+          "lab.withdraw": [
+            958.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Return the tool to the rack",
+        "target": {
+          "lab.park": [
+            510,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lower the parked tool",
+        "target": {
+          "lab.withdraw": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lift the baffles out of storage",
+        "target": {
+          "lab.plug": [
+            410,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Center the baffles over the port",
+        "target": {
+          "lab.stow": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Replace the blank and seal",
+        "target": {
+          "lab.plug": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Bring the jaws together",
+        "target": {
+          "lab.jaw": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Close the swing bolt",
+        "target": {
+          "lab.latch": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Tighten the clamp nut",
+        "target": {
+          "lab.nut": [
+            0,
+            0.5
+          ],
+          "lab.seat": [
+            4.5,
+            0.12
+          ],
+          "lab.park": [
+            510,
+            0.5
+          ],
+          "lab.withdraw": [
+            0,
+            0.5
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Sample exchange",
+    "robot": [
+      -235,
+      0,
+      1670
+    ]
+  },
+  {
+    "scene": "squid",
+    "id": "squid.remove",
+    "title": "Remove the scanner puck",
+    "goal": "Retract the probe, center the stack, release both screw banks and lower the scanner clear of the housing.",
+    "steps": [
+      {
+        "label": "Retract the piezo actuator",
+        "target": {
+          "lab.fine_z": [
+            0,
+            0.002
+          ]
+        }
+      },
+      {
+        "label": "Retract coarse Z",
+        "target": {
+          "lab.coarse_z": [
+            0,
+            0.025
+          ]
+        }
+      },
+      {
+        "label": "Center the coarse XY stages",
+        "target": {
+          "lab.coarse_x": [
+            0,
+            0.035
+          ],
+          "lab.coarse_y": [
+            0,
+            0.035
+          ]
+        }
+      },
+      {
+        "label": "Back out the two retaining screw banks",
+        "target": {
+          "lab.front_bank": [
+            1080,
+            8
+          ],
+          "lab.right_bank": [
+            1080,
+            8
+          ]
+        }
+      },
+      {
+        "label": "Lower the scanner onto its service jack",
+        "target": {
+          "lab.puck": [
+            152,
+            0.45
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.fine_z": 0.086,
+      "lab.coarse_z": 6,
+      "lab.coarse_x": 1.2,
+      "lab.coarse_y": -0.8
+    },
+    "view": "Puck exchange",
+    "robot": [
+      0,
+      -21,
+      585.8
+    ]
+  },
+  {
+    "scene": "squid",
+    "id": "squid.install",
+    "title": "Install and secure the scanner puck",
+    "goal": "Raise the centered scanner through the lower bore, align the holes and retain it from two adjacent sides.",
+    "steps": [
+      {
+        "label": "Raise the puck into its indexed position",
+        "target": {
+          "lab.puck": [
+            0,
+            0.03
+          ]
+        }
+      },
+      {
+        "label": "Secure the front bank",
+        "target": {
+          "lab.front_bank": [
+            0,
+            8
+          ]
+        }
+      },
+      {
+        "label": "Secure the right bank",
+        "target": {
+          "lab.right_bank": [
+            0,
+            8
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.puck": 152,
+      "lab.front_bank": 1080,
+      "lab.right_bank": 1080
+    },
+    "view": "Puck exchange",
+    "robot": [
+      0,
+      -21,
+      585.8
+    ]
+  },
+  {
+    "scene": "squid",
+    "id": "squid.position",
+    "title": "Position the probe beneath the sample",
+    "goal": "Move laterally while retracted, then approach from below and stop at a nominal 16 µm gap.",
+    "steps": [
+      {
+        "label": "Position over the selected XY offset",
+        "target": {
+          "lab.coarse_x": [
+            1.2,
+            0.03
+          ],
+          "lab.coarse_y": [
+            -0.8,
+            0.03
+          ]
+        }
+      },
+      {
+        "label": "Make the coarse approach",
+        "target": {
+          "lab.coarse_z": [
+            6,
+            0.003
+          ]
+        }
+      },
+      {
+        "label": "Approach to a 16 µm gap",
+        "target": {
+          "lab.fine_z": [
+            0.09,
+            0.002
+          ],
+          "lab.coarse_z": [
+            6,
+            0.0015
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Probe and sample",
+    "robot": [
+      0,
+      -21,
+      585.8
+    ]
+  },
+  {
+    "scene": "omicron",
+    "id": "omicron.load",
+    "title": "Load the six-slot carousel",
+    "goal": "Insert a plate from the fast-entry load lock and isolate it before indexing.",
+    "steps": [
+      {
+        "label": "Open the isolation valve",
+        "target": {
+          "lab.valve": [
+            56,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Move the plate to pocket 1 with the magnetic rod",
+        "target": {
+          "lab.feed": [
+            265,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Retract the empty rod",
+        "target": {
+          "lab.return": [
+            265,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Close the load lock",
+        "target": {
+          "lab.valve": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Turn the occupied pocket toward the pincer",
+        "target": {
+          "lab.index": [
+            90,
+            0.04
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Rod & carousel",
+    "robot": [
+      502,
+      -275,
+      1120
+    ]
+  },
+  {
+    "scene": "omicron",
+    "id": "omicron.sample",
+    "title": "Seat a sample in the STM",
+    "goal": "Use the pincer to load the downward-facing sample behind the thermal shields.",
+    "steps": [
+      {
+        "label": "Select the exchange port",
+        "target": {
+          "lab.shield": [
+            34,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Reach the flag with open jaws",
+        "target": {
+          "lab.reach": [
+            92,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Close the pincer",
+        "target": {
+          "lab.grip": [
+            5,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Slide the plate into the head",
+        "target": {
+          "lab.seat": [
+            133,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Release the flag",
+        "target": {
+          "lab.grip": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Withdraw from the shielding",
+        "target": {
+          "lab.clear": [
+            225,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Set the shields to measurement",
+        "target": {
+          "lab.shield": [
+            0,
+            0.12
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.valve": 0,
+      "lab.feed": 265,
+      "lab.return": 265,
+      "lab.index": 90
+    },
+    "view": "Plate exchange",
+    "robot": [
+      0,
+      -525,
+      1120
+    ]
+  },
+  {
+    "scene": "omicron",
+    "id": "omicron.transfer",
+    "title": "Load lock to coarse approach",
+    "goal": "Move the same plate through both handoffs, close the shields and position the tip.",
+    "steps": [
+      {
+        "label": "Open the isolation valve",
+        "target": {
+          "lab.valve": [
+            56,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Move the plate to pocket 1 with the magnetic rod",
+        "target": {
+          "lab.feed": [
+            265,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Retract the empty rod",
+        "target": {
+          "lab.return": [
+            265,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Close the load lock",
+        "target": {
+          "lab.valve": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Turn the occupied pocket toward the pincer",
+        "target": {
+          "lab.index": [
+            90,
+            0.04
+          ]
+        }
+      },
+      {
+        "label": "Select the exchange port",
+        "target": {
+          "lab.shield": [
+            34,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Reach the flag with open jaws",
+        "target": {
+          "lab.reach": [
+            92,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Close the pincer",
+        "target": {
+          "lab.grip": [
+            5,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Slide the plate into the head",
+        "target": {
+          "lab.seat": [
+            133,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Release the flag",
+        "target": {
+          "lab.grip": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Withdraw from the shielding",
+        "target": {
+          "lab.clear": [
+            225,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Set the shields to measurement",
+        "target": {
+          "lab.shield": [
+            0,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Locate the fiducial",
+        "target": {
+          "lab.tip_x": [
+            1,
+            0.04
+          ],
+          "lab.tip_y": [
+            -1,
+            0.04
+          ]
+        }
+      },
+      {
+        "label": "Coarse approach to the standoff",
+        "target": {
+          "lab.tip_z": [
+            10,
+            0.04
+          ],
+          "lab.tip_x": [
+            1,
+            0.04
+          ],
+          "lab.tip_y": [
+            -1,
+            0.04
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Rod & carousel",
+    "robot": [
+      244,
+      -375,
+      1120
+    ]
+  },
+  {
+    "scene": "openstm",
+    "id": "openstm.unload",
+    "title": "Remove the sample",
+    "goal": "Release the magnet and park the graphite sample clear of the tip.",
+    "steps": [
+      {
+        "label": "Lift the sample off the table",
+        "target": {
+          "lab.lift_sample": [
+            18,
+            0.1
+          ]
+        }
+      },
+      {
+        "label": "Carry to the front nest",
+        "target": {
+          "lab.transfer": [
+            56,
+            0.1
+          ]
+        }
+      },
+      {
+        "label": "Set the sample down",
+        "target": {
+          "lab.transfer": [
+            56,
+            0.1
+          ],
+          "lab.lift_sample": [
+            0,
+            0.1
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Microscope",
+    "robot": [
+      98,
+      -70,
+      1110
+    ]
+  },
+  {
+    "scene": "openstm",
+    "id": "openstm.load",
+    "title": "Load and advance",
+    "goal": "Seat the sample, close the hood, then reduce the mechanical gap from 2.2 mm to 0.1 mm.",
+    "steps": [
+      {
+        "label": "Raise the sample from the front nest",
+        "target": {
+          "lab.lift_sample": [
+            18,
+            0.1
+          ]
+        }
+      },
+      {
+        "label": "Align over the magnet",
+        "target": {
+          "lab.transfer": [
+            0,
+            0.1
+          ]
+        }
+      },
+      {
+        "label": "Seat the sample facing the tip",
+        "target": {
+          "lab.transfer": [
+            0,
+            0.1
+          ],
+          "lab.lift_sample": [
+            0,
+            0.1
+          ]
+        }
+      },
+      {
+        "label": "Lift the empty cover",
+        "target": {
+          "lab.lift_cover": [
+            38,
+            0.3
+          ]
+        }
+      },
+      {
+        "label": "Center over the shell",
+        "target": {
+          "lab.park_cover": [
+            0,
+            0.02
+          ]
+        }
+      },
+      {
+        "label": "Seat the cover inside the lip",
+        "target": {
+          "lab.park_cover": [
+            0,
+            0.02
+          ],
+          "lab.lift_cover": [
+            0,
+            0.1
+          ]
+        }
+      },
+      {
+        "label": "Advance to a 0.10 mm gap",
+        "target": {
+          "lab.approach": [
+            2.1,
+            0.01
+          ],
+          "lab.transfer": [
+            0,
+            0.1
+          ],
+          "lab.lift_sample": [
+            0,
+            0.1
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.transfer": 56
+    },
+    "view": "Dust cover",
+    "robot": [
+      98,
+      -70,
+      1110
+    ]
+  },
+  {
+    "scene": "openstm",
+    "id": "openstm.retract",
+    "title": "Retract and uncover",
+    "goal": "Retract the piezo slider, then move the dust cover into its tray.",
+    "steps": [
+      {
+        "label": "Back away from the tip",
+        "target": {
+          "lab.approach": [
+            0,
+            0.015
+          ]
+        }
+      },
+      {
+        "label": "Lift above the scanner",
+        "target": {
+          "lab.lift_cover": [
+            38,
+            0.28
+          ]
+        }
+      },
+      {
+        "label": "Move to the back tray",
+        "target": {
+          "lab.park_cover": [
+            76,
+            0.12
+          ]
+        }
+      },
+      {
+        "label": "Set the cover down",
+        "target": {
+          "lab.park_cover": [
+            76,
+            0.12
+          ],
+          "lab.lift_cover": [
+            0,
+            0.1
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.park_cover": 0,
+      "lab.approach": 2.1
+    },
+    "view": "Dust cover",
+    "robot": [
+      98,
+      -70,
+      1110
+    ]
+  },
+  {
+    "scene": "oxcart",
+    "id": "oxcart.buffer",
+    "title": "Load the buffer carousel",
+    "goal": "Transfer the specimen through the load lock; release and isolate it.",
+    "steps": [
+      {
+        "label": "Turn the carrier upright",
+        "target": {
+          "lab.roll": [
+            90,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Open the load-lock gate",
+        "target": {
+          "lab.gate_ll": [
+            82,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Slide the specimen onto the upper carousel rail",
+        "target": {
+          "lab.push": [
+            297.58,
+            0.22
+          ]
+        }
+      },
+      {
+        "label": "Release the load-lock pin",
+        "target": {
+          "lab.release": [
+            90,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Withdraw the empty load-lock shaft",
+        "target": {
+          "lab.leave": [
+            297.58,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Isolate the load lock",
+        "target": {
+          "lab.gate_ll": [
+            0,
+            0.5
+          ],
+          "lab.leave": [
+            297.58,
+            0.5
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Transfer · cutaway",
+    "robot": [
+      651,
+      -440,
+      1055
+    ]
+  },
+  {
+    "scene": "oxcart",
+    "id": "oxcart.dock",
+    "title": "Dock the buffer arm",
+    "goal": "Turn the upper rail and capture the specimen with the buffer pin.",
+    "steps": [
+      {
+        "label": "Rotate the carousel to face the buffer shaft",
+        "target": {
+          "lab.index": [
+            90,
+            0.07
+          ]
+        }
+      },
+      {
+        "label": "Advance the buffer pin into the slot",
+        "target": {
+          "lab.reach": [
+            77,
+            0.21
+          ]
+        }
+      },
+      {
+        "label": "Turn the pin to capture the specimen",
+        "target": {
+          "lab.grip": [
+            90,
+            0.5
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.roll": 90,
+      "lab.push": 297.58,
+      "lab.release": 90,
+      "lab.leave": 297.58
+    },
+    "view": "Carousel · cutaway",
+    "robot": [
+      10,
+      -960,
+      891
+    ]
+  },
+  {
+    "scene": "oxcart",
+    "id": "oxcart.stage",
+    "title": "Load the analysis stage",
+    "goal": "Deliver the carrier to the stage and close the gate behind the shaft.",
+    "steps": [
+      {
+        "label": "Open the analysis gate",
+        "target": {
+          "lab.gate_mc": [
+            82,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Slide the specimen into the cold stage",
+        "target": {
+          "lab.deliver": [
+            406.5,
+            0.22
+          ]
+        }
+      },
+      {
+        "label": "Release the buffer pin",
+        "target": {
+          "lab.grip": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Withdraw the empty shaft",
+        "target": {
+          "lab.return": [
+            483.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Isolate analysis with the specimen seated",
+        "target": {
+          "lab.gate_mc": [
+            0,
+            0.5
+          ],
+          "lab.gate_ll": [
+            0,
+            0.5
+          ],
+          "lab.deliver": [
+            406.5,
+            0.25
+          ],
+          "lab.index": [
+            90,
+            0.09
+          ],
+          "lab.return": [
+            483.5,
+            0.5
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.roll": 90,
+      "lab.push": 297.58,
+      "lab.release": 90,
+      "lab.leave": 297.58,
+      "lab.index": 90,
+      "lab.reach": 77,
+      "lab.grip": 90
+    },
+    "view": "Transfer · cutaway",
+    "robot": [
+      10,
+      -1127,
+      1055
+    ]
+  },
+  {
+    "scene": "oxcart",
+    "id": "oxcart.exchange",
+    "title": "Load lock to analysis",
+    "goal": "Hand off a specimen at the carousel, load the stage and isolate both gates.",
+    "steps": [
+      {
+        "label": "Turn the carrier upright",
+        "target": {
+          "lab.roll": [
+            90,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Open the load-lock gate",
+        "target": {
+          "lab.gate_ll": [
+            82,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Slide the specimen onto the upper carousel rail",
+        "target": {
+          "lab.push": [
+            297.58,
+            0.22
+          ]
+        }
+      },
+      {
+        "label": "Release the load-lock pin",
+        "target": {
+          "lab.release": [
+            90,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Withdraw the empty load-lock shaft",
+        "target": {
+          "lab.leave": [
+            297.58,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Isolate the load lock",
+        "target": {
+          "lab.gate_ll": [
+            0,
+            0.5
+          ],
+          "lab.leave": [
+            297.58,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Rotate the carousel to face the buffer shaft",
+        "target": {
+          "lab.index": [
+            90,
+            0.07
+          ]
+        }
+      },
+      {
+        "label": "Advance the buffer pin into the slot",
+        "target": {
+          "lab.reach": [
+            77,
+            0.21
+          ]
+        }
+      },
+      {
+        "label": "Turn the pin to capture the specimen",
+        "target": {
+          "lab.grip": [
+            90,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Open the analysis gate",
+        "target": {
+          "lab.gate_mc": [
+            82,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Slide the specimen into the cold stage",
+        "target": {
+          "lab.deliver": [
+            406.5,
+            0.22
+          ]
+        }
+      },
+      {
+        "label": "Release the buffer pin",
+        "target": {
+          "lab.grip": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Withdraw the empty shaft",
+        "target": {
+          "lab.return": [
+            483.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Isolate analysis with the specimen seated",
+        "target": {
+          "lab.gate_mc": [
+            0,
+            0.5
+          ],
+          "lab.gate_ll": [
+            0,
+            0.5
+          ],
+          "lab.deliver": [
+            406.5,
+            0.25
+          ],
+          "lab.index": [
+            90,
+            0.09
+          ],
+          "lab.return": [
+            483.5,
+            0.5
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Transfer · cutaway",
+    "robot": [
+      248,
+      -928,
+      954
+    ]
+  },
+  {
+    "scene": "fse",
+    "id": "fse.load",
+    "title": "Dock the cart and load the sample",
+    "goal": "Align the BF78 with the bottom port, engage both hand clamps, then raise the insert past the open valve.",
+    "steps": [
+      {
+        "label": "Roll the cart under the bottom port",
+        "target": {
+          "lab.cart": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lock both clamps",
+        "target": {
+          "lab.left": [
+            0,
+            0.65
+          ],
+          "lab.right": [
+            0,
+            0.65
+          ]
+        }
+      },
+      {
+        "label": "Open the gate valve",
+        "target": {
+          "lab.gate": [
+            110,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Lift the insert to its mixing chamber seat",
+        "target": {
+          "lab.insert": [
+            449,
+            0.6
+          ]
+        }
+      }
+    ],
+    "start": {},
+    "view": "Docking clamps",
+    "robot": [
+      0,
+      -155,
+      880
+    ]
+  },
+  {
+    "scene": "fse",
+    "id": "fse.recover",
+    "title": "Recover the insert and undock",
+    "goal": "Lower the carrier clear of the valve, isolate the port, then take the cart to the service position.",
+    "steps": [
+      {
+        "label": "Retract the insert into the cart",
+        "target": {
+          "lab.insert": [
+            0,
+            0.55
+          ]
+        }
+      },
+      {
+        "label": "Close the gate",
+        "target": {
+          "lab.gate": [
+            0,
+            0.5
+          ]
+        }
+      },
+      {
+        "label": "Release both clamps",
+        "target": {
+          "lab.left": [
+            52,
+            0.65
+          ],
+          "lab.right": [
+            52,
+            0.65
+          ]
+        }
+      },
+      {
+        "label": "Wheel the cart out",
+        "target": {
+          "lab.cart": [
+            435,
+            1.6
+          ]
+        }
+      }
+    ],
+    "start": {
+      "lab.cart": 0,
+      "lab.left": 0,
+      "lab.right": 0,
+      "lab.gate": 110,
+      "lab.insert": 449
+    },
+    "view": "Insert cutaway",
+    "robot": [
+      0,
+      -155,
+      880
+    ]
+  }
+]

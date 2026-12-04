@@ -293,7 +293,8 @@ def model(spec):
         x,y,z=text.dimensions
         if x*y>0:
             text.scale=(min(.00093*w/x,.00086*h/y),)*3
-    covers["hood"]=ids["hood"]
+    if "hood" in ids:
+        covers["hood"]=ids["hood"]
     return covers
 
 
