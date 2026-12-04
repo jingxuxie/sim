@@ -140,7 +140,7 @@ def holes(nx,ny):
     return verts,faces
 
 
-def visual_xml(spec,xml,labels=True):
+def visual_xml(spec,xml,labels=True,*,key_direction=".5 .35 -1"):
     """Add independent visual geoms and material/mesh assets to MJCF text.
 
     Iris blades and spectrometer slit details are baked at aligned start;
@@ -259,7 +259,7 @@ def visual_xml(spec,xml,labels=True):
         sub(asset,"texture",name="lab.sky",type="skybox",builtin="gradient",
             rgb1=".82 .84 .85",rgb2=".37 .39 .40",width="128",height="768")
         world = tree.find("worldbody")
-        sub(world,"light",name="lab.key",pos=".05 .02 3",dir=".5 .35 -1",directional="true",
+        sub(world,"light",name="lab.key",pos=".05 .02 3",dir=key_direction,directional="true",
             castshadow="true",diffuse=".44 .42 .39",specular=".39 .38 .37")
         sub(world,"light",name="lab.fill",pos="4 3 1",dir="-.8 -.5 -.5",directional="true",
             castshadow="false",diffuse=".25 .29 .33",specular=".29 .36 .4")

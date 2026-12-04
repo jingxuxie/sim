@@ -64,6 +64,17 @@ def physics(b,spec):
             eff=np.maximum(eff,M.diagonal())
     mj.mj_resetDataKeyframe(m,d,0);mj.mj_forward(m,d)
     spec['start']=dict(poses=poses(m,d,spec),q={n:d.joint(n).qpos[0]/j['scale'] for n,j in jmap.items()})
+    for layer in spec['layers']:
+        if not layer['pose']:continue
+        assert layer['static']
+        q=spec['start']['q'] | layer['pose']
+        for n,j in jmap.items():
+            if j['follow']:
+                parent,ratio=j['follow']
+                q[n]=ratio*q[parent]
+            d.joint(n).qpos[0]=q[n]*j['scale']
+        mj.mj_forward(m,d)
+        layer['state']=dict(poses=poses(m,d,spec),q=q)
     ctrl=[]
     for n,j in jmap.items():
         elem=root.find(".//body/joint[@name='%s']"%n)
@@ -88,6 +99,13 @@ def build(key):
     b=Scene(key)
     getattr(importlib.import_module(SCENES[key][0]), key)(b)
     spec=b.spec()
+    ids={x.id for x in b.bodies}
+    layers={l['name'] for l in b.layers}
+    assert not b.layers or not b.layers[0]['static']
+    for v in b.views+b.layers:
+        assert set(v['hide'])<=ids, (key,v['name'],set(v['hide'])-ids)
+        assert not v.get('layer') or v['layer'] in layers, v
+        assert not v.get('section') or v['section'][0] in ('x','y','z','-x','-y','-z')
     names={j['id']:j for j in b.joints}
     assert len(set(t['id'] for t in b.tasks))==len(b.tasks)>=2
     for gate in b.gates:

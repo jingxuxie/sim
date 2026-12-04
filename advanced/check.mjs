@@ -5,11 +5,12 @@ import {gunzipSync} from 'node:zlib';
 import load from '../vendor/mujoco/mujoco.js';
 import {Simulation} from './physics.mjs';
 import {prepare,advance} from './grasp.mjs';
+import {advancePolicy} from './example-policy.mjs';
 const mj=await load({});
 function read(id){return JSON.parse(gunzipSync(readFileSync(new URL('./data/'+id+'.json.gz',import.meta.url))));}
-const all=['ldsl','rutgers','dynacool','squid','omicron','openstm','oxcart','fse'];
+const all=['dilution','modular','transport','squid','ltstm','atom','loader'];
 for(const key of process.argv.length>2?process.argv.slice(2):all){
- const spec=read(key),robot=read(key+'.robot'),grasp=read(key+'.grasp');
+ const spec=read(key),robot=read(key+'.robot'),mobile=read(key+'.mobile'),grasp=read(key+'.grasp');
  assert(grasp.task in robot);
  for(const t of spec.tasks){
   const sim=new Simulation(mj,spec,t);
@@ -50,5 +51,35 @@ for(const key of process.argv.length>2?process.argv.slice(2):all){
    }
   }
   cell.dispose();
+  const roving=new Simulation(mj,spec,t,mobile[t.id]);
+  roving.step(30);
+  assert(!roving.arrived&&!roving.stage&&!roving.failed,t.id+' idle base');
+  if(t.id==='squid.position'){
+   // A motor-only instrument stage cannot pass without an approach.
+   roving.command({'lab.coarse_x':1.2,'lab.coarse_y':-.8},{},{right:[0,.42,1.12]});
+   roving.step(330);
+   assert(roving.matches(t.steps[0].target,true)&&!roving.stage&&!roving.arrived);
+   assert(roving.state().drive.right.pose[2]>2.6&&roving.state().drive.right.height>1.11);
+   roving.reset();
+  }
+  roving.command({}, {}, {left:[.25,0,.78],right:[.25,0,.78]});
+  roving.step(290);
+  assert(!roving.arrived,'Must stop to park');
+  roving.command({}, {}, {left:[0,0,.78],right:[0,0,.78]});
+  roving.step(100);
+  assert(roving.arrived&&!roving.failed&&!roving.contact&&!roving.bumped,t.id+' approach');
+  console.log(t.id,'mobile approach',roving.state().drive.right.travel.toFixed(3),'m');
+  if(t.id==='modular.dock'){
+   roving.reset();
+   advancePolicy(roving,2000);
+   assert(roving.done&&roving.arrived&&roving.contact&&!roving.bumped,'Mobile dock');
+   const end=roving.state();
+   roving.reset();
+   for(let i=0;i<450&&!roving.done&&!roving.failed;i++)advancePolicy(roving,[2,1,12][i%3]);
+   assert.equal(roving.d.time,end.time,'Docking time depends on frame rate');
+   assert.deepEqual(roving.state().q,end.q,'Docking pose depends on frame rate');
+   console.log(t.id,'mobile completed',roving.d.time.toFixed(2),'s');
+  }
+  roving.dispose();
  }
 }

@@ -11,14 +11,16 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Advanced instruments
 
-[Explore eight configurations and 24 mechanical tasks](https://jingxuxie.com/sim/advanced/).
-Remove a [Bluefors sample carrier](https://jingxuxie.com/sim/advanced/?task=ldsl.expose&view=follow),
-exchange a [Rutgers STM tip](https://jingxuxie.com/sim/advanced/?task=rutgers.exchange&view=follow)
-or operate the LD450 bottom loader, Cornell scanning SQUID, Omicron LT STM III,
-OpenSTM, PPMS DynaCool or FAU Oxcart atom probe. Select **Play task** for a
-guided sequence or **Dual Panda** to operate two grippers from floor stands.
-[Gripper contact test](https://jingxuxie.com/sim/advanced/?scene=ldsl&mode=grasp)
-compares the same arm motion with and without fingertip contact.
+[Explore seven configurations and 21 mechanical tasks](https://jingxuxie.com/sim/advanced/).
+Inspect an assembled instrument, hide its housing or slide a section plane
+through the mechanism. Try [withdrawing a sample carrier](https://jingxuxie.com/sim/advanced/?task=dilution.expose&view=follow)
+or [exchanging a modular STM tip](https://jingxuxie.com/sim/advanced/?task=modular.exchange&view=follow).
+
+Select **Play task** for a guided sequence, or operate two Panda grippers
+on fixed stands or independent wheeled lifts. [Run the mobile STM policy](https://jingxuxie.com/sim/advanced/?scene=modular&task=modular.dock&mode=demo)
+to watch a robot drive up, seat the head by contact and align the tip.
+The [gripper contact test](https://jingxuxie.com/sim/advanced/?scene=dilution&mode=grasp)
+compares a short arm motion with and without fingertip contact.
 See the [robot policy interface and scoring rules](advanced/README.md),
 [task definitions](advanced/tasks.json) and [reference drawings and model assumptions](advanced/SOURCES.md).
 

@@ -1,8 +1,8 @@
 # Third-party components
 
 See [Advanced instruments: sources and credits](advanced/SOURCES.md) for
-the adapted OpenSTM hardware (CC BY-SA 4.0), Cornell scanning SQUID parts
-(CC BY 3.0 US) and the instrument drawings and installation references.
+the adapted scanning SQUID parts (CC BY 3.0 US), instrument drawings
+and installation references.
 
 - [meshoptimizer 0.25.0](https://github.com/zeux/meshoptimizer), by Arseny
   Kapoulkine, supplies the mesh encoder, decoder and simplifier.

@@ -15,18 +15,25 @@ def read(key):
 def with_visuals(spec,xml):
     import kit, native
     native.FINISH.update(spec['materials'])
-    return native.visual_xml(spec,xml)
+    # Inspection-only shells must never appear in robot observations.
+    if spec.get('layers'):
+        hide=set(spec['layers'][0]['hide'])
+        spec=dict(spec,bodies=[b for b in spec['bodies'] if b['id'] not in hide])
+    # Near-overhead light avoids shadow-map speckles across the aisle
+    # in the downward-looking wrist cameras.
+    return native.visual_xml(spec,xml,key_direction=".15 .10 -1")
 
 class Env:
     """Fixture mode allows bounded assist drives. Robot mode removes manual drives."""
-    def __init__(self, task, *, robot=False, bases=None, visual=False, spec=None):
+    def __init__(self, task, *, robot=False, mobile=False, bases=None, visual=False, spec=None):
         self.spec=spec or read(task.split('.')[0])
         self.task=next(t for t in self.spec['tasks'] if t['id']==task)
-        self.robot=robot
+        self.mobile=mobile
+        self.robot=robot=robot or mobile
         xml=self.spec['xml']
         if robot:
             from robots import attach
-            xml,self.rig=attach(xml,self.task,bases,visual=visual)
+            xml,self.rig=attach(xml,self.task,bases,visual=visual,mobile=mobile)
         if visual: xml=with_visuals(self.spec,xml)
         self.xml=xml
         m=self.m=mj.MjModel.from_xml_string(xml)
@@ -57,10 +64,14 @@ class Env:
         for n,i in self._acts.items(): d.ctrl[i]=d.joint(n).qpos[0]
         self.stage=0;self.dwell=0;self.failed=False;self.done=False
         self.contact=False;self.peak_overlap=0.
+        self.base_hit=False;self.arrived=True;self.failure_reason=''
         if self.robot:
             self.arm_targets={k:list(s['home']) for k,s in self.rig['arms'].items()}
         self.interlocks()
         mj.mj_forward(m,d)
+        if self.mobile:
+            import mobile
+            mobile.init(self);mobile.sample(self)
         return self.observation()
 
     def inside(self,goal):
@@ -79,8 +90,12 @@ class Env:
     def step_goal(self):
         return self.task['steps'][min(self.stage,len(self.task['steps'])-1)]['target']
 
-    def step(self, targets=None, *, arms=None, ticks=1):
+    def step(self, targets=None, *, arms=None, drive=None, ticks=1):
         m,d=self.m,self.d
+        if self.mobile:
+            import mobile
+            mobile.command(self,drive or {})
+        elif drive:raise ValueError("Select mobile bases to drive")
         for name,val in (targets or {}).items():
             if name not in self._acts:raise ValueError("Not controllable: "+name)
             j=self.joints[name]
@@ -100,7 +115,9 @@ class Env:
             if self.robot:
                 from robots import advance
                 advance(self)
+            if self.mobile: mobile.advance(self)
             mj.mj_step(m,d,nstep=TICKS)
+            if self.mobile:mobile.sample(self)
             self.sample()
             self.interlocks()
             for c in d.contact:
@@ -108,8 +125,12 @@ class Env:
                 if self.robot:
                     bits=[int(m.geom_contype[k]) for k in c.geom]
                     self.contact |= max(bits)>=16 and min(bits)==1 and c.dist<=0 and all(m.geom_bodyid[k]!=0 for k in c.geom)
-            if not np.isfinite(d.qpos).all() or d.warning.number.any(): self.failed=True
-            if not (self.done or self.failed):
+                    if self.mobile and min(bits) in (4,8) and c.dist<0:
+                        self.base_hit=True
+                        if c.dist<-.0005:self.failed=True;self.failure_reason='Platform collision'
+            if not np.isfinite(d.qpos).all() or d.warning.number.any():
+                self.failed=True;self.failure_reason='Numerical failure'
+            if self.arrived and not (self.done or self.failed):
                 settled=(self.inside(self.step_goal) and
                          all(abs(self.v[n])<=tol*5 for n,(_,tol) in self.step_goal.items()))
                 self.dwell=self.dwell+.01 if settled else 0.
@@ -129,6 +150,11 @@ class Env:
         if self.robot:
             from robots import observe
             o.update(arms=observe(self),robot_contact=bool(self.contact))
+        if self.mobile:
+            import mobile
+            o.update(mode='mobile',drive=mobile.observe(self),arrived=self.arrived,
+                     base_contact=self.base_hit,reason=self.failure_reason,
+                     progress=(int(self.arrived)+self.stage)/(len(self.task['steps'])+1))
         return o
 
     def replay(self):

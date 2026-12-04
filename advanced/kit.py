@@ -15,21 +15,20 @@ from bench import Bench, Body, fmt, scale, O, q
 # Optional source files are only needed to regenerate models that incorporate open CAD.
 REFS = Path(os.environ.get("ADVANCED_REFS", HERE.parents[2]/"images"/"advanced_instruments"))
 SCENES = {
-    "ldsl": ("fridges", "Bluefors LD450sl", "Dilution refrigerator · QCage.24"),
-    "rutgers": ("stm", "Rutgers modular STM", "4 K · 9 T · UHV & desktop dock"),
-    "dynacool": ("measurement", "PPMS DynaCool 9 T", "Physical property measurement"),
-    "squid": ("fridges", "Cornell scanning SQUID", "Magnetic microscopy · BF-LD400"),
-    "omicron": ("stm", "Omicron LT STM III", "MULTIPROBE LT S"),
-    "openstm": ("openstm", "OpenSTM", "Benchtop tunneling microscope"),
-    "oxcart": ("measurement", "FAU Oxcart", "Titanium atom probe"),
-    "fse": ("fridges", "Bluefors LD450", "Fast Sample Exchange · bottom loader"),
+    "dilution": ("fridges", "Dilution refrigerator", "Side wiring · shielded sample carrier"),
+    "modular": ("stm", "Modular STM", "4 K · 9 T · vacuum & desktop docks"),
+    "transport": ("measurement", "Transport cryostat", "9 T · keyed sample puck"),
+    "squid": ("fridges", "Scanning SQUID", "Magnetic microscopy · dilution insert"),
+    "ltstm": ("stm", "Low-temperature STM", "Suspended head · six-slot carousel"),
+    "atom": ("measurement", "Titanium atom probe", "Load lock · buffer · analysis chamber"),
+    "loader": ("fridges", "Bottom-loading fridge", "Dilution refrigerator · sample exchange cart"),
 }
 
 class Scene(Bench):
     def __init__(self, key):
         super().__init__(key)
         self.materials = json.loads((OPTICS/'materials.json').read_text())
-        self.views, self.tasks, self.gates = [], [], []
+        self.views, self.tasks, self.gates, self.layers = [], [], [], []
         self.notes = []
         self.powered = set()
         self.robot = (0,-450,1000)
@@ -37,8 +36,12 @@ class Scene(Bench):
     def base(self, name='lab', pos=O, yaw=0):
         return self.add(dict(id=name, title=name.replace('_',' '), kind='instrument', pos=list(pos), yaw=yaw))
 
-    def view(self, name, eye, target, hide=()):
-        self.views.append(dict(name=name,eye=eye,target=target,hide=list(hide)))
+    def layer(self, name, hide=(), note='', static=False, pose=None):
+        self.layers.append(dict(name=name,hide=list(hide),note=note,static=static,pose=pose))
+
+    def view(self, name, eye, target, hide=(), layer=None, section=None):
+        self.views.append(dict(name=name,eye=eye,target=target,hide=list(hide),
+                               layer=layer,section=section))
 
     def material(self, name, color, metallic, roughness, opacity=1.):
         self.materials[name] = [color,metallic,roughness,opacity]
@@ -67,7 +70,8 @@ class Scene(Bench):
     def spec(self):
         spec = super().spec()
         spec.update(title=SCENES[self.id][1],subtitle=SCENES[self.id][2],materials=self.materials,
-                    tasks=self.tasks,views=self.views,gates=self.gates,robot=self.robot,notes=self.notes)
+                    tasks=self.tasks,views=self.views,layers=self.layers,gates=self.gates,
+                    robot=self.robot,notes=self.notes)
         for j in spec['joints']:
             j['powered'] = j['id'] in self.powered
             j['scale'] = scale(j['kind'])

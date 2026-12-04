@@ -11,7 +11,7 @@ from scipy.spatial.transform import Rotation
 
 O = (0, 0, 0)
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
-FRONT, EAST = (90, 0, 0), (0, 90, 0)
+FRONT, EAST, BACK = (90, 0, 0), (0, 90, 0), (90, 0, 180)
 
 
 def circle(r, n, start=0):
@@ -78,6 +78,58 @@ def _gate(b, name, reason, *options, **common):
     b.gate('lab.'+name, [_target(**{**common, **alt}) for alt in (options or ({},))], reason)
 
 
+def union(s, pos, rot, radius, sleeve='steel'):
+    """Fluted coupling, hex wrench flats and hose ferrule. Returns its free end."""
+    axis=Rotation.from_euler('xyz',rot,degrees=True).apply(Z)
+    p=np.array(pos)
+    for r,h,metal,n in ((1.32,.55,'brushed',32),(1.52,.68,'steel',6),
+                         (1.35,.95,'silver',32),(1.42,.64,'steel',6),
+                         (1.14,1.34,sleeve,32),(1.18,.22,'steel',32)):
+        s.cyl(p+h*.5*radius*axis,r*radius,h*radius,metal,rot,n=n)
+        p=p+h*radius*axis
+    return p
+
+
+def gauge(s, xyz, r, angle, rot=FRONT):
+    """Panel manometer with chrome bezel, divisions, glass and pointer."""
+    R=Rotation.from_euler('xyz',rot,degrees=True)
+    p=np.asarray(xyz)
+    local=lambda x,y,z:p+r*R.apply((x,y,z))
+    s.cyl(local(0,0,-.3),r,r*.6,'steel',rot,n=48)
+    s.ring(local(0,0,.11),r,.91*r,.23*r,'silver',rot,n=48)
+    s.cyl(local(0,0,.02),r*.92,r*.04,'white',rot,n=48)
+    for i in range(31):
+        a=radians(225-9*i)
+        inner=.63 if i%5==0 else .748
+        s.cable([local(d*cos(a),d*sin(a),.046) for d in (inner,.825)],.012*r,
+                'red' if i>=26 else 'black',6)
+    s.label('psi',local(0,-.375,.048),.5*r,.19*r,rot,'#292e3b')
+    a=radians(angle)
+    s.cable([local(d*cos(a),d*sin(a),.087) for d in (-.2,.7)],.027*r,'black')
+    s.cyl(local(0,0,.1),.097*r,.09*r,'brass',rot)
+    s.cyl(local(0,0,.18),.91*r,.038*r,'waveglass',rot,n=48)
+
+
+def _qd_led(s,a,z,digits):
+    rot=(90,0,a+90)
+    R=Rotation.from_euler('xyz',rot,degrees=True)
+    face=lambda x,y,d: np.array([0,0,z])+R.apply((x,y,d))
+    s.box(face(0,0,331),(80,25,8),'plastic',rot,bevel=3)
+    s.box(face(0,0,335),(75,21,.8),'smoke',rot)
+    x=-27
+    # Red seven-segment displays behind the curved front mask.
+    for digit in digits:
+        if digit=='.':
+            s.cyl(face(x-4,-6.4,335.58),1.16,.18,'display',rot,n=12)
+            x+=3
+            continue
+        pattern={'0':'abcdef','2':'abged','8':'abcdefg','9':'abfgcd'}[digit]
+        for mark,u,v in zip('abcdefg',(0,4,4,0,-4,-4,0),(7,3.6,-3.6,-7,-3.6,3.6,0)):
+            size=(6.9,1.08,.16) if mark in 'adg' else (1.08,5.8,.16)
+            s.box(face(x+u,v,335.55),size,'display' if mark in pattern else 'smoke',rot)
+        x+=13
+
+
 def _qd_case(b):
     b.material('enamel', '#e6e3d9', .13, .3)
     b.material('shell', '#353740', .34, .35)
@@ -85,33 +137,55 @@ def _qd_case(b):
     b.material('ruby', '#ac182b', .32, .23)
     b.material('pcb', '#168456', .16, .28)
     b.material('plated', '#e9c16d', .82, .23)
-    unit = b.base('ppms')
+    b.material('helium', '#286862', .26, .34)
+    b.material('smoke', '#230808', .18, .135)
+    b.material('display', '#ff3122', .01, .32)
+    b.material('winding', '#a9613f', .74, .29)
+    unit = b.base('cryo')
     case = unit.child('cover')
     for _, x, y in circle(342, 6, 0):
-        case.cyl((x, y, 37), 36, 36, 'rubber', EAST, True)
+        case.cyl((x, y, 37), 37, 36, 'rubber', EAST, True)
         case.cyl((x, y, 37), 25, 41, 'brushed', EAST)
         for d in (-24, 24):
             case.box((x+d, y, 57), (7, 47, 52), 'enamel', bevel=3)
         case.cyl((x, y, 84), 32, 17, 'enamel')
         case.cyl((x, y, 116), 17, 50, 'steel', hit=True)
-    case.cyl((0, 0, 163), 460, 46, 'shell', hit=True, n=72)
-    case.cyl((0, 0, 188), 458, 4, 'rubber', n=72)
+        case.box((x,y,135),(66,71,10),'brushed',bevel=5)
+        case.cyl((x,y,99),21,7,'steel',n=6)
+        case.cyl((x,y,82),32.3,4,'brushed')
+        for sign in (-1,1):
+            bolt(case,(x+28*sign,y,38),6.6,(0,sign*90,0))
+        case.box((x,y-32,72),(23,41,6),'shell',(-14,0,0),bevel=2)
+        case.box((x,y-44,78),(17,9,3),'ruby',(-14,0,0),bevel=.7)
+    case.ring((0,0,113),220,211,154,'shield',n=72,hit=True)
+    case.cyl((0,0,37),219,7,'brushed',n=72)
+    case.ring((0,0,163),460,221,46,'shell',hit=True,n=72)
+    case.ring((0,0,188),458,221,4,'rubber',n=72)
+    for a,x,y in circle(331,6,30):
+        bolt(case,(x,y,190),6)
+        if abs(x)>200:
+            case.cyl((x,y,92),7.1,94,'steel')
+            case.cyl((x,y,115),14,17,'brushed',n=6)
+            case.cyl((x,y,42),27,8,'black')
+            case.cyl((x,y,46),21,6,'brushed')
     case.ring((0, 0, 351), 275, 260, 322, 'shield', n=72)
     for z in (215, 292, 396, 492):
         bolt(case, (0, -275, z), 3.5, FRONT)
     case.ring((0, 0, 785), 322, 296, 546, 'shell', n=72)
     # Thick proxy rings leave the chamber and gripper approach hollow.
-    case.ring((0, 0, 351), 270, 232, 322, 'shield', n=72, hit=True)
-    case.ring((0, 0, 785), 320, 258, 546, 'shell', n=72, hit=True)
+    case.ring((0,0,351),270,232,322,'shield',n=72,hit=True)
+    case.ring((0,0,785),320,258,546,'shell',n=72,hit=True)
+    for z in (195,507):
+        case.ring((0,0,z),275.65,274.9,3.6,'brushed',n=72)
+    arc(case,(0,0,829),328,320,457,-119.8,-60.2,'black',taper=.66)
     arc(case, (0,0,829), 331, 321, 450, -119, -61, 'enamel', taper=.66)
     arc(case, (0,0,612), 332, 328, 9, -109, -71, 'aluminum')
-    for sign, z, txt in [(-1,1012,'0.000'), (1,781,'298.00')]:
-        a = -90+sign*8.7
-        arc(case, (0,0,z), 333, 330, 24, a-7, a+7, 'black')
-        case.label(txt, (334*cos(radians(a)),334*sin(radians(a)),z), 60, 17,
-                   (90,0,a+90), '#ff463f', '#310c10')
+    for sign, z, txt in [(-1,1012,'0.0000'), (1,781,'298.00')]:
+        _qd_led(case,-90+sign*8.72,z,txt)
         case.box((sign*11,-332,898), (7,3,252), 'black', bevel=1)
-        case.box((sign*11,-334,898), (2,1,217 if sign>0 else 3), 'red')
+        case.box((sign*11,-334,898), (2.2,1,214 if sign>0 else 3), 'display')
+        case.label('K' if sign>0 else 'T',(sign*104,-315,z),10,10,
+                   (90,0,sign*17),'#22212c')
     for z, ro, ri, h, mat in [(1061,327,300,6,'black'), (1142,339,17,156,'enamel'),
             (1222,336,126,4,'shell'), (1222,128,14,5,'black'),
             (1225,123,14,2,'anodized'), (1226,127,125,3,'ruby')]:
@@ -126,17 +200,9 @@ def _qd_case(b):
     # Electronics bay and two outriggers. Full deck-to-rack width 1230 mm.
     for z in (568,902):
         case.box((425,0,z),(231,71,53),'anodized',hit=True,bevel=5)
-    case.box((650,30,761),(240,493,608),'enamel',hit=True,bevel=24)
-    case.box((650,30,1067),(233,481,10),'aluminum',bevel=4)
-    case.box((651,-177,1075),(131,17,9),'black',bevel=4)
-    _qd_logo(case, 652,-217.5,941,120)
-    for k in range(7):
-        case.box((649,277,938-15*k),(172,2,7),'shell')
-    for x in (605,676):
-        case.box((x,-217,496),(33,3,17),'black',bevel=1)
-    for y in (85,135):
-        case.cyl((310,y,990),14,55,'silver',EAST)
-        case.cable([(338,y,990),(399,y,1005),(474,y,1072),(545,y,1050)],5)
+    _qd_bay(unit)
+    _qd_cryo(unit)
+    _qd_he(unit)
     _qd_station(unit)
     # Rack for the insertion tool, clear of the deck and the front port.
     for z in (521,1017):
@@ -168,12 +234,229 @@ def _qd_case(b):
         unit.cyl((x,y,342.37),.43,2,'plated',n=12)
     arc(unit,(0,0,343.5),13,11.76,4,188,532,'plated')
     unit.site('seat',(0,0,351.5))
-    return [case.id,tube.id]
+    return [case.id,tube.id,'cryo.thermal','cryo.bay','cryo.bay_lid','cryo.supply']
 
 
-def _qd_logo(body,x,y,z,size):
-    body.label('Q',(x,y,z),size,size,FRONT,'#fff9ee','#b32232')
-    body.label('Quantum Design',(x,y,z-.62*size),1.16*size,.15*size,FRONT,'#70212a')
+def _field_label(body,x,y,z,size):
+    s=size
+    for i in range(14):
+        body.box((x,y,z+(i-6.5)*s/14),(s,.15,s/16),'ruby')
+    body.label('9 T',(x,y-.13,z),.82*s,.53*s,FRONT,'#f9f8f3')
+
+
+def _qd_bay(unit):
+    s=unit.child('bay')
+    lid=unit.child('bay_lid')
+    s.contact('box',(650,30,763),(240,493,612))
+    s.box((650,30,710),(240,493,506),'enamel',bevel=10)
+    for sign in (-1,1):
+        s.box((650,30+241.5*sign,1005),(240,10,101),'enamel',bevel=4)
+    s.box((765,30,1006),(10,477,100),'enamel',bevel=3)
+    # Open slots in the left wall pass the LEMO leads into the covered bay.
+    for a,b in [(-210,-52),(-27,180),(203,271)]:
+        s.box((535,(a+b)/2,1007),(10,b-a,98),'enamel',bevel=2)
+    lid.box((650,30,1057),(235,485,5),'plastic',bevel=1)
+    lid.box((650,30,1065),(238,490,13),'brushed',bevel=3)
+    lid.box((629,-177,1075),(90,16,9),'black',bevel=4)
+    for y in (-92,187):
+        s.cyl((766,y,1054),8,48,'steel',FRONT)
+        lid.box((750,y,1060),(36,46,6),'aluminum',bevel=2)
+        for dy in (-13,13):
+            bolt(s,(763,y+dy,1036),2.8,(0,-90,0))
+    _field_label(s,649,-216.8,951,130)
+    s.label('MEASUREMENT',(649,-217.1,869),134,14,FRONT,'#692226')
+    s.box((589,-218,513),(38,4,25),'black',bevel=1)
+    s.box((589,-221,513),(27,7,15),'plastic',(9,0,0),bevel=1.1)
+    s.cyl((657,-219,513),5,4,'steel',FRONT)
+    s.cyl((657,-221,513),3,1,'green',FRONT)
+    s.label('POWER',(681,-217,513),28,4.8,FRONT,'#2d2c28')
+    s.box((647,30,964),(211,467,18),'shell',bevel=6)
+    for i in range(8):
+        y=232-57*i
+        s.box((647,y,973),(204,56,3),'brushed',bevel=.6)
+        for x in (558,738):
+            s.cyl((x,y,979),2.55,9,'steel')
+            bolt(s,(x,y,983),3.26)
+        if i not in (0,4):continue
+        s.label('TEMPERATURE' if not i else 'RESISTIVITY',(693,y+15,974.59),
+                54,7,color='#383943')
+        for j in range(3):
+            s.cyl((700+j*7,y-9,975),2.42,2,'black')
+            s.cyl((700+j*7,y-9,976),1.74,1,'green' if j==0 else 'black')
+        s.box((624,y,977),(49,17,5),'silver',bevel=2)
+        s.box((624,y,986),(35,15,16),'brushed',bevel=2)
+        for x in (604,644):s.cyl((x,y,986),2.8,21,'steel')
+        s.cyl((624,y,998),6.5,11,'black')
+        port=191 if i==0 else -39.5
+        yy=93 if not i else -32
+        start=union(s,(321 if i==0 else 337,yy,1119),EAST,7.5)
+        s.cable([start,(423,yy,1099),(490,port,1031),(538,port,1018),
+                 (562,port,1017),(608,y,1033),(624,y,1003)],4.7,'aluminum')
+    for i in range(10):
+        s.box((649,277,951-12*i),(171,1,6.5),'plastic')
+    s.box((649,277,604),(197,5,180),'brushed',bevel=4)
+    for x in (557,741):
+        for z in (522,686):bolt(s,(x,280,z),2.6,BACK)
+    for x in (709,726):
+        for z in (613,641):
+            s.cyl((x,285,z),6,10,'black',BACK)
+            s.box((x,290.1,z),(5.8,.4,1),'brushed')
+    s.label('CAN NETWORK',(663,279.8,659),51,5,BACK,'#25252b')
+    s.label('MAGNET',(669,279.8,592),44,5,BACK,'#25252b')
+    for i in range(3):
+        for j in range(3 if i==0 else 2):
+            x,z=640+22*j,(560,610,637)[i]
+            s.box((x,283,z),(13,7,39 if i==0 else 21),'silver',bevel=2)
+            s.box((x,287,z),(9,3,33 if i==0 else 16),'plastic',bevel=1)
+    for j in range(3):
+        s.box((583,282,550+55*j),(32,7,41),'plastic',bevel=2)
+    s.box((583,288,659),(24,5,19),'red',bevel=1)
+
+
+def _qd_cryo(unit):
+    # Functional schematic, 1307-110 Fig. 4-1: sample annulus inside
+    # the solenoid, offset two-stage cooler/bucket and return exchanger.
+    s=unit.child('thermal')
+    for z,h,ro,ri,mat in [(639,648,25.1,23.7,'silver'),(640,696,31,30.3,'brushed'),
+           (636,702,36.9,35.3,'shield'),(355,238,47,45,'winding'),
+           (356,216,124,47.2,'winding'),(356,216,128,124.4,'aluminum'),
+           (240,15.6,136,46,'brass'),(472,15.6,136,46,'brass'),
+           (620,815,224,218,'brushed'),(976,18,110,22,'plated')]:
+        s.ring((0,0,z),ro,ri,h,mat,n=64)
+    for i in range(26):
+        s.ring((0,0,250+i*8.3),124.2,47.15,.54,'shield',n=48)
+    s.cyl((0,0,209),223,7,'brushed')
+    s.cyl((0,0,314),25.1,2,'silver')
+    s.cyl((0,0,282),10,62,'brass')
+    s.box((146,0,470),(104,72,14),'winding',bevel=4)
+    s.ring((154,0,753),46,44,544,'steel',n=56)
+    for z,r,h in [(480,46,8),(658,24,11),(842,33,11),(1037,51,52)]:
+        s.cyl((154,0,z),r,h,'winding')
+    for side in (-1,1):
+        s.cyl((154+side*11,0,747),7,173,'silver')
+        s.cyl((154+side*13,0,937),8.7,180,'steel')
+    coil=[(135+21*cos(a),98+21*sin(a),504+4.1*a) for a in np.linspace(0,32*np.pi,193)]
+    s.cable([(154,24,481),(154,68,481),*coil,(156,98,1064)],2.75,'winding')
+    s.cable([(1,3,254),(48,3,222),(129,3,224),(156,3,293),(156,3,480)],2.5,'winding')
+    s.cable([(2,13,314),(7,18,268),(9,46,222),(124,92,224),(141,108,308),coil[0]],
+            1.72,'brushed')
+
+
+def _qd_he(unit):
+    s=unit.child('supply')
+    # Supply bottle and two-stage regulator on a strapped trolley.
+    x,y=1737,289
+    for dx in (-117,117):
+        s.box((x+dx,y+61,568),(27,39,994),'enamel',bevel=5,hit=True)
+        for dy in (-108,109):
+            s.cyl((x+dx,y+dy,23),23,21,'rubber',EAST)
+            bolt(s,(x+dx+12,y+dy,24),4.5,EAST)
+    s.box((x,y,64),(259,284,28),'enamel',bevel=12,hit=True)
+    s.box((x,y+124,567),(260,31,980),'enamel',bevel=6,hit=True)
+    s.cyl((x,y,655),103,1154,'helium',n=56,hit=True)
+    for t1,t2 in zip(range(0,72,9),range(9,81,9)):
+        z1,z2=84*sin(radians(t1)),84*sin(radians(t2))
+        s.cyl((x,y,1232+(z1+z2)/2),103*cos(radians(t1)),z2-z1,
+              'helium',r2=103*cos(radians(t2)),n=56)
+    s.cyl((x,y,1316),33,14,'helium')
+    for z in (483,981):
+        s.ring((x,y,z),106,103,44,'rubber',n=56)
+        for i in (-1,1):
+            s.box((x+i*106,y+19,z),(6,76,43),'rubber')
+        s.box((x,y-108,z),(62,12,49),'plastic',bevel=4)
+        s.box((x,y-115,z),(25,4,44),'black',bevel=2)
+    arc(s,(x,y,1129),103.4,102.95,61,-116,-64,'white')
+    s.label('He',(x,y-103.55,1136),38,21,FRONT,'#184546')
+    s.label('HELIUM',(x,y-103.5,1113),49,9,FRONT,'#16222e')
+    s.cyl((x,y,1338),34,33,'brushed')
+    s.cyl((x,y,1382),17,55,'brass',n=6)
+    s.cyl((x,y,1412),28,14,'black')
+    for a,dx,dy in circle(26,6):
+        s.cyl((x+dx,y+dy,1412),7.2,14,'plastic',n=12)
+    union(s,(x,y-12,1382),FRONT,10,'brass')
+    s.cyl((x,y-81,1382),36,54,'brass',FRONT)
+    s.cyl((x,y-112,1382),36,13,'silver',FRONT)
+    s.cyl((x,y-130,1382),29,24,'plastic',FRONT)
+    s.cyl((x,y-146,1382),23,8,'ruby',FRONT)
+    for side in (-1,1):
+        s.cyl((x+36*side,y-80,1424),9,61,'brass',(0,40*side,0),n=6)
+        gauge(s,(x+56*side,y-91,1449),33,105-41*side)
+    end=union(s,(x-33,y-78,1384),(0,-90,0),6,'brass')
+    s.cable([end,(1627,219,1366),(1594,291,1184),(1613,451,748),
+             (1572,567,341),(1460,577,292),(1382,530,345)],4,'rubber')
+    union(s,(1382,484,345),BACK,10.65,'brass')
+    # CP2800 helium compressor. Illustrative placement behind the cryostat.
+    s.box((126,1032,371),(577,647,612),'brushed',hit=True,bevel=8)
+    s.box((126,709,376),(549,5,594),'aluminum',bevel=2)
+    for u in (-108,346):
+        for v in (771,1295):
+            s.cyl((u,v,33),33,28,'rubber',EAST)
+            bolt(s,(u+14,v,33),7,EAST)
+    for i in range(27):
+        s.box((415,1051,221+i*13.4),(2,457,3.8),'plastic')
+    for i,(xx,c) in enumerate([(104,'blue'),(298,'red')]):
+        sx=-43+86*i
+        gauge(s,(xx,703,597),31,138-i*96)
+        end=union(s,(xx,706,523),FRONT,15.6,c)
+        inlet=union(s,(sx,212,93),BACK,15.6,c)
+        s.cable([inlet,(sx,361,93),(sx+i*42,478,94),
+                 (xx,538,175),(xx,532,408),(xx,576,496),end],14.9,'brushed')
+        s.label('HIGH' if i else 'LOW',(xx,706,644),46,8,FRONT,'#332e34')
+    s.label('HELIUM',(198,706,386),280,38,FRONT,'#8a3135')
+    s.label('CONTROL',(-64,706,635),117,17,FRONT,'#452237')
+    s.label('COMPRESSOR  ON',(-70,705,595),84,16,FRONT,'#eefefa','#232432')
+    for z,mat in [(620,'green'),(586,'black')]:
+        s.cyl((-3,700,z),7.3,13,mat,FRONT)
+    for i in range(14):
+        s.box((-110+7*i,706,540),(4,2,23),'plastic')
+    for z in (246,351):
+        s.box((-83,700,z),(43,17,39),'enamel',bevel=2)
+        s.box((-83,688,z),(33,11,11),'plastic',bevel=2)
+    end=union(s,(-22,706,405),FRONT,8)
+    s.cable([end,(-119,604,392),(-211,543,238),(-208,328,229),(-162,257,290)],6)
+    union(s,(-162,222,290),BACK,8)
+
+
+def _qd_screen(s):
+    # Original primitives evoke the MultiVu tiled sequence and historical
+    # data windows (Fig. 3-2). The plotted curve is illustrative, not live.
+    def rect(x,z,w,h,m,depth=0):
+        s.box((x,74-depth,z),(w,.1,h),m)
+    def txt(line,x,z,w,h=5,c='#21314a'):
+        s.label(line,(x,72.98,z),w,h,FRONT,c)
+    rect(0,1218,475,284,'brushed')
+    rect(0,1351,475,15,'blue',.2)
+    txt('Measurement    -    Transport',-133,1351,190,7,'#f5ffff')
+    txt('File      View      Sample      Sequence      Measure      Graph      Instrument      Window      Help',
+        -84,1337,304,5.9)
+    rect(0,1213,368,225,'shell',.14)
+    rect(210,1250,45,148,'white',.18)
+    for x,z,w,h,t in [(-71,1282,217,72,'Sequence 1'),(-84,1176,166,106,'History     R(T)'),
+                       (89,1174,161,110,'Record     /     Transport')]:
+        rect(x,z,w,h,'enamel',.28)
+        rect(x,z+h/2-7,w-5,9,'blue',.42)
+        txt(t,x,z+h/2-7,w-10,5,'#fafafa')
+    txt('Wait for temperature, delay 0 sec',-111,1298,127,5)
+    txt('End Sequence',-147,1289,64,5)
+    txt('Control Center',-212,1314,42)
+    txt('Commands',210,1314,41)
+    for i,t in enumerate(('Chamber','Purge','Wait','Set Field','Standby','Measure')):
+        txt(t,209,1300-i*10,36,4.5)
+    for i in range(8):
+        rect(-82,1137+i*10,135,.32,'aluminum',.44)
+        rect(-149+i*19.23,1172,.37,70,'aluminum',.5)
+        rect(89,1127+i*12,155,.53,'aluminum',.48)
+    rect(101,1169,.52,84,'aluminum',.44)
+    s.cable([(-147+129*u,72.82,1141+59*u*(.45+.55*u)) for u in np.linspace(0,1,13)],.5,'ruby')
+    txt('Temperature (K)',-81,1130,60,4.4)
+    for i,(title,val) in enumerate([('Field Name','Field Value'),('Temperature (K)','298.000'),
+                           ('Field (Oe)','0.0'),('Position (deg)','0.0'),('Channel 1','Idle'),
+                           ('Channel 2','Idle'),('Channel 3','Idle')]):
+        txt(title,57,1205-12*i,78)
+        txt(val,132,1205-12*i,53)
+    for i,t in enumerate(('Sequence Idle','298.000 K   Stable','0.0 Oe   Holding','Chamber    Vented')):
+        rect(-175+116*i,1089,113,16,'shell',.4)
+        txt(t,-175+116*i,1089,107,5.7,'#eeeef3')
 
 
 def _qd_station(unit):
@@ -181,34 +464,55 @@ def _qd_station(unit):
     rack.box((0,0,254),(589,606,490),'shell',bevel=23,hit=True)
     rack.box((0,0,742),(700,670,486),'enamel',bevel=31,hit=True)
     rack.box((0,0,992.5),(697,667,15),'anodized',bevel=6,hit=True)
-    rack.label('PPMS',( -165,-336,926),97,21,FRONT,'#252832')
-    rack.label('DYNA',(-106,-336,884),210,46,FRONT,'#901523')
-    rack.label('COOL',(107,-336,884),211,46,FRONT,'#272933')
-    _qd_logo(rack,0,-336,651,109)
+    rack.label('SYSTEM',(-206,-335.6,926),92,15,FRONT,'#252832')
+    rack.label('TRANSPORT',(-113,-335.6,890),292,36,FRONT,'#a51c23')
+    _field_label(rack,-226,-335.6,588,66)
+    for t,z in [('M A G N E T',603),('S U P P L Y',575)]:
+        rack.label(t,(-117,-335.6,z),128,18,FRONT,'#54242a')
+    for k in (-1,1):
+        rack.box((k*238,-302.6,271),(9,2,432),'plastic',bevel=.9)
+        rack.box((k*240,-303.6,271),(2,1.3,423),'black')
+        rack.box((k*240,0,4.5),(75,486,9),'rubber')
     for i in range(11):
         rack.box((0,304,154+i*17),(464,3,7),'black')
-    for i in range(4):
-        yy=55*i
-        unit.cyl((915,256+yy,396),17,40,'steel',EAST)
-        unit.cable([(895,256+yy,396),(729,258+yy,245),(593,394+yy,105),
-                    (349,506+yy,94),(165-i*51,513,216),(130-i*48,232,294)],11,'rubber')
+    lines=unit.child('patch')
+    for i,(x,z) in enumerate([(583,550),(640,560),(662,637)]):
+        yy=270+42*i
+        p=union(lines,(916,yy,393),(0,-90,0),7)
+        lines.box((x,301,z),(15,32,28),'plastic',bevel=2)
+        lines.cable([p,(811,yy,320),(729,393+30*i,308),(x,397+42*i,452),
+                     (x,342,z),(x,315,z)],5.4)
+    for i in range(2):
+        y=137+56*i
+        p=union(lines,(916,y,300),(0,-90,0),12)
+        q=union(lines,(249-i*37,y,326),EAST,10)
+        lines.cable([p,(737,y,245),(568,y,203),(447,y,240),(364,y,310),q],9.8)
+    for x,z in ((662,560),(640,610)):
+        lines.box((x,302,z),(14,30,28),'plastic',bevel=2)
+        p=union(lines,(228,222,z+56),BACK,7)
+        lines.cable([(x,315,z),(608,371,z-33),(426,380,z-111),(294,353,z-36),p],5.1)
     rack.box((0,115,1007),(252,144,14),'black',bevel=6,hit=True)
     rack.box((0,116,1101),(50,30,189),'shell',bevel=4,hit=True)
     rack.box((0,95,1215),(509,37,319),'plastic',bevel=5,hit=True)
-    rack.box((0,75.5,1218),(478,3,285),'darkglass')
-    rack.label('PPMS   /   MultiVu', (0,73,1294),369,37,FRONT,'#dee3ef')
-    for s,z in [('Temperature       298.0 K',1226),('Field                  0.00 T',1187),
-                ('Chamber            Exchange',1148)]:
-        rack.label(s,(0,73,z),343,22,FRONT,'#badad7')
+    rack.box((0,75.5,1218),(486,2,295),'black')
+    rack.cyl((238,75.9,1065),2,2,'green',FRONT)
+    _qd_screen(rack)
     rack.box((-52,-198,1010),(426,136,20),'plastic',hit=True,bevel=5)
-    for iy in range(6):
+    for iy,row in enumerate(('', ' ZXCVBNM,./', ' ASDFGHJKL;', ' QWERTYUIOP[]',' 1234567890-=', '')):
         for ix in range(21):
             if iy==0 and 3<=ix<=8:
                 continue
-            rack.box((ix*19.3-243,-251+iy*21.3,1024),(16.4,17.9,7),'shell',bevel=1)
+            x,y=ix*19.3-243,-251+iy*21.3
+            rack.box((x,y,1023.5),(16.4,17.9,7),'shell',bevel=1)
+            if 0<ix<len(row):
+                rack.label(row[ix],(x-2.3,y+1.5,1027.06),4.6,5.2,color='#afb0bd')
     rack.box((-137,-251,1024),(113,18,7),'shell',bevel=1)
     rack.box((246,-190,1020),(61,99,40),'black',bevel=16,hit=True)
-    rack.cable([(246,-142,1019),(230,-35,1004),(292,180,1004),(313,292,1004)],2)
+    rack.cyl((246,-162,1037),8,6,'rubber',EAST)
+    rack.cyl((232,279,1000),26,4,'black')
+    rack.cable([(246,-142,1019),(222,-60,1003),(226,-7,1003),(273,137,1003),(246,275,1001)],2)
+    rack.cable([(110,-131,1014),(115,-53,1004),(152,42,1004),(161,197,1004),(222,276,1001)],2.6)
+    rack.cable([(64,111,1168),(92,188,1078),(170,244,1006),(234,276,1001)],4)
 
 def _qd_clamp(base):
     # Hinged KF clamp, right-hand nut and pivoting captive bolt. The split
@@ -221,6 +525,9 @@ def _qd_clamp(base):
         a = 0 if sign>0 else 180
         for z,ri,h in [(0,28.4,13),(8,24,3),(-8,24,3)]:
             arc(jaw,(0,-34,z),38,ri,h,a-79,a+79,'anodized',hit=True)
+        arc(jaw,(0,-34,9.5),37.65,36.58,.23,a-68,a+68,'black')
+        jaw.label('KF 40' if sign>0 else 'VACUUM',(30.83*sign,-34,9.61),17,3.4,
+                  (0,0,sign*90),'#d7d8cc')
         jaw.box((sign*5,0,sign*4),(13,10,7),'anodized',bevel=2)
         for z in (-6,6):
             jaw.box((9*sign,-74,z),(11,17,5),'anodized',bevel=1,hit=True)
@@ -230,6 +537,7 @@ def _qd_clamp(base):
         bolt(jaw,(0,0,9),3)
         latch=jaw.child('latch',(9,-77,0)).joint('latch',Z,0,85,step=1,title='Swing bolt · release')
         latch.cyl(O,3,19,'steel')
+        bolt(latch,(0,0,9.4),2.58)
         latch.cyl((-21,0,0),2.65,42,'silver',EAST,hit=True)
         for i in range(20):
             latch.ring((-41+i,0,0),3,2.57,.54,'steel',EAST,n=16)
@@ -250,6 +558,8 @@ def _qd_clamp(base):
     cap.cyl((0,0,6.2),27.5,4,'silver',hit=True,n=64)
     cap.cyl((0,0,10.2),21,4,'brushed',hit=True,n=64)
     cap.cyl((0,0,12.3),20,.2,'steel',n=64)
+    cap.ring((0,0,12.41),18.6,18.22,.04,'silver',n=64)
+    for z in (9.23,11.13):cap.ring((0,0,z),21.1,20.85,.23,'silver',n=64)
     cap.cyl((0,0,-175),1.75,358,'steel',hit=True)
     for z in (-82,-135,-188,-241,-294,-347):
         cap.cyl((0,0,z),11.3,1.6,'brushed',hit=True)
@@ -284,10 +594,16 @@ def _qd_sample(base):
             x=sign*8.5
             y=-3.75+i*1.5
             puck.box((x,y,0),(2.1,.76,.07),'plated')
+            puck.ring((x+sign*.66,y,.061),.225,.095,.066,'plated',n=16)
+            puck.cyl((x+sign*.66,y,.042),.094,.012,'shield',n=16)
+            puck.label(str((5-i if sign==1 else i+6)+1),(6.67*sign,y,-.014),
+                       1.14,.59,color='#f6f1dc')
             if i in (1,4):
+                puck.cyl((sign*2,y*.77,.478),.155,.05,'plated',n=16)
                 puck.cable([(x,y,.04),(x*.82,y,.75),(sign*3,y*.82,.96),
                             (sign*2,y*.77,.48)],.038,'plated',6)
     puck.label('RESISTIVITY OPTION',(0,8,.02),11.3,1.4)
+    puck.label('12   TERMINALS',(0,-8,.02),11.3,.75)
     # Coordinates for the independent empty tool live on the indexed puck.
     # They unlock only at 90°; +local Y then points back to the rack (-world X).
     tool=slide(puck.child('inserter'),'withdraw',Z,958.5,'Empty tool · withdraw',.29)
@@ -314,7 +630,7 @@ def _qd_sample(base):
     return tool
 
 
-def dynacool(b):
+def transport(b):
     hidden = _qd_case(b)
     lab=b.base()
     _qd_clamp(lab)
@@ -339,12 +655,26 @@ def dynacool(b):
           lever=(90,2),seat=(4.5,.24))
     _gate(b,'park','Withdraw the empty cup above the open port.',withdraw=958.5,stow=480,plug=0)
     b.robot=(0,-55,1243)
-    b.view('DynaCool',(-1550,-3230,2070),(446,0,704))
-    b.view('KF clamp',(-145,-216,1472),(0,-5,1247))
-    b.view('Tool rack',(-698,-386,1544),(-510,0,1341))
-    b.view('Sample exchange',(-1107,-2090,1785),(-255,0,1556))
-    b.view('Seat · cutaway',(-60,-79,396),(0,0,353),hidden+[tool.id])
-    b.view('Transport puck · rack',(-535,-39,389),(-510,0,356),hidden+[tool.id])
+    b.layer('Installed')
+    b.layer('CAN modules',['cryo.bay_lid'],'Electronics lid hidden. Temperature and resistivity modules shown.')
+    b.layer('Cryostat', ['cryo.cover','cryo.supply','cryo.patch','cryo.bay','cryo.bay_lid','cryo.station'],
+            'Exposed cryostat. Magnet, cooling annulus and two-stage cooler follow the manual schematic; internal dimensions are estimates.')
+    b.layer('Sample path',hidden+[tool.id], 'Housing, bore and insertion tool hidden. The puck follows the guided tool.')
+    b.layer('Puck installed',hidden+[tool.id],'Puck indexed and seated on the chamber connector.',static=True,
+            pose={'lab.across':510,'lab.index':90,'lab.seat':4.5,'lab.park':510,'lab.lever':90})
+    b.view('Installation',(-245,-2539,1409),(573,76,704),layer='Installed')
+    b.view('KF clamp',(-83,-104,1368),(0,-5,1247),layer='Installed')
+    b.view('Tool rack',(-698,-386,1544),(-510,0,1341),layer='Installed')
+    b.view('Sample exchange',(-1107,-2090,1785),(-255,0,1556),layer='Installed')
+    b.view('Seat · cutaway',(-30,-41,377),(0,0,348),layer='Sample path')
+    b.view('Transport puck · rack',(-526,-26,378),(-510,0,351),layer='Sample path')
+    b.view('Vented sample port',(-865,-880,1904),(52,-91,1086),layer='Installed')
+    b.view('Module bay',(507,-401,1675),(592,4,1008),layer='CAN modules')
+    b.view('Measurement console',(1038,-735,1572),(1253,126,1140),layer='Installed')
+    b.view('Chamber section',(-261,-1643,806),(5,14,712),layer='Cryostat',section=('y',0))
+    b.view('Resistivity option',(13,-29,373),(0,0,348),layer='Puck installed')
+    b.view('Regulator',(1490,-108,1461),(1730,218,1390),layer='Installed')
+    b.view('Compressor',(-532,255,595),(136,737,369),hide=['cryo.cover','cryo.thermal'],layer='Installed')
     unclamp=[('Back off the captive nut',_target(nut=1440)),('Swing the bolt free',_target(latch=85)),
              ('Spread the hinged clamp',_target(jaw=60)),('Lift the baffles out',_target(plug=410)),
              ('Center the baffles over the sleeve',_target(stow=480)),
@@ -366,9 +696,10 @@ def dynacool(b):
     b.task('exchange','Install a transport puck','Load the resistivity puck, park the tool and reseal the port.',
            unclamp+insert+seal,view='Sample exchange',robot=(-235,0,1670))
     b.notes=[
-        '9 T PPMS DynaCool at 298 K, zero field and vented. The 23 mm keyed puck seats 891.5 mm below the port. The test stops at mechanical closure.',
+        '9 T system at 298 K, zero field and vented. The 23 mm keyed puck seats 891.5 mm below the port. The test stops at mechanical closure.',
         'The cup starts with the sample attached. Guided axes and interlocks represent pickup, keying and release; the clamp halves move together and the removable seal travels with the baffles.',
-        'Rack, shaft lengths, seating travel and contact forces are estimates. Connector pins, wiring and hoses are visual details. The full transfer needs overhead reach; indexing and the clamp have separate tasks.']
+        'Rack, shaft lengths, seating travel and contact forces are estimates. Connector pins, wiring and hoses are visual details. The full transfer needs overhead reach; indexing and the clamp have separate tasks.',
+        'Magnet, cooling annulus and offset cooler are schematic (1307-110 Fig. 4-1). The console, helium supply and gauges are illustrative; no field, thermal, pressure or transport measurements are simulated.']
 
 
 # A-12 coordinates: +z here is +Y in the assembly; -x is +Z and
@@ -414,7 +745,7 @@ def _table(b):
         s.box((x,115,185),(81,357,93),'black',hit=True)
     for y in (-150,380):
         s.box((487,y,185),(982,73,90),'anodized',hit=True)
-    s.label('FAU     /     OXCART',(884,-336.25,713),299,35,FRONT,'#c7d5da')
+    s.label('ATOM PROBE',(884,-336.25,713),275,29,FRONT,'#c7d5da')
     # Freestanding cryocooler support, T-slot face channels and hoist.
     for x in (-362,583):
         s.cyl((x,695,21),55,40,'black',hit=True)
@@ -430,24 +761,26 @@ def _table(b):
             for y in (642,732):
                 for h in (-82,-31,30,83):
                     bolt(s,(111+70*sign,y,z+h),5.4,(0,90*sign,0))
-    s.box((111,193,1908),(154,141,332),'brushed',hit=True,bevel=5)
+    s.box((111,193,1945),(154,141,258),'brushed',hit=True,bevel=5)
     s.box((111,197,2145),(101,109,148),'anodized',hit=True,bevel=4)
     s.box((111,197,2235),(103,111,36),'black',hit=True,bevel=4)
     s.box((111,80,1916),(198,86,190),'aluminum',hit=True,bevel=3)
     s.box((111,1,1884),(216,119,156),'white',hit=True,bevel=4)
     for k in (-1,1):
         for y in (156,224):
-            s.box((111+k*78,y,1908),(4,11,315),'anodized')
+            s.box((111+k*78,y,1945),(4,11,245),'anodized')
         s.cyl((111+k*73,2,1749),9,114,'silver',hit=True)
         bolt(s,(111+k*73,-59,1880),7,FRONT)
-    # Vibration-isolated lines on the back of the mast.
-    for dx in (-31,31):
-        s.cable([(111+dx,33,1716),(111+dx,308,1615),(111+dx,490,1600),
-                 (225+dx,682,1521),(225+dx,714,990),(250+dx,787,276),
-                 (543+dx,800,220),(760+dx,627,370)],12,'brushed')
+    # Service module supplied by the two flexible helium lines on the mast.
     s.box((782,665,350),(316,138,449),'anodized',bevel=9,hit=True)
     for x in (690,880):
         s.box((x,665,68),(65,83,138),'black',bevel=3,hit=True)
+    for dx in (-31,31):
+        union(s,(782+dx,735,440),(270,0,0),14)
+    for i in range(10):
+        s.box((782,735,194+i*16),(207,2,6),'black',bevel=2)
+    s.label('RETURN', (751,735,488),49,10,(90,0,180))
+    s.label('SUPPLY', (813,735,488),49,10,(90,0,180))
     return s
 
 
@@ -477,35 +810,119 @@ def _barrel(s,pos,ro,ri,lo,hi,ports,rot=O):
                 sector[2]=np.roll((R*q).as_quat(),1).tolist()
 
 
+def _apt_feedthroughs(s):
+    # Detector flange: three SHV sockets above two groups of coax.
+    n=0
+    west=(0,-90,0)
+    for cy,cz,count in [(0,48,3),(-41.5,-23.6,4),(41.5,-23.6,4)]:
+        _flange(s,(-245,cy,cz),34.7,23,10,west,bolts=6,coupled=False)
+        s.cyl((-245,cy,cz),23.1,10,'brushed',EAST,n=56)
+        s.contact('cyl',(-267,cy,cz),(22,36),EAST)
+        for _,dy,dz in circle(12.6,count,45):
+            y,z=cy+dy,cz+dz
+            s.cyl((-252,y,z),6.7,4,'steel',EAST,n=6)
+            s.cyl((-257,y,z),4.8,6,'ceramic',EAST)
+            s.cyl((-266,y,z),5.6,12,'brass',EAST,n=36)
+            for x in (-264,-269):
+                s.cyl((x,y,z),5.9,.84,'silver',EAST,n=36)
+            s.cyl((-276,y,z),4.2,9,'rubber',west,r2=2.45)
+            # Inner cables turn sooner. Keep the order around both
+            # bends to preserve clearance along the rear edge.
+            j=(5,6,4,8,10,9,7,1,3,2,0)[n]
+            s.cable([(-280,y,z),(-312-6.4*j,y,z),(-332-6.4*j,y+6,z-46),
+                     (-306-6.4*j,154,-224),(-244-5*j,273+4*j,-240),
+                     (-163-2.8*j,393+6*j,-187),(-120,426+6*j,-158),
+                     (-96,426+6*j,-156)],
+                     1.75 if count==4 else 2.1,'red' if n==0 else 'rubber')
+            s.cyl((-91,426+6*j,-156),2.7,10,'brass',EAST)
+            n+=1
+    s.label('HV',(-241.13,0,95),24,10,(90,0,-90),'#582d21')
+
+
+def _apt_inner(lab):
+    # The delay-line stack and the two getter cartridges sit inside
+    # opposite end flanges. Keep them visible when the tube is hidden.
+    s=lab.child('detector')
+    for x,ro,ri,h,m in [
+        (-192.3,61,44,5,'steel'),(-132,65,44,6,'brushed'),
+        (-120.8,63,41,13.3,'titanium_raw'),(-113.7,57,40,1.3,'steel'),
+        (-113,43,40,.38,'CuCrZr')]:
+        s.ring((x,0,0),ro,ri,h,m,EAST,n=72)
+    for x in (-116.25,-118):
+        s.cyl((x,0,0),42.5,1.5,'silicon',EAST,n=72)
+    for i,(_,y,z) in enumerate(circle(52.5,9,90)):
+        bolt(s,(-113,y,z),2.45,EAST)
+        if i%3==0:
+            for x,r,l,m in [(-162.3,3.5,55,'tan'),(-208.5,3.9,28,'brushed'),
+                             (-227,6,10,'steel')]:
+                s.cyl((x,y,z),r,l,m,EAST,n=6)
+    s.cyl((-167.2,0,0),42,50,'black',EAST,n=72)
+    for i in range(3):
+        rot=Rotation.from_euler('x',i*120,degrees=True)
+        def wire(*p):
+            return rot.apply(np.array(p))
+        for side in (-1,1):
+            for y in (0,7):
+                s.cable([wire(-142,y-8,43*side),wire(-150,y-4,47*side),
+                         wire(-170,y+4,49*side),wire(-202,y+8,29*side),
+                         wire(-226,y+4,30*side)],.7,'brass')
+    s=lab.child('getters')
+    for y in (-57.5,57.5):
+        for x,r,h,m in [(246,14,42,'silver'),(223,23,6,'steel'),(178,22,84,'anodized'),
+                         (133,23,5,'steel'),(129,5,3,'brass')]:
+            s.cyl((x,y,0),r,h,m,EAST,n=56)
+        for j in range(26):
+            s.ring((139+j*3,y,0),24,21,1.05,'brushed',EAST,n=40)
+
+
 def _apt_main(outer):
     s=outer.child('main')
     # Transverse titanium tube, cold head, detector end and paired getters.
-    _barrel(s,O,104,100,-197.7,197.7,[(270,17,-21,41),(180,44,-16,136)],EAST)
+    _barrel(s,O,104,100,-197.7,197.7,[(270,17,-21,41),(180,44,-16,136),
+              (90,16,-18,38),(0,14,-24,24)],EAST)
     for sign in (-1,1):
         end=(210*sign,0,0)
         _flange(s,end,126.6,101,49.2,(0,90*sign,0),bolts=24)
         s.contact('cyl',end,(126,47),EAST)
         x=221.4*sign
         s.box((x,0,-244),(70,290,12),'brushed',bevel=3,hit=True)
+        for y in (-123,-88,0,88,123):
+            for dx in (-23,23):
+                s.ring((x+dx,y,-237.3),7,4.3,1.4,'silver')
+                s.cyl((x+dx,y,-237.95),4.3,.06,'black')
+                if abs(y)>95:bolt(s,(x+dx,y,-236.6),4.8)
+        s.box((x,0,-205),(11,193,66),'brushed',bevel=2.4,hit=True)
         for y in (-112,112):
             s.box((x,y,-163),(15,44,148),'brushed',bevel=2,hit=True)
             s.box((x-7*sign,y,-88),(46,41,15),'titanium',bevel=2)
-            bolt(s,(x+22,y,-238),6)
+            bolt(s,(x+7.6*sign,y,-110),5,(0,90*sign,0))
     s.cyl((-237,0,0),121,8,'titanium',EAST,n=72)
-    for i,(yy,zz) in enumerate(((71,0),(-71,0),(0,71),(0,-71),(0,0))):
-        s.cyl((-259,yy,zz),24,36,'silver',EAST)
-        _flange(s,(-280,yy,zz),31,13,13,(0,-90,0),bolts=6,coupled=False)
-        s.cyl((-301,yy,zz),11,32,'brass',EAST)
-        s.cyl((-321,yy,zz),7,12,'anodized',EAST)
-        s.cable([(-328,yy,zz),(-363,yy+5,zz-2),(-386,yy+23,zz-42),
-                 (-362,154,-209),(-251,254+13*i,-228),(-66,410,-209)],3.5,'rubber')
+    _apt_feedthroughs(s)
     s.cyl((236,0,0),119,8,'titanium',EAST,n=72)
+    # Low-profile breakout fixed to the table beside the getter ports.
+    s.box((438,-72,-239),(59,174,22),'blue',hit=True,bevel=2)
+    for dx in (-24,24):
+        for y in (-153,9):
+            bolt(s,(438+dx,y,-228),2)
     for y in (-57.5,57.5):
         s.cyl((249,y,0),35,25,'steel',EAST)
         _flange(s,(269,y,0),56.7,32,35,EAST)
         s.cyl((272,y,0),31.8,29,'steel',EAST)
-        s.cyl((296,y,0),9,20,'white',EAST)
-        s.cable([(306,y,0),(365,y,-44),(409,112,-219),(336,336,-221),(106,417,-180)],4.5)
+        s.ring((286.6,y,0),30,13,1,'brushed',EAST,n=64)
+        s.cyl((293.2,y,0),10,14,'black',EAST)
+        s.cyl((305,y,0),7,17,'anodized',EAST)
+        for dx in range(4):
+            s.ring((302+dx*3.5,y,0),7.9,6.8,1.5,'rubber',EAST)
+        s.contact('cyl',(269,y,0),(56.75,35),EAST)
+        s.contact('cyl',(302,y,0),(10,28),EAST)
+        yy=y*.77-72
+        s.cyl((438,yy,-224),7,8,'steel',n=6)
+        s.cyl((438,yy,-215),6,13,'black')
+        s.label('A' if y<0 else 'B',(459,yy,-227.8),6,7,color='#ffffff')
+        s.cable([(310,y,0),(372,y,-8),(418,yy+18,-65),(437,yy+3,-145),
+                 (438,yy,-208)],3.9)
+    p=union(s,(438,15,-239),BACK,5)
+    s.cable([p,(438,110,-237),(427,258,-238),(276,391,-231),(147,418,-184)],3.2)
     for sign in (1,-1):
         s.ring((10,sign*117,0),40,27,74,'titanium',FRONT,n=56)
         _flange(s,(10,sign*150,0),56.7,30.6,34,(90*-sign,0,0),sign==1)
@@ -514,38 +931,100 @@ def _apt_main(outer):
     _flange(s,(60,0,170),126.6,102,49.2,bolts=24)
     s.cyl((60,0,192),105,6,'brushed',n=72)
     s.contact('cyl',(60,0,133),(126,122))
-    for x,y in [(-7,-56),(-7,56),(48,-89),(52,89)]:
+    for i,(x,y) in enumerate([(-7,-56),(-7,56),(48,-89),(52,89)]):
         _flange(s,(x,y,208),16.8,5,20,bolts=4)
         s.cyl((x,y,226),5,17,'brass')
-        s.cable([(x,y,232),(x-21,y*1.6,258),(x-114,y*1.95,189),
-                 (x-151,181,55),(-42,418,-161)],2.1,'red' if y<0 else 'rubber')
-    # Thermal link isolation bellows and cryocooler directly above the stage.
-    for z,r,h,m in [(215,55,40,'steel'),(245,74,21,'shield_apt'),(277,57,49,'anodized'),
-                    (330,86,58,'brushed'),(435,93,154,'titanium'),(535,88,52,'brushed'),
-                    (604,79,91,'aluminum'),(658,92,17,'brushed'),(679,85,25,'anodized')]:
-        s.cyl((110,10,z),r,h,m,n=72,hit=True)
-    for z in (231,298,526,652):
-        _flange(s,(110,10,z),97,73,17,bolts=12)
-    for _,x,y in circle(88,4,45):
-        s.cyl((110+x,10+y,266),5,66,'steel')
-        s.cyl((110+x,10+y,592),6,123,'steel')
-    for i in range(13):
-        s.ring((110,10,251+i*3.3),62,56,1.8,'silver',n=56)
-    s.box((110,11,718),(119,111,60),'brushed',bevel=4,hit=True)
-    s.cyl((110,-112,601),46,111,'white',FRONT,True)
-    for d in range(6):
-        s.ring((110,-116-d*9,601),47.7,42,4,'aluminum',FRONT)
-    s.cable([(110,-162,602),(106,-197,580),(260,-129,454),(287,210,16),(124,427,-172)],6)
-    # Side camera, focus barrel and rear feed-through rack.
-    s.cyl((10,239,0),28,143,'anodized',FRONT,True)
-    for y in (178,195,249,261,295):
-        s.ring((10,y,0),33,26,9,'plastic',FRONT)
-    s.box((10,346,0),(82,84,61),'black',hit=True,bevel=4)
-    s.box((10,318,-129),(34,59,195),'brushed',bevel=2,hit=True)
-    s.box((10,318,-238),(92,106,24),'black',bevel=1,hit=True)
+        path=([(x-21,y*1.3,258),(-143+i*22,-87-i*13,189),(-165+i*22,60,128)]
+              if y<0 else [(x-21,y*1.45,258),(x-90,y*1.9,181)])
+        end=union(s,(-62+12*i,413,-161),FRONT,3.1)
+        s.cable([(x,y,232),*path,(-157+i*23,215,41),
+                 (-72+i*12,363,-156),end],2.1,'red' if y<0 else 'rubber')
+    # Rear connection box. The tube cameras view through the side window
+    # and, via a right-angle mirror, upward through the bottom window.
+    _apt_cooler(s)
+    _apt_optics(s)
     s.box((29,459,-155),(235,91,182),'shell_apt',hit=True,bevel=7)
-    s.cable([(10,387,0),(20,465,-1),(31,496,-91)],4)
     return s
+
+
+def _apt_cooler(s):
+    # Pumping sleeve, short elastomer coupling and tall welded bellows.
+    for z,r,h,m in [(216,51,42,'brushed'),(245,75,20,'shield_apt'),
+                    (267,75,22,'shield_apt'),(306,49,60,'black'),
+                    (334,75,16,'silver'),(445,86,206,'anodized'),
+                    (608,80,114,'brushed')]:
+        s.ring((110,10,z),r,44,h,m,n=72)
+        s.contact('cyl',(110,10,z),(r,h))
+    for _,x,y in circle(66,16,11.25):
+        bolt(s,(110+x,10+y,278),5.4,hexhead=True)
+    for z in (286,321):
+        s.ring((110,10,z),49.8,48.9,4,'silver')
+        s.box((110,-40,z),(19,3,6),'brushed',bevel=.94)
+    for i in range(61):
+        s.ring((110,10,354+i*3.05),89.3,85.95,1.16,'steel',n=56)
+    for z in (343,548):
+        for dz,r,h,m in [(-5,90,10,'silver'),(1,87,2,'anodized'),(7,90,10,'brushed')]:
+            s.ring((110,10,z+dz),r,44,h,m,n=72)
+        for a,x,y in circle(92,6,30):
+            s.box((110+x,10+y,z),(11,17,31),'aluminum',(0,0,a),bevel=2)
+            bolt(s,(110+x,10+y,z+15.5),5,hexhead=True)
+    # Blue horizontal motor and two rigid hose fittings, as installed.
+    s.box((110,10,706),(163,162,88),'brushed',bevel=4,hit=True)
+    s.label('COLD HEAD',(192,10,720),92,10,(90,0,90),'#242832')
+    s.cyl((110,142,704),42,102,'blue',FRONT,True)
+    for y in (94,188):
+        s.cyl((110,y,704),46,12,'silver',FRONT)
+    for _,x,z in circle(43,6):
+        s.cyl((110+x,144,704+z),2.4,91,'steel',FRONT)
+    for dx in (-31,31):
+        start=union(s,(110+.66*dx,194,704),(270,0,0),11)
+        s.cable([start,(110+dx,317,696),(48+dx,401,742),(-50+dx,432,841),
+                 (-17+dx,587,895),(-52+dx,811,831),(65+dx,936,378),
+                 (123+dx,933,-619),(215+dx,1022+dx,-915),
+                 (656+dx,1001+dx,-885),(782+dx,970,-638),
+                 (782+dx,796.32,-615)],11.8,'brushed')
+
+
+
+def _apt_optics(s):
+    _flange(s,(0,0,-112),56,23.5,17,(180,0,0),True)
+    # Fold the lower optical path into the horizontal objective.
+    s.box((0,0,-154),(42,64,6),'mirror',(-45,0,0),bevel=.65)
+    s.cyl((0,0,-208),14,48,'anodized',hit=True)
+    s.box((0,169,-241),(68,396,18),'brushed',bevel=2,hit=True)
+    s.box((10,263,51),(85,192,8),'steel',bevel=2,hit=True)
+    s.box((10,177,33),(84,18,33),'brushed',bevel=2,hit=True)
+    for top,x,z,dy in [(True,10,0,0),(False,0,-153,-89)]:
+        def sleeve(y,ro,ri,length,m):
+            s.ring((x,y+dy,z),ro,ri,length,m,FRONT,n=56)
+        sleeve(243,23.3,19,137,'anodized')
+        sleeve(323,20.8,14,33,'black')
+        s.cyl((x,179+dy,z),17.8,3,'darkglass',FRONT,n=64)
+        sleeve(185,27.5,22,21,'black')
+        for y in (203,234,244,290,298,305,333):
+            sleeve(y,24,18,2.8,'plastic')
+        sleeve(281,25,21,16,'black')
+        for _,u,v in circle(25,34):
+            s.cyl((x+u,281+dy,z+v),1.45,14,'anodized',FRONT,n=8)
+        for y in (258,321):
+            sleeve(y,35,23 if y==258 else 20,15,'brushed')
+            s.box((x,y+dy,39 if top else -207),(62,15,18 if top else 50),
+                  'brushed',bevel=2,hit=True)
+            for sign in (-1,1):
+                s.box((x+sign*34,y+dy,z),(9,15,26),'brushed',bevel=2)
+                bolt(s,(x+sign*34,y+dy,z+13),3.3)
+                if top: bolt(s,(x+sign*28,y,55),3)
+        s.contact('cyl',(x,255+dy,z),(25,167),FRONT)
+        for y in (258,321):s.contact('cyl',(x,y+dy,z),(36,15),FRONT)
+        s.cyl((x,343+dy,z),16,12,'anodized',FRONT)
+        s.box((x,365+dy,z),(34,37,29),'white',bevel=2,hit=True)
+        s.label('SIDE' if top else 'BASE',(x+17.1,364+dy,z),19,6,(90,0,90),'#24232a')
+        s.box((x,383+dy,z),(33,6,28),'black',bevel=2)
+        s.box((x,392+dy,z),(18,13,6),'shell_apt',bevel=.9)
+        s.cable([(x,398+dy,z),(x+4,422+dy,z+3),(x+40,439+dy,z-2),
+                 (x+75,450+dy,z-14),(91,458 if top else 399,-62 if top else -159)],2.4)
+    s.box((91,407,-159),(13,18,8),'black',bevel=.7)
+    s.box((91,458,-64),(13,9,13),'black',bevel=.7)
 
 
 def _apt_lock(s):
@@ -566,7 +1045,7 @@ def _apt_lock(s):
         s.cyl((314,-338+i*9,0),56.2,2.9,'brushed',FRONT)
     s.box((314,-233,0),(117,64,99),'plastic',bevel=4,hit=True)
     s.cyl((314,-193,0),38,20,'black',FRONT)
-    s.cable([(314,-181,2),(363,-146,-28),(414,97,-225),(206,400,-197),(128,417,-204)],6)
+    s.cable([(314,-181,2),(363,-146,-28),(392,97,-222),(224,358,-222),(127,413,-208)],6)
     s.cyl((314,-527,0),31,116,'titanium',FRONT,True)
     _flange(s,(314,-599,0),56.75,31,35,FRONT)
     s.cyl((314,-618,0),37,12,'silver',FRONT)
@@ -576,7 +1055,15 @@ def _apt_lock(s):
         s.ring((314,y,0),16,9,7,'silver',FRONT)
     s.cyl((314,-550,-72),19,96,'silver',hit=True)
     _flange(s,(314,-550,-86),32,18,12,(180,0,0),bolts=6)
-    s.box((314,-550,-142),(61,61,65),'blue',hit=True,bevel=4)
+    s.cyl((314,-550,-112),29,14,'brushed')
+    s.box((314,-550,-146),(61,61,60),'red',hit=True,bevel=6)
+    s.box((314,-550,-168),(60.7,60.7,18),'plastic',bevel=3)
+    s.label('VACUUM',(314,-580.7,-137),44,7,FRONT,'#f8f6dd')
+    s.label('LOAD LOCK',(314,-580.7,-146),39,4,FRONT)
+    s.cyl((314,-550,-180),9,8,'brass',n=6)
+    s.cyl((314,-550,-189),6,11,'black')
+    s.cable([(314,-550,-194),(327,-548,-241),(434,-437,-248),(490,-317,-215),
+             (489,-106,-238),(481,85,-240),(410,372,-229),(147,447,-190)],3.4,'rubber')
     # Stock Y and X ferromagnetic drive envelopes are stationary. The
     # collars slide/rotate outside; the specimen and rod move inside.
     s.ring((419,-440,0),33,22,18,'brushed',EAST)
@@ -592,14 +1079,15 @@ def _apt_lock(s):
     s.cyl((314,-440,-74),32,7,'aluminum')
     s.cyl((314,-440,-99),14,42,'steel')
     s.cable([(314,-440,-119),(307,-419,-168),(249,-320,-200),
-             (397,-43,-228),(375,301,-238),(100,416,-196)],2,'red')
+             (360,-43,-228),(287,245,-238),(104,413,-196)],2,'red')
 
 
 def _apt_buffer(s):
     # Upright buffer with two perpendicular transfer bores; the carousel
     # axis is offset 35 mm from each, matching the tangential dovetail rails.
     _barrel(s,(45,-405,0),65,61,-211,141,
-            [(124,22,-24,24),(236,22,-24,24),(326,22,-24,24)])
+            [(124,22,-24,24),(236,22,-24,24),(326,22,-24,24),
+             (225,22,54,111),(315,22,54,111)])
     for z,r in [(164,44),(-235,31)]:
         _flange(s,(45,-405,z),76, r,44,O if z>0 else (180,0,0),z>0,12)
     for sign in (-1,1):
@@ -611,6 +1099,7 @@ def _apt_buffer(s):
         center=np.array([45,-405,40])
         s.ring(center+direction*104,34,30,78,'silver',rot)
         _flange(s,center+direction*149,56.75,29,36,rot,True)
+        s.contact('cyl',center+direction*111,(34,61),rot)
     s.ring((123,-440,0),35,25,66,'titanium',EAST)
     _flange(s,(155,-440,0),56.75,30,35,EAST)
     # Main transfer tube and bellows.
@@ -643,7 +1132,15 @@ def _apt_buffer(s):
     _flange(s,(-102,-405,-143),76,50,39,(0,-90,0),bolts=12)
     s.cyl((-180,-405,-143),70,125,'aluminum',EAST,True)
     s.box((-270,-393,-140),(72,143,143),'anodized',hit=True,bevel=5)
-    s.label('nEXT',(-254,-465,-125),36,11,FRONT,'#ffefde')
+    s.label('TURBO',(-254,-465,-125),38,9,FRONT,'#ffefde')
+    s.label('BUFFER',(-254,-465,-136),34,5,FRONT)
+    for j in range(9):
+        s.ring((-225+j*4.7,-405,-143),71.5,69.9,2,'brushed',EAST,n=56)
+    for j in range(2):
+        p=union(s,(-281-16*j,-465,-147),FRONT,5)
+        s.cable([p,(-285-16*j,-521,-195),(-331-16*j,-503,-246),
+                 (-408-11*j,-274,-203),(-386-10*j,311,-235),
+                 (-233-7*j,419+8*j,-233),(-89,452+10*j,-208)],2.7)
     s.box((-207,-402,-66),(115,115,15),'plastic',bevel=4)
     s.cyl((-207,-402,-56),51,7,'black')
     for i in range(7):
@@ -651,8 +1148,11 @@ def _apt_buffer(s):
     for k in (-1,1):
         s.box((-207,-402,-50),(2,132,1.1),'steel',(0,0,45*k))
     s.cyl((-316,-397,-139),18,29,'steel',EAST)
+    for x in (-309,-324):
+        s.ring((x,-397,-139),21,17.7,5,'brushed',EAST)
+        bolt(s,(x,-403,-119.1),2.4,hexhead=True)
     s.cable([(-330,-397,-139),(-430,-394,-154),(-464,-361,-259),
-             (-479,116,-387),(-441,431,-244),(-276,507,-212),(-70,477,-166)],12,'steel')
+             (-479,116,-387),(-441,431,-244),(-276,507,-223),(-89,489,-219)],12,'steel')
 
 
 def _apt_valve(b,root,s,name,pos,rot,title):
@@ -665,11 +1165,27 @@ def _apt_valve(b,root,s,name,pos,rot,title):
         s.box(p+R.apply((0,106,side*18)),(80,122,11),'brushed',rot,True,2)
         s.ring(p+R.apply((0,0,side*18)),56,32,11,'titanium',rot)
     s.box(p+R.apply((0,-49,0)),(78,20,47),'brushed',rot,True,3)
-    s.box(p+R.apply((0,217,0)),(111,96,42),'anodized',rot,True,6)
+    # Pneumatic gate head with end blocks and tie rods. Leave a slot
+    # under the face for the disk to retract without crossing its wall.
+    s.box(p+R.apply((0,175,0)),(107,15,46),'brushed',rot,True,3)
+    zrot=(rot[0]-90,rot[1],rot[2])
+    s.cyl(p+R.apply((0,235,0)),22,105,'aluminum',zrot,True)
+    s.box(p+R.apply((0,295,0)),(55,16,55),'anodized',rot,True,4)
+    for u in (-20,20):
+        for v in (-20,20):
+            s.cyl(p+R.apply((u,236,v)),3.1,109,'steel',zrot)
+            bolt(s,p+R.apply((u,303,v)),3.55,zrot)
+    for k in (-1,1):
+        s.box(p+R.apply((k*35,177,17)),(18,12,14),'anodized',rot,bevel=2)
+        pin=p+R.apply((k*34,180,24))
+        s.cyl(pin,4,8,'blue',rot)
+        s.cyl(p+R.apply((k*12,294,30)),4,9,'black',rot)
+        s.cable([p+R.apply(v) for v in [(k*34,180,27),(k*39,201,39),
+                                         (k*28,284,47),(k*12,294,34)]],2,'blue')
     for u in (-47,47):
         for v in (27,91,142):
             bolt(s,p+R.apply((u,v,24)),3,rot)
-    s.label('GATE',p+R.apply((0,209,22)),68,14,rot)
+    s.label('ISOLATION',p+R.apply((0,124,23.62)),59,8,rot,'#43464a')
     slide(valve,name,Y,82,title,.34)
     valve.cyl(O,37,9,'brushed',hit=True,n=64)
     valve.ring((0,0,-4.7),36,34,1.2,'rubber',n=64)
@@ -704,7 +1220,7 @@ def _apt_plate(p):
         segment(a,b,(-9.75,-9.75,-gap,-gap),(-7.16,-7.16,-gap,-gap))
         segment(a,b,(gap,gap,9.75,9.75),(gap,gap,7.16,7.16))
     p.contact('box',(-1,0,0),(22,14.31,5))
-    p.label('OXBA',(-9.5,0,2.51),7,2.3,(0,0,90),'#633624')
+    p.label('01',(-9.5,0,2.51),4,2.3,(0,0,90),'#633624')
     p.box((0,0,4.5),(11,8,4),'CuCrZr',(0,0,45),True,.42)
     for u in (-2.47,0,2.47):
         p.cyl((u,u,6.48),1.28,.06,'black')
@@ -804,7 +1320,7 @@ def _apt_rod(base,load):
 def _apt_stage(s):
     # Analysis receptacle in transfer pose; microelectrode faces -x detector.
     # Recess behind the guide to clear the unlocking cross-pin.
-    s.box((21.4,0,0),(16,44,65),'CuCrZr',bevel=1.2,hit=True)
+    s.box((17.45,2,0),(8,43,58),'CuCrZr',bevel=1.1,hit=True)
     for sign in (-1,1):
         s.box((13,0,sign*17.4),(.85,44,29.8),'CuCrZr',bevel=.3,hit=True)
         z=sign*15.3
@@ -815,13 +1331,48 @@ def _apt_stage(s):
             bolt(s,(7.5,y,z),1.65,(0,-90,0))
             bolt(s,(9,y,sign*24.8),1.8,(0,-90,0))
     s.box((11,16.4,0),(6,7.72,19),'brushed',bevel=.3)
-    s.box((38,0,14),(16,59,67),'tan',bevel=2)
-    s.box((31,0,55),(57,69,16),'anodized',bevel=2)
-    for y in (-25,25):
-        for x in (10,49):
-            s.cyl((x,y,123),5,122,'steel')
-    s.box((-20,0,30),(22,37,13),'CuCrZr',bevel=1)
-    s.cyl((-22,0,102),6,136,'brushed')
+    # Sapphire isolation, grounded backplate, ceramic spacers and piezo
+    # carriage. The thin window at the front clears the cross-pin.
+    s.box((25,8.75,.7),(3,42.5,35),'glass',bevel=.55)
+    s.box((31.5,5,1.2),(2,35,36),'steel',bevel=.4)
+    for z in (-15.7,15.7):
+        for y in (-8,17):
+            s.cyl((27.6,y,z),2.75,16,'tan',EAST)
+            bolt(s,(35.6,y,z),2.05,EAST)
+    for x in (36.5,66.5):
+        s.box((x,0,9),(4.2,31,49),'brushed',bevel=.5)
+    for i in range(7):
+        s.box((40+i*3.75,0,4),(3.7,27,32),'tan' if i%2 else 'anodized',bevel=.42)
+    for y in (-14.5,14.5):
+        for z in (-10,22):
+            s.cyl((51,y,z),2.25,28.4,'steel',EAST)
+            bolt(s,(68.75,y,z),1.7,EAST)
+    s.box((32,0,34.5),(107,42,2),'steel',bevel=.8)
+    s.box((29,0,37.3),(122,69,4),'brushed',bevel=1)
+    s.box((0,0,52.2),(69,69,4),'anodized',bevel=1)
+    for x,y in ((-8,-30),(-8,30),(27,0)):
+        s.cyl((x,y,44.7),5.1,10.8,'steel')
+        s.cyl((x,y,119.6),2.35,131,'steel')
+        for z in (59,183.5):
+            s.cyl((x,y,z),4.2,9.6,'brass',n=6)
+        bolt(s,(x,y,35),2.75,(180,0,0))
+    s.box((-20,0,28.6),(22,35,12),'CuCrZr',bevel=1.2)
+    for x,y in [(-25,24),(-25,-24),(20,26),(20,-26),(76,20),(76,-20)]:
+        bolt(s,(x,y,54.2 if x<35 else 39.3),2.6)
+    for z,r,h,m in [(63,15,12,'steel'),(73,33,8,'CuCrZr'),(86,30,18,'brushed'),
+                    (131,16,72,'brass'),(176,34,18,'CuCrZr'),(185,24,1.8,'steel'),
+                    (227.7,26,83.3,'brushed'),(358,34,180,'CuCrZr')]:
+        s.cyl((104.5,10,z),r,h,m,n=48)
+    s.box((33,29,0),(6.5,14,23),'CuCrZr',bevel=.6)
+    for z in (-7,7):
+        bolt(s,(29.74,29,z),2,(0,-90,0))
+    for i in range(9):
+        t=i-4
+        s.cable([(33,35,t),(42,45,t),(63,43,-8+t),
+                 (85,28,-8+t),(105+t,13,5),(104+t,10,57)],.66,'CuCrZr',n=6)
+    for k in range(4):
+        s.cable([(41+4*k,-16,1),(41+4*k,-38,21),(41+4*k,-43,62),
+                 (44+2*k,-61,130),(46+k,-80,187)],.42,'ceramic' if k%2 else 'rubber',n=6)
     s.ring((-20,0,0),24,4,8,'brushed',EAST)
     s.ring((-15,0,0),6.8,1,2,'silver',EAST)
     for _,y,z in circle(18,8):
@@ -830,8 +1381,11 @@ def _apt_stage(s):
     s.site('electrode',(-14,0,0))
 
 
-def oxcart(b):
-    b.material('titanium','#c3b49b',.86,.255)
+def atom(b):
+    b.material('titanium','#c4bdae',.91,.235)
+    b.material('titanium_raw','#c1b7a6',.84,.30)
+    b.material('silicon','#313546',.76,.14)
+    b.material('ceramic','#dbceba',.075,.31)
     b.material('shield_apt','#c79744',.92,.28)
     b.material('CuCrZr','#c88458',.81,.29)
     b.material('tan','#c0a577',.18,.36)
@@ -848,6 +1402,7 @@ def oxcart(b):
     for y in (-221,-169):
         buf.ring((10,y,0),36,27,11,'steel',FRONT)
     _apt_stage(lab)
+    _apt_inner(lab)
     _apt_rod(lab,True)
     _apt_rod(lab,False)
     _apt_carousel(lab)
@@ -877,14 +1432,34 @@ def oxcart(b):
     _gate(b,'return','Seat the specimen, unlock the pin and keep the analysis gate open.',
           deliver=(D,.24),grip=0,gate_mc=82)
     b.robot=(651,-440,APT_Z)
+    on_rail=dict(roll=90,push=L,release=90,leave=L)
+    held=dict(**on_rail,index=90,reach=P,grip=90)
+    def state(**kw):
+        return {'lab.'+k:v for k,v in kw.items()}
     cut=[main.id,buf.id,ll.id]
-    b.view('Oxcart',(-2220,-3070,2020),(247,-63,1058))
-    b.view('Chambers',(-966,-1234,1805),(122,-274,1062))
-    b.view('Load lock',(652,-1043,1454),(588,-433,1055))
-    b.view('Transfer · cutaway',(-387,-760,1470),(142,-302,1044),cut)
-    b.view('Load-lock puck · cutaway',(310,-483,1098),(342,-440,1058),cut)
-    b.view('Carousel · cutaway',(-85,-600,1195),(29,-410,1024),cut)
-    b.view('Analysis · cutaway',(-61,-118,1114),(1,-13,1060),cut)
+    b.layer('Installed')
+    b.layer('Transfer path',cut,'Chamber walls hidden. The two gates, collars, carousel and carrier remain live.')
+    b.layer('Buffer open',[buf.id],'Open buffer. Four channels per level; only the upper channel receives the carrier.')
+    b.layer('Detector exposed',[main.id],'Vacuum wall hidden. The detector faces the stage along the horizontal analysis axis.')
+    b.layer('Captured carrier',cut,'Buffer cross-pin engaged in the dovetail slot.',static=True,pose=state(**held))
+    b.layer('Specimen seated',cut,'Carrier seated at the cold stage with the tool withdrawn.',static=True,
+            pose=state(**{**held,'grip':0,'deliver':D,'return':P+D}))
+    b.view('Installation',(-2010,-2719,1952),(319,-77,1053),layer='Installed')
+    b.view('Chambers',(816,457,1760),(55,-168,1094),layer='Installed')
+    b.view('Load lock',(755,-921,1454),(558,-471,1048),layer='Installed')
+    b.view('Transfer · cutaway',(-387,-760,1470),(142,-302,1044),layer='Transfer path')
+    b.view('Load-lock puck · cutaway',(314,-473,1085),(345,-440,1059),layer='Transfer path')
+    b.view('Carousel · cutaway',(-85,-600,1195),(29,-410,1024),layer='Transfer path')
+    b.view('Analysis · cutaway',(-58,-124,1088),(11,-3,1060),layer='Transfer path')
+    b.view('Cold head',(1016,254,1742),(103,12,1565),layer='Installed')
+    b.view('Positioning cameras',(491,420,992),(10,215,982),layer='Installed')
+    b.view('Delay-line detector',(43,191,1142),(-146,0,1055),layer='Detector exposed')
+    b.view('Buffer pin',(-42,-459,1070),(3,-412,1055),layer='Captured carrier')
+    b.view('Analysis stage',(-53,-140,1021),(21,0,1062),layer='Specimen seated')
+    b.view('Needle and aperture',(-5,37,1058),(-6,0,1055),layer='Specimen seated')
+    b.view('Transfer section',(32,-305,2177),(54,-228,1055),layer='Installed',section=('-z',1055))
+    b.view('Analysis section',(-24,-760,1196),(16,0,1138),layer='Installed',section=('y',0))
+    b.view('Buffer section',(201,-1058,1259),(164,-430,1050),layer='Installed',section=('y',-440))
     load=[
         ('Turn the carrier upright',_target(roll=90)),
         ('Open the load-lock gate',_target(gate_ll=82)),
@@ -901,10 +1476,6 @@ def oxcart(b):
              ('Withdraw the empty shaft',_target(**{'return':P+D})),
              ('Isolate analysis with the specimen seated',_target(gate_mc=0,gate_ll=0,
                      deliver=(D,.25),index=(90,.09),**{'return':P+D}))]
-    on_rail=dict(roll=90,push=L,release=90,leave=L)
-    held=dict(**on_rail,index=90,reach=P,grip=90)
-    def state(**kw):
-        return {'lab.'+k:v for k,v in kw.items()}
     b.task('buffer','Load the buffer carousel','Transfer the specimen through the load lock; release and isolate it.',
            load,view='Transfer · cutaway')
     b.task('dock','Dock the buffer arm','Turn the upper rail and capture the specimen with the buffer pin.',
@@ -914,7 +1485,6 @@ def oxcart(b):
     b.task('exchange','Load lock to analysis','Hand off a specimen at the carousel, load the stage and isolate both gates.',
            load+dock+analyze,view='Transfer · cutaway',robot=(248,-928,954))
     b.notes=[
-        'FAU Oxcart · original parametric reconstruction from installation photos and A-12 v129. Titanium voltage-pulse configuration; the laser upgrade and cryogenic suitcase are omitted.',
+        'Titanium voltage-pulse atom probe. The laser upgrade and cryogenic suitcase are omitted.',
         'One regular 25 × 19.5 × 9 mm carrier, upper carousel level at transfer height. The collars are manual and the two gates powered. The stage stays in its transfer pose.',
-        'Hand-offs use guided joints. Pin angles, friction, tolerances and mass are estimates. Cable shapes and the needle are illustrative. Chamber pressure is assumed equalized; no field evaporation or vacuum dynamics.',
-        'Design: P. Felfer et al., Microscopy and Microanalysis 28 (2022), 1255–1263. ERC HydMet 805065; DFG laser upgrade 516600907.']
+        'Hand-offs use guided joints. Pin angles, friction, tolerances and mass are estimates. Cables, positioning optics, detector, cold link and needle are illustrative. Chamber pressure is assumed equalized; no field evaporation or vacuum dynamics.']

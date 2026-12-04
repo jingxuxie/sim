@@ -1,9 +1,9 @@
 [
   {
-    "scene": "ldsl",
-    "id": "ldsl.expose",
+    "scene": "dilution",
+    "id": "dilution.expose",
     "title": "Expose and withdraw the sample carrier",
-    "goal": "Release the Q423 stack, lower it clear of the sample, and slide out the QCage.24.",
+    "goal": "Release the shields, lower them clear of the sample and slide the 24-port carrier forward.",
     "steps": [
       {
         "label": "Back off the bottom retainer two turns",
@@ -45,8 +45,8 @@
     ]
   },
   {
-    "scene": "ldsl",
-    "id": "ldsl.seat",
+    "scene": "dilution",
+    "id": "dilution.seat",
     "title": "Install and shield a carrier",
     "goal": "Seat both rails before raising and retaining the magnetic shield.",
     "steps": [
@@ -89,8 +89,8 @@
     ]
   },
   {
-    "scene": "ldsl",
-    "id": "ldsl.wiring",
+    "scene": "dilution",
+    "id": "dilution.wiring",
     "title": "Reseat a side-loading wiring module",
     "goal": "Withdraw one preassembled RF loom, return its blocks to the matching notches, then secure the keeper.",
     "steps": [
@@ -140,8 +140,8 @@
     ]
   },
   {
-    "scene": "rutgers",
-    "id": "rutgers.dock",
+    "scene": "modular",
+    "id": "modular.dock",
     "title": "Dock and align the STM head",
     "goal": "Seat the 92 g head on the ambient plug, locate the marker and stop at the coarse standoff.",
     "steps": [
@@ -196,8 +196,8 @@
     ]
   },
   {
-    "scene": "rutgers",
-    "id": "rutgers.exchange",
+    "scene": "modular",
+    "id": "modular.exchange",
     "title": "Service the tip holder",
     "goal": "Brace the scanner while unseating and reseating the tip holder. Refit the sample.",
     "steps": [
@@ -301,8 +301,8 @@
     ]
   },
   {
-    "scene": "rutgers",
-    "id": "rutgers.deliver",
+    "scene": "modular",
+    "id": "modular.deliver",
     "title": "Hand off the UHV head",
     "goal": "Turn the loaded fork toward the warm chamber and lift its carousel to accept the puck.",
     "steps": [
@@ -361,8 +361,8 @@
     ]
   },
   {
-    "scene": "dynacool",
-    "id": "dynacool.open",
+    "scene": "transport",
+    "id": "transport.open",
     "title": "Open the sample port",
     "goal": "Unlatch the KF-40 clamp and clear the baffles.",
     "steps": [
@@ -434,8 +434,8 @@
     ]
   },
   {
-    "scene": "dynacool",
-    "id": "dynacool.index",
+    "scene": "transport",
+    "id": "transport.index",
     "title": "Index and seat the puck",
     "goal": "Start at the indexing ring. Align, seat and release the keyed puck.",
     "steps": [
@@ -482,8 +482,8 @@
     ]
   },
   {
-    "scene": "dynacool",
-    "id": "dynacool.exchange",
+    "scene": "transport",
+    "id": "transport.exchange",
     "title": "Install a transport puck",
     "goal": "Load the resistivity puck, park the tool and reseal the port.",
     "steps": [
@@ -871,8 +871,8 @@
     ]
   },
   {
-    "scene": "omicron",
-    "id": "omicron.load",
+    "scene": "ltstm",
+    "id": "ltstm.load",
     "title": "Load the six-slot carousel",
     "goal": "Insert a plate from the fast-entry load lock and isolate it before indexing.",
     "steps": [
@@ -931,8 +931,8 @@
     ]
   },
   {
-    "scene": "omicron",
-    "id": "omicron.sample",
+    "scene": "ltstm",
+    "id": "ltstm.sample",
     "title": "Seat a sample in the STM",
     "goal": "Use the pincer to load the downward-facing sample behind the thermal shields.",
     "steps": [
@@ -1014,8 +1014,8 @@
     ]
   },
   {
-    "scene": "omicron",
-    "id": "omicron.transfer",
+    "scene": "ltstm",
+    "id": "ltstm.transfer",
     "title": "Load lock to coarse approach",
     "goal": "Move the same plate through both handoffs, close the shields and position the tip.",
     "steps": [
@@ -1167,208 +1167,8 @@
     ]
   },
   {
-    "scene": "openstm",
-    "id": "openstm.unload",
-    "title": "Remove the sample",
-    "goal": "Release the magnet and park the graphite sample clear of the tip.",
-    "steps": [
-      {
-        "label": "Lift the sample off the table",
-        "target": {
-          "lab.lift_sample": [
-            18,
-            0.1
-          ]
-        }
-      },
-      {
-        "label": "Carry to the front nest",
-        "target": {
-          "lab.transfer": [
-            56,
-            0.1
-          ]
-        }
-      },
-      {
-        "label": "Set the sample down",
-        "target": {
-          "lab.transfer": [
-            56,
-            0.1
-          ],
-          "lab.lift_sample": [
-            0,
-            0.1
-          ]
-        }
-      }
-    ],
-    "start": {},
-    "view": "Microscope",
-    "robot": [
-      98,
-      -70,
-      1110
-    ]
-  },
-  {
-    "scene": "openstm",
-    "id": "openstm.load",
-    "title": "Load and advance",
-    "goal": "Seat the sample, close the hood, then reduce the mechanical gap from 2.2 mm to 0.1 mm.",
-    "steps": [
-      {
-        "label": "Raise the sample from the front nest",
-        "target": {
-          "lab.lift_sample": [
-            18,
-            0.1
-          ]
-        }
-      },
-      {
-        "label": "Align over the magnet",
-        "target": {
-          "lab.transfer": [
-            0,
-            0.1
-          ]
-        }
-      },
-      {
-        "label": "Seat the sample facing the tip",
-        "target": {
-          "lab.transfer": [
-            0,
-            0.1
-          ],
-          "lab.lift_sample": [
-            0,
-            0.1
-          ]
-        }
-      },
-      {
-        "label": "Lift the empty cover",
-        "target": {
-          "lab.lift_cover": [
-            38,
-            0.3
-          ]
-        }
-      },
-      {
-        "label": "Center over the shell",
-        "target": {
-          "lab.park_cover": [
-            0,
-            0.02
-          ]
-        }
-      },
-      {
-        "label": "Seat the cover inside the lip",
-        "target": {
-          "lab.park_cover": [
-            0,
-            0.02
-          ],
-          "lab.lift_cover": [
-            0,
-            0.1
-          ]
-        }
-      },
-      {
-        "label": "Advance to a 0.10 mm gap",
-        "target": {
-          "lab.approach": [
-            2.1,
-            0.01
-          ],
-          "lab.transfer": [
-            0,
-            0.1
-          ],
-          "lab.lift_sample": [
-            0,
-            0.1
-          ]
-        }
-      }
-    ],
-    "start": {
-      "lab.transfer": 56
-    },
-    "view": "Dust cover",
-    "robot": [
-      98,
-      -70,
-      1110
-    ]
-  },
-  {
-    "scene": "openstm",
-    "id": "openstm.retract",
-    "title": "Retract and uncover",
-    "goal": "Retract the piezo slider, then move the dust cover into its tray.",
-    "steps": [
-      {
-        "label": "Back away from the tip",
-        "target": {
-          "lab.approach": [
-            0,
-            0.015
-          ]
-        }
-      },
-      {
-        "label": "Lift above the scanner",
-        "target": {
-          "lab.lift_cover": [
-            38,
-            0.28
-          ]
-        }
-      },
-      {
-        "label": "Move to the back tray",
-        "target": {
-          "lab.park_cover": [
-            76,
-            0.12
-          ]
-        }
-      },
-      {
-        "label": "Set the cover down",
-        "target": {
-          "lab.park_cover": [
-            76,
-            0.12
-          ],
-          "lab.lift_cover": [
-            0,
-            0.1
-          ]
-        }
-      }
-    ],
-    "start": {
-      "lab.park_cover": 0,
-      "lab.approach": 2.1
-    },
-    "view": "Dust cover",
-    "robot": [
-      98,
-      -70,
-      1110
-    ]
-  },
-  {
-    "scene": "oxcart",
-    "id": "oxcart.buffer",
+    "scene": "atom",
+    "id": "atom.buffer",
     "title": "Load the buffer carousel",
     "goal": "Transfer the specimen through the load lock; release and isolate it.",
     "steps": [
@@ -1440,8 +1240,8 @@
     ]
   },
   {
-    "scene": "oxcart",
-    "id": "oxcart.dock",
+    "scene": "atom",
+    "id": "atom.dock",
     "title": "Dock the buffer arm",
     "goal": "Turn the upper rail and capture the specimen with the buffer pin.",
     "steps": [
@@ -1487,8 +1287,8 @@
     ]
   },
   {
-    "scene": "oxcart",
-    "id": "oxcart.stage",
+    "scene": "atom",
+    "id": "atom.stage",
     "title": "Load the analysis stage",
     "goal": "Deliver the carrier to the stage and close the gate behind the shaft.",
     "steps": [
@@ -1571,8 +1371,8 @@
     ]
   },
   {
-    "scene": "oxcart",
-    "id": "oxcart.exchange",
+    "scene": "atom",
+    "id": "atom.exchange",
     "title": "Load lock to analysis",
     "goal": "Hand off a specimen at the carousel, load the stage and isolate both gates.",
     "steps": [
@@ -1732,10 +1532,10 @@
     ]
   },
   {
-    "scene": "fse",
-    "id": "fse.load",
+    "scene": "loader",
+    "id": "loader.load",
     "title": "Dock the cart and load the sample",
-    "goal": "Align the BF78 with the bottom port, engage both hand clamps, then raise the insert past the open valve.",
+    "goal": "Align the insert with the bottom port, engage both hand clamps, then raise the insert past the open valve.",
     "steps": [
       {
         "label": "Roll the cart under the bottom port",
@@ -1787,8 +1587,8 @@
     ]
   },
   {
-    "scene": "fse",
-    "id": "fse.recover",
+    "scene": "loader",
+    "id": "loader.recover",
     "title": "Recover the insert and undock",
     "goal": "Lower the carrier clear of the valve, isolate the port, then take the cart to the service position.",
     "steps": [

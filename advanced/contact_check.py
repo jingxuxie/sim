@@ -29,19 +29,16 @@ class Case:
     roll: float = 0.        # TCP roll around world X, degrees
     side: str = 'right'
 
-    @property
-    def lead(self):
-        # Retract the powered piezo before lifting the passive dust cover.
-        return {'lab.approach': 0} if self.task == 'openstm.retract' else None
+    lead: dict | None = None
 
 
 CASES = (
-    Case('ldsl.seat', 'carrier', 'carrier',
+    Case('dilution.seat', 'carrier', 'carrier',
          (-1.013830961,-1.440957534,1.762156267,-2.553360493,.528451707,3.612245920,1.868830782),
          (74,56,74), -15,
          end=(-1.135744498,-1.434622091,1.760263927,-2.460940804,.494462085,3.640314433,1.871344745),
          fraction=.63),
-    Case('fse.load', 'cart', 'cart_panels',
+    Case('loader.load', 'cart', 'cart_panels',
          (.366227605,-.661294067,.469671072,-3.002394902,.40306897,2.354036327,1.240358171),
          (27,4,27), -15,
          end=(.241003706,-.477256203,.444080877,-2.884030543,.304763499,2.423864206,1.193578379),
@@ -50,19 +47,16 @@ CASES = (
          (-.61334846,1.559764814,1.121544939,-2.144517498,2.89729999,1.565759969,-.405606449),
          (63,42,63), -40,
          end=(-.711183657,1.656659217,1.24647612,-2.207404848,2.86848568,1.602956161,-.579521894)),
-    Case('dynacool.index', 'index', 'inserter',
+    Case('transport.index', 'index', 'inserter',
          (.32316443,.41059222,.18783987,-1.64964853,-.08419911,2.05232696,2.89097588),
          (38,21,38), 85),
-    Case('oxcart.buffer', 'roll', 'll_bayonet',
+    Case('atom.buffer', 'roll', 'll_bayonet',
          (.246958711,-.003566569,.243566012,-2.361750851,.001217934,2.358288689,-.295737367),
          (46,32,48), 85, roll=92.8),
-    Case('openstm.retract', 'lift_cover', 'hood',
-         (.375872641,.356032769,.134948362,-1.690491652,-.052680859,2.042988713,1.311827817),
-         (68,51,73), 35, dz=38.15),
-    Case('rutgers.dock', 'dock', 'head',
+    Case('modular.dock', 'dock', 'head',
          (.365915485,.293703099,.157279726,-1.730084231,-.050356471,2.019867664,1.323837918),
-         (9,9,40), -25, dz=-34),  # press on the head with both pads
-    Case('omicron.load', 'valve', 'blade',
+         (9,9,40), -25, dz=-32.4),  # press the pickup plate with both pads
+    Case('ltstm.load', 'valve', 'blade',
          (.025247453,.348634857,.009419132,-1.531747804,-.003378247,1.880367519,.820527254),
          (32,15,35), 50, dz=56.25, side='left'),
 )
@@ -74,7 +68,7 @@ def path(case, env, arm):
     if case.end:
         yield from np.linspace(q, q + case.fraction * (np.array(case.end) - q), 151)
         return
-    if case.task == 'dynacool.index':
+    if case.task == 'transport.index':
         # Slow the wrist near the keyway. Record feedback commands for replay.
         for _ in range(650):
             q[6] -= np.clip(.03 * math.radians(90.6 - env.q['lab.index']), 0, .005)
@@ -137,7 +131,7 @@ def run(case, commands, gripping):
             a, b = map(int, c.geom)
             if c.dist > 0:
                 continue
-            if floor in (a, b) and case.task == 'fse.load':
+            if floor in (a, b) and case.task == 'loader.load':
                 # The cart wheels rest on the floor in both runs.
                 other = b if a == floor else a
                 assert m.geom(other).name.startswith('lab.cart.')

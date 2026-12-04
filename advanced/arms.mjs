@@ -3,6 +3,7 @@
 // sessions never download robot meshes or the glTF parser.
 import * as T from 'three';
 import {ContactOverlay} from '../contact-overlay.js';
+import {platform,drivePanel} from './cart.mjs';
 import {mergeGeometries} from '../vendor/three/BufferGeometryUtils.js';
 
 let library;
@@ -22,6 +23,7 @@ function models(){
 const V=(...p)=>new T.Vector3(...p);
 const basis=new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI/2);
 const workspace='Robot workspace';
+const floorPlan='Drive · floor plan';
 const fingertips='Fingertips';
 
 function stand(height){
@@ -70,11 +72,13 @@ function inFrame(object,pose){
 }
 
 export class Arms{
-  constructor(view,controls,command){
+  constructor(view,controls,command,drive){
     this.view=view;this.container=controls;this.command=command;
     this.scene=new T.Group();
     this.scene.visible=false;
     this.links=[];this.columns=[];this.panels={};
+    this.drive=drive;
+    this.brake=()=>Object.values(this.panels).forEach(p=>p.drive?.stop());
     this.select=document.querySelector('#camera');
     this.tip=document.querySelector('#tip');
     this.normalTip=this.tip?.textContent;
@@ -99,6 +103,13 @@ export class Arms{
     for(const [side,config] of Object.entries(rig.arms)){
       for(const link of arm.scene.children)track(link.name.replace('robot_',side+'_'),link);
       track(side+'_wrist_camera',wrist.scene);
+      if(config.drive){
+        const {parts,mark}=platform(config.drive,side);
+        this.links.push(...parts);
+        this.columns.push(...parts,mark);
+        this.scene.add(...parts,mark);
+        continue;
+      }
       const [x,y,height,yaw]=config.base;
       const column=stand(1000*height);
       column.position.set(x*1000,y*1000,0);column.rotation.z=yaw;
@@ -106,7 +117,12 @@ export class Arms{
     }
     track('overhead_mount',overhead.scene);
     this.view.scene.add(this.scene);
+    this.view.robot=this.scene;
     this.options=tag(this.select,'optgroup');this.options.label='Robot views';
+    if(rig.arms.left.drive){
+      this.options.append(new Option(floorPlan,floorPlan));
+      window.addEventListener('blur',this.brake);
+    }
     if(closeup)this.options.append(new Option(fingertips,fingertips));
     this.options.append(new Option(workspace,workspace),
                         new Option('Left wrist · D415',rig.arms.left.camera),
@@ -129,6 +145,7 @@ export class Arms{
       const name=side[0].toUpperCase()+side.slice(1);
       menu.append(new Option(name+' Panda',side));
       const body=tag(ui,'div'),target=arm.home.slice();
+      const drive=arm.drive?drivePanel(body,side,arm.drive,this.drive):null;
       const fields=[];
       const send=()=>this.command({[side]:target.slice()});
       for(const i of [7,0,1,2,3,4,5,6]){
@@ -159,7 +176,7 @@ export class Arms{
         showTarget();
         fields[i]={out,showTarget,factor,unit};
       }
-      this.panels[side]={body,fields,home:()=>{
+      this.panels[side]={body,fields,drive,home:()=>{
         arm.home.forEach((q,i)=>{target[i]=q;fields[i].showTarget();});
         send();
       }};
@@ -177,21 +194,21 @@ export class Arms{
       v.select(fingertips,this.closeup);
       return;
     }
-    if(choice!==workspace&&!this.state?.cameras[choice])return;
+    if(choice!==workspace&&choice!==floorPlan&&!this.state?.cameras[choice])return;
     // Restore the physical covers if switching from a cutaway.
     v.select(v.spec.views[0].name);
-    if(choice===workspace){
+    if(choice===workspace||choice===floorPlan){
       // Include the floor pads and camera stem even for asymmetric
       // stands. Fit each link in perspective rather than boxing in empty
       // far corners of the combined workcell.
-      const back=V(.53,-.76,.38).normalize();
+      const back=(choice===floorPlan?V(0,-.085,1):V(.53,-.76,.38)).normalize();
       const right=V().crossVectors(c.up,back).normalize();
       const up=V().crossVectors(back,right);
       const half=.93*Math.tan(c.fov*Math.PI/360);
       const points=[];
       this.scene.updateMatrixWorld();
       for(const body of this.scene.children){
-        if(!body.visible)continue;
+        if(!body.visible||body===this.overlay?.root||(choice===floorPlan&&body.name==='overhead_mount'))continue;
         const {min,max}=new T.Box3().setFromObject(body);
         for(const x of [min.x,max.x])for(const y of [min.y,max.y])
           for(const z of [min.z,max.z])points.push(V(x,y,z));
@@ -267,11 +284,13 @@ export class Arms{
       if(before&&pose.p.every((v,i)=>Math.abs(v-before.p[i])<.0001)&&
                  pose.q.every((v,i)=>Math.abs(v-before.q[i])<.0000001))continue;
       link.userData.previousPose=pose;
-      inFrame(link,pose);link.quaternion.multiply(basis);
+      inFrame(link,pose);
+      if(!link.userData.nativeAxes)link.quaternion.multiply(basis);
       moved=true;
     }
     for(const [side,q] of Object.entries(state.arms)){
       if(!this.panels[side])continue;
+      this.panels[side].drive?.show(state.drive[side]);
       q.forEach((v,i)=>{
         const {out,factor,unit}=this.panels[side].fields[i];
         const number=Math.round(factor*v*100)/100;
@@ -281,11 +300,14 @@ export class Arms{
     }
     if(!this.scene.visible){
       this.scene.visible=true;
-      this.select.value=this.state.cameras?.[this.initialCamera]||this.initialCamera===workspace
+      this.select.value=this.state.cameras?.[this.initialCamera]||this.initialCamera===workspace||
+         (this.initialCamera===floorPlan&&this.rig.arms.left.drive)
         ?this.initialCamera:this.closeup?fingertips:workspace;
       this.selectCamera();
     }
     if(moved){
+      for(const g of this.columns)if(g.userData.bay)g.visible=!state.arrived;
+      this.view.dirty=true;
       if(this.overlay?.root.visible)this.moveContacts(state);
       this.trackCamera();this.view.draw();
     }
@@ -293,6 +315,7 @@ export class Arms{
 
   dispose(){
     this.disposed=true;
+    window.removeEventListener('blur',this.brake);
     this.overlay?.dispose();
     this.select.removeEventListener('change',this.onSelect);
     if(this.tip)this.tip.textContent=this.normalTip;
@@ -303,6 +326,7 @@ export class Arms{
     this.options?.remove();
     this.ui?.remove();
     this.scene.removeFromParent();
+    this.view.robot=null;this.view.dirty=true;
     this.columns.forEach(column=>{column.geometry.dispose();column.material.dispose();});
     this.view.draw();
   }

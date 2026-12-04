@@ -36,23 +36,23 @@ def _positions(task):
     p = math.pi/2
     cam = [x, y-.14, z+1.13]
     bx, by = x, y-.52
-    if key in ('ldsl','fse','squid'):
+    if key in ('dilution','loader','squid'):
         # Between the front feet. Oblique overhead avoids the opaque cold plates.
         bx, by = 0., min(by, -.59)
         cam = [0., -.87, min(1.86,z+.89)]
-    if key == 'dynacool':
+    if key == 'transport':
         by = -.59
         cam = [-.24,-.36,2.64]
-    if key == 'omicron':
+    if key == 'ltstm':
         by = min(by, -.86)
         cam = [x,-.62,2.18]
-    if key == 'rutgers':
+    if key == 'modular':
         by = min(by,-1.12)
-    half=.365 if key=='fse' else .31
+    half=.365 if key=='loader' else .31
     pair = [[bx-half,by,z-.25,p],[bx+half,by,z-.25,p]]
-    if key=='rutgers' and phase=='deliver':
+    if key=='modular' and phase=='deliver':
         pair[1][0]+=.14  # leave the protruding warm-chamber stick clear
-    if key=='oxcart':
+    if key=='atom':
         cam = [x,y-.12,2.19]
         # Elliptical work area: the two feedthroughs are orthogonal.
         pair = {
@@ -61,7 +61,7 @@ def _positions(task):
             'stage': [[-.38,-1.50,.84,p],[.4,-1.50,.84,p]],
             'exchange': [[-.38,-.99,.57,p],[.61,-1.05,.82,p]]
         }[phase]
-    if key=='dynacool' and phase=='exchange':
+    if key=='transport' and phase=='exchange':
         pair=[[-.54,-.55,1.04,p],[.09,-.62,1.81,p]]
     pitch=math.atan2(y-cam[1],cam[2]-z)
     return dict(zip(SIDES,pair)),cam,[math.cos(pitch/2),math.sin(pitch/2),0.,0.]
@@ -89,7 +89,7 @@ def _stand(root, height, side, visual):
                     contype='0',conaffinity='0',group='2',rgba='.8 .8 .82 1')
 
 
-def _add_arm(root, side, base, visual):
+def _add_arm(root, side, base, visual, bay=None):
     source=_source()
     def clone(where,what):
         item=copy.deepcopy(what)
@@ -100,9 +100,14 @@ def _add_arm(root, side, base, visual):
     body=clone('worldbody',source.find(f"worldbody/body[@name='{side}_link0']"))
     body.set('pos',_fmt(base[:3]))
     body.set('quat',_fmt((math.cos(base[3]/2),0,0,math.sin(base[3]/2))))
-    for link in body.iter('body'):
-        link.set('gravcomp','1')
-    _stand(body,base[2],side,visual)
+    q0,c0,drive=[],[],None
+    if bay:
+        from mobile import cart
+        q0,c0,drive=cart(root,side,body,base,bay,visual)
+    else:
+        for link in body.iter('body'):
+            link.set('gravcomp','1')
+        _stand(body,base[2],side,visual)
     meshes={g.get('mesh') for g in body.iter('geom')}
     for asset in source.find('asset'):
         if asset.get('name') in meshes:
@@ -117,9 +122,11 @@ def _add_arm(root, side, base, visual):
         limits.append(list(map(float,bounds.split())))
     clone('equality',source.find(f"equality/joint[@name='{side}_finger_coupling']"))
     clone('contact',source.find(f"contact/exclude[@body1='{side}_link0']"))
-    return dict(base=base,home=HOME.copy(),speed=SPEED.copy(),
+    config=dict(base=base,home=HOME.copy(),speed=SPEED.copy(),
                 limits=limits[:7]+[[0.,.08]],joints=joints,actuators=names,
                 camera=side+'_wrist_cam',site=side+'_tcp')
+    if drive:config['drive']=drive
+    return config,q0+_split_hand(HOME),c0+_split_hand(HOME)
 
 
 def _split_hand(values):
@@ -177,8 +184,17 @@ def _visuals(root):
                               group='2',contype='0',conaffinity='0')
 
 
-def attach(xml,task,bases=None,visual=False):
+def attach(xml,task,bases=None,visual=False,mobile=False):
     base,eye,quat=_positions(task)
+    bays={}
+    if mobile:
+        # Approach from the aisle, behind the original service positions.
+        for side,(x,y,z,yaw) in base.items():
+            by=y-.16
+            if task['id'].split('.')[0] in ('dilution','squid','loader'):
+                by=min(by,-1.04)  # keep the mast and hand clear of the gantry posts
+            bays[side]=[x,by,.21]
+            base[side]=[x+(-.11 if side=='left' else .11),by-.77,.78,math.pi/2]
     for side,pose in (bases or {}).items():
         if side not in SIDES or np.shape(pose)!=(4,) or not np.isfinite(pose).all() or pose[2]<.05:
             raise ValueError('Expected left/right base [x, y, z >= 0.05, yaw] in m and rad')
@@ -199,15 +215,18 @@ def attach(xml,task,bases=None,visual=False):
             actuators.remove(node)
         else:
             ctrl.append(val)
-    arms={k:_add_arm(root,k,base[k],visual) for k in SIDES}
+    arms,pos={},[key.get('qpos')]
+    for side in SIDES:
+        arms[side],q,v=_add_arm(root,side,base[side],visual,bays.get(side))
+        pos.append(_fmt(q))
+        ctrl.append(_fmt(v))
     camera=copy.deepcopy(_source().find("worldbody/body[@name='overhead_mount']"))
     camera.set('pos',_fmt(eye))
     camera.set('quat',_fmt(quat))
     root.find('worldbody').append(camera)
     if visual:_visuals(root)
-    home=_fmt([x for a in arms.values() for x in _split_hand(a['home'])])
-    key.set('qpos',key.get('qpos')+' '+home)
-    key.set('ctrl',' '.join([*ctrl,home]))
+    key.set('qpos',' '.join(pos))
+    key.set('ctrl',' '.join(ctrl))
     return ET.tostring(root,encoding='unicode'),dict(arms=arms,overhead=eye,overhead_quat=quat)
 
 
@@ -256,11 +275,12 @@ def export(key):
     from build import DATA,writegz
     from env import read
     spec=read(key)
-    out={}
-    for t in spec['tasks']:
-        xml,rig=attach(spec['xml'],t)
-        out[t['id']]=dict(xml=xml,rig=rig)
-    writegz(DATA/(key+'.robot.json.gz'),out)
+    for mode in ('robot','mobile'):
+        out={}
+        for t in spec['tasks']:
+            xml,rig=attach(spec['xml'],t,mobile=mode=='mobile')
+            out[t['id']]=dict(xml=xml,rig=rig)
+        writegz(DATA/(key+'.'+mode+'.json.gz'),out)
 
 
 if __name__=='__main__':
