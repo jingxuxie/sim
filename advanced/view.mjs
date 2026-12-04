@@ -6,7 +6,7 @@ import {lighting} from '../live-studio.js?v=live2';
 import {shape,matrix} from '../optics/geometry.mjs?v=2';
 import {vertexShader as template,decals} from '../optics/pbr.mjs?v=6';
 import {Faces} from './section.mjs';
-import {roomShader,screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js?v=room3';
+import {roomShader,screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js?v=room3a';
 
 const V=(...v)=>new T.Vector3(...v), uni=value=>({value});
 const sunDir=V(-.48,-.37,.79).normalize();

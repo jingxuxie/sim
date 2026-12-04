@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { MeshoptDecoder } from '../vendor/meshoptimizer/meshopt_decoder.module.js';
-import { setupStudio } from './studio.js?v=18';
+import { setupStudio } from './studio.js?v=18a';
 import { bindDetails } from './details.js?v=18';
 import { ContactOverlay } from '../contact-overlay.js';
 

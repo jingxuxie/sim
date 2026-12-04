@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {lighting} from '../live-studio.js';
-import {roomShader,screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js?v=room3';
+import {roomShader,screenVertex,aoShader,finishShader,present,jitter} from '../studio-screen.js?v=room3a';
 
 const u=value=>({value}),sunDir=new T.Vector3(-.48,-.37,.79).normalize();
 const vertexShader=`

@@ -69,7 +69,7 @@ async function start(){
  };
  const worker=new Worker('./worker.mjs?v=2',{type:'module'});
  worker.onerror=fail;
- const [s,{View}]=await Promise.all([read(key),import('./view.mjs?v=3')]);
+ const [s,{View}]=await Promise.all([read(key),import('./view.mjs?v=3a')]);
  const taskIndex=Object.fromEntries(s.tasks.map(t=>[t.id,t]));
  if(card.dataset.overview)Object.assign(s.views[0],JSON.parse(card.dataset.overview));
  const joints=Object.fromEntries(s.joints.map(j=>[j.id,j]));

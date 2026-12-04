@@ -85,6 +85,12 @@ const aoShader=screenShared+`
  void main(){
    vec2 p=floor(gl_FragCoord.xy*size/aoSize)+.5;
    vec3 c=surface(p);
+   // The clipped floor shares a depth value with empty sky. Estimating
+   // a normal across that boundary draws a dark stripe at the horizon.
+   if(-c.z>.9*limits.y){
+     gl_FragColor=vec4(vec3(128./255.),1.);
+     return;
+   }
    vec3 n=normalize(cross(axis(p,vec2(1,0),c),axis(p,vec2(0,1),c)));
    float radius=.084*size.y,scale=-c.z/focal;
    float angle=6.28318*fract(.618*sequence+52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
