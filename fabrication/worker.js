@@ -2,7 +2,7 @@
 import loadMuJoCo from '../vendor/mujoco/mujoco.js';
 import { Lab } from './lab.js?v=14';
 
-let mj, lab = null, paused = false, run = null, lastTick = 0, lastPost = 0, simSpent = 0, wallSpent = 0, speed = 1;
+let mj, lab = null, paused = false, run = null, lastTick = 0, lastPost = 0, simSpent = 0, speed = 1;
 const post = (type, data = {}, transfer = []) => postMessage({ type, ...data }, transfer);
 const fetchText = async url => { const r = await fetch(url); if (!r.ok) throw Error(`Could not load ${url}: HTTP ${r.status}`); return r.text(); };
 
@@ -21,7 +21,7 @@ function publish(extra = {}) {
     s.run = { task: run.task, step: run.k, steps: run.actions.length, drift_m: run.drift, max_drift_m: run.maxDrift, done: run.k >= run.actions.length, native: run.native };
   }
   s.paused = paused; s.speed = speed; Object.assign(s, extra);
-  post('state', { state: s, reply: extra.reply }, [s.xpos.buffer, s.xquat.buffer]); lastPost = performance.now();
+  post('state', { state: s, reply: extra.reply }, [s.xpos.buffer, s.xquat.buffer]); lastPost = performance.now(); simSpent = 0;
 }
 function tick() {
   try {
@@ -38,10 +38,13 @@ function tick() {
         if (performance.now() - start > 28) break;
       }
       if (due) { lastTick = due > done ? performance.now() : lastTick + due * 20; }
-      simSpent += done * 20; wallSpent += performance.now() - start + (due ? 0 : 0);
-      if (performance.now() - lastPost > 33) {
-        const elapsed = Math.max(1, performance.now() - (tick.t0 ?? performance.now())); tick.t0 = performance.now();
-        speed = .8 * speed + .2 * Math.min(1, (done * 20) / Math.max(20, elapsed)); publish();
+      simSpent += done * 20;
+      const elapsed = performance.now() - lastPost;
+      // A finished run won't enter this branch again. Never throttle its
+      // final state, even if the last display update was only one tick ago.
+      if (paused || elapsed > 33) {
+        if (elapsed > 0) speed = .8 * speed + .2 * simSpent / elapsed;
+        publish();
       }
     } else lastTick = performance.now();
   } catch (e) { paused = true; post('error', { message: e.message }); }

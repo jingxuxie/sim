@@ -13,7 +13,7 @@ const V = 16;
 const label = value=>value.replace(/_view$/,'').replaceAll('_',' ').replace(/^./, s=>s.toUpperCase());
 const opt = (value,textContent)=>h('option',{value,textContent});
 // ------------------------------------------------------------------ worker RPC
-const worker = new Worker(`./worker.js?v=${V}`, { type: 'module' });
+const worker = new Worker('./worker.js?v=17', { type: 'module' });
 let nextId = 0, latest = null, info = null, current = null, busy = 0;
 const pending = new Map();
 worker.onmessage = ({ data: d }) => {
