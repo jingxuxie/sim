@@ -802,7 +802,7 @@ function state(s){
  setText($('connection'),'Live MuJoCo · in your browser');
  if(current.robot){
   if(s.task!==current.robot.id)return;
-  const detail=current.robot.force_only&&s.failure==='excess_force'?' · Reset to retry':
+  const detail=current.robot.force_only&&s.failure?' · Reset to retry':
     s.unexpected?' · '+s.unexpected.replaceAll('_',' '):'';
   const label=s.failure?'Stopped · '+readable(s.failure):s.success?'Task completed':s.done?'Time limit reached':
     s.time===0&&s.paused?'Ready':s.paused?'Paused':s.running?
@@ -922,7 +922,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=20'),import('../../robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=21'),import('../../robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);
@@ -953,6 +953,7 @@ if(robotMode){
   $('task').onchange=()=>{
     const selected=cells.find(i=>i.robot.id===$('task').value);if(!selected)return;
     if(current.robot.id===selected.robot.id)return;
+    if(current.robot.model!==selected.robot.model){openInstrument(selected);return;}
     current={...selected};$('robot-phase').hidden=true;cameraEnabled=false;
     $('robot-image').hidden=true;$('robot-image').removeAttribute('src');
     $('enable-camera').hidden=false;$('specimen-image').hidden=true;

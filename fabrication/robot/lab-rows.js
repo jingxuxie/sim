@@ -1,1 +1,1 @@
-export {labRows} from './lab-mechanics.js?v=20';
+export {labRows} from './lab-mechanics.js?v=21';

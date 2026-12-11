@@ -204,6 +204,14 @@ export class ArmPhysics extends Simulation {
     if(!this.robots)this.setup(spec.hardware);
     if(spec.asset!==this.asset||(this.spec&&this.spec.model!==spec.model))
       throw Error('Select the workcell for this robot task.');
+    this.cameraIds=new Map();
+    if(spec.wristGap){
+      for(const r of this.robots){
+        const body=this.bodies[r.side+"_wrist_camera"].id;
+        for(const {id} of this.colliders)if(m.geom_bodyid[id]===body)this.cameraIds.set(id,r.side);
+      }
+      this.beforeMotion=new Float64Array(m.nq);
+    }
     this.primary=spec.primary||'robot';
     this.forSide(); // Refuse a task from a different robot layout.
     const disabled=new Set(disableContact.map(side=>this.forSide(side)));
@@ -250,6 +258,7 @@ export class ArmPhysics extends Simulation {
   }
   beforeStep(){
     super.beforeStep();
+    this.beforeMotion?.set(this.d.qpos);
     const {ctrl,qpos,qfrc_bias,qfrc_gravcomp,time}=this.d;
     const affine=this.m.actuator_biasprm,stride=affine.length/this.m.nu;
     for(const r of this.robots){
@@ -288,6 +297,12 @@ export class ArmPhysics extends Simulation {
       const c=cs.get(i);
       try{
         let a=c.geom1,b=c.geom2;const depth=-c.dist;
+        const wrist=this.cameraIds.get(a)||this.cameraIds.get(b);
+        if(wrist&&c.dist<this.spec.wristGap){
+          d.qpos.set(this.beforeMotion);d.qvel.fill(0);
+          this.failure=wrist+"_wrist_camera_clearance";
+          break;
+        }
         if(depth<0)continue;
         if(this.geomArm[b])[a,b]=[b,a];
         const r=this.geomArm[a];
