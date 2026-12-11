@@ -439,7 +439,7 @@ print(f'{len(wrists)} wrist cameras verified in {len(sensors)} assembled robot m
 fab = ROOT/'fabrication'
 benches = json.loads((fab/'views.json').read_text())
 bench_task_count = sum(len(b['tasks']) for b in benches.values())
-assert len(benches) == 15 and bench_task_count == 29
+assert len(benches) == 15 and bench_task_count == 38
 assert {'mla', 'etcher_2', 'sink_1', 'sink_2', 'multi_hotplate'} <= benches.keys()
 for key, bench in benches.items():
     folder = fab/'assets'/key
@@ -452,6 +452,8 @@ for key, bench in benches.items():
             tex = (folder/image['uri']).resolve()
             assert tex.is_relative_to(fab/'assets') and tex.is_file(), tex
     assert meta['tasks'] == bench['tasks'] and meta['gzip']
+    if 'microscope' in meta:
+        bundled_file(folder,'focus.png')
     ET.parse(folder/'physics.xml')
     bundled_file(fab,'robot/robotics/workcells/models/stand-yam7-sharpa-'+key+'.xml.gz')
     ends = {}

@@ -67,6 +67,7 @@ export class Lab {
     const { mj, m, d } = this;
     mj.mj_resetData(m, d); this.guard = []; this.gripped = false; this.gripTarget = null;
     this.peak = {};
+    this.station=this.meta.switches ? new StationPhysics(this) : null;
     this.temperatures = this.meta.plates?.map(()=>24);
     m.actuator_gainprm.set(this.gains); m.actuator_biasprm.set(this.bias);
     this.targets = Object.fromEntries(Object.keys(this.drives).map(k => [k, 0]));
@@ -117,6 +118,7 @@ export class Lab {
       let value = +raw; if (!Number.isFinite(value)) throw Error('Actions must be finite');
       const i = this.drives[name];
       if (m.actuator_ctrllimited[i]) value = clamp(value, m.actuator_ctrlrange[2 * i], m.actuator_ctrlrange[2 * i + 1]);
+      this.station?.pulses.delete(name);
       this.targets[name] = value;
     }
   }
@@ -132,14 +134,16 @@ export class Lab {
     const rel = qrot(inv, sub(this.xpos(b), hand)), relq = qmul(inv, Array.from(d.xquat.slice(4 * b, 4 * b + 4)));
     const o = t.weld * this.eqStride, e = m.eq_data;
     e[o] = e[o + 1] = e[o + 2] = 0; e.set(rel, o + 3); e.set(relq, o + 6); e[o + 10] = 1;
-    d.eq_active[t.weld] = 1; this.gripped = true; this.gripTarget = t.name; return null;
+    d.eq_active[t.weld] = 1; this.gripped = true; this.gripTarget = t.name;
+    this.station?.gripLine(this.names.bodys[b],hand,inv);
+    return null;
   }
   beforeStep() {
     const { m, d, dt } = this;
     const prev = this.rates.map(r => d.ctrl[r.i]);
     for (const [name, i] of Object.entries(this.drives)) d.ctrl[i] = this.targets[name];
     this.rates.forEach((r, k) => { const delta = r.rate * dt; d.ctrl[r.i] = clamp(d.ctrl[r.i], prev[k] - delta, prev[k] + delta); });
-    if (this.key==='mla') interlockStage(this,this.names.eq);
+    this.station?.update();
     if (this.temperatures) heatPlates(this,this.temperatures);
     if (this.grip) {
       const pos = Array.from(d.mocap_pos.slice(0, 3)), delta = sub(this.mocapTarget, pos), step = this.grip.linear_speed_m_s * dt;
@@ -149,6 +153,7 @@ export class Lab {
       const half = Math.acos(clamp(c, -1, 1)), f = Math.min(1, this.grip.angular_speed_rad_s * dt / Math.max(2 * half, 1e-12));
       let q = half < 1e-6 ? add(mul(cur, 1 - f), mul(tgt, f)) : add(mul(cur, Math.sin((1 - f) * half)), mul(tgt, Math.sin(f * half))).map(x => x / Math.sin(half));
       d.mocap_quat.set(mul(q, 1 / norm(q)), 0);
+      if(this.gripped && this.station?.lineGrip)this.station.limitHand();
     }
     this.liquid?.update(dt); this.vacuum?.update(); this.seal?.update(); this.threads?.update();
   }
@@ -177,6 +182,7 @@ export class Lab {
     const { m, d } = this;
     const out = { time: d.time, ncon: d.ncon, xpos: Float64Array.from(d.xpos), xquat: Float64Array.from(d.xquat), guard: this.guard.slice(-3) };
     out.q = Object.fromEntries(this.names.jnts.filter((_, i) => m.jnt_type[i] >= 2).map(n => [n, this.q(n)]));
+    if(this.station)out.station=this.station.state();
     out.targets = { ...this.targets };
     if (this.temperatures) out.temperatures=this.temperatures.slice();
     out.drive_force = Object.fromEntries(Object.entries(this.drives).map(([k, i]) => [k, d.actuator_force[i]]));   // N or N m applied by each drive
@@ -193,16 +199,225 @@ export class Lab {
   }
 }
 
-export function interlockStage(sim, equalities) {
-  const {d, drives}=sim;
-  const axes=['stage_x','stage_y'];
-  const parked=axes.every(j=>Math.abs(sim.q(j))<.0001);
-  const locked=sim.q('sash')<.6415 || (parked && sim.targets.sash<.6415);
-  for (const j of axes) {
-    d.eq_active[equalities['lock_'+j]]=Number(locked);
-    if (locked) d.ctrl[drives[j]]=0;
+// Matches benchmarks/station_mechanics.py. Read the actual spring travel,
+// including travel caused by a robot contact when the bench drives are off.
+export class StationPhysics {
+  constructor(sim) {
+    this.s=sim;
+    this.down=new Set();
+    this.pulses=new Map();
+    this.lamp=true;
+    this.stop=this.suction=this.pump=false;
+    this.pressure=sim.key==='etcher_2'?101.3:0;
+    this.sealed=-1;
+    this.jets={};
+    this.loads=new Map();
+    this.total_ml=0;
+    this.nextSample=-1;
+    for (const [name,id] of Object.entries(sim.names.eq)) {
+      if(name.startsWith('lock_'))sim.m.eq_data[id*sim.eqStride]=0;
+    }
   }
-  if (!parked) d.ctrl[drives.sash]=.642;
+
+  press(name) {
+    const reset=name==='release_stop';
+    const spec=this.s.meta.switches[name];
+    this.s.targets[name]=reset ? .8 : spec.stroke;
+    this.pulses.set(name,this.s.d.time+(reset ? .40 : spec.valve ? .55 : .18));
+  }
+
+  lock(name,active,at=0) {
+    const s=this.s, id=s.names.eq['lock_'+name];
+    s.d.eq_active[id]=Number(active);
+    s.m.eq_data[id*s.eqStride]=at;
+    if(active && name in s.drives)s.d.ctrl[s.drives[name]]=at;
+  }
+
+  ray(point,direction,skip) {
+    const {m,d,mj}=this.s;
+    const hit=new mj.IntBuffer(1), normal=new mj.DoubleBuffer(3);
+    try {
+      const distance=mj.mj_ray(m,d,point,direction,[0,0,0,1,0,0],1,skip,hit,normal);
+      return [distance,distance<0?-1:m.geom_bodyid[hit.GetView()[0]]];
+    } finally {hit.delete();normal.delete();}
+  }
+
+  load(body,force,point) {
+    if(body<=0)return;
+    const [x,y,z]=sub(point,this.s.d.xipos.subarray(body*3,body*3+3)), [fx,fy,fz]=force;
+    const wrench=[fx,fy,fz,y*fz-z*fy,z*fx-x*fz,x*fy-y*fx];
+    const prev=this.loads.get(body);
+    this.loads.set(body,prev?add(prev,wrench):wrench);
+  }
+  applyLoads(sign) {
+    const applied=this.s.d.xfrc_applied;
+    for(const [body,wrench] of this.loads) {
+      for(let i=0;i<6;i++)applied[body*6+i]+=sign*wrench[i];
+    }
+  }
+
+  suctionBody(port) {
+    const {m,names}=this.s;
+    let body=-1;
+    for(const [x,y] of [[0,0],[-.0015,0],[.0015,0],[0,.0015],[0,-.0015]]) {
+      const [gap,b]=this.ray(add(port,[x,y,-.0002]),[0,0,1],names.body.stage_y);
+      if(gap<.00005 || gap>.00032 || (body>=0 && body!==b))return -1;
+      if(!m.body_jntnum[b] || m.jnt_type[m.body_jntadr[b]]!==0)return -1;
+      body=b;
+    }
+    return body;
+  }
+
+  aligner(pressed,sample) {
+    const s=this.s, axes=['stage_x','stage_y'];
+    if(pressed.stop_btn) {
+      this.stop=true;
+      this.hold={stage_x:s.q('stage_x'),stage_y:s.q('stage_y'),sash:s.q('sash')};
+    }
+    if(this.stop && s.q('release_stop')>.52 && !pressed.stop_btn) {
+      this.stop=false;
+      Object.assign(s.targets,this.hold,{stop_btn:0});
+    }
+    this.lock('stop_btn',this.stop,.0045);
+    if(pressed.light_btn)this.lamp=!this.lamp;
+    if(this.stop) {
+      for(const [name,value] of Object.entries(this.hold)) {
+        this.lock(name,true,value);
+        s.targets[name]=value;
+      }
+    } else {
+      if(pressed.window_btn) {
+        const close=s.targets.sash<.321;
+        s.targets.sash=close ? .642 : 0;
+        for(const name of axes)s.targets[name]=close ? .15 : 0;
+      }
+      if(pressed.vacuum_btn)this.suction=!this.suction;
+      const parked=axes.every(name=>Math.abs(s.q(name))<.0001);
+      this.lock('sash',!parked,.642);
+      const moving=s.q('sash')>=.6415 && (!parked || s.targets.sash>=.6415);
+      for(const name of axes)this.lock(name,!moving);
+    }
+    if(sample) {
+      const port=s.site('chuck_center');
+      this.sealed=this.suction?this.suctionBody(port):-1;
+      if(this.sealed>=0)this.load(this.sealed,[0,0,this.pressure*1000*Math.PI*.0015**2],port);
+    }
+    this.pressure+=((this.sealed>=0?-60:0)-this.pressure)*s.dt/.12;
+    if(this.sealed<0 && this.pressure>-.05)this.pressure=0;
+  }
+
+  etcher(pressed) {
+    const s=this.s, lid=s.q('viewport');
+    if(pressed.pump_btn && (this.pump || lid<.005))this.pump=!this.pump;
+    this.pressure+=((this.pump ? .8 : 101.3)-this.pressure)*s.dt/.7;
+    const retracted=s.q('hood')>.388, inspection=s.q('boom')>.002;
+    this.lock('hood',inspection || lid>.012,.39);
+    this.lock('viewport',inspection || !retracted || this.pump || this.pressure<101,inspection?1.66:0);
+    this.lock('boom',!retracted || lid<1.65);
+  }
+
+  gripLine(body,hand,inverse) {
+    const s=this.s, spec=s.meta.sprays?.find(line=>line.key===body);
+    this.lineGrip=null;
+    if(!spec)return;
+    const guide=s.site(body+'_guide');
+    const length=spec.hose_m-norm(sub(guide,s.site(body+'_anchor')));
+    const offset=qrot(inverse,sub(s.site(body+'_hose'),hand));
+    this.lineGrip={guide,length,offset};
+  }
+
+  limitHand() {
+    // Keep the kinematic grip within hose reach, even as the hand rotates.
+    const d=this.s.d, {guide,length,offset}=this.lineGrip;
+    const pos=Array.from(d.mocap_pos.subarray(0,3));
+    const delta=sub(add(pos,qrot(d.mocap_quat,offset)),guide);
+    const reach=norm(delta);
+    if(reach>length)d.mocap_pos.set(sub(pos,mul(delta,1-length/reach)),0);
+  }
+
+  spray(spec) {
+    const s=this.s, k=spec.key, water=k==='water', nozzle=s.names.body[k];
+    const start=s.site(k+'_exit'), axis=sub(start,s.site(k+'_neck'));
+    const direction=mul(axis,1/norm(axis));
+    const fraction=clamp((s.q(k+'_valve')-.002)/.0033,0,1);
+    const area=.68*Math.PI*(spec.orifice_mm*.0005)**2*fraction;
+    const speed=water?Math.sqrt(2*spec.pressure_kPa):Math.sqrt(1.4*296.8*293*2/2.4);
+    const rate=water?area*speed*1000:area*(101.3+spec.pressure_kPa)*1000*(2/2.4)**2.5/(296.8*293)*speed;
+    const thrust=rate*speed, points=[];
+    if(thrust>0) {
+      this.load(nozzle,mul(direction,-thrust),start);
+      let p=start;
+      points.push(p);
+      for(let n=1;n<=12;n++) {
+        const length=n*.10, end=add(start,mul(direction,length));
+        if(water)end[2]-=4.905*(length/speed)**2;
+        const segment=sub(end,p), step=norm(segment), tangent=mul(segment,1/step);
+        const [distance,body]=this.ray(p,tangent,nozzle);
+        if(distance>=0 && distance<=step) {
+          const hit=add(p,mul(tangent,distance));
+          const momentum=water?thrust:thrust/(1+((length-step+distance)/.12)**2);
+          this.load(body,mul(tangent,momentum),hit);
+          points.push(hit);
+          break;
+        }
+        points.push(end);
+        p=end;
+      }
+    }
+    this.jets[k]={points,thrust,flow:water?rate*1000:rate*60000/1.165,
+                  hose:s.site(k+'_hose'),anchor:s.site(k+'_anchor')};
+  }
+
+  update() {
+    const s=this.s, t=s.d.time, pressed={};
+    for(const [name,deadline] of this.pulses) {
+      if(t>=deadline) {
+        s.targets[name]=0;
+        this.pulses.delete(name);
+      }
+    }
+    const sample=t>=this.nextSample || t<this.nextSample-.011;
+    if(sample) {
+      this.nextSample=t+.0099;
+      this.applyLoads(-1);
+      this.loads.clear();
+    }
+    for(const [name,spec] of Object.entries(s.meta.switches)) {
+      const q=s.q(name);
+      if(q>=spec.threshold && !this.down.has(name)) {
+        this.down.add(name);
+        pressed[name]=true;
+      } else if(q<.0006)this.down.delete(name);
+    }
+    if(s.key==='mla')this.aligner(pressed,sample);
+    if(s.key==='etcher_2')this.etcher(pressed);
+    if(sample) {
+      for(const spray of s.meta.sprays||[])this.spray(spray);
+      this.applyLoads(1);
+    }
+    if(this.jets.water)this.total_ml+=this.jets.water.flow*s.dt;
+  }
+
+  state() {
+    const s=this.s, out={switch_N:{}};
+    for(const [k,v] of Object.entries(s.meta.switches))out.switch_N[k]=Math.max(0,s.q(k))*v.stiffness;
+    if(s.key==='mla')Object.assign(out,{lamp:this.lamp,stop:this.stop,suction:this.suction,
+                                         sealed:this.sealed>=0,pressure:this.pressure});
+    if(s.key==='etcher_2') {
+      const [x,y,z]=sub(s.site('optical_axis'),s.site('surface'));
+      const offset=9*s.names.site.surface, r=s.d.site_xmat;
+      out.pump=this.pump;
+      out.pressure=this.pressure;
+      out.scope={x,y,z:z-s.meta.microscope.working_m,angle:s.q('boom')-s.meta.microscope.angle,
+                 sample_angle:Math.atan2(r[offset+3],r[offset]),open:s.q('viewport')>1.63};
+    }
+    if(s.meta.sprays){
+      out.jets=this.jets;
+      out.total_ml=this.total_ml;
+      out.atLimit=s.meta.sprays.some(line=>s.d.ten_length[s.names.tendon[line.key+'_line']]>=line.hose_m-.002);
+    }
+    return out;
+  }
 }
 
 // Same bounded heater and ambient losses as benchmarks/sim.py.

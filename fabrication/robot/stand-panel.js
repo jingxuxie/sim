@@ -1,6 +1,6 @@
 // Floor setups share the instrument graders, with a separate open chip bench.
 import {instrumentReadouts} from '../../instrument-controls.js?v=bench9';
-import {labRows} from './lab-rows.js?v=19';
+import {labRows} from './lab-rows.js?v=20';
 const $=id=>document.getElementById(id);
 const labels={
   'bridge-rm75':'RealMan RM75-B · Sharpa Wave',

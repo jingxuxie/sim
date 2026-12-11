@@ -1,6 +1,6 @@
 // Physics worker: MuJoCo WebAssembly runs here, off the page's rendering thread.
 import loadMuJoCo from '../vendor/mujoco/mujoco.js';
-import { Lab } from './lab.js?v=19';
+import { Lab } from './lab.js?v=20';
 
 let mj, lab = null, paused = false, run = null, lastTick = 0, lastPost = 0, simSpent = 0, speed = 1;
 const post = (type, data = {}, transfer = []) => postMessage({ type, ...data }, transfer);
@@ -60,7 +60,7 @@ async function handle(op, id, p) {
       case 'load': {
         post('status', { message: 'Starting MuJoCo WebAssembly…' });
         const base = new URL(`./assets/${p.key}/`, import.meta.url);
-        const [xml, meta] = await Promise.all([fetchText(new URL('physics.xml?v=18', base)), fetchText(new URL('meta.json?v=18', base)).then(JSON.parse),
+        const [xml, meta] = await Promise.all([fetchText(new URL('physics.xml?v=20', base)), fetchText(new URL('meta.json?v=20', base)).then(JSON.parse),
           mj || loadMuJoCo().then(module=>{mj=module;})]);
         lab?.dispose(); lab = new Lab(mj, xml, meta); run = null; paused = !!p.paused; lastTick = performance.now();
         publish();
@@ -68,6 +68,12 @@ async function handle(op, id, p) {
         break;
       }
       case 'contacts': post('contacts',{reply:id,shapes:contactShapes()}); break;
+      case 'press':
+        run=null;
+        lab.station.press(p.name);
+        paused=false;
+        publish({reply:id});
+        break;
       case 'command': if (run) { run = null; } lab.command(p.action); paused = false; publish({ reply: id }); break;
       case 'pause':
         paused = p.value ?? !paused;
@@ -76,7 +82,7 @@ async function handle(op, id, p) {
       case 'reset': run = null; lab.reset(); paused = !!p.paused; lastTick = performance.now(); publish({ reply: id }); break;
       case 'baseline': {
         const path = `./assets/${lab.key}/tasks/${p.task}.json` + (lab.meta.gzip?'.gz':'');
-        const response=await fetch(new URL(path+'?v=18',import.meta.url));
+        const response=await fetch(new URL(path+'?v=20',import.meta.url));
         if (!response.ok) throw Error('Could not load the task: HTTP '+response.status);
         const rec=await (lab.meta.gzip ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response).json();
         lab.applyInit(rec.init); run = { task: p.task, actions: rec.actions, k: 0, native: rec.native, native_poses: rec.native_poses, ref: 0, drift: 0, maxDrift: 0 };

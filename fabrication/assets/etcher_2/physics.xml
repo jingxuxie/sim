@@ -10,7 +10,7 @@
     <map znear="0.001763"/>
   </visual>
 
-  <statistic extent="2.83607" center="0.11504 -0.001108 0.871995"/>
+  <statistic extent="2.83607" center="0.081677 -0.010432 0.871995"/>
 
   <default>
     <default class="visual">
@@ -65,8 +65,8 @@
     <material name="signal" specular="0.37" rgba="0.709804 0.133333 0.176471 1"/>
     <material name="clean_white" specular="0.27" rgba="0.909804 0.909804 0.886275 1"/>
     <material name="acrylic" specular="0.25" rgba="0.937255 0.968627 0.976471 0.12"/>
-    <material name="smoked" specular="0.25" rgba="0.607843 0.564706 0.564706 0.24"/>
-    <material name="amber" specular="0.25" rgba="0.792157 0.584314 0.321569 0.27"/>
+    <material name="smoked" specular="0.25" rgba="0.835294 0.819608 0.807843 0.24"/>
+    <material name="amber" specular="0.25" rgba="0.964706 0.831373 0.576471 0.27"/>
     <material name="indigo" specular="0.33" rgba="0.0941176 0.180392 0.286275 1"/>
     <material name="teal" specular="0.34" rgba="0.223529 0.478431 0.552941 1"/>
     <material name="display" specular="0.355" rgba="0.0784314 0.145098 0.203922 1"/>
@@ -128,9 +128,9 @@
       <geom name="base__Locating_pin" class="contact" size="0.0017 0.002" pos="0.0465119 -0.0185904 1.103" type="cylinder"/>
       <geom name="base__Locating_pin_2" class="contact" size="0.0017 0.002" pos="-0.0452613 -0.0164243 1.103" type="cylinder"/>
       <geom name="base__Locating_pin_3" class="contact" size="0.0017 0.002" pos="-0.00125062 -0.0969852 1.103" type="cylinder"/>
-      <geom name="base__Outrigger" class="contact" size="0.08 0.041 0.009" pos="-0.327 0.076 1.075" type="box"/>
-      <geom name="base__Pillar" class="contact" size="0.017 0.155" pos="-0.385 0.076 1.23" type="cylinder"/>
-      <geom name="base__Objective_housing" class="contact" size="0.043 0.0435" pos="-0.385 -0.172 1.264" type="cylinder"/>
+      <geom name="base__Outrigger" class="contact" size="0.077 0.041 0.007" pos="-0.337 0.076 1.078" type="box"/>
+      <geom name="base__Pillar" class="contact" size="0.017 0.146" pos="-0.375 0.076 1.23" type="cylinder"/>
+      <geom name="base__Pressure_panel" class="contact" size="0.0395 0.0925 0.012" pos="0.28 -0.143 1.083" type="box"/>
       <geom name="base__Display_mount" class="contact" size="0.019 0.241" pos="0.419 0.16 1.323" type="cylinder"/>
       <geom name="base__LCD" class="contact" size="0.201 0.024 0.157" pos="0.475 0.134 1.606" type="box"/>
       <geom name="base__Floor" class="contact" size="1.75 1.5 0.025" pos="0 0 -0.025" type="box"/>
@@ -163,6 +163,42 @@
         <geom name="viewport__Finger_lift" class="contact" size="0.0525 0.008 0.0075" pos="0 -0.296 0.011" type="box" contype="1" conaffinity="3"/>
         <site name="lid_grip" pos="0 -0.304 0.011" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
       </body>
+      <body name="boom" pos="-0.375 0.076 1.275">
+        <inertial pos="0 -0.18 0" mass="1.45" diaginertia="0.0188162 0.00124748 0.0184387"/>
+        <joint name="boom" pos="0 0 0" axis="0 0 1" range="0 1.38" damping="0.76" frictionloss="0.018"/>
+        <geom name="boom__Rail" class="contact" size="0.011 0.16" pos="0 -0.19 -0.02" quat="0.707107 -0.707107 0 0" type="cylinder" contype="1" conaffinity="3"/>
+        <geom name="boom__Rail_2" class="contact" size="0.011 0.16" pos="0 -0.19 0.02" quat="0.707107 -0.707107 0 0" type="cylinder" contype="1" conaffinity="3"/>
+        <geom name="boom__Rack_bracket" class="contact" size="0.0325 0.019 0.048" pos="0 -0.336732 0" type="box" contype="1" conaffinity="3"/>
+        <body name="focus_knob" pos="0 -0.320732 0">
+          <inertial pos="0 0 0" mass="0.058" diaginertia="2.1e-05 0.00016 0.00016"/>
+          <joint name="focus_knob" pos="0 0 0" axis="1 0 0" range="-0.05 3.05" damping="4e-05" frictionloss="2e-05"/>
+          <geom name="focus_knob__Fine_focus" class="contact" size="0.025 0.0125" pos="-0.051 0 0" quat="0.707107 0 0.707107 0" type="cylinder"/>
+          <geom name="focus_knob__Fine_focus_2" class="contact" size="0.025 0.0125" pos="0.051 0 0" quat="0.707107 0 0.707107 0" type="cylinder"/>
+        </body>
+        <body name="focus" pos="0 -0.393732 -0.101975" gravcomp="1">
+          <inertial pos="0 0 0.083" mass="1.63" diaginertia="0.0047467 0.00564768 0.00281786"/>
+          <joint name="focus" pos="0 0 0" axis="0 0 -1" type="slide" range="0 0.003" damping="170" frictionloss="0.063"/>
+          <geom name="focus__Optical_housing" class="contact" size="0.041 0.0435" pos="0 0 0.088" type="cylinder"/>
+          <geom name="focus__Barrel" class="contact" size="0.026 0.018" pos="0 0 0.018" type="cylinder"/>
+          <geom name="focus__Binocular_head" class="contact" size="0.0545 0.0405 0.0255" pos="0 0 0.142" type="box" contype="1" conaffinity="3"/>
+          <geom name="focus__Eyepiece" class="contact" size="0.019 0.032" pos="-0.031 -0.026 0.188" quat="0.948683 0.316228 0 0" type="cylinder"/>
+          <geom name="focus__Eyepiece_2" class="contact" size="0.019 0.032" pos="0.031 -0.026 0.188" quat="0.948683 0.316228 0 0" type="cylinder"/>
+          <site name="optical_axis" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+          <camera name="inspection" pos="0 0 -0.001" fovy="2.159"/>
+        </body>
+      </body>
+      <body name="pump_btn" pos="0.28 -0.184 1.095" gravcomp="1">
+        <inertial pos="0 0 0.009" mass="0.032" diaginertia="6.16533e-06 6.16533e-06 6.16533e-06"/>
+        <joint name="pump_btn" pos="0 0 0" axis="0 0 -1" type="slide" stiffness="1100" range="0 0.004" damping="8" frictionloss="0.08"/>
+        <geom name="pump_btn__Push_face" class="contact" size="0.017 0.003" pos="0 0 0.012" type="cylinder" contype="1" conaffinity="3"/>
+        <site name="pump_btn_face" pos="0 0 0.015" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+      <body name="vent_lamp" pos="0.261 -0.141 1.096">
+        <inertial pos="0.261 -0.141 1.096" mass="0" diaginertia="0 0 0"/>
+      </body>
+      <body name="pump_lamp" pos="0.299 -0.141 1.096">
+        <inertial pos="0.299 -0.141 1.096" mass="0" diaginertia="0 0 0"/>
+      </body>
     </body>
     <body name="substrate" pos="0 -0.044 1.10126">
       <inertial pos="0 0 0" mass="0.00960738" diaginertia="6.00461e-06 6.00461e-06 1.20092e-05"/>
@@ -170,16 +206,31 @@
       <geom name="substrate__Sole" class="contact" size="0.035 0.035 0.0002625" type="box" contype="1" conaffinity="3"/>
       <geom name="substrate__Rim" class="contact" size="0.05 0.00025" pos="0 0 1.25e-05" type="cylinder" contype="1" conaffinity="3"/>
       <site name="wafer_center" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="surface" pos="0 0 0.0002625" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
     </body>
   </worldbody>
+
+  <equality>
+    <joint name="rack" joint1="focus_knob" joint2="focus" polycoef="0 1000 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+    <joint name="lock_viewport" joint1="viewport" polycoef="0 0 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+    <joint name="lock_boom" joint1="boom" polycoef="0 0 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+    <joint name="lock_hood" joint1="hood" polycoef="0 0 0 0 0" active="false" solref="0.002" solimp="0.99 0.999 0.0001"/>
+  </equality>
 
   <actuator>
     <general name="hood_drive" joint="hood" ctrlrange="0 0.39" forcerange="-45 45" biastype="affine" gainprm="5600" biasprm="0 -5600 -380"/>
     <general name="viewport_drive" joint="viewport" ctrlrange="0 1.66" forcerange="-9 9" biastype="affine" gainprm="140" biasprm="0 -140 -6.9"/>
+    <general name="boom_drive" joint="boom" ctrlrange="0 1.38" forcerange="-6 6" biastype="affine" gainprm="182" biasprm="0 -182 -19"/>
+    <general name="focus_drive" joint="focus" ctrlrange="0 0.003" forcerange="-21 21" biastype="affine" gainprm="185000" biasprm="0 -185000 -4250"/>
+    <general name="pump_btn_drive" joint="pump_btn" ctrlrange="0 0.004" forcerange="-20 20" biastype="affine" gainprm="10500" biasprm="0 -10500 -30"/>
   </actuator>
 
   <sensor>
     <jointpos joint="hood" name="hood_position"/>
     <jointpos joint="viewport" name="viewport_position"/>
+    <jointpos joint="boom" name="boom_position"/>
+    <jointpos joint="focus_knob" name="focus_knob_position"/>
+    <jointpos joint="focus" name="focus_position"/>
+    <jointpos joint="pump_btn" name="pump_btn_position"/>
   </sensor>
 </mujoco>

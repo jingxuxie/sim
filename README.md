@@ -11,8 +11,8 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Fabrication and electronics
 
-[Fifteen stations and 29 manipulation tasks](fabrication/index.html)
-include an MLA150, an XETCH X3, two WAFAB wet benches, six numbered hotplates,
+[Fifteen stations and 38 manipulation tasks](fabrication/index.html)
+include an MLA150, an XETCH X3, two WAFAB wet benches, four numbered hotplates,
 a spin coater, two plasma systems, wafer handling, glassware, dispensers,
 a mirror mount, a lock-in amplifier, an SMA panel and a cryostat sample holder.
 [Compare the previous and rebuilt coater and plasma systems.](fabrication/comparison.jpg)
@@ -27,7 +27,10 @@ with a YAM-7 Duo, two Sharpa Wave hands, wrist cameras and an overhead camera.
 The bench baselines use virtual grips or joint drives, not robot demonstrations.
 Surfaces such as engraved markings, threads and cable jackets add visual detail;
 MuJoCo uses simpler contact shapes. The etchers simulate chamber access, and
-the coater simulates handling the lid and chuck. Process readouts are illustrative.
+the coater simulates handling the lid and chuck. Open **Dimensions & sources** for the modeled pressures, loads and sizes.
+The MLA150 has a vacuum chuck and pushbuttons. The X3 includes a weighted lid,
+pump and vent control, and a rotating microscope with a focusable synthetic image.
+Both wet benches have handheld DI water and nitrogen nozzles and a hotplate.
 
 ## Advanced instruments
 

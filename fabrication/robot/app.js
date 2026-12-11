@@ -281,7 +281,7 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('../../vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('../../motion-glass.js?v=speed7'),import('./live-studio.js?v=d415a'),robotMode?import('../../camera-depth.js?v=d415a'):null]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('../../vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('../../motion-glass.js?v=speed7'),import('./live-studio.js?v=20'),robotMode?import('../../camera-depth.js?v=d415a'):null]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
  // Blend the far edge of the studio floor into the backdrop behind the arms.
  if(floorMode)scene.fog=new THREE.Fog(scene.background,6.5,17);
@@ -509,7 +509,7 @@ async function openInstrument(item){++qualityRequest;displayPose=null;stopPhoto(
     ['probe','bonder'].includes(item.id)?await import('../../pads-view.js?v=bench9'):null;
   if(token!==selection){disposeModel(gltf.scene);return;}
   if(item.robot){
-   const {instrumentAppearance}=await import('./appearance.js?v=19');
+   const {instrumentAppearance}=await import('./appearance.js?v=20');
    gltf.scene.refreshDetails=instrumentAppearance(gltf.scene,item);
    robotUI.addRobot(gltf,item.robot,robot);
    displayPose=nominal;
@@ -629,13 +629,13 @@ function applyPoses(poses,paused=false){
    if(pixels>=1)drift=false;
   }
  }
- const {liquid,dispense,temperatures}=lastState?.lab||{};
- const fluidMoving=!!(liquid?.flow||dispense?.parcels?.length);
- const degrees=temperatures?.map(Math.round).join();
+ const {liquid,dispense,temperatures,station}=lastState?.lab||{};
+ const fluidMoving=!!(liquid?.flow||dispense?.parcels?.length||station?.jets?.water?.flow||station?.jets?.gas?.flow);
+ const degrees=[temperatures?.map(Math.round),station?.lamp,station?.suction,station?.pump,station?.pressure?.toFixed(1)].join();
  if(moved || fluidMoving || model.wasPouring || degrees!==model.degrees){
   model.degrees=degrees;
   model.wasPouring=fluidMoving;
-  model.refreshDetails?.(liquid,dispense,temperatures);
+  model.refreshDetails?.(liquid,dispense,temperatures,station);
   for(const b of bodies.values())b.drawn=b.applied;
   poseRevision++;studio.dirty=true;
   // For isolated subpixel drift, refresh in the background and go straight
@@ -922,7 +922,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=19'),import('../../robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=20'),import('../../robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);

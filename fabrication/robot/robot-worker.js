@@ -1,7 +1,7 @@
 // Isolate robot-only controls from the fixture demos. Large optical libraries
 // are optional except for the two camera tasks, which grade optical state.
 import loadMuJoCo from '../../vendor/mujoco/mujoco.js';
-import {ArmPhysics} from './robot-physics.js?v=19';
+import {ArmPhysics} from './robot-physics.js?v=20';
 let sim,specs,py,auto=false,paused=true,last=0,waiting=false;
 const status=message=>postMessage({type:'status',message});
 async function read(url){
@@ -98,7 +98,7 @@ async function handle(op,p){
       const [xml,meta,core]=await Promise.all([read(p.physics),read(p.metadata).then(JSON.parse),
         null]);
       py=core;
-      const mj=await loadMuJoCo(),mechanism=(await import('./lab-mechanics.js?v=19')).Mechanism;
+      const mj=await loadMuJoCo(),mechanism=(await import('./lab-mechanics.js?v=20')).Mechanism;
       sim=new ArmPhysics(mj,p.asset,xml,meta,mechanism);
       specs=p.tasks;
       if(false){

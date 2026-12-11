@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>physics check</title><pre id="out"></pre>
 <script type="module">
 const out=[];window.results=out;
-const w=new Worker('../worker.js?v=14',{type:'module'});
+const w=new Worker('../worker.js?v=20',{type:'module'});
 let n=0;const pending=new Map();
 w.onmessage=e=>{const d=e.data;if(d.reply!=null&&pending.has(d.reply)){pending.get(d.reply)(d);pending.delete(d.reply);}};
 const msg=(op,p={})=>new Promise((res,rej)=>{const id=++n;pending.set(id,d=>d.type==='error'?rej(Error(d.message)):res(d));w.postMessage({op,id,...p});});
