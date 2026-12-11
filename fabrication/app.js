@@ -298,7 +298,7 @@ function select(key,still){
   spec.open=false;
   if(c.dimensions){
     const d=c.dimensions;
-    const size=values=>values.join(' × ')+' mm';
+    const size = values => values.map(mm => Math.round(mm * 10) / 10).join(' × ') + ' mm';
     let body=d.cabinet_mm ? 'Cabinet '+size(d.cabinet_mm) :
       'Medium plate '+size(d.medium_mm)+' · Large plate '+size(d.large_mm);
     if(d.deck_mm)body+=' · Deck height '+d.deck_mm+' mm';
