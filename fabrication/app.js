@@ -303,10 +303,17 @@ function select(key,still){
       'Medium plate '+size(d.medium_mm)+' · Large plate '+size(d.large_mm);
     if(d.deck_mm)body+=' · Deck height '+d.deck_mm+' mm';
     if(d.top_of_monitor_mm)body+=' · Height to top of monitor '+d.top_of_monitor_mm+' mm';
+    if(d.shelf_width_mm)body+=' · Rack width '+d.shelf_width_mm+' mm · Estimated support table 1200 × 800 × 900 mm';
+    const sources = [...c.sources,
+      {evidence:'I2RT YAM-7 specifications',url:'https://i2rt.com/products/yam-7'},
+      {evidence:'I2RT arm models',url:'https://github.com/i2rt-robotics/i2rt/tree/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robot_models/arm'},
+      {evidence:'Sharpa Wave hand models',url:'https://github.com/sharpa-robotics/sharpa-urdf-usd-xml/tree/6eea427eb24189519f32b9f21674cd534d3f973c/wave_01'}
+    ];
     spec.replaceChildren(h('summary',{textContent:'Dimensions & sources'}),
       h('p',{textContent:'Width × depth × height · '+body}),
       h('p',{textContent:c.estimates}),
-      ...c.sources.map(ref=>h('p',{},h('a',{textContent:ref.evidence,href:ref.url,target:'_blank',rel:'noopener'}))));
+      h('p',{textContent:'I2RT lists an 802.7 mm workspace range for the YAM-7. The model uses the I2RT arm and Sharpa Wave joint spacing at full scale. The stand, swivel and hand adapters are estimates.'}),
+      ...sources.map(ref=>h('p',{},h('a',{textContent:ref.evidence,href:ref.url,target:'_blank',rel:'noopener'}))));
   }
   liveTask = c.tasks[0].id;
   $('image').replaceChildren(...Object.keys(c.images).map(n=>opt(n,label(n))));

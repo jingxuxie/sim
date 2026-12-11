@@ -1,7 +1,7 @@
 // Isolate robot-only controls from the fixture demos. Large optical libraries
 // are optional except for the two camera tasks, which grade optical state.
 import loadMuJoCo from '../../vendor/mujoco/mujoco.js';
-import {ArmPhysics} from './robot-physics.js?v=21';
+import {ArmPhysics} from './robot-physics.js?v=23';
 let sim,specs,py,auto=false,paused=true,last=0,waiting=false;
 const status=message=>postMessage({type:'status',message});
 async function read(url){
@@ -114,10 +114,12 @@ async function handle(op,p){
       const spec=p.task?specs.find(t=>t.id===p.task):sim.spec;
       if(!spec)throw Error('Choose a robot task for this workcell.');
       sim.start(spec,p.seed??sim.seed??0,p.contacts!==false,p.practice===true,p.disable_contact);
+      if(p.view)sim.aim(p.view);
       if(op==='task'&&spec.score?.condition==='image')await loadOptics();
       auto=!spec.workflow&&op==='task'&&p.run!==false;
       paused=!auto||!!p.paused;last=performance.now();return publish();
     }
+    case 'aim':sim.aim(p.view);return publish();
     case 'state':return view();
     case 'snapshot':return sim.latest;
     case 'audit':return sim.stats;
