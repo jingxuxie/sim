@@ -324,14 +324,50 @@ function dispensing(root,spec,yUp){
   };
 }
 
+function temperatureDisplays(root, plates) {
+  const displays=plates.map(plate=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=384;
+    canvas.height=144;
+    const ctx=canvas.getContext('2d');
+    const map=new T.CanvasTexture(canvas);
+    map.colorSpace=T.SRGBColorSpace;
+    const material=new T.MeshBasicMaterial({map});
+    const screen=new T.Mesh(new T.PlaneGeometry(.072,.028),material);
+    screen.position.set(-.007,.0065,-.008);
+    screen.rotation.x=-Math.PI/2;
+    root.getObjectByName('panel'+plate.number).add(screen);
+    screen.geometry.addEventListener('dispose',()=>{ map.dispose(); material.dispose(); });
+    return {ctx,map};
+  });
+  return (liquid,dispense,temperatures)=>{
+    displays.forEach((display,i)=>{
+      const value=Math.round(temperatures?.[i]??24);
+      if(value===display.value)return;
+      const {ctx,map}=display;
+      ctx.fillStyle='#142534';
+      ctx.fillRect(0,0,384,144);
+      ctx.fillStyle='#bbecff';
+      ctx.textAlign='center';
+      ctx.font='bold 110px monospace';
+      ctx.fillText(String(value),145,110);
+      ctx.font='bold 50px sans-serif';
+      ctx.fillText('°C',326,85);
+      map.needsUpdate=true;
+      display.value=value;
+    });
+  };
+}
+
 export function bindDetails(root,meta,yUp=false){
   root.updateMatrixWorld(true);
   const updates=[];
+  if(meta.plates)updates.push(temperatureDisplays(root,meta.plates));
   if(meta.visual_cable)updates.push(jacket(root,meta.visual_cable));
   if(meta.liquid)updates.push(pouring(root,meta,yUp));
   if(meta.dispense)updates.push(dispensing(root,meta.dispense,yUp));
   for(const tool of meta.dispense?.tools||[])for(const joint of tool.pads)updates.push(dent(root,joint.replace('_travel','')));
-  const refresh=(liquid,dispense)=>{for(const update of updates)update(liquid,dispense);};
+  const refresh=(liquid,dispense,temperatures)=>{for(const update of updates)update(liquid,dispense,temperatures);};
   refresh();
   return refresh;
 }

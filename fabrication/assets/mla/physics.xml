@@ -1,0 +1,158 @@
+<mujoco model="mla">
+  <compiler angle="radian"/>
+
+  <option timestep="0.001" tolerance="1e-10" integrator="implicitfast" cone="elliptic" iterations="80">
+    <flag multiccd="enable"/>
+  </option>
+
+  <visual>
+    <global fovy="29.7568" azimuth="106.923" elevation="-13.3958" offwidth="1280" offheight="1120"/>
+    <map znear="0.0014482"/>
+  </visual>
+
+  <statistic extent="3.45263" center="-0.095363 -0.059001 0.87954"/>
+
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+    </default>
+    <default class="contact">
+      <geom contype="2" condim="4" group="3" friction="0.8 0.002" solref="0.003" solimp="0.95 0.995 0.0001" rgba="0.8 0.3 0.1 0.3"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="ivory" specular="0.29" rgba="0.847059 0.835294 0.788235 1"/>
+    <material name="white" specular="0.29" rgba="0.901961 0.901961 0.87451 1"/>
+    <material name="warm" specular="0.29" rgba="0.858824 0.827451 0.729412 1"/>
+    <material name="alloy" specular="0.675" rgba="0.72549 0.760784 0.780392 1"/>
+    <material name="steel" specular="0.71" rgba="0.819608 0.839216 0.847059 1"/>
+    <material name="brushed" specular="0.67" rgba="0.670588 0.709804 0.721569 1"/>
+    <material name="darkmetal" specular="0.625" rgba="0.266667 0.286275 0.32549 1"/>
+    <material name="black" specular="0.38" rgba="0.0901961 0.105882 0.12549 1"/>
+    <material name="rubber" specular="0.255" rgba="0.0862745 0.101961 0.117647 1"/>
+    <material name="graphite" specular="0.42" rgba="0.203922 0.219608 0.231373 1"/>
+    <material name="purple" specular="0.275" rgba="0.160784 0.2 0.403922 1"/>
+    <material name="blue" rgba="0.160784 0.337255 0.545098 1"/>
+    <material name="cyan" specular="0.49" rgba="0.172549 0.572549 0.768627 1"/>
+    <material name="bluepaint" specular="0.38" rgba="0.113725 0.329412 0.560784 1"/>
+    <material name="bronze" specular="0.65" rgba="0.690196 0.592157 0.388235 1"/>
+    <material name="orange" specular="0.36" rgba="0.709804 0.294118 0.164706 1"/>
+    <material name="copper" specular="0.625" rgba="0.733333 0.509804 0.403922 1"/>
+    <material name="gold" specular="0.655" rgba="0.788235 0.65098 0.32549 1"/>
+    <material name="ink" specular="0.265" rgba="0.0823529 0.113725 0.145098 1"/>
+    <material name="paper" specular="0.255" rgba="0.933333 0.917647 0.870588 1"/>
+    <material name="red" specular="0.35" rgba="0.741176 0.247059 0.180392 1"/>
+    <material name="green" specular="0.37" rgba="0.156863 0.466667 0.286275 1"/>
+    <material name="yellow" specular="0.355" rgba="0.847059 0.721569 0.172549 1"/>
+    <material name="violet" specular="0.375" rgba="0.4 0.376471 0.631373 1"/>
+    <material name="optic" specular="0.45" rgba="0.160784 0.231373 0.333333 1"/>
+    <material name="glass" specular="0.275" rgba="0.631373 0.756863 0.772549 1"/>
+    <material name="window" specular="0.295" rgba="0.2 0.305882 0.25098 1"/>
+    <material name="led" specular="0.3" rgba="0.486275 0.886275 0.584314 1"/>
+    <material name="screen" specular="0.275" rgba="0.282353 0.4 0.231373 1"/>
+    <material name="screenink" specular="0.25" rgba="0.0941176 0.176471 0.129412 1"/>
+    <material name="ceramic" specular="0.26" rgba="0.901961 0.87451 0.792157 1"/>
+    <material name="wafer" specular="0.6" rgba="0.243137 0.25098 0.360784 1"/>
+    <material name="wire" specular="0.3" rgba="0.160784 0.180392 0.196078 1"/>
+    <material name="foil" specular="0.7" rgba="0.701961 0.721569 0.737255 1"/>
+    <material name="etched" specular="0.325" rgba="0.615686 0.670588 0.694118 1"/>
+    <material name="tape" specular="0.255" rgba="0.835294 0.823529 0.74902 1"/>
+    <material name="vermiculite" specular="0.26" rgba="0.45098 0.384314 0.254902 1"/>
+    <material name="satin" specular="0.675" rgba="0.784314 0.788235 0.780392 1"/>
+    <material name="polish" specular="0.735" rgba="0.854902 0.858824 0.85098 1"/>
+    <material name="charcoal" specular="0.57" rgba="0.188235 0.192157 0.215686 1"/>
+    <material name="signal" specular="0.37" rgba="0.709804 0.133333 0.176471 1"/>
+    <material name="clean_white" specular="0.27" rgba="0.909804 0.909804 0.886275 1"/>
+    <material name="acrylic" specular="0.25" rgba="0.937255 0.968627 0.976471 0.12"/>
+    <material name="smoked" specular="0.25" rgba="0.835294 0.819608 0.807843 0.24"/>
+    <material name="amber" specular="0.25" rgba="0.964706 0.831373 0.576471 0.27"/>
+    <material name="indigo" specular="0.33" rgba="0.0941176 0.180392 0.286275 1"/>
+    <material name="teal" specular="0.34" rgba="0.223529 0.478431 0.552941 1"/>
+    <material name="display" specular="0.355" rgba="0.0784314 0.145098 0.203922 1"/>
+    <material name="ice" specular="0.25" rgba="0.572549 0.858824 1 1"/>
+    <material name="coral" specular="0.26" rgba="1 0.380392 0.313726 1"/>
+    <material name="chip" specular="0.65" rgba="0.286275 0.223529 0.376471 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="2 -3 5" dir="-0.268328 0.357771 -0.894427" type="directional" diffuse="0.75 0.74 0.71"/>
+    <body name="base">
+      <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
+      <geom name="base__Castor_tyre" class="contact" size="0.039 0.018" pos="-0.545 -0.535 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Castor_tyre_2" class="contact" size="0.039 0.018" pos="-0.545 0.535 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Castor_tyre_3" class="contact" size="0.039 0.018" pos="0.545 -0.535 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Castor_tyre_4" class="contact" size="0.039 0.018" pos="0.545 0.535 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Isolation_cabinet" class="contact" size="0.626 0.599 0.321" pos="0 0.046 0.425" type="box"/>
+      <geom name="base__Window_pocket_fascia" class="contact" size="0.624 0.012 0.352" pos="0 -0.638 0.456" type="box"/>
+      <geom name="base__Rear_upright" class="contact" size="0.029 0.038 0.916" pos="-0.621 0.612 1.02" type="box"/>
+      <geom name="base__Rounded_corner_post" class="contact" size="0.023 0.04 0.913" pos="-0.627 -0.61 1.017" type="box"/>
+      <geom name="base__Service_panel" class="contact" size="0.009 0.575 0.906" pos="-0.636 0 1.012" type="box"/>
+      <geom name="base__Window_jamb" class="contact" size="0.052 0.052 0.325" pos="-0.565 -0.596 1.132" type="box"/>
+      <geom name="base__Rear_upright_2" class="contact" size="0.029 0.038 0.916" pos="0.621 0.612 1.02" type="box"/>
+      <geom name="base__Rounded_corner_post_2" class="contact" size="0.023 0.04 0.913" pos="0.627 -0.61 1.017" type="box"/>
+      <geom name="base__Service_panel_2" class="contact" size="0.009 0.575 0.906" pos="0.636 0 1.012" type="box"/>
+      <geom name="base__Window_jamb_2" class="contact" size="0.052 0.052 0.325" pos="0.565 -0.596 1.132" type="box"/>
+      <geom name="base__Service_rear" class="contact" size="0.613 0.012 0.39" pos="0 0.636 1.1" type="box"/>
+      <geom name="base__Header_panel" class="contact" size="0.629 0.648 0.229" pos="0 0 1.692" type="box"/>
+      <geom name="base__Top_cover" class="contact" size="0.635 0.634 0.015" pos="0 0.016 1.935" type="box"/>
+      <geom name="base__Granite_bed" class="contact" size="0.51 0.495 0.034" pos="0 -0.05 0.78" type="box"/>
+      <geom name="base__Gantry_support" class="contact" size="0.048 0.262 0.113" pos="-0.44 0.035 0.927" type="box"/>
+      <geom name="base__Gantry_support_2" class="contact" size="0.048 0.262 0.113" pos="0.44 0.035 0.927" type="box"/>
+      <geom name="base__Optical_bridge" class="contact" size="0.485 0.289 0.104" pos="0 0.04 1.144" type="box"/>
+      <geom name="base__Turret" class="contact" size="0.066 0.015" pos="-0.01 -0.178 1.025" type="cylinder"/>
+      <geom name="base__Objective_barrel" class="contact" size="0.033 0.0155" pos="-0.01 -0.178 0.995" type="cylinder"/>
+      <geom name="base__Objective" class="contact" size="0.018 0.0085" pos="-0.01 -0.178 0.971" type="cylinder"/>
+      <geom name="base__X_way" class="contact" size="0.2875 0.0145 0.01" pos="-0.095 -0.433 0.824" type="box"/>
+      <geom name="base__X_way_2" class="contact" size="0.2875 0.0145 0.01" pos="-0.095 -0.169 0.824" type="box"/>
+      <geom name="base__Vacuum_console" class="contact" size="0.092 0.0615 0.034" pos="0.373 -0.429 0.848" type="box"/>
+      <geom name="base__Floor" class="contact" size="1.75 1.5 0.025" pos="0 0 -0.025" type="box"/>
+      <body name="sash" pos="0 -0.595 0.811" gravcomp="1">
+        <inertial pos="0 0 -0.32" mass="7" diaginertia="0.238971 0.836351 0.597455"/>
+        <joint name="sash" pos="0 0 0" axis="0 0 1" type="slide" range="0 0.642" damping="20.6" frictionloss="0.225"/>
+        <geom name="sash__Access_glazing" class="contact" size="0.506 0.004 0.32" pos="0 0 -0.324" type="box" contype="1" conaffinity="3"/>
+        <geom name="sash__Sash_nose" class="contact" size="0.506 0.011 0.0065" type="box" contype="1" conaffinity="3"/>
+        <site name="window_edge" pos="0 -0.011 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+      <body name="stage_x" pos="-0.16 -0.301 0.835">
+        <inertial pos="0 0 0.024" mass="14" diaginertia="0.173046 0.182992 0.350435"/>
+        <joint name="stage_x" pos="0 0 0" axis="1 0 0" type="slide" range="0 0.15" damping="74.8" frictionloss="0.3"/>
+        <geom name="stage_x__X_saddle" class="contact" size="0.1965 0.196 0.022" pos="0 0 0.022" type="box" contype="1" conaffinity="3"/>
+        <geom name="stage_x__Y_rail" class="contact" size="0.0105 0.178 0.006" pos="-0.143 0.008 0.05" type="box"/>
+        <geom name="stage_x__Y_rail_2" class="contact" size="0.0105 0.178 0.006" pos="0.143 0.008 0.05" type="box"/>
+        <geom name="stage_x__Shield" class="contact" size="0.1965 0.015 0.024" pos="0 -0.182 0.068" type="box"/>
+        <body name="stage_y" pos="0 -0.027 0.058">
+          <inertial pos="0 0 0.025" mass="4.8" diaginertia="0.026568 0.04264 0.0668752"/>
+          <joint name="stage_y" pos="0 0 0" axis="0 1 0" type="slide" range="0 0.15" damping="19.36" frictionloss="0.135"/>
+          <geom name="stage_y__Y_carriage" class="contact" size="0.161 0.1235 0.014" pos="0 0 0.014" type="box" contype="1" conaffinity="3"/>
+          <geom name="stage_y__Vacuum_platen" class="contact" size="0.119 0.119 0.011" pos="0 0 0.039" type="box" contype="1" conaffinity="3"/>
+          <site name="chuck_center" pos="0 0 0.05" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+        </body>
+      </body>
+    </body>
+    <body name="substrate" pos="-0.16 -0.328 0.943263">
+      <inertial pos="0 0 0" mass="0.00960738" diaginertia="6.00461e-06 6.00461e-06 1.20092e-05"/>
+      <joint name="wafer_pose" type="free"/>
+      <geom name="substrate__Sole" class="contact" size="0.035 0.035 0.0002625" type="box" contype="1" conaffinity="3"/>
+      <geom name="substrate__Rim" class="contact" size="0.05 0.00025" pos="0 0 1.25e-05" type="cylinder" contype="1" conaffinity="3"/>
+      <site name="wafer_center" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <joint name="lock_stage_x" joint1="stage_x" polycoef="0 0 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+    <joint name="lock_stage_y" joint1="stage_y" polycoef="0 0 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+  </equality>
+
+  <actuator>
+    <general name="sash_drive" joint="sash" ctrlrange="0 0.642" forcerange="-75 75" biastype="affine" gainprm="9500" biasprm="0 -9500 -515"/>
+    <general name="stage_x_drive" joint="stage_x" ctrlrange="0 0.15" forcerange="-100 100" biastype="affine" gainprm="35000" biasprm="0 -35000 -1870"/>
+    <general name="stage_y_drive" joint="stage_y" ctrlrange="0 0.15" forcerange="-45 45" biastype="affine" gainprm="12000" biasprm="0 -12000 -484"/>
+  </actuator>
+
+  <sensor>
+    <jointpos joint="sash" name="sash_position"/>
+    <jointpos joint="stage_x" name="stage_x_position"/>
+    <jointpos joint="stage_y" name="stage_y_position"/>
+  </sensor>
+</mujoco>

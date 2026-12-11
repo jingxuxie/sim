@@ -1,4 +1,4 @@
-import {bindDetails} from '../details.js?v=18';
+import {bindDetails} from '../details.js?v=19';
 
 // The stand supplies its own desk and floor. The lid's dark bench core
 // shares its mesh with the graphite keys and rear panel: keep only the

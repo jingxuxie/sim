@@ -509,7 +509,7 @@ async function openInstrument(item){++qualityRequest;displayPose=null;stopPhoto(
     ['probe','bonder'].includes(item.id)?await import('../../pads-view.js?v=bench9'):null;
   if(token!==selection){disposeModel(gltf.scene);return;}
   if(item.robot){
-   const {instrumentAppearance}=await import('./appearance.js?v=18');
+   const {instrumentAppearance}=await import('./appearance.js?v=19');
    gltf.scene.refreshDetails=instrumentAppearance(gltf.scene,item);
    robotUI.addRobot(gltf,item.robot,robot);
    displayPose=nominal;
@@ -629,11 +629,13 @@ function applyPoses(poses,paused=false){
    if(pixels>=1)drift=false;
   }
  }
- const {liquid,dispense}=lastState?.lab||{};
+ const {liquid,dispense,temperatures}=lastState?.lab||{};
  const fluidMoving=!!(liquid?.flow||dispense?.parcels?.length);
- if(moved || fluidMoving || model.wasPouring){
+ const degrees=temperatures?.map(Math.round).join();
+ if(moved || fluidMoving || model.wasPouring || degrees!==model.degrees){
+  model.degrees=degrees;
   model.wasPouring=fluidMoving;
-  model.refreshDetails?.(liquid,dispense);
+  model.refreshDetails?.(liquid,dispense,temperatures);
   for(const b of bodies.values())b.drawn=b.applied;
   poseRevision++;studio.dirty=true;
   // For isolated subpixel drift, refresh in the background and go straight
@@ -920,7 +922,7 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=18'),import('../../robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=19'),import('../../robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);

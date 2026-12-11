@@ -67,6 +67,7 @@ export class Lab {
     const { mj, m, d } = this;
     mj.mj_resetData(m, d); this.guard = []; this.gripped = false; this.gripTarget = null;
     this.peak = {};
+    this.temperatures = this.meta.plates?.map(()=>24);
     m.actuator_gainprm.set(this.gains); m.actuator_biasprm.set(this.bias);
     this.targets = Object.fromEntries(Object.keys(this.drives).map(k => [k, 0]));
     this.mocapTarget = [0, 0, .012]; this.quatTarget = [1, 0, 0, 0];
@@ -138,6 +139,8 @@ export class Lab {
     const prev = this.rates.map(r => d.ctrl[r.i]);
     for (const [name, i] of Object.entries(this.drives)) d.ctrl[i] = this.targets[name];
     this.rates.forEach((r, k) => { const delta = r.rate * dt; d.ctrl[r.i] = clamp(d.ctrl[r.i], prev[k] - delta, prev[k] + delta); });
+    if (this.key==='mla') interlockStage(this,this.names.eq);
+    if (this.temperatures) heatPlates(this,this.temperatures);
     if (this.grip) {
       const pos = Array.from(d.mocap_pos.slice(0, 3)), delta = sub(this.mocapTarget, pos), step = this.grip.linear_speed_m_s * dt;
       d.mocap_pos.set(add(pos, mul(delta, Math.min(1, step / Math.max(norm(delta), 1e-12)))), 0);
@@ -175,6 +178,7 @@ export class Lab {
     const out = { time: d.time, ncon: d.ncon, xpos: Float64Array.from(d.xpos), xquat: Float64Array.from(d.xquat), guard: this.guard.slice(-3) };
     out.q = Object.fromEntries(this.names.jnts.filter((_, i) => m.jnt_type[i] >= 2).map(n => [n, this.q(n)]));
     out.targets = { ...this.targets };
+    if (this.temperatures) out.temperatures=this.temperatures.slice();
     out.drive_force = Object.fromEntries(Object.entries(this.drives).map(([k, i]) => [k, d.actuator_force[i]]));   // N or N m applied by each drive
     out.drive_peak = { ...this.peak };
     if (this.grip) out.fixture = { gripped: this.gripped, holding: this.gripTarget, sites: this.gripTargets.map(t => ({ name: t.name, pos: this.site(t.site) })), position: Array.from(d.mocap_pos.slice(0, 3)), target: [...this.mocapTarget], quat: Array.from(d.mocap_quat.slice(0, 4)) };
@@ -187,6 +191,28 @@ export class Lab {
     if (m.ncam) out.cameras = this.names.cams.map((name, i) => ({ name, pos: Array.from(d.cam_xpos.slice(3 * i, 3 * i + 3)), mat: Array.from(d.cam_xmat.slice(9 * i, 9 * i + 9)), fovy: m.cam_fovy[i] }));
     return out;
   }
+}
+
+export function interlockStage(sim, equalities) {
+  const {d, drives}=sim;
+  const axes=['stage_x','stage_y'];
+  const parked=axes.every(j=>Math.abs(sim.q(j))<.0001);
+  const locked=sim.q('sash')<.6415 || (parked && sim.targets.sash<.6415);
+  for (const j of axes) {
+    d.eq_active[equalities['lock_'+j]]=Number(locked);
+    if (locked) d.ctrl[drives[j]]=0;
+  }
+  if (!parked) d.ctrl[drives.sash]=.642;
+}
+
+// Same bounded heater and ambient losses as benchmarks/sim.py.
+export function heatPlates(sim, temperatures) {
+  sim.meta.plates.forEach((plate,i)=>{
+    const target=24+80*clamp(sim.q(plate.joint),0,4.7);
+    const loss=(temperatures[i]-24)*plate.loss_W_K;
+    const power=clamp(loss+75*(target-temperatures[i]),0,plate.watts);
+    temperatures[i]+=sim.dt*(power-loss)/plate.capacity_J_K;
+  });
 }
 
 // ---------------------------------------------------------------- liquid.py

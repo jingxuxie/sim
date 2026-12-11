@@ -1,6 +1,6 @@
 // Floor setups share the instrument graders, with a separate open chip bench.
 import {instrumentReadouts} from '../../instrument-controls.js?v=bench9';
-import {labRows} from './lab-rows.js?v=fab2';
+import {labRows} from './lab-rows.js?v=19';
 const $=id=>document.getElementById(id);
 const labels={
   'bridge-rm75':'RealMan RM75-B · Sharpa Wave',
@@ -16,7 +16,7 @@ const labels={
 };
 const mount=t=>t.furniture.head?'Tilted shoulder mounts · Camera mast':
   t.profile==='panda'?'Two independent floor posts':'Shared chest on a floor stand';
-const defaults={"beaker":"place","mirror":"center","wafer":"tweezer_transfer","squeeze":"eyedrop_place","door":"open","lid":"open","spin":"lid_open","fridge":"screw_mount","lockin":"bnc_connect","sma":"connect"};
+const defaults={"beaker":"place","mirror":"center","wafer":"tweezer_transfer","squeeze":"eyedrop_place","door":"open","mla":"position","etcher_2":"open","sink_1":"uncover","sink_2":"open","multi_hotplate":"adjust","lid":"open","spin":"lid_open","fridge":"screw_mount","lockin":"bnc_connect","sma":"connect"};
 const crossbar=p=>p.startsWith('bridge-');
 const group=p=>crossbar(p)?'Shared crossbar':p==='panda'?'Separate posts':'YAM-7 Duo';
 
@@ -42,7 +42,7 @@ export function gallery(configs,instruments,open,path){
   const intro=document.querySelector('.intro'),cards=$('cards'),cells=[];
   intro.querySelector('.eyebrow').textContent='TWO ARMS · FLOOR MOUNTS';
   intro.querySelector('h1').textContent='Floor stands';
-  intro.querySelector('h1 + p').textContent='Two YAM-7 arms with Sharpa Wave hands on a floor stand, at ten lab setups. Choose a setup, then operate the arms and fingers by hand.';
+  intro.querySelector('h1 + p').textContent='Choose a station and operate the two YAM-7 arms and Sharpa Wave hands.';
   cards.className='floor-gallery';
   cards.replaceChildren();
   const makeGroup=(title,description,cls)=>{

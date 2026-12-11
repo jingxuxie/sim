@@ -231,7 +231,8 @@ export async function setupStudio(renderer,scene,camera){
     lights.reflectedView.value=reflected.texture;lights.capturing.value=false;lights.hasPlane.value=true;
   }
   function configure(root,z,meta){
-    lights.roomScale.value=({door:2.25,fridge:3.7,beaker:1.36})[meta.key]||1;
+    lights.roomScale.value=({door:2.25,fridge:3.7,beaker:1.36,mla:3.3,etcher_2:2.65,
+      sink_1:3.55,sink_2:3.55,multi_hotplate:1.55})[meta.key]||1;
     door=meta.key==='door'?root.getObjectByName('door'):null;
     vessels=(meta.liquid?.containers||[]).map(v=>[root.getObjectByName(v.body),v.inner_radius_m+.001]);
     for(const t of meta.dispense?.targets||[])if(t.kind==='container')

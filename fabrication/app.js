@@ -2,19 +2,19 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { MeshoptDecoder } from '../vendor/meshoptimizer/meshopt_decoder.module.js';
-import { setupStudio } from './studio.js?v=18a';
-import { bindDetails } from './details.js?v=18';
+import { setupStudio } from './studio.js?v=19';
+import { bindDetails } from './details.js?v=19';
 import { ContactOverlay } from '../contact-overlay.js';
 
 const $ = id => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
 const fmt = (x, d = 1) => x == null || !Number.isFinite(x) ? '–' : x.toFixed(d);
 
-const V = 18;
+const V = 19;
 const label = value=>value.replace(/_view$/,'').replaceAll('_',' ').replace(/^./, s=>s.toUpperCase());
 const opt = (value,textContent)=>h('option',{value,textContent});
 // ------------------------------------------------------------------ worker RPC
-const worker = new Worker('./worker.js?v=18', { type: 'module' });
+const worker = new Worker('./worker.js?v=19', { type: 'module' });
 let nextId = 0, latest = null, info = null, current = null, busy = 0;
 const pending = new Map();
 worker.onmessage = ({ data: d }) => {
@@ -141,7 +141,8 @@ function applyState(s) {
   if(s.liquid && (s.liquid.flow||lastApplied?.liquid?.flow ||
     Object.entries(s.liquid.volumes_mL).some(([k,v])=>lastApplied?.liquid?.volumes_mL[k]!==v)))changed=true;
   if(s.dispense?.parcels?.length || lastApplied?.dispense?.parcels?.length)changed=true;
-  if(changed){model.root.updateMatrixWorld(true);model.refresh(s.liquid,s.dispense);}
+  if(s.temperatures?.some((t,i)=>Math.round(t)!==Math.round(lastApplied?.temperatures?.[i])))changed=true;
+  if(changed){model.root.updateMatrixWorld(true);model.refresh(s.liquid,s.dispense,s.temperatures);}
   if (model.fx && s.fixture) {
     model.fx.position.set(...s.fixture.position); model.fx.quaternion.set(s.fixture.quat[1], s.fixture.quat[2], s.fixture.quat[3], s.fixture.quat[0]);
     model.fx.children[0].material.color.set(s.fixture.gripped ? 0x22aa44 : 0xff8c00);
@@ -187,6 +188,8 @@ let starting,wasRunning=false,loadingKey=null,initialView='overview';
 // Match close-ups to the hardware being operated. The live buttons
 // change only the camera; Inspect pose in 3D is the explicit task reset.
 const closeUps={
+  mla:'loading_bay',etcher_2:'access',sink_1:'baths',sink_2:'funnels',multi_hotplate:'all_controls',
+  'sink_1.swivel':'rinse','sink_2.swivel':'rinse','multi_hotplate.adjust':'dial','multi_hotplate.pair':'lower_row',
   spin:'coater',lid:'chamber',door:'latch_lever',wafer:'cassette',beaker:'beakers',
   squeeze:'droppers',mirror:'mount',lockin:'jacks',sma:'jacks_view',fridge:'sample_view',
   'spin.chuck_mount':'shaft_view','wafer.cassette_load':'station',
@@ -247,6 +250,21 @@ function select(key,still){
   const c=catalog[key];
   $('panel').scrollTop=0;$('instrument').value=key;
   $('title').textContent=c.title;$('identity').textContent=c.summary;
+  const spec=$('spec');
+  spec.hidden=!c.dimensions;
+  spec.open=false;
+  if(c.dimensions){
+    const d=c.dimensions;
+    const size=values=>values.join(' × ')+' mm';
+    let body=d.cabinet_mm ? 'Cabinet '+size(d.cabinet_mm) :
+      'Medium plate '+size(d.medium_mm)+' · Large plate '+size(d.large_mm);
+    if(d.deck_mm)body+=' · Deck height '+d.deck_mm+' mm';
+    if(d.top_of_monitor_mm)body+=' · Height to top of monitor '+d.top_of_monitor_mm+' mm';
+    spec.replaceChildren(h('summary',{textContent:'Dimensions & sources'}),
+      h('p',{textContent:'Width × depth × height · '+body}),
+      h('p',{textContent:c.estimates}),
+      ...c.sources.map(ref=>h('p',{},h('a',{textContent:ref.evidence,href:ref.url,target:'_blank',rel:'noopener'}))));
+  }
   $('robot').href='./robot/?task=stand.yam7-sharpa.'+c.tasks[0].id;
   $('image').replaceChildren(...Object.keys(c.images).map(n=>opt(n,label(n))));
   $('image').value=still&&Object.hasOwn(c.images,still)?still:'overview';
@@ -365,7 +383,9 @@ function buildManual() {
     const ctl = controls.find(c => name.startsWith(c.link)), [lo, hi, jtype] = ranges[name];
     let label = ctl ? ctl.name : name.replace(/_/g, ' '); if (group.length > 1) label = label.replace(/ left$/i, '') + ' (both pads)';
     const hinge = jtype === 3, unit = ctl?.display_unit === 'rev' ? 'rev' : hinge ? '°' : 'mm', scale = unit === 'rev' ? 1 / (2 * Math.PI) : hinge ? 180 / Math.PI : 1000;
-    const s = slider(label, lo, hi, (hi - lo) / 400, latest?.targets?.[name] ?? 0, v => fmt(v * scale, unit === 'mm' ? 2 : unit === 'rev' ? 3 : 1) + ' ' + unit,
+    const readout=meta.plates ? v=>v===0?'Off':fmt(24+80*v,0)+' °C' :
+      v=>fmt(v * scale, unit === 'mm' ? 2 : unit === 'rev' ? 3 : 1) + ' ' + unit;
+    const s = slider(label, lo, hi, meta.plates ? 1/80 : (hi-lo)/400, latest?.targets?.[name] ?? 0, readout,
       v => send(Object.fromEntries(group.map(n => [n, v]))));
     s.name = name; sliders.push(s); drivesBox.append(s.el);
   }
@@ -402,12 +422,21 @@ function updatePanel(s) {
   $('pause').textContent = s.paused ? 'Resume' : 'Pause';
   $('clock').textContent = `t = ${fmt(s.time, 2)} s${s.paused ? ' · paused' : ''}`;
   for (const [name, i] of Object.entries(info.drives)) {
+    if(s.temperatures){
+      const plate=info.meta.plates.find(p=>p.joint===name);
+      rows.push(['Plate '+plate.number+' surface',fmt(s.temperatures[plate.number-1],1)+' °C']);
+      continue;
+    }
     const hinge = info.ranges[name][2] === 3, q = s.q[name];
     if (q != null) rows.push([name.replace(/_/g, ' '), hinge ? fmt(q * 180 / Math.PI, 1) + '°' : fmt(q * 1000, 2) + ' mm']);
   }
   if (s.fixture) rows.push(['Fixture', s.fixture.gripped ? 'holding ' + s.fixture.holding : 'open']);
   if (s.liquid) { for (const [k, v] of Object.entries(s.liquid.volumes_mL)) rows.push([k + ' liquid', fmt(v, 1) + ' mL']); rows.push(['Spilled', fmt(s.liquid.spilled_mL, 2) + ' mL']); }
   if (s.beam) { const b = s.beam; rows.push(['Beam', b.on_target ? 'on target card' : b.on_mirror ? 'misses card' : 'misses mirror']); if (b.spot_uv_m) rows.push(['Spot (u, v)', `${fmt(b.spot_uv_m[0] * 1e3, 2)}, ${fmt(b.spot_uv_m[1] * 1e3, 2)} mm`]); }
+  if(current==='mla'){
+    const parked=Math.abs(s.q.stage_x)<.0001 && Math.abs(s.q.stage_y)<.0001;
+    rows.push(['Interlock',!parked?'Park X and Y to open':s.q.sash<.6415?'Close window to move':'Stage ready']);
+  }
   const op = info.meta.opening;
   if (op && s.drive_force && op.main_joint in s.drive_force) {
     // Effort the hand (the bench drive) is applying right now, and the largest so far since the last reset.

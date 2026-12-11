@@ -231,6 +231,7 @@ export class ArmPhysics extends Simulation {
     if(this.sample){this.syncSampleReset();d.eq_active[this.equalities.tool_fixture_weld.id]=0;}
     for(const [name,i] of Object.entries(this.drives)){
       if(this.robotDrives.has(i))continue;
+      if(this.asset==="mla"){this.targets[name]=d.ctrl[i]=this.q(name);continue;}
       if(this.asset==='nikon'&&!name.startsWith('jaw_')){
         // No target = measured position + detent force only.
         delete this.targets[name];

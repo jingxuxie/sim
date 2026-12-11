@@ -11,8 +11,9 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Fabrication and electronics
 
-[Ten workbenches and 19 manipulation tasks](https://jingxuxie.com/sim/fabrication/)
-include a spin coater, two plasma systems, wafer handling, glassware, dispensers,
+[Fifteen stations and 29 manipulation tasks](fabrication/index.html)
+include an MLA150, an XETCH X3, two WAFAB wet benches, six numbered hotplates,
+a spin coater, two plasma systems, wafer handling, glassware, dispensers,
 a mirror mount, a lock-in amplifier, an SMA panel and a cryostat sample holder.
 [Compare the previous and rebuilt coater and plasma systems.](fabrication/comparison.jpg)
 The gallery opens on the full setup. Use **Full instrument**, **Working area**,

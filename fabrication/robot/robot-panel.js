@@ -1,5 +1,5 @@
 import {BrowserRuntime} from '../../runtime.js?v=stand1';
-import * as stands from './stand-panel.js?v=force1';
+import * as stands from './stand-panel.js?v=19';
 export {stands};
 const $=id=>document.getElementById(id);
 const sensorFilesRE=/^(stands\.json|starts\.json\.gz|models\/|sensors|hardware\/(yam|.*sharpa.*\.json)|overhead|stands\/(duo-head|bridge-head)|.*\.jpg$)/;
@@ -314,7 +314,7 @@ export function readouts(s,spec,status){
 export class RobotRuntime extends BrowserRuntime {
   open(item){
     this.close();
-    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=18',import.meta.url),{type:'module'});
+    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=19',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(this.worker!==worker)return;
       if(data.type==='state'){

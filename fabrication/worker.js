@@ -1,6 +1,6 @@
 // Physics worker: MuJoCo WebAssembly runs here, off the page's rendering thread.
 import loadMuJoCo from '../vendor/mujoco/mujoco.js';
-import { Lab } from './lab.js?v=18';
+import { Lab } from './lab.js?v=19';
 
 let mj, lab = null, paused = false, run = null, lastTick = 0, lastPost = 0, simSpent = 0, speed = 1;
 const post = (type, data = {}, transfer = []) => postMessage({ type, ...data }, transfer);

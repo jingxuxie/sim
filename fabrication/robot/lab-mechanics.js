@@ -1,7 +1,7 @@
 // Instrument physics of the 007-012 assets inside the robot workcell: quasi-static liquid, laser spot,
 // button-operated vacuum wand, squeeze dispensers, the lid seal and the SMA thread catch. The hook classes are the ones of the
 // fixture page (../lab.js); this adapter gives them the names and helpers they expect from that page's Lab.
-import { Liquid, Beam, Vacuum, Seal, Dispenser, Threads, ThreadSets } from '../lab.js?v=18';
+import { Liquid, Beam, Vacuum, Seal, Dispenser, Threads, ThreadSets, heatPlates, interlockStage } from '../lab.js?v=19';
 
 export class Mechanism {
   constructor(sim) {
@@ -14,6 +14,10 @@ export class Mechanism {
       for (let i = 0; i < count; i++) { const o = m[kind](i); map[o.name] = i; o.delete(); }
     }
     const force6 = sim.force;
+    if(sim.asset==='mla'){
+      const id=mj.mj_name2id(m,mj.mjtObj.mjOBJ_SENSOR.value,'window_press');
+      this.switchIndex=m.sensor_adr[id];
+    }
     let scratch = null;
     const a = this.adapter = {
       mj, m, d, meta, names, dt: m.opt.timestep, gains: sim.gains, eqStride: m.eq_data.length / Math.max(1, m.neq),
@@ -50,15 +54,35 @@ export class Mechanism {
   }
   reset() {
     const { mj, m, d } = this.sim;
+    this.temperatures=this.sim.meta.plates?.map(()=>24);
+    this.windowPressed=false;
     this.liquid?.reset(); this.vacuum?.reset(); this.dispense?.reset(); this.seal?.reset(); this.threads?.reset();
     mj.mj_forward(m, d);
     if (this.beam?.show()) mj.mj_forward(m, d);
   }
   command() {}
-  before_step() { this.liquid?.update(this.adapter.dt); this.vacuum?.update(); this.seal?.update(); this.threads?.update(); }
+  before_step() {
+    const s=this.sim;
+    if (this.temperatures) heatPlates(this.adapter,this.temperatures);
+    if (this.switchIndex!=null) {
+      const force=s.d.sensordata[this.switchIndex];
+      if (force>=1 && !this.windowPressed) {
+        const close=s.targets.sash<.3;
+        Object.assign(s.targets,{sash:close ? .642 : 0,stage_x:close ? .15 : 0,stage_y:close ? .15 : 0});
+        this.windowPressed=true;
+      } else if (force<.2) this.windowPressed=false;
+      interlockStage(s,this.adapter.names.eq);
+    }
+    this.liquid?.update(this.adapter.dt);
+    this.vacuum?.update();
+    this.seal?.update();
+    this.threads?.update();
+  }
   after_step() { this.dispense?.update(); this.beam?.show(); }
   state() {
     const out = {};
+    if(this.temperatures)out.temperatures=this.temperatures.slice();
+    if(this.switchIndex!=null)out.windowPress=this.sim.d.sensordata[this.switchIndex];
     if (this.liquid) out.liquid = this.liquid.state();
     if (this.beam) out.beam = this.beam.trace();
     if (this.vacuum) out.vacuum = this.vacuum.state();
@@ -72,6 +96,10 @@ export class Mechanism {
 // Rows for the Measurements panel (same wording as the fixture page).
 export function labRows(s) {
   const lab = s.lab || {}, rows = [], fmt = (x, n = 2) => Number(x).toFixed(n);
+  lab.temperatures?.forEach((t,i)=>rows.push(['Plate '+(i+1)+' surface',fmt(t,1)+' °C']));
+  if(lab.windowPress!=null)rows.push(['Window button',fmt(lab.windowPress)+' N']);
+  for(const name of ['stage_x','stage_y','sash','hood'])
+    if(name in (s.q||{}))rows.push([name.replace('_',' '),fmt(s.q[name]*1000,1)+' mm']);
   if (lab.liquid) {
     for (const [k, v] of Object.entries(lab.liquid.volumes_mL)) rows.push([k + ' liquid', fmt(v, 1) + ' mL']);
     rows.push(['Spilled', fmt(lab.liquid.spilled_mL, 2) + ' mL']);
@@ -95,7 +123,8 @@ export function labRows(s) {
   }
   for (const [name, label] of [['nut_push', 'BNC nut pushed in'], ['hole_travel', 'Loose screw in its thread']])
     if (name in (s.q || {})) rows.push([label, fmt(s.q[name] * 1000, 2) + ' mm']);
-  for (const name of ['door_angle', 'latch_angle', 'lid_angle'])
+  for (const name of ['door_angle', 'latch_angle', 'lid_angle','viewport','spout','cap_left','cap_right',
+                      'metal_clean','short_soak','long_soak'])
     if (name in (s.q || {})) rows.push([name.replace('_', ' '), fmt(s.q[name] * 180 / Math.PI, 1) + '°']);
   return rows;
 }

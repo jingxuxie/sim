@@ -6,6 +6,10 @@ let n=0;const pending=new Map();
 w.onmessage=e=>{const d=e.data;if(d.reply!=null&&pending.has(d.reply)){pending.get(d.reply)(d);pending.delete(d.reply);}};
 const msg=(op,p={})=>new Promise((res,rej)=>{const id=++n;pending.set(id,d=>d.type==='error'?rej(Error(d.message)):res(d));w.postMessage({op,id,...p});});
 const tasks={door:['door.open'],lid:['lid.open'],beaker:['beaker.place','beaker.pour'],mirror:['mirror.center','mirror.steer'],spin:['spin.lid_open','spin.chuck_mount'],squeeze:['squeeze.eyedrop_place','squeeze.pipette_place','squeeze.wash_aim'],wafer:['wafer.tweezer_transfer','wafer.wand_transfer','wafer.cassette_load'],fridge:['fridge.screw_mount','fridge.sma_connect'],lockin:['lockin.bnc_connect','lockin.bnc_disconnect'],sma:['sma.connect']};
+for(const key of ['mla','etcher_2','sink_1','sink_2','multi_hotplate']){
+  const meta=await fetch('../assets/'+key+'/meta.json').then(r=>r.json());
+  tasks[key]=meta.tasks.map(t=>t.id);
+}
 const only=new URLSearchParams(location.search).get('keys');
 for(const [key,list] of Object.entries(tasks)){
   if(only&&!only.split(',').includes(key))continue;
