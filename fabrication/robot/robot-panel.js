@@ -1,12 +1,12 @@
 import {BrowserRuntime} from '../../runtime.js?v=stand1';
-import * as stands from './stand-panel.js?v=force1';
+import * as stands from './stand-panel.js?v=21';
 export {stands};
 const $=id=>document.getElementById(id);
 const sensorFilesRE=/^(stands\.json|starts\.json\.gz|models\/|sensors|hardware\/(yam|.*sharpa.*\.json)|overhead|stands\/(duo-head|bridge-head)|.*\.jpg$)/;
 const pocketFiles=/^(contact\.json|models\/.*afm\.xml(?:\.gz)?)$/;
 const shoulderFiles=/^(models\/stand-yam7-|hardware\/yam7_.*\.json$)/;
-export const path=name=>(/^(?:hardware|stands|sensors)\//.test(name)||name==='contact.json'?'../../':'./')+'robotics/workcells/'+name+(name==='panda-lab.tar.gz'?'?v=tracking1':pocketFiles.test(name)?'?v=afm83':shoulderFiles.test(name)?'?v=d415c':
-  sensorFilesRE.test(name)?'?v=d415a':'?v=live2');
+export const path=name=>(/^(?:hardware|stands|sensors)\//.test(name)||name==='contact.json'?'../../':'./')+'robotics/workcells/'+name+(name==='panda-lab.tar.gz'?'?v=tracking1':pocketFiles.test(name)?'?v=afm83':shoulderFiles.test(name)?'?v=23':
+  sensorFilesRE.test(name)?'?v=23':'?v=live2');
 const modelKey=t=>t.model||((t.primary?'dual-':'')+t.asset);
 function robotAsset(t,side){
   const [arm,hand]=t.robots?.[side]||['panda','panda'];
@@ -314,7 +314,7 @@ export function readouts(s,spec,status){
 export class RobotRuntime extends BrowserRuntime {
   open(item){
     this.close();
-    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=18',import.meta.url),{type:'module'});
+    const worker=this.worker=new Worker(new URL('./robot-worker.js?v=23',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>{
       if(this.worker!==worker)return;
       if(data.type==='state'){
@@ -331,7 +331,7 @@ export class RobotRuntime extends BrowserRuntime {
     };
     worker.onerror=e=>{this.close(e.message);this.onError(e.message);};
     const name=modelKey(item.robot);
-    return this.request('init',{asset:item.id,physics:path('models/'+name+(item.robot.compressed?'.xml.gz':'.xml')),
+    return this.request('init',{asset:item.id,view:item.initialView,physics:path('models/'+name+(item.robot.compressed?'.xml.gz':'.xml')),
       metadata:item.metadata,tasks:item.tasks,task:item.robot.id,seed:item.seed||0,
       practice:!item.robot.force_only&&$('practice-arm')?.checked});
   }

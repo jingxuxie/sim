@@ -11,8 +11,9 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 ## Fabrication and electronics
 
-[Ten workbenches and 19 manipulation tasks](https://jingxuxie.com/sim/fabrication/)
-include a spin coater, two plasma systems, wafer handling, glassware, dispensers,
+[Fifteen stations and 38 manipulation tasks](fabrication/index.html)
+include an MLA150, an XETCH X3, two WAFAB wet benches, four numbered hotplates,
+a spin coater, two plasma systems, wafer handling, glassware, dispensers,
 a mirror mount, a lock-in amplifier, an SMA panel and a cryostat sample holder.
 [Compare the previous and rebuilt coater and plasma systems.](fabrication/comparison.jpg)
 The gallery opens on the full setup. Use **Full instrument**, **Working area**,
@@ -21,12 +22,30 @@ Choose **Rendered stills** to browse all angles. **Inspect pose in 3D** resets
 the instrument, runs its bench controller to the selected moment and pauses.
 Orbit the part, resume the task or take over with the manual controls.
 
+In **Dual arms**, select **Shoulder · Auto** to center the active task.
+On the XETCH this follows the hood handle, then the lid handle and the
+exposed sample. Choose a specific part under **Aim shoulder camera**
+to follow it as it moves. The D415 case swivels with its lens. The view
+includes real obstructions such as hands and closed lids. The swivel
+tracks kinematically with a fixed 42.5° vertical field of view.
+
+Both arms use the manufacturer's joint spacing. I2RT lists an 802.7 mm
+workspace range. The modeled YAM-7 and Sharpa tool point is 803 mm
+from joint 1 with the arm straight. Reach varies with the hand pose.
+The shared stand, adapters and 1200 × 800 × 900 mm support table
+are design estimates. [I2RT specifications](https://i2rt.com/products/yam-7) ·
+[Arm geometry](https://github.com/i2rt-robotics/i2rt/tree/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robot_models/arm) ·
+[Hand geometry](https://github.com/sharpa-robotics/sharpa-urdf-usd-xml/tree/6eea427eb24189519f32b9f21674cd534d3f973c/wave_01)
+
 [Dual arms](https://jingxuxie.com/sim/fabrication/robot/) opens the same equipment
-with a YAM-7 Duo, two Sharpa Wave hands, wrist cameras and an overhead camera.
+with a YAM-7 Duo, two Sharpa Wave hands, wrist cameras and a swiveling shoulder camera.
 The bench baselines use virtual grips or joint drives, not robot demonstrations.
 Surfaces such as engraved markings, threads and cable jackets add visual detail;
 MuJoCo uses simpler contact shapes. The etchers simulate chamber access, and
-the coater simulates handling the lid and chuck. Process readouts are illustrative.
+the coater simulates handling the lid and chuck. Open **Dimensions & sources** for the modeled pressures, loads and sizes.
+The MLA150 has a vacuum chuck and pushbuttons. The X3 includes a weighted lid,
+pump and vent control, and a rotating microscope with a focusable synthetic image.
+Both wet benches have handheld DI water and nitrogen nozzles and a hotplate.
 
 ## Advanced instruments
 

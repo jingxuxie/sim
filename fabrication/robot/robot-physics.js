@@ -2,6 +2,7 @@
 // mechanisms share one MuJoCo model and are audited every physics step.
 import {Simulation,clamp} from './physics.js?v=stand1';
 import {ForceMonitor} from '../../robot-tactile.js?v=force1';
+import {aimCamera} from './task-camera.js?v=23';
 const dt=.02;
 // Simulation settings: seconds per reference filter. Match workcells/runtime.py.
 const armRamp={panda:.025,ur5e:.025,rm75:.065,yam:.120,yam7:.160};
@@ -204,6 +205,14 @@ export class ArmPhysics extends Simulation {
     if(!this.robots)this.setup(spec.hardware);
     if(spec.asset!==this.asset||(this.spec&&this.spec.model!==spec.model))
       throw Error('Select the workcell for this robot task.');
+    this.cameraIds=new Map();
+    if(spec.wristGap){
+      for(const r of this.robots){
+        const body=this.bodies[r.side+"_wrist_camera"].id;
+        for(const {id} of this.colliders)if(m.geom_bodyid[id]===body)this.cameraIds.set(id,r.side);
+      }
+      this.beforeMotion=new Float64Array(m.nq);
+    }
     this.primary=spec.primary||'robot';
     this.forSide(); // Refuse a task from a different robot layout.
     const disabled=new Set(disableContact.map(side=>this.forSide(side)));
@@ -231,6 +240,7 @@ export class ArmPhysics extends Simulation {
     if(this.sample){this.syncSampleReset();d.eq_active[this.equalities.tool_fixture_weld.id]=0;}
     for(const [name,i] of Object.entries(this.drives)){
       if(this.robotDrives.has(i))continue;
+      if(this.asset==="mla" && ["sash","stage_x","stage_y"].includes(name)){this.targets[name]=d.ctrl[i]=this.q(name);continue;}
       if(this.asset==='nikon'&&!name.startsWith('jaw_')){
         // No target = measured position + detent force only.
         delete this.targets[name];
@@ -242,13 +252,18 @@ export class ArmPhysics extends Simulation {
     this.failure=null;this.done=this.success=this.wasSealed=false;this.concurrentSteps=0;
     this.stats=stats();
     if(this.robots.length>1)this.stats.arms=Object.fromEntries(this.robots.map(r=>[r.side,r.stats]));
+    aimCamera(this, null, 'overhead');
     this.settling=true;
     this.step({},.5);d.time=0;this.settling=false;
     for(const r of this.robots)r.origin=r.previous=r.control===null?0:d.qpos[r.control];
     this.update(this.snapshot());
   }
+  aim(view){
+    aimCamera(this, this.latest, view);
+  }
   beforeStep(){
     super.beforeStep();
+    this.beforeMotion?.set(this.d.qpos);
     const {ctrl,qpos,qfrc_bias,qfrc_gravcomp,time}=this.d;
     const affine=this.m.actuator_biasprm,stride=affine.length/this.m.nu;
     for(const r of this.robots){
@@ -287,6 +302,12 @@ export class ArmPhysics extends Simulation {
       const c=cs.get(i);
       try{
         let a=c.geom1,b=c.geom2;const depth=-c.dist;
+        const wrist=this.cameraIds.get(a)||this.cameraIds.get(b);
+        if(wrist&&c.dist<this.spec.wristGap){
+          d.qpos.set(this.beforeMotion);d.qvel.fill(0);
+          this.failure=wrist+"_wrist_camera_clearance";
+          break;
+        }
         if(depth<0)continue;
         if(this.geomArm[b])[a,b]=[b,a];
         const r=this.geomArm[a];
@@ -351,6 +372,7 @@ export class ArmPhysics extends Simulation {
     return this.forSide(side).baseline(this.d.time+dt);
   }
   update(state){
+    aimCamera(this,state);
     if(state.sample_fault)this.failure??=state.sample_fault.reason;
     if(state.warnings.some(Boolean)||!state.arrays.qpos.every(Number.isFinite)
       ||(this.tactile&&!state.arrays.qvel.every(Number.isFinite))){

@@ -438,7 +438,9 @@ print(f'{len(wrists)} wrist cameras verified in {len(sensors)} assembled robot m
 # the recording, camera and mesh dependencies together before publishing.
 fab = ROOT/'fabrication'
 benches = json.loads((fab/'views.json').read_text())
-assert len(benches) == 10 and sum(len(b['tasks']) for b in benches.values()) == 19
+bench_task_count = sum(len(b['tasks']) for b in benches.values())
+assert len(benches) == 15 and bench_task_count == 38
+assert {'mla', 'etcher_2', 'sink_1', 'sink_2', 'multi_hotplate'} <= benches.keys()
 for key, bench in benches.items():
     folder = fab/'assets'/key
     meta = json.loads((folder/'meta.json').read_text())
@@ -450,6 +452,8 @@ for key, bench in benches.items():
             tex = (folder/image['uri']).resolve()
             assert tex.is_relative_to(fab/'assets') and tex.is_file(), tex
     assert meta['tasks'] == bench['tasks'] and meta['gzip']
+    if 'microscope' in meta:
+        bundled_file(folder,'focus.png')
     ET.parse(folder/'physics.xml')
     bundled_file(fab,'robot/robotics/workcells/models/stand-yam7-sharpa-'+key+'.xml.gz')
     ends = {}
@@ -466,7 +470,7 @@ for key, bench in benches.items():
             assert 0 <= pose['time_s'] <= ends[pose['task']] + .001, (key,name)
         for size in ('stills','thumbs'):
             bundled_file(folder,size+'/'+name+'.jpg')
-print('Fabrication: 19 tasks,',sum(len(b['images']) for b in benches.values()),'rendered views.')
+print('Fabrication:', bench_task_count, 'tasks,', sum(len(b['images']) for b in benches.values()), 'rendered views.')
 
 for path in ROOT.rglob('*'):
     if path.is_file() and '.git' not in path.parts:

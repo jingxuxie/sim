@@ -2,19 +2,20 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { MeshoptDecoder } from '../vendor/meshoptimizer/meshopt_decoder.module.js';
-import { setupStudio } from './studio.js?v=18a';
-import { bindDetails } from './details.js?v=18';
+import { setupStudio } from './studio.js?v=20';
+import { bindDetails } from './details.js?v=20';
+import { stationRows, inspectionView } from './station-ui.js?v=20';
 import { ContactOverlay } from '../contact-overlay.js';
 
 const $ = id => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
 const fmt = (x, d = 1) => x == null || !Number.isFinite(x) ? '–' : x.toFixed(d);
 
-const V = 18;
+const V = 20;
 const label = value=>value.replace(/_view$/,'').replaceAll('_',' ').replace(/^./, s=>s.toUpperCase());
 const opt = (value,textContent)=>h('option',{value,textContent});
 // ------------------------------------------------------------------ worker RPC
-const worker = new Worker('./worker.js?v=18', { type: 'module' });
+const worker = new Worker('./worker.js?v=20', { type: 'module' });
 let nextId = 0, latest = null, info = null, current = null, busy = 0;
 const pending = new Map();
 worker.onmessage = ({ data: d }) => {
@@ -24,7 +25,16 @@ worker.onmessage = ({ data: d }) => {
   if (d.reply != null && pending.has(d.reply)) { pending.get(d.reply)(d); pending.delete(d.reply); }
 };
 const rpc = (op, p = {}) => new Promise((res, rej) => { const id = ++nextId; pending.set(id, d => d.type === 'error' ? rej(Error(d.message)) : res(d)); worker.postMessage({ op, id, ...p }); });
-const send = action => rpc('command', { action }).catch(e => showError(e.message));
+function manual(op,params) {
+  if(latest?.run)$('run').hidden=true;
+  if(current==='sink_1') {
+    const control = params.name || Object.keys(params.action)[0];
+    const task = {water_valve:'water', gas_valve:'gas', spout:'swivel', dial1:'swivel'}[control];
+    if(task) setLiveTask('sink_1.'+task);
+  }
+  return rpc(op,params).catch(e=>showError(e.message));
+}
+const send=action=>manual('command',{action});
 function showError(m) { $('runtext').replaceChildren(h('span',{className:'bad',textContent:m})); $('run').hidden=false; }
 
 
@@ -84,6 +94,8 @@ function bind(gltf, inf) {
   if(fx)fx.visible=$('marker').checked;
   $('marker-label').hidden=!fx;
   model={root,nodes,fx,refresh:bindDetails(root,inf.meta)};
+  model.inspection=inspectionView($('stage'),inf.meta.microscope);
+  if(model.inspection)model.inspection.canvas.onclick=()=>chooseView(cameraView===null?'#0':'access');
   studio.configure(root,catalog[current].floor,inf.meta);
   const preset=catalog[current].views.map(v=>opt(v.name,label(v.name)));
   const sensors=inf.cameras.map((name,i)=>opt('#'+i,label(name)));
@@ -141,7 +153,16 @@ function applyState(s) {
   if(s.liquid && (s.liquid.flow||lastApplied?.liquid?.flow ||
     Object.entries(s.liquid.volumes_mL).some(([k,v])=>lastApplied?.liquid?.volumes_mL[k]!==v)))changed=true;
   if(s.dispense?.parcels?.length || lastApplied?.dispense?.parcels?.length)changed=true;
-  if(changed){model.root.updateMatrixWorld(true);model.refresh(s.liquid,s.dispense);}
+  if(s.temperatures?.some((t,i)=>Math.round(t)!==Math.round(lastApplied?.temperatures?.[i])))changed=true;
+  const now=s.station, before=lastApplied?.station;
+  if(now && (now.pump!==before?.pump || now.lamp!==before?.lamp || now.suction!==before?.suction ||
+    now.pressure?.toFixed(1)!==before?.pressure?.toFixed(1) ||
+    Object.values(now.jets||{}).some(j=>j.thrust>0) || Object.values(before?.jets||{}).some(j=>j.thrust>0)))changed=true;
+  if(changed){
+    model.root.updateMatrixWorld(true);
+    model.refresh(s.liquid,s.dispense,s.temperatures,now);
+    model.inspection?.draw(now.scope,cameraView!==null);
+  }
   if (model.fx && s.fixture) {
     model.fx.position.set(...s.fixture.position); model.fx.quaternion.set(s.fixture.quat[1], s.fixture.quat[2], s.fixture.quat[3], s.fixture.quat[0]);
     model.fx.children[0].material.color.set(s.fixture.gripped ? 0x22aa44 : 0xff8c00);
@@ -187,6 +208,10 @@ let starting,wasRunning=false,loadingKey=null,initialView='overview';
 // Match close-ups to the hardware being operated. The live buttons
 // change only the camera; Inspect pose in 3D is the explicit task reset.
 const closeUps={
+  mla:'loading_bay',etcher_2:'access',sink_1:'baths',sink_2:'funnels',multi_hotplate:'all_controls',
+  'mla.stop':'controls','mla.vacuum':'chuck','etcher_2.pump':'pressure_panel','multi_hotplate.pickup':'pickup',
+  'sink_1.water':'nozzles','sink_1.gas':'nozzles','sink_2.water':'nozzles','sink_2.gas':'nozzles',
+  'sink_1.swivel':'rinse','sink_2.swivel':'rinse','multi_hotplate.adjust':'dial','multi_hotplate.pair':'lower_row',
   spin:'coater',lid:'chamber',door:'latch_lever',wafer:'cassette',beaker:'beakers',
   squeeze:'droppers',mirror:'mount',lockin:'jacks',sma:'jacks_view',fridge:'sample_view',
   'spin.chuck_mount':'shaft_view','wafer.cassette_load':'station',
@@ -212,7 +237,27 @@ $('detail-still').onclick=()=>{
   $('image').value=images[preset]?preset:Object.keys(images).find(k=>images[k].view===preset);
   setMode(false);
 };
+// Sink 1's bath cover and rinse equipment use different robot positions.
+const basinViews = {nozzles:'sink_1.water', rinse:'sink_1.swivel', hood_plate:'sink_1.swivel'};
+let liveTask;
+function updateRobotLink() {
+  const station = catalog[current];
+  const image = live ? null : station.images[$('image').value];
+  const picturedTask = image?.task || (current==='sink_1' && basinViews[image?.view]);
+  const task = live ? liveTask : picturedTask || station.tasks[0].id;
+  $('robot').href = './robot/?task=stand.yam7-sharpa.'+task;
+}
+function setLiveTask(task = catalog[current].tasks[0].id) {
+  liveTask = task;
+  if(live) updateRobotLink();
+}
+async function startBaseline(task, paused = false) {
+  setLiveTask(task);
+  const result = await rpc('baseline', {task, paused});
+  return result.state;
+}
 function address(){
+  updateRobotLink();
   const q=new URLSearchParams({scene:current});
   if(!live)q.set('still',$('image').value);
   history.replaceState(null,'','?'+q);
@@ -241,13 +286,36 @@ $('stills').onclick=()=>setMode(false);
 function select(key,still){
   if(!Object.hasOwn(catalog,key))key=Object.keys(catalog)[0];
   if(info&&!latest.paused)rpc('pause',{value:true});
+  model?.inspection?.canvas.remove();
   busy++;current=key;info=null;lastApplied=null;loadingKey=null;wasRunning=false;$('run').hidden=true;
   showContacts(false);contacts.disabled=false;initialView='overview';
   $('inspect').disabled=$('controls').inert=false;
   const c=catalog[key];
   $('panel').scrollTop=0;$('instrument').value=key;
   $('title').textContent=c.title;$('identity').textContent=c.summary;
-  $('robot').href='./robot/?task=stand.yam7-sharpa.'+c.tasks[0].id;
+  const spec=$('spec');
+  spec.hidden=!c.dimensions;
+  spec.open=false;
+  if(c.dimensions){
+    const d=c.dimensions;
+    const size = values => values.map(mm => Math.round(mm * 10) / 10).join(' × ') + ' mm';
+    let body=d.cabinet_mm ? 'Cabinet '+size(d.cabinet_mm) :
+      'Medium plate '+size(d.medium_mm)+' · Large plate '+size(d.large_mm);
+    if(d.deck_mm)body+=' · Deck height '+d.deck_mm+' mm';
+    if(d.top_of_monitor_mm)body+=' · Height to top of monitor '+d.top_of_monitor_mm+' mm';
+    if(d.shelf_width_mm)body+=' · Rack width '+d.shelf_width_mm+' mm · Estimated support table 1200 × 800 × 900 mm';
+    const sources = [...c.sources,
+      {evidence:'I2RT YAM-7 specifications',url:'https://i2rt.com/products/yam-7'},
+      {evidence:'I2RT arm models',url:'https://github.com/i2rt-robotics/i2rt/tree/efd1e43186abfc5a9659d8d50823dbc900198447/i2rt/robot_models/arm'},
+      {evidence:'Sharpa Wave hand models',url:'https://github.com/sharpa-robotics/sharpa-urdf-usd-xml/tree/6eea427eb24189519f32b9f21674cd534d3f973c/wave_01'}
+    ];
+    spec.replaceChildren(h('summary',{textContent:'Dimensions & sources'}),
+      h('p',{textContent:'Width × depth × height · '+body}),
+      h('p',{textContent:c.estimates}),
+      h('p',{textContent:'I2RT lists an 802.7 mm workspace range for the YAM-7. The model uses the I2RT arm and Sharpa Wave joint spacing at full scale. The stand, swivel and hand adapters are estimates.'}),
+      ...sources.map(ref=>h('p',{},h('a',{textContent:ref.evidence,href:ref.url,target:'_blank',rel:'noopener'}))));
+  }
+  liveTask = c.tasks[0].id;
   $('image').replaceChildren(...Object.keys(c.images).map(n=>opt(n,label(n))));
   $('image').value=still&&Object.hasOwn(c.images,still)?still:'overview';
   $('photos').replaceChildren(...Object.keys(c.images).map(n=>
@@ -265,12 +333,13 @@ async function setMode(isLive){
   $('live').setAttribute('aria-pressed',live);$('stills').setAttribute('aria-pressed',!live);
   $('poster').hidden=live&&!!info;
   if(!live){
+    if(model?.inspection)model.inspection.draw(null,false);
     showContacts(false);
     if(info&&!latest.paused){wasRunning=true;rpc('pause',{value:true});}
     photo($('image').value);return;
   }
   address();
-  $('hint').textContent='Drag to orbit · scroll to zoom · right-drag to pan';
+  $('hint').textContent=(Object.keys(info?.meta.switches||{}).length?'Click a switch · ':'')+'Drag to orbit · scroll to zoom · right-drag to pan';
   if(info){
     lastApplied=null;redraw=true;resize();
     if(wasRunning){wasRunning=false;rpc('pause',{value:false});}
@@ -313,13 +382,16 @@ $('inspect').onclick=async()=>{
   try{
     if(!im.task){
       await rpc('reset',{paused:true});
-      if(active())$('run').hidden=true;
+      if(active()) {
+        $('run').hidden=true;
+        setLiveTask(current==='sink_1' ? basinViews[im.view] : undefined);
+      }
       return;
     }
     $('loading').hidden=false;
     const status=$('loading').querySelector('span'),bar=$('loading').querySelector('i');
     status.textContent='Advancing to '+fmt(im.time_s,2)+' s';bar.style.width='0';
-    let {state:s}=await rpc('baseline',{task:im.task,paused:true});
+    let s = await startBaseline(im.task, true);
     const end=Math.min(Math.round((im.time_s-s.time)/.02),s.run.steps);
     while(active()&&s.run.step<end){
       s=(await rpc('stepFast',{ticks:Math.min(30,end-s.run.step)})).state;
@@ -337,7 +409,12 @@ $('inspect').onclick=async()=>{
 function buildTasks(c) {
   $('tasks').replaceChildren(...c.tasks.map(t => h('div', { className: 'task' },
     h('div', {}, h('b', { textContent: t.title }), ...(t.description ? [h('p', { textContent: t.description })] : []), h('small', { textContent: `${t.id} · native baseline ${t.native.success ? 'succeeds' : 'fails'} in ${t.native.duration_s} s` })),
-    h('button', { className: 'primary', textContent: 'Run baseline', onclick: () => { $('run').hidden = false; $('runtext').textContent = 'Starting…'; rpc('baseline', { task: t.id }).catch(e => showError(e.message)); } }))));
+    h('button', { className: 'primary', textContent: 'Run baseline', onclick: () => {
+      $('run').hidden = false;
+      $('runtext').textContent = 'Starting…';
+      if(info.meta.switches) chooseView(closeUps[t.id] || closeUps[current]);
+      startBaseline(t.id).catch(e => showError(e.message));
+    } }))));
 }
 
 // ------------------------------------------------------------------ manual controls
@@ -353,27 +430,120 @@ function slider(label, min, max, step, value, toText, oninput) {
   const el = h('div', { className: 'ctl' }, h('label', {}, h('span', { textContent: label }), out), input);
   return { el, input, show };
 }
+const press=name=>manual('press',{name});
+
+function stationControls(meta) {
+  const buttons=$('switches');
+  buttons.replaceChildren();
+  buttons.hidden=!Object.keys(meta.switches||{}).length;
+  if(buttons.hidden)return;
+  const row=h('div',{className:'row'});
+  buttons.append(row,h('output',{id:'station-status','ariaLive':'off'}));
+  for(const [name,spec] of Object.entries(meta.switches)) {
+    const force=spec.threshold*spec.stiffness;
+    const button=h('button',{id:name,textContent:spec.label,title:'Spring threshold · '+force.toFixed(1)+' N',
+      onclick:()=>press(name)});
+    if(spec.valve) {
+      button.textContent='Hold '+spec.label.replace(' trigger','');
+      button.onpointerdown=e=>{
+        button.setPointerCapture(e.pointerId);
+        send({[name]:spec.stroke});
+      };
+      button.onlostpointercapture=()=>send({[name]:0});
+      button.onclick=e=>{if(!e.detail)press(name);};
+    }
+    row.append(button);
+  }
+  if(meta.switches.stop_btn)row.append(h('button',{id:'release_stop',textContent:'Twist to reset',onclick:()=>press('release_stop')}));
+  if(meta.microscope) {
+    row.append(h('button',{id:'scope-align',textContent:'Align microscope',onclick:()=>send({boom:meta.microscope.angle})}),
+               h('button',{textContent:'Park arm',onclick:()=>send({boom:0})}),
+               h('button',{textContent:'Camera view',onclick:()=>chooseView('#0')}));
+  }
+}
+
+function updateSwitches(s) {
+  const st=s.station;
+  if(!st || $('switches').hidden)return;
+  const mark=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
+  const status=$('station-status');
+  if(current==='mla') {
+    mark('light_btn',st.lamp);
+    mark('vacuum_btn',st.suction);
+    mark('stop_btn',st.stop);
+    $('release_stop').hidden=!st.stop;
+    $('window_btn').disabled=$('vacuum_btn').disabled=st.stop;
+    status.textContent=(st.stop?'Stopped · ':'')+
+      (st.sealed?'Sample held':st.suction?'Vacuum on · port open':'Vacuum off')+
+      ' · '+fmt(st.pressure)+' kPa gauge';
+  } else if(st.scope) {
+    mark('pump_btn',st.pump);
+    $('pump_btn').disabled=s.q.viewport>=.005 && !st.pump;
+    $('scope-align').disabled=s.q.hood<.388 || s.q.viewport<1.65;
+    status.textContent=(st.pump?'Pumping':st.pressure<101?'Venting':'Vented')+' · '+fmt(st.pressure)+' kPa absolute · '+
+      (st.pump?'Vent to unlock lid':st.pressure<101?'Waiting for vent':s.q.hood<.388?'Retract hood to lift lid':s.q.viewport<1.65?'Lift lid to swing arm':
+        'Focus error '+fmt(st.scope.z*1e6,0)+' µm');
+  } else if(st.jets) {
+    for(const key of ['water','gas'])mark(key+'_valve',st.jets[key]?.thrust>0);
+    status.textContent=(st.atLimit?'Hose fully extended · ':'')+'DI '+fmt(st.jets.water?.flow??0)+' mL/s · N₂ '+fmt(st.jets.gas?.flow??0)+' L/min';
+  }
+}
+
+// A short click on the visible cap runs the same force-limited fixture
+// stroke as the control panel. Orbit gestures stay with OrbitControls.
+let pointerStart;
+$('canvas').addEventListener('pointerdown',e=>{pointerStart=[e.clientX,e.clientY];});
+$('canvas').addEventListener('pointerup',e=>{
+  if(!pointerStart || !live || !info?.meta.switches || e.button!==0 ||
+     Math.hypot(e.clientX-pointerStart[0],e.clientY-pointerStart[1])>4)return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  const ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height),camera);
+  const hit=ray.intersectObjects(model.nodes.map(n=>n.node),true)[0];
+  for(let node=hit?.object;node;node=node.parent) {
+    const name=node.name;
+    if(name==='release_stop'){press(latest.station.stop?'release_stop':'stop_btn');return;}
+    if(info.meta.switches[name]){press(name);return;}
+  }
+});
+
 function buildManual() {
   sliders.length = 0; const box = $('manual'); box.replaceChildren();
   const meta = info.meta, ranges = info.ranges, controls = meta.controls || [];
   const names = Object.keys(info.drives), done = new Set();
+  stationControls(meta);
   const drivesBox = h('div');
   for (const name of names) {
-    if (done.has(name)) continue;
+    if(done.has(name) || name==='release_stop' || (meta.switches?.[name] && !meta.switches[name].valve))continue;
     const pair = name.includes('_left_') ? name.replace('_left_', '_right_') : null, group = pair && names.includes(pair) ? [name, pair] : [name];
     group.forEach(n => done.add(n));
     const ctl = controls.find(c => name.startsWith(c.link)), [lo, hi, jtype] = ranges[name];
     let label = ctl ? ctl.name : name.replace(/_/g, ' '); if (group.length > 1) label = label.replace(/ left$/i, '') + ' (both pads)';
     const hinge = jtype === 3, unit = ctl?.display_unit === 'rev' ? 'rev' : hinge ? '°' : 'mm', scale = unit === 'rev' ? 1 / (2 * Math.PI) : hinge ? 180 / Math.PI : 1000;
-    const s = slider(label, lo, hi, (hi - lo) / 400, latest?.targets?.[name] ?? 0, v => fmt(v * scale, unit === 'mm' ? 2 : unit === 'rev' ? 3 : 1) + ' ' + unit,
+    const plate=meta.plates?.some(p=>p.joint===name);
+    const readout=plate ? v=>v===0?'Off':fmt(24+80*v,0)+' °C' :
+      v=>fmt(v * scale, unit === 'mm' ? 2 : unit === 'rev' ? 3 : 1) + ' ' + unit;
+    const s = slider(label, lo, hi, plate ? 1/80 : name==='focus' ? .000001 : name==='boom' ? .00001 : (hi-lo)/400, latest?.targets?.[name] ?? 0, readout,
       v => send(Object.fromEntries(group.map(n => [n, v]))));
-    s.name = name; sliders.push(s); drivesBox.append(s.el);
+    s.name = name;
+    sliders.push(s);
+    (meta.microscope && ['hood','viewport','boom','focus'].includes(name)?$('switches'):drivesBox).append(s.el);
   }
-  if (names.length) box.append(h('div', { className: 'group' }, h('h3', { textContent: 'Bench actuators' }), drivesBox));
+  if (drivesBox.children.length) box.append(h('div', { className: 'group' }, h('h3', { textContent: 'Bench actuators' }), drivesBox));
   if (meta.fixture) {
     const fx = meta.fixture, [lo, hi] = fx.workspace_m, g = h('div', { className: 'group' }, h('h3', { textContent: 'Hand fixture' }));
     const sites = latest?.fixture?.sites || [];
-    g.append(h('div', { className: 'row' }, ...sites.map(st => h('button', { textContent: 'Go to ' + st.name.replace(/_/g, ' '), onclick: () => { $('marker').checked=true;model.fx.visible=true;redraw=true; const p = latest.fixture.sites.find(x => x.name === st.name).pos; fxPose.pos = p; sendPose(); } })),
+    g.append(h('div', { className: 'row' }, ...sites.map(st => h('button', { textContent: 'Go to ' + st.name.replace(/_/g, ' '), onclick: () => {
+      if(current==='sink_1') {
+        const body = meta.fixture.targets.find(t => t.name===st.name).body;
+        setLiveTask(meta.sprays.some(s => s.key===body) ? 'sink_1.'+body : 'sink_1.uncover');
+      }
+      $('marker').checked=true;
+      model.fx.visible=true;
+      redraw=true;
+      fxPose.pos = latest.fixture.sites.find(x => x.name===st.name).pos;
+      sendPose();
+    } })),
       h('button', { id: 'gripbtn', textContent: 'Grip', onclick: () => send({ grip: !latest?.fixture?.gripped }) })));
     fxPose = { pos: latest.fixture.target.slice(), rpy: angles(latest.fixture.quat) };
     const axes = ['X', 'Y', 'Z'];
@@ -393,7 +563,14 @@ function sendPose(withRot) {
   }
   send(action);
 }
-$('reset').onclick = () => { rpc('reset').then(() => { if (info) { buildManual(); $('run').hidden = true; } }); };
+$('reset').onclick = async () => {
+  const token = busy;
+  setLiveTask();
+  await rpc('reset');
+  if(token!==busy) return;
+  buildManual();
+  $('run').hidden = true;
+};
 $('pause').onclick = () => rpc('pause');
 
 // ------------------------------------------------------------------ live readings
@@ -402,12 +579,24 @@ function updatePanel(s) {
   $('pause').textContent = s.paused ? 'Resume' : 'Pause';
   $('clock').textContent = `t = ${fmt(s.time, 2)} s${s.paused ? ' · paused' : ''}`;
   for (const [name, i] of Object.entries(info.drives)) {
+    if(info.meta.switches?.[name] || name==='release_stop')continue;
+    const plate=info.meta.plates?.find(p=>p.joint===name);
+    if(plate){
+      rows.push(['Plate '+plate.number+' surface',fmt(s.temperatures[plate.number-1],1)+' °C']);
+      continue;
+    }
     const hinge = info.ranges[name][2] === 3, q = s.q[name];
     if (q != null) rows.push([name.replace(/_/g, ' '), hinge ? fmt(q * 180 / Math.PI, 1) + '°' : fmt(q * 1000, 2) + ' mm']);
   }
+  updateSwitches(s);
+  if(s.station)rows.push(...stationRows(s.station));
   if (s.fixture) rows.push(['Fixture', s.fixture.gripped ? 'holding ' + s.fixture.holding : 'open']);
   if (s.liquid) { for (const [k, v] of Object.entries(s.liquid.volumes_mL)) rows.push([k + ' liquid', fmt(v, 1) + ' mL']); rows.push(['Spilled', fmt(s.liquid.spilled_mL, 2) + ' mL']); }
   if (s.beam) { const b = s.beam; rows.push(['Beam', b.on_target ? 'on target card' : b.on_mirror ? 'misses card' : 'misses mirror']); if (b.spot_uv_m) rows.push(['Spot (u, v)', `${fmt(b.spot_uv_m[0] * 1e3, 2)}, ${fmt(b.spot_uv_m[1] * 1e3, 2)} mm`]); }
+  if(current==='mla'){
+    const parked=Math.abs(s.q.stage_x)<.0001 && Math.abs(s.q.stage_y)<.0001;
+    rows.push(['Interlock',!parked?'Park X and Y to open':s.q.sash<.6415?'Close window to move':'Stage ready']);
+  }
   const op = info.meta.opening;
   if (op && s.drive_force && op.main_joint in s.drive_force) {
     // Effort the hand (the bench drive) is applying right now, and the largest so far since the last reset.
