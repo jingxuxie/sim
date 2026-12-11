@@ -84,7 +84,7 @@
 </main>
 <script type="module">
 if(location.hash || new URLSearchParams(location.search).has('scene')) {
-  import('./app.js?v=20').catch(e=>{document.getElementById('gallery').hidden=false;
+  import('./app.js?v=21').catch(e=>{document.getElementById('gallery').hidden=false;
     const p=document.createElement('p');p.textContent='Viewer unavailable: '+e.message;document.getElementById('gallery').prepend(p);});
 }
 </script>

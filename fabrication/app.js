@@ -27,6 +27,11 @@ worker.onmessage = ({ data: d }) => {
 const rpc = (op, p = {}) => new Promise((res, rej) => { const id = ++nextId; pending.set(id, d => d.type === 'error' ? rej(Error(d.message)) : res(d)); worker.postMessage({ op, id, ...p }); });
 function manual(op,params) {
   if(latest?.run)$('run').hidden=true;
+  if(current==='sink_1') {
+    const control = params.name || Object.keys(params.action)[0];
+    const task = {water_valve:'water', gas_valve:'gas', spout:'swivel', dial1:'swivel'}[control];
+    if(task) setLiveTask('sink_1.'+task);
+  }
   return rpc(op,params).catch(e=>showError(e.message));
 }
 const send=action=>manual('command',{action});
@@ -232,7 +237,27 @@ $('detail-still').onclick=()=>{
   $('image').value=images[preset]?preset:Object.keys(images).find(k=>images[k].view===preset);
   setMode(false);
 };
+// Sink 1's bath cover and rinse equipment use different robot positions.
+const basinViews = {nozzles:'sink_1.water', rinse:'sink_1.swivel', hood_plate:'sink_1.swivel'};
+let liveTask;
+function updateRobotLink() {
+  const station = catalog[current];
+  const image = live ? null : station.images[$('image').value];
+  const picturedTask = image?.task || (current==='sink_1' && basinViews[image?.view]);
+  const task = live ? liveTask : picturedTask || station.tasks[0].id;
+  $('robot').href = './robot/?task=stand.yam7-sharpa.'+task;
+}
+function setLiveTask(task = catalog[current].tasks[0].id) {
+  liveTask = task;
+  if(live) updateRobotLink();
+}
+async function startBaseline(task, paused = false) {
+  setLiveTask(task);
+  const result = await rpc('baseline', {task, paused});
+  return result.state;
+}
 function address(){
+  updateRobotLink();
   const q=new URLSearchParams({scene:current});
   if(!live)q.set('still',$('image').value);
   history.replaceState(null,'','?'+q);
@@ -283,7 +308,7 @@ function select(key,still){
       h('p',{textContent:c.estimates}),
       ...c.sources.map(ref=>h('p',{},h('a',{textContent:ref.evidence,href:ref.url,target:'_blank',rel:'noopener'}))));
   }
-  $('robot').href='./robot/?task=stand.yam7-sharpa.'+c.tasks[0].id;
+  liveTask = c.tasks[0].id;
   $('image').replaceChildren(...Object.keys(c.images).map(n=>opt(n,label(n))));
   $('image').value=still&&Object.hasOwn(c.images,still)?still:'overview';
   $('photos').replaceChildren(...Object.keys(c.images).map(n=>
@@ -350,13 +375,16 @@ $('inspect').onclick=async()=>{
   try{
     if(!im.task){
       await rpc('reset',{paused:true});
-      if(active())$('run').hidden=true;
+      if(active()) {
+        $('run').hidden=true;
+        setLiveTask(current==='sink_1' ? basinViews[im.view] : undefined);
+      }
       return;
     }
     $('loading').hidden=false;
     const status=$('loading').querySelector('span'),bar=$('loading').querySelector('i');
     status.textContent='Advancing to '+fmt(im.time_s,2)+' s';bar.style.width='0';
-    let {state:s}=await rpc('baseline',{task:im.task,paused:true});
+    let s = await startBaseline(im.task, true);
     const end=Math.min(Math.round((im.time_s-s.time)/.02),s.run.steps);
     while(active()&&s.run.step<end){
       s=(await rpc('stepFast',{ticks:Math.min(30,end-s.run.step)})).state;
@@ -374,7 +402,12 @@ $('inspect').onclick=async()=>{
 function buildTasks(c) {
   $('tasks').replaceChildren(...c.tasks.map(t => h('div', { className: 'task' },
     h('div', {}, h('b', { textContent: t.title }), ...(t.description ? [h('p', { textContent: t.description })] : []), h('small', { textContent: `${t.id} · native baseline ${t.native.success ? 'succeeds' : 'fails'} in ${t.native.duration_s} s` })),
-    h('button', { className: 'primary', textContent: 'Run baseline', onclick: () => { $('run').hidden = false; $('runtext').textContent = 'Starting…'; if(info.meta.switches)chooseView(closeUps[t.id]||closeUps[current]); rpc('baseline', { task: t.id }).catch(e => showError(e.message)); } }))));
+    h('button', { className: 'primary', textContent: 'Run baseline', onclick: () => {
+      $('run').hidden = false;
+      $('runtext').textContent = 'Starting…';
+      if(info.meta.switches) chooseView(closeUps[t.id] || closeUps[current]);
+      startBaseline(t.id).catch(e => showError(e.message));
+    } }))));
 }
 
 // ------------------------------------------------------------------ manual controls
@@ -493,7 +526,17 @@ function buildManual() {
   if (meta.fixture) {
     const fx = meta.fixture, [lo, hi] = fx.workspace_m, g = h('div', { className: 'group' }, h('h3', { textContent: 'Hand fixture' }));
     const sites = latest?.fixture?.sites || [];
-    g.append(h('div', { className: 'row' }, ...sites.map(st => h('button', { textContent: 'Go to ' + st.name.replace(/_/g, ' '), onclick: () => { $('marker').checked=true;model.fx.visible=true;redraw=true; const p = latest.fixture.sites.find(x => x.name === st.name).pos; fxPose.pos = p; sendPose(); } })),
+    g.append(h('div', { className: 'row' }, ...sites.map(st => h('button', { textContent: 'Go to ' + st.name.replace(/_/g, ' '), onclick: () => {
+      if(current==='sink_1') {
+        const body = meta.fixture.targets.find(t => t.name===st.name).body;
+        setLiveTask(meta.sprays.some(s => s.key===body) ? 'sink_1.'+body : 'sink_1.uncover');
+      }
+      $('marker').checked=true;
+      model.fx.visible=true;
+      redraw=true;
+      fxPose.pos = latest.fixture.sites.find(x => x.name===st.name).pos;
+      sendPose();
+    } })),
       h('button', { id: 'gripbtn', textContent: 'Grip', onclick: () => send({ grip: !latest?.fixture?.gripped }) })));
     fxPose = { pos: latest.fixture.target.slice(), rpy: angles(latest.fixture.quat) };
     const axes = ['X', 'Y', 'Z'];
@@ -513,7 +556,14 @@ function sendPose(withRot) {
   }
   send(action);
 }
-$('reset').onclick = () => { rpc('reset').then(() => { if (info) { buildManual(); $('run').hidden = true; } }); };
+$('reset').onclick = async () => {
+  const token = busy;
+  setLiveTask();
+  await rpc('reset');
+  if(token!==busy) return;
+  buildManual();
+  $('run').hidden = true;
+};
 $('pause').onclick = () => rpc('pause');
 
 // ------------------------------------------------------------------ live readings
