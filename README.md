@@ -13,7 +13,7 @@ their own simulation; this is not a shared remote desktop or a recorded animatio
 
 Compare seven furnished workstations with lab photos, zoom in on a tool or cable, and watch room tours and Panda demonstrations. **Instrument tasks** opens the corresponding live instrument simulator. [Explore Rooms](https://jingxuxie.com/sim/rooms.html)
 
-For room physics, choose **Scene files → MuJoCo**, extract the ZIP, and load the `room/snapshot` keyframe in `room.xml`. The ZIP includes viewer and Python instructions. The Blender files contain editable still scenes with packed textures and cameras. Each setup has versions with and without two Panda arms. [Scene files and full-resolution media](https://github.com/jingxuxie/sim/releases/tag/lab-rooms-1)
+For room physics, choose **Scene files → MuJoCo**, extract the ZIP, and load the `room/snapshot` keyframe in `room.xml`. The ZIP includes viewer and Python instructions. The Blender files contain editable still scenes with packed textures and cameras. Each setup has versions with and without two Panda arms. [Scene files and full-resolution media](https://github.com/jingxuxie/sim/releases/tag/lab-rooms-2)
 
 ## Fabrication and electronics
 
