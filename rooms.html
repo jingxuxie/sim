@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Lab · Rooms</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --paper:#eff3f6;
+  --muted:#afbac4;
+  --line:#343c43;
+  --panel:#1c2227;
+  --accent:#9dedcf;
+  font-family:"Instrument Sans",system-ui,sans-serif;
+  font-size:14px;
+}
+* {box-sizing:border-box}
+body {margin:0;background:#12171b;color:var(--paper);display:grid;grid-template-columns:238px 1fr;min-height:100vh}
+[hidden] {display:none!important}
+button,select,summary {color:inherit;cursor:pointer;font:inherit}
+button {background:none;border:0}
+button:hover,summary:hover,select:hover {background-color:#29333c}
+:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+a {color:var(--accent);text-decoration:none}
+a:hover {text-decoration:underline}
+aside {background:#191f24;border-right:1px solid var(--line);padding:0 12px;min-width:0;max-height:100dvh;overflow:auto}
+#brand {display:block;margin:28px 10px 32px;color:var(--paper);font-size:20px;letter-spacing:-.6px;font-weight:680}
+#brand[href]::before {content:"←";margin-right:10px;color:var(--accent)}
+#room-select {display:none}
+nav {display:flex;flex-direction:column;gap:6px}
+nav button {display:flex;align-items:center;text-align:left;gap:11px;padding:9px 8px;line-height:1.3;border-radius:6px}
+nav img {width:45px;aspect-ratio:1.36;object-fit:cover;border-radius:3px}
+[aria-current=true] {color:var(--accent);background:#253b37}
+main {min-width:0;display:grid;grid-template-rows:auto minmax(208px,1fr) auto auto;height:100vh;height:100dvh}
+header,.actions,.toolbar {display:flex;align-items:center;gap:9px}
+header {justify-content:space-between;flex-wrap:wrap;padding:17px 24px}
+h1 {margin:0;font-size:23px;letter-spacing:-.5px;font-weight:590}
+.info {display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:var(--muted);margin-top:4px;font-size:13px}
+.selector {display:flex;padding:3px;background:#252d35;border-radius:6px}
+.selector button {color:var(--muted);border-radius:4px;padding:6px 14px}
+.selector [aria-pressed=true] {color:white;background:#46545f}
+.bordered,summary {list-style:none;border:1px solid #47535d;border-radius:6px;padding:8px 12px}
+.bordered[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+details {position:relative}
+summary::after {content:"";display:inline-block;width:5px;height:5px;vertical-align:3px;
+                border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin-left:10px}
+summary::-webkit-details-marker {display:none}
+#files {z-index:3;position:absolute;right:0;top:44px;width:260px;background:var(--panel);
+        max-height:min(380px,56dvh);overflow:auto;
+        box-shadow:0 8px 30px #0008;border:1px solid var(--line);border-radius:8px;padding:6px}
+#files a {display:flex;justify-content:space-between;padding:8px 11px;border-radius:4px}
+#files a:hover {background:#2b3540;text-decoration:none}
+#files span,#files p {color:var(--muted);font-size:12px}
+#files p {margin:11px;line-height:1.5}
+#files p:last-child {border-top:1px solid var(--line);padding-top:12px}
+.stage {display:flex;justify-content:center;align-items:stretch;min-height:0;background:#070a0d}
+figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
+.stage img,.stage video {display:block;width:100%;height:100%;object-fit:contain}
+.pane {position:absolute;inset:0;display:flex;overflow:hidden;scrollbar-width:none}
+.pane img {cursor:zoom-in;flex:none;margin:auto;user-select:none}
+.pane.zoomed {overflow:auto;overscroll-behavior:contain}
+.pane.zoomed img {cursor:grab}
+.pane.zoomed img:active {cursor:grabbing}
+#tag {position:absolute;left:12px;bottom:13px}
+#source {border-left:1px solid var(--line)}
+#tag,#photo,#room-select {border-radius:6px;padding:7px 9px;color:white;background:#161c22f2}
+#photo {position:absolute;left:12px;bottom:13px;border:1px solid #83909a;max-width:calc(100% - 24px)}
+#video-fallback {position:absolute;inset:auto 10px 60px;text-align:center;background:#161c22ee;padding:12px}
+.toolbar {padding:12px 24px}
+.step {font-size:22px;padding:0 12px;border:1px solid var(--line);border-radius:5px;line-height:29px}
+#zoom,#full {font-size:13px;white-space:nowrap}
+#zoom {border-radius:5px;padding:7px 10px;min-width:60px;color:var(--muted)}
+#zoom[aria-pressed=true] {color:var(--accent)}
+#label {margin:0 auto 0 7px}
+#reel {display:flex;gap:9px;overflow:auto;scrollbar-width:thin;scrollbar-color:#58636d transparent;
+       padding:2px 24px 16px}
+.thumb {padding:0;flex:0 0 116px;min-width:0;border-radius:4px;color:var(--muted);text-align:left;align-self:start}
+.thumb img {display:block;width:100%;height:73px;object-fit:cover;border-radius:4px}
+.thumb[aria-current=true] {color:var(--accent);background:none}
+.thumb[aria-current=true] img {outline:2px solid var(--accent)}
+.thumb span {font-size:12px;display:block;padding:7px 0 3px;line-height:1.35}
+.thumb.clip {flex-basis:180px}
+.clip img {object-position:50% 48%}
+@media (max-width:1100px) {
+  body {display:block}
+  aside {border:0;border-bottom:1px solid var(--line);padding:8px 24px;height:54px;
+         display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #brand {font-size:16px;white-space:nowrap;margin:0}
+  #brand[href]::before {margin-right:6px}
+  #room-select {display:block;min-width:0;border:1px solid #47535d}
+  nav {display:none}
+  main {height:calc(100dvh - 54px)}
+}
+@media (max-width:690px) {
+  aside {padding-inline:12px}
+  header,.toolbar {padding:12px}
+  h1 {font-size:20px}
+  .info {font-size:12px;gap:4px 12px}
+  header {position:relative}
+  .actions {gap:7px;flex-wrap:wrap;font-size:13px}
+  .selector button {padding-inline:9px}
+  .bordered,summary {padding-inline:8px}
+  details {position:static}
+  #files {right:12px;top:calc(100% - 4px);max-width:calc(100vw - 24px)}
+  .toolbar {gap:5px;font-size:13px}
+  #zoom {padding-inline:6px;min-width:44px}
+  #reel {padding:3px 12px 10px}
+  .thumb {flex-basis:86px}
+  .thumb img {height:56px}
+  .thumb.clip {flex-basis:calc(50% - 5px)}
+  #tag,#photo {bottom:6px;left:6px;font-size:12px;padding:5px}
+}
+@media (max-width:690px) and (orientation:portrait) {
+  .stage {flex-direction:column}
+  #source {border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:365px) {
+  .actions {font-size:12px;gap:4px}
+  .bordered,summary,.selector button {padding-inline:6px}
+}
+@media (max-height:580px) {
+  header,.toolbar {padding:8px 12px}
+  main {height:auto;grid-template-rows:auto 68dvh auto auto}
+  .stage {min-height:208px}
+}
+</style>
+</head>
+<body>
+<aside>
+  <a id="brand">Quantum Lab</a>
+  <nav id="rooms" aria-label="Laboratory"></nav>
+  <select id="room-select" aria-label="Choose a room"></select>
+</aside>
+<main>
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <div class="info">
+        <span id="count"></span>
+        <a id="instrument" hidden title="Open the live instrument simulator">Instrument tasks →</a>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="selector" id="tabs">
+        <button id="stills">Stills</button>
+        <button id="motion">Motion</button>
+      </div>
+      <button id="compare" class="bordered" aria-pressed="false">Compare photo</button>
+      <details id="downloads"><summary>Scene files</summary><div id="files"></div></details>
+    </div>
+  </header>
+  <div class="stage">
+    <figure>
+      <div class="pane"><img id="image" alt="" draggable="false"></div>
+      <span id="tag" hidden>Render</span>
+      <video id="film" controls playsinline preload="metadata" hidden></video>
+      <div id="video-fallback" hidden>Playback unavailable. Download the MP4 below.</div>
+    </figure>
+    <figure id="source" hidden>
+      <div class="pane"><img id="reference" alt="" draggable="false"></div>
+      <select id="photo" aria-label="Reference photo"></select>
+    </figure>
+  </div>
+  <div class="toolbar">
+    <button id="prev" class="step" aria-label="Previous view" title="Left arrow">‹</button>
+    <button id="next" class="step" aria-label="Next view" title="Right arrow">›</button>
+    <span id="label" aria-live="polite"></span>
+    <button id="zoom" aria-pressed="false" title="Click an image to zoom, then drag to pan">Zoom</button>
+    <a id="full" target="_blank" rel="noopener"></a>
+  </div>
+  <div id="reel"></div>
+</main>
+<script id="scenes" type="application/json">[
+  {
+    "id": "nikon",
+    "title": "Nikon E1000",
+    "photos": {
+      "218": "assets/rooms/references/218.webp",
+      "219": "assets/rooms/references/219.webp",
+      "221": "assets/rooms/references/221.webp",
+      "222": "assets/rooms/references/222.webp",
+      "225": "assets/rooms/references/225.webp"
+    },
+    "images": [
+      {
+        "id": "overview",
+        "title": "Workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-overview.png",
+        "photo": 218,
+        "image": "assets/rooms/nikon/overview.webp",
+        "thumb": "assets/rooms/nikon/overview-small.webp"
+      },
+      {
+        "id": "room",
+        "title": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-room.png",
+        "photo": 218,
+        "image": "assets/rooms/nikon/room.webp",
+        "thumb": "assets/rooms/nikon/room-small.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Instrument",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-detail.png",
+        "photo": 225,
+        "image": "assets/rooms/nikon/detail.webp",
+        "thumb": "assets/rooms/nikon/detail-small.webp"
+      },
+      {
+        "id": "head",
+        "title": "Microscope head",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-head.png",
+        "photo": 219,
+        "image": "assets/rooms/nikon/head.webp",
+        "thumb": "assets/rooms/nikon/head-small.webp"
+      },
+      {
+        "id": "mechanism",
+        "title": "Focus drive",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-mechanism.png",
+        "photo": 222,
+        "image": "assets/rooms/nikon/mechanism.webp",
+        "thumb": "assets/rooms/nikon/mechanism-small.webp"
+      },
+      {
+        "id": "bench",
+        "title": "Bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-bench.png",
+        "photo": 221,
+        "image": "assets/rooms/nikon/bench.webp",
+        "thumb": "assets/rooms/nikon/bench-small.webp"
+      },
+      {
+        "id": "cutters",
+        "title": "Flush cutters",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-cutters.png",
+        "photo": 221,
+        "image": "assets/rooms/nikon/cutters.webp",
+        "thumb": "assets/rooms/nikon/cutters-small.webp"
+      },
+      {
+        "id": "supplies",
+        "title": "Wash bottle and tape",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-supplies.png",
+        "photo": 218,
+        "image": "assets/rooms/nikon/supplies.webp",
+        "thumb": "assets/rooms/nikon/supplies-small.webp"
+      },
+      {
+        "id": "station",
+        "title": "Electronics bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-station.png",
+        "photo": 218,
+        "image": "assets/rooms/nikon/station.webp",
+        "thumb": "assets/rooms/nikon/station-small.webp"
+      },
+      {
+        "id": "robot",
+        "title": "Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-robot.png",
+        "photo": 218,
+        "image": "assets/rooms/nikon/robot.webp",
+        "thumb": "assets/rooms/nikon/robot-small.webp"
+      },
+      {
+        "id": "overhead",
+        "title": "Overhead camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-overhead.png",
+        "photo": 218,
+        "image": "assets/rooms/nikon/overhead.webp",
+        "thumb": "assets/rooms/nikon/overhead-small.webp"
+      }
+    ],
+    "films": [
+      {
+        "id": "tour",
+        "title": "Objective change",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-tour.mp4",
+        "image": "assets/rooms/nikon/tour.webp",
+        "thumb": "assets/rooms/nikon/tour-small.webp",
+        "clip": "assets/rooms/nikon/tour.mp4"
+      },
+      {
+        "id": "panda",
+        "title": "Grip and lift the cutters",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-panda.mp4",
+        "image": "assets/rooms/nikon/panda.webp",
+        "thumb": "assets/rooms/nikon/panda-small.webp",
+        "clip": "assets/rooms/nikon/panda.mp4"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon.blend",
+        "size": 65
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon.zip",
+        "size": 20
+      },
+      {
+        "title": "Blender",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-panda.blend",
+        "size": 71
+      },
+      {
+        "title": "MuJoCo",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/nikon-panda.zip",
+        "size": 25
+      }
+    ],
+    "movable": 81,
+    "cables": 15,
+    "heading": "Nikon Eclipse E1000",
+    "instrument": "./?task=nikon.switch",
+    "photoNames": {
+      "218": "Workstation",
+      "219": "Head and cables",
+      "221": "Tools",
+      "222": "Focus drive",
+      "225": "Objectives"
+    }
+  },
+  {
+    "id": "zeiss",
+    "title": "Zeiss Axioskop",
+    "photos": {
+      "249": "assets/rooms/references/249.webp",
+      "250": "assets/rooms/references/250.webp",
+      "253": "assets/rooms/references/253.webp",
+      "255": "assets/rooms/references/255.webp",
+      "257": "assets/rooms/references/257.webp"
+    },
+    "images": [
+      {
+        "id": "overview",
+        "title": "Workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-overview.png",
+        "photo": 250,
+        "image": "assets/rooms/zeiss/overview.webp",
+        "thumb": "assets/rooms/zeiss/overview-small.webp"
+      },
+      {
+        "id": "room",
+        "title": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-room.png",
+        "photo": 249,
+        "image": "assets/rooms/zeiss/room.webp",
+        "thumb": "assets/rooms/zeiss/room-small.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Instrument",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-detail.png",
+        "photo": 257,
+        "image": "assets/rooms/zeiss/detail.webp",
+        "thumb": "assets/rooms/zeiss/detail-small.webp"
+      },
+      {
+        "id": "head",
+        "title": "Microscope head",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-head.png",
+        "photo": 255,
+        "image": "assets/rooms/zeiss/head.webp",
+        "thumb": "assets/rooms/zeiss/head-small.webp"
+      },
+      {
+        "id": "supply",
+        "title": "Lamp supply",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-supply.png",
+        "photo": 253,
+        "image": "assets/rooms/zeiss/supply.webp",
+        "thumb": "assets/rooms/zeiss/supply-small.webp"
+      },
+      {
+        "id": "bench",
+        "title": "Bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-bench.png",
+        "photo": 250,
+        "image": "assets/rooms/zeiss/bench.webp",
+        "thumb": "assets/rooms/zeiss/bench-small.webp"
+      },
+      {
+        "id": "stock",
+        "title": "Optics shelf",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-stock.png",
+        "photo": 249,
+        "image": "assets/rooms/zeiss/stock.webp",
+        "thumb": "assets/rooms/zeiss/stock-small.webp"
+      },
+      {
+        "id": "samples",
+        "title": "Sample dish",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-samples.png",
+        "photo": 257,
+        "image": "assets/rooms/zeiss/samples.webp",
+        "thumb": "assets/rooms/zeiss/samples-small.webp"
+      },
+      {
+        "id": "station",
+        "title": "Electronics bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-station.png",
+        "photo": 250,
+        "image": "assets/rooms/zeiss/station.webp",
+        "thumb": "assets/rooms/zeiss/station-small.webp"
+      },
+      {
+        "id": "robot",
+        "title": "Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-robot.png",
+        "photo": 250,
+        "image": "assets/rooms/zeiss/robot.webp",
+        "thumb": "assets/rooms/zeiss/robot-small.webp"
+      },
+      {
+        "id": "overhead",
+        "title": "Overhead camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-overhead.png",
+        "photo": 250,
+        "image": "assets/rooms/zeiss/overhead.webp",
+        "thumb": "assets/rooms/zeiss/overhead-small.webp"
+      }
+    ],
+    "films": [
+      {
+        "id": "tour",
+        "title": "Objective change",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-tour.mp4",
+        "image": "assets/rooms/zeiss/tour.webp",
+        "thumb": "assets/rooms/zeiss/tour-small.webp",
+        "clip": "assets/rooms/zeiss/tour.mp4"
+      },
+      {
+        "id": "panda",
+        "title": "Grip and release the cable",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-panda.mp4",
+        "image": "assets/rooms/zeiss/panda.webp",
+        "thumb": "assets/rooms/zeiss/panda-small.webp",
+        "clip": "assets/rooms/zeiss/panda.mp4"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss.blend",
+        "size": 62
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss.zip",
+        "size": 21
+      },
+      {
+        "title": "Blender",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-panda.blend",
+        "size": 69
+      },
+      {
+        "title": "MuJoCo",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/zeiss-panda.zip",
+        "size": 26
+      }
+    ],
+    "movable": 70,
+    "cables": 11,
+    "heading": "Zeiss Axioskop",
+    "instrument": "./?task=zeiss.switch",
+    "photoNames": {
+      "249": "Room",
+      "250": "Workstation",
+      "253": "Lamp supply",
+      "255": "Microscope head",
+      "257": "Objectives and slide"
+    }
+  },
+  {
+    "id": "transfer",
+    "title": "Transfer stage",
+    "photos": {
+      "226": "assets/rooms/references/226.webp",
+      "227": "assets/rooms/references/227.webp",
+      "230": "assets/rooms/references/230.webp",
+      "231": "assets/rooms/references/231.webp",
+      "236": "assets/rooms/references/236.webp",
+      "239": "assets/rooms/references/239.webp"
+    },
+    "images": [
+      {
+        "id": "overview",
+        "title": "Workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-overview.png",
+        "photo": 226,
+        "image": "assets/rooms/transfer/overview.webp",
+        "thumb": "assets/rooms/transfer/overview-small.webp"
+      },
+      {
+        "id": "room",
+        "title": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-room.png",
+        "photo": 226,
+        "image": "assets/rooms/transfer/room.webp",
+        "thumb": "assets/rooms/transfer/room-small.webp"
+      },
+      {
+        "id": "operator",
+        "title": "Operator view",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-operator.png",
+        "photo": 226,
+        "image": "assets/rooms/transfer/operator.webp",
+        "thumb": "assets/rooms/transfer/operator-small.webp"
+      },
+      {
+        "id": "deck",
+        "title": "Translation stages",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-deck.png",
+        "photo": 230,
+        "image": "assets/rooms/transfer/deck.webp",
+        "thumb": "assets/rooms/transfer/deck-small.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Instrument",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-detail.png",
+        "photo": 231,
+        "image": "assets/rooms/transfer/detail.webp",
+        "thumb": "assets/rooms/transfer/detail-small.webp"
+      },
+      {
+        "id": "slide",
+        "title": "Stamp",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-slide.png",
+        "photo": 236,
+        "image": "assets/rooms/transfer/slide.webp",
+        "thumb": "assets/rooms/transfer/slide-small.webp"
+      },
+      {
+        "id": "rail",
+        "title": "Slide rail",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-rail.png",
+        "photo": 227,
+        "image": "assets/rooms/transfer/rail.webp",
+        "thumb": "assets/rooms/transfer/rail-small.webp"
+      },
+      {
+        "id": "optics",
+        "title": "Inspection optics",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-optics.png",
+        "photo": 239,
+        "image": "assets/rooms/transfer/optics.webp",
+        "thumb": "assets/rooms/transfer/optics-small.webp"
+      },
+      {
+        "id": "shelf",
+        "title": "Stock shelf",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-shelf.png",
+        "photo": 226,
+        "image": "assets/rooms/transfer/shelf.webp",
+        "thumb": "assets/rooms/transfer/shelf-small.webp"
+      },
+      {
+        "id": "robot",
+        "title": "Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-robot.png",
+        "photo": 226,
+        "image": "assets/rooms/transfer/robot.webp",
+        "thumb": "assets/rooms/transfer/robot-small.webp"
+      },
+      {
+        "id": "overhead",
+        "title": "Overhead camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-overhead.png",
+        "photo": 226,
+        "image": "assets/rooms/transfer/overhead.webp",
+        "thumb": "assets/rooms/transfer/overhead-small.webp"
+      }
+    ],
+    "films": [
+      {
+        "id": "tour",
+        "title": "Align the stamp",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-tour.mp4",
+        "image": "assets/rooms/transfer/tour.webp",
+        "thumb": "assets/rooms/transfer/tour-small.webp",
+        "clip": "assets/rooms/transfer/tour.mp4"
+      },
+      {
+        "id": "panda",
+        "title": "Lift the spare objective",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-panda.mp4",
+        "image": "assets/rooms/transfer/panda.webp",
+        "thumb": "assets/rooms/transfer/panda-small.webp",
+        "clip": "assets/rooms/transfer/panda.mp4"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer.blend",
+        "size": 64
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer.zip",
+        "size": 26
+      },
+      {
+        "title": "Blender",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-panda.blend",
+        "size": 70
+      },
+      {
+        "title": "MuJoCo",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/transfer-panda.zip",
+        "size": 31
+      }
+    ],
+    "movable": 60,
+    "cables": 10,
+    "heading": "Motic / Newport transfer stage",
+    "instrument": "./?task=transfer.align",
+    "photoNames": {
+      "226": "Workstation",
+      "227": "Slide rail",
+      "230": "Stages",
+      "231": "Stage detail",
+      "236": "Stamp",
+      "239": "Optics"
+    }
+  },
+  {
+    "id": "bonder",
+    "title": "Wire bonder",
+    "photos": {
+      "265": "assets/rooms/references/265.webp",
+      "266": "assets/rooms/references/266.webp",
+      "267": "assets/rooms/references/267.webp",
+      "268": "assets/rooms/references/268.webp",
+      "269": "assets/rooms/references/269.webp",
+      "270": "assets/rooms/references/270.webp"
+    },
+    "images": [
+      {
+        "id": "overview",
+        "title": "Workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-overview.png",
+        "photo": 265,
+        "image": "assets/rooms/bonder/overview.webp",
+        "thumb": "assets/rooms/bonder/overview-small.webp"
+      },
+      {
+        "id": "room",
+        "title": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-room.png",
+        "photo": 265,
+        "image": "assets/rooms/bonder/room.webp",
+        "thumb": "assets/rooms/bonder/room-small.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Instrument",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-detail.png",
+        "photo": 268,
+        "image": "assets/rooms/bonder/detail.webp",
+        "thumb": "assets/rooms/bonder/detail-small.webp"
+      },
+      {
+        "id": "illuminator",
+        "title": "Illuminator",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-illuminator.png",
+        "photo": 270,
+        "image": "assets/rooms/bonder/illuminator.webp",
+        "thumb": "assets/rooms/bonder/illuminator-small.webp"
+      },
+      {
+        "id": "band",
+        "title": "Cable tie",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-band.png",
+        "photo": 266,
+        "image": "assets/rooms/bonder/band.webp",
+        "thumb": "assets/rooms/bonder/band-small.webp"
+      },
+      {
+        "id": "bond",
+        "title": "Bonding wedge",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-bond.png",
+        "photo": 267,
+        "image": "assets/rooms/bonder/bond.webp",
+        "thumb": "assets/rooms/bonder/bond-small.webp"
+      },
+      {
+        "id": "operator",
+        "title": "Operator view",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-operator.png",
+        "photo": 265,
+        "image": "assets/rooms/bonder/operator.webp",
+        "thumb": "assets/rooms/bonder/operator-small.webp"
+      },
+      {
+        "id": "leads",
+        "title": "Platen leads",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-leads.png",
+        "photo": 266,
+        "image": "assets/rooms/bonder/leads.webp",
+        "thumb": "assets/rooms/bonder/leads-small.webp"
+      },
+      {
+        "id": "scope",
+        "title": "Microscope",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-scope.png",
+        "photo": 269,
+        "image": "assets/rooms/bonder/scope.webp",
+        "thumb": "assets/rooms/bonder/scope-small.webp"
+      },
+      {
+        "id": "robot",
+        "title": "Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-robot.png",
+        "photo": 265,
+        "image": "assets/rooms/bonder/robot.webp",
+        "thumb": "assets/rooms/bonder/robot-small.webp"
+      },
+      {
+        "id": "overhead",
+        "title": "Overhead camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-overhead.png",
+        "photo": 265,
+        "image": "assets/rooms/bonder/overhead.webp",
+        "thumb": "assets/rooms/bonder/overhead-small.webp"
+      }
+    ],
+    "films": [
+      {
+        "id": "tour",
+        "title": "Form two wire bonds",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-tour.mp4",
+        "image": "assets/rooms/bonder/tour.webp",
+        "thumb": "assets/rooms/bonder/tour-small.webp",
+        "clip": "assets/rooms/bonder/tour.mp4"
+      },
+      {
+        "id": "panda",
+        "title": "Lift the copper spool",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-panda.mp4",
+        "image": "assets/rooms/bonder/panda.webp",
+        "thumb": "assets/rooms/bonder/panda-small.webp",
+        "clip": "assets/rooms/bonder/panda.mp4"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder.blend",
+        "size": 69
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder.zip",
+        "size": 22
+      },
+      {
+        "title": "Blender",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-panda.blend",
+        "size": 76
+      },
+      {
+        "title": "MuJoCo",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/bonder-panda.zip",
+        "size": 27
+      }
+    ],
+    "movable": 65,
+    "cables": 10,
+    "heading": "WEST·BOND wire bonder",
+    "instrument": "./?task=bonder.two_bonds",
+    "photoNames": {
+      "265": "Workstation",
+      "266": "Platen leads",
+      "267": "Bonding wedge",
+      "268": "Bonding head",
+      "269": "Microscope",
+      "270": "Illuminator"
+    }
+  },
+  {
+    "id": "montana",
+    "title": "Montana",
+    "photos": {
+      "301": "assets/rooms/references/301.webp",
+      "302": "assets/rooms/references/302.webp",
+      "303": "assets/rooms/references/303.webp",
+      "304": "assets/rooms/references/304.webp",
+      "305": "assets/rooms/references/305.webp",
+      "308": "assets/rooms/references/308.webp"
+    },
+    "images": [
+      {
+        "id": "overview",
+        "title": "Workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-overview.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/overview.webp",
+        "thumb": "assets/rooms/montana/overview-small.webp"
+      },
+      {
+        "id": "room",
+        "title": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-room.png",
+        "photo": 305,
+        "image": "assets/rooms/montana/room.webp",
+        "thumb": "assets/rooms/montana/room-small.webp"
+      },
+      {
+        "id": "front",
+        "title": "Front of table",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-front.png",
+        "photo": 302,
+        "image": "assets/rooms/montana/front.webp",
+        "thumb": "assets/rooms/montana/front-small.webp"
+      },
+      {
+        "id": "dark",
+        "title": "Low light",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-dark.png",
+        "photo": 301,
+        "image": "assets/rooms/montana/dark.webp",
+        "thumb": "assets/rooms/montana/dark-small.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Instrument",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-detail.png",
+        "photo": 308,
+        "image": "assets/rooms/montana/detail.webp",
+        "thumb": "assets/rooms/montana/detail-small.webp"
+      },
+      {
+        "id": "rack",
+        "title": "Instrument rack",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-rack.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/rack.webp",
+        "thumb": "assets/rooms/montana/rack-small.webp"
+      },
+      {
+        "id": "patch_panel",
+        "title": "Ethernet switch",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-patch_panel.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/patch_panel.webp",
+        "thumb": "assets/rooms/montana/patch_panel-small.webp"
+      },
+      {
+        "id": "relay",
+        "title": "Relay optics",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-relay.png",
+        "photo": 304,
+        "image": "assets/rooms/montana/relay.webp",
+        "thumb": "assets/rooms/montana/relay-small.webp"
+      },
+      {
+        "id": "windows",
+        "title": "Cryostat windows",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-windows.png",
+        "photo": 308,
+        "image": "assets/rooms/montana/windows.webp",
+        "thumb": "assets/rooms/montana/windows-small.webp"
+      },
+      {
+        "id": "usb",
+        "title": "USB lead",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-usb.png",
+        "photo": 308,
+        "image": "assets/rooms/montana/usb.webp",
+        "thumb": "assets/rooms/montana/usb-small.webp"
+      },
+      {
+        "id": "collection",
+        "title": "Collection optics",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-collection.png",
+        "photo": 304,
+        "image": "assets/rooms/montana/collection.webp",
+        "thumb": "assets/rooms/montana/collection-small.webp"
+      },
+      {
+        "id": "acquisition",
+        "title": "Acquisition desk",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-acquisition.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/acquisition.webp",
+        "thumb": "assets/rooms/montana/acquisition-small.webp"
+      },
+      {
+        "id": "coolant",
+        "title": "Coolant circulator",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-coolant.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/coolant.webp",
+        "thumb": "assets/rooms/montana/coolant-small.webp"
+      },
+      {
+        "id": "meter",
+        "title": "Power meter",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-meter.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/meter.webp",
+        "thumb": "assets/rooms/montana/meter-small.webp"
+      },
+      {
+        "id": "robot",
+        "title": "Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-robot.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/robot.webp",
+        "thumb": "assets/rooms/montana/robot-small.webp"
+      },
+      {
+        "id": "overhead",
+        "title": "Overhead camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-overhead.png",
+        "photo": 303,
+        "image": "assets/rooms/montana/overhead.webp",
+        "thumb": "assets/rooms/montana/overhead-small.webp"
+      }
+    ],
+    "films": [
+      {
+        "id": "tour",
+        "title": "Release the patch cord",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-tour.mp4",
+        "image": "assets/rooms/montana/tour.webp",
+        "thumb": "assets/rooms/montana/tour-small.webp",
+        "clip": "assets/rooms/montana/tour.mp4"
+      },
+      {
+        "id": "panda",
+        "title": "Block the pump beam",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-panda.mp4",
+        "image": "assets/rooms/montana/panda.webp",
+        "thumb": "assets/rooms/montana/panda-small.webp",
+        "clip": "assets/rooms/montana/panda.mp4"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana.blend",
+        "size": 57
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana.zip",
+        "size": 20
+      },
+      {
+        "title": "Blender",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-panda.blend",
+        "size": 63
+      },
+      {
+        "title": "MuJoCo",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/montana-panda.zip",
+        "size": 25
+      }
+    ],
+    "movable": 166,
+    "cables": 75,
+    "heading": "Montana Cryostation",
+    "instrument": "./optics/?setup=montana",
+    "photoNames": {
+      "301": "Low light",
+      "302": "Front of table",
+      "303": "Workstation",
+      "304": "Optics",
+      "305": "Room",
+      "308": "Cryostat"
+    }
+  },
+  {
+    "id": "atto-free",
+    "title": "attoDRY · Free space",
+    "photos": {
+      "293": "assets/rooms/references/293.webp",
+      "294": "assets/rooms/references/294.webp",
+      "295": "assets/rooms/references/295.webp",
+      "296": "assets/rooms/references/296.webp",
+      "299": "assets/rooms/references/299.webp",
+      "300": "assets/rooms/references/300.webp"
+    },
+    "images": [
+      {
+        "id": "overview",
+        "title": "Workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-overview.png",
+        "photo": 293,
+        "image": "assets/rooms/atto-free/overview.webp",
+        "thumb": "assets/rooms/atto-free/overview-small.webp"
+      },
+      {
+        "id": "room",
+        "title": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-room.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-free/room.webp",
+        "thumb": "assets/rooms/atto-free/room-small.webp"
+      },
+      {
+        "id": "cabinet",
+        "title": "Cryostat",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-cabinet.png",
+        "photo": 296,
+        "image": "assets/rooms/atto-free/cabinet.webp",
+        "thumb": "assets/rooms/atto-free/cabinet-small.webp"
+      },
+      {
+        "id": "services",
+        "title": "Compressor hoses",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-services.png",
+        "photo": 296,
+        "image": "assets/rooms/atto-free/services.webp",
+        "thumb": "assets/rooms/atto-free/services-small.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Instrument",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-detail.png",
+        "photo": 299,
+        "image": "assets/rooms/atto-free/detail.webp",
+        "thumb": "assets/rooms/atto-free/detail-small.webp"
+      },
+      {
+        "id": "rack",
+        "title": "Instrument rack",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-rack.png",
+        "photo": 293,
+        "image": "assets/rooms/atto-free/rack.webp",
+        "thumb": "assets/rooms/atto-free/rack-small.webp"
+      },
+      {
+        "id": "lasers",
+        "title": "Laser table",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-lasers.png",
+        "photo": 295,
+        "image": "assets/rooms/atto-free/lasers.webp",
+        "thumb": "assets/rooms/atto-free/lasers-small.webp"
+      },
+      {
+        "id": "solstis",
+        "title": "SolsTiS",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-solstis.png",
+        "photo": 295,
+        "image": "assets/rooms/atto-free/solstis.webp",
+        "thumb": "assets/rooms/atto-free/solstis-small.webp"
+      },
+      {
+        "id": "insight",
+        "title": "InSight",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-insight.png",
+        "photo": 294,
+        "image": "assets/rooms/atto-free/insight.webp",
+        "thumb": "assets/rooms/atto-free/insight-small.webp"
+      },
+      {
+        "id": "board",
+        "title": "Optical board",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-board.png",
+        "photo": 299,
+        "image": "assets/rooms/atto-free/board.webp",
+        "thumb": "assets/rooms/atto-free/board-small.webp"
+      },
+      {
+        "id": "controller",
+        "title": "Stage controller",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-controller.png",
+        "photo": 296,
+        "image": "assets/rooms/atto-free/controller.webp",
+        "thumb": "assets/rooms/atto-free/controller-small.webp"
+      },
+      {
+        "id": "tec",
+        "title": "Temperature driver",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-tec.png",
+        "photo": 293,
+        "image": "assets/rooms/atto-free/tec.webp",
+        "thumb": "assets/rooms/atto-free/tec-small.webp"
+      },
+      {
+        "id": "vacuum",
+        "title": "Turbo pump",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-vacuum.png",
+        "photo": 299,
+        "image": "assets/rooms/atto-free/vacuum.webp",
+        "thumb": "assets/rooms/atto-free/vacuum-small.webp"
+      },
+      {
+        "id": "acquisition",
+        "title": "Acquisition desk",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-acquisition.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-free/acquisition.webp",
+        "thumb": "assets/rooms/atto-free/acquisition-small.webp"
+      },
+      {
+        "id": "meter",
+        "title": "Power meter",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-meter.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-free/meter.webp",
+        "thumb": "assets/rooms/atto-free/meter-small.webp"
+      },
+      {
+        "id": "robot",
+        "title": "Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-robot.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-free/robot.webp",
+        "thumb": "assets/rooms/atto-free/robot-small.webp"
+      },
+      {
+        "id": "overhead",
+        "title": "Overhead camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-overhead.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-free/overhead.webp",
+        "thumb": "assets/rooms/atto-free/overhead-small.webp"
+      }
+    ],
+    "films": [
+      {
+        "id": "tour",
+        "title": "Move the controller and flex the vacuum hose",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-tour.mp4",
+        "image": "assets/rooms/atto-free/tour.webp",
+        "thumb": "assets/rooms/atto-free/tour-small.webp",
+        "clip": "assets/rooms/atto-free/tour.mp4"
+      },
+      {
+        "id": "panda",
+        "title": "Pull the wired controller",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-panda.mp4",
+        "image": "assets/rooms/atto-free/panda.webp",
+        "thumb": "assets/rooms/atto-free/panda-small.webp",
+        "clip": "assets/rooms/atto-free/panda.mp4"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free.blend",
+        "size": 60
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free.zip",
+        "size": 22
+      },
+      {
+        "title": "Blender",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-panda.blend",
+        "size": 66
+      },
+      {
+        "title": "MuJoCo",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-free-panda.zip",
+        "size": 27
+      }
+    ],
+    "movable": 170,
+    "cables": 81,
+    "heading": "attoDRY2100 · Free space",
+    "instrument": "./optics/?setup=atto-free",
+    "photoNames": {
+      "293": "Instrument rack",
+      "294": "InSight laser",
+      "295": "Laser table",
+      "296": "Cryostat",
+      "299": "Optical board",
+      "300": "Room"
+    }
+  },
+  {
+    "id": "atto-fiber",
+    "title": "attoDRY · Fiber",
+    "photos": {
+      "293": "assets/rooms/references/293.webp",
+      "294": "assets/rooms/references/294.webp",
+      "295": "assets/rooms/references/295.webp",
+      "296": "assets/rooms/references/296.webp",
+      "299": "assets/rooms/references/299.webp",
+      "300": "assets/rooms/references/300.webp"
+    },
+    "images": [
+      {
+        "id": "overview",
+        "title": "Workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-overview.png",
+        "photo": 293,
+        "image": "assets/rooms/atto-fiber/overview.webp",
+        "thumb": "assets/rooms/atto-fiber/overview-small.webp"
+      },
+      {
+        "id": "room",
+        "title": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-room.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-fiber/room.webp",
+        "thumb": "assets/rooms/atto-fiber/room-small.webp"
+      },
+      {
+        "id": "cabinet",
+        "title": "Cryostat",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-cabinet.png",
+        "photo": 296,
+        "image": "assets/rooms/atto-fiber/cabinet.webp",
+        "thumb": "assets/rooms/atto-fiber/cabinet-small.webp"
+      },
+      {
+        "id": "services",
+        "title": "Compressor hoses",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-services.png",
+        "photo": 296,
+        "image": "assets/rooms/atto-fiber/services.webp",
+        "thumb": "assets/rooms/atto-fiber/services-small.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Instrument",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-detail.png",
+        "photo": 299,
+        "image": "assets/rooms/atto-fiber/detail.webp",
+        "thumb": "assets/rooms/atto-fiber/detail-small.webp"
+      },
+      {
+        "id": "rack",
+        "title": "Instrument rack",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-rack.png",
+        "photo": 293,
+        "image": "assets/rooms/atto-fiber/rack.webp",
+        "thumb": "assets/rooms/atto-fiber/rack-small.webp"
+      },
+      {
+        "id": "lasers",
+        "title": "Laser table",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-lasers.png",
+        "photo": 295,
+        "image": "assets/rooms/atto-fiber/lasers.webp",
+        "thumb": "assets/rooms/atto-fiber/lasers-small.webp"
+      },
+      {
+        "id": "solstis",
+        "title": "SolsTiS",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-solstis.png",
+        "photo": 295,
+        "image": "assets/rooms/atto-fiber/solstis.webp",
+        "thumb": "assets/rooms/atto-fiber/solstis-small.webp"
+      },
+      {
+        "id": "insight",
+        "title": "InSight",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-insight.png",
+        "photo": 294,
+        "image": "assets/rooms/atto-fiber/insight.webp",
+        "thumb": "assets/rooms/atto-fiber/insight-small.webp"
+      },
+      {
+        "id": "board",
+        "title": "Optical board",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-board.png",
+        "photo": 299,
+        "image": "assets/rooms/atto-fiber/board.webp",
+        "thumb": "assets/rooms/atto-fiber/board-small.webp"
+      },
+      {
+        "id": "controller",
+        "title": "Stage controller",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-controller.png",
+        "photo": 296,
+        "image": "assets/rooms/atto-fiber/controller.webp",
+        "thumb": "assets/rooms/atto-fiber/controller-small.webp"
+      },
+      {
+        "id": "tec",
+        "title": "Temperature driver",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-tec.png",
+        "photo": 293,
+        "image": "assets/rooms/atto-fiber/tec.webp",
+        "thumb": "assets/rooms/atto-fiber/tec-small.webp"
+      },
+      {
+        "id": "vacuum",
+        "title": "Turbo pump",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-vacuum.png",
+        "photo": 299,
+        "image": "assets/rooms/atto-fiber/vacuum.webp",
+        "thumb": "assets/rooms/atto-fiber/vacuum-small.webp"
+      },
+      {
+        "id": "acquisition",
+        "title": "Acquisition desk",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-acquisition.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-fiber/acquisition.webp",
+        "thumb": "assets/rooms/atto-fiber/acquisition-small.webp"
+      },
+      {
+        "id": "meter",
+        "title": "Power meter",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-meter.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-fiber/meter.webp",
+        "thumb": "assets/rooms/atto-fiber/meter-small.webp"
+      },
+      {
+        "id": "robot",
+        "title": "Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-robot.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-fiber/robot.webp",
+        "thumb": "assets/rooms/atto-fiber/robot-small.webp"
+      },
+      {
+        "id": "overhead",
+        "title": "Overhead camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-overhead.png",
+        "photo": 300,
+        "image": "assets/rooms/atto-fiber/overhead.webp",
+        "thumb": "assets/rooms/atto-fiber/overhead-small.webp"
+      }
+    ],
+    "films": [
+      {
+        "id": "tour",
+        "title": "Rotate the optical controls",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-tour.mp4",
+        "image": "assets/rooms/atto-fiber/tour.webp",
+        "thumb": "assets/rooms/atto-fiber/tour-small.webp",
+        "clip": "assets/rooms/atto-fiber/tour.mp4"
+      },
+      {
+        "id": "panda",
+        "title": "Filter wheel power series · 2.5×",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-panda.mp4",
+        "image": "assets/rooms/atto-fiber/panda.webp",
+        "thumb": "assets/rooms/atto-fiber/panda-small.webp",
+        "clip": "assets/rooms/atto-fiber/panda.mp4"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber.blend",
+        "size": 60
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber.zip",
+        "size": 22
+      },
+      {
+        "title": "Blender",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-panda.blend",
+        "size": 66
+      },
+      {
+        "title": "MuJoCo",
+        "group": "With Panda arms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-1/atto-fiber-panda.zip",
+        "size": 27
+      }
+    ],
+    "movable": 170,
+    "cables": 84,
+    "heading": "attoDRY2100 · Fiber",
+    "instrument": "./optics/?setup=atto-fiber",
+    "photoNames": {
+      "293": "Instrument rack",
+      "294": "InSight laser",
+      "295": "Laser table",
+      "296": "Cryostat",
+      "299": "Optical board",
+      "300": "Room"
+    }
+  }
+]</script>
+<script>
+const element = id => document.getElementById(id);
+const scenes = JSON.parse(element('scenes').textContent);
+const render = element('image');
+const reference = element('reference');
+const zoom = element('zoom');
+const select = element('room-select');
+let room, views, index, comparing = false;
+if (scenes[0].instrument) {
+  element('brand').href = './';
+  element('brand').title = 'Back to Quantum Lab';
+}
+function navigate(scene, shot) {
+  location.hash = scene.id + '/' + shot.id;
+}
+function button(text, thumb, click) {
+  const item = document.createElement('button');
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = thumb;
+  image.alt = '';
+  const caption = document.createElement('span');
+  caption.textContent = text;
+  item.append(image, caption);
+  item.onclick = click;
+  item.title = text;
+  return item;
+}
+for (const scene of scenes) {
+  element('rooms').append(button(scene.title, scene.images[0].thumb, () => navigate(scene, scene.images[0])));
+  select.add(new Option(scene.title,scene.id));
+}
+select.onchange = () => {
+  const next = scenes[select.selectedIndex];
+  navigate(next,next.images[0]);
+};
+function files() {
+  const list = element('files');
+  list.replaceChildren();
+  element('downloads').hidden = !room.files.length;
+  let group = '';
+  for (const file of room.files) {
+    if (file.group !== group) {
+      group = file.group;
+      const heading = document.createElement('p');
+      heading.textContent = group;
+      list.append(heading);
+    }
+    const link = document.createElement('a');
+    link.href = file.file;
+    const extension = file.file.split('.').pop();
+    link.download = room.id + (group === 'With Panda arms' ? '-panda' : '') + '.' + extension;
+    const size = document.createElement('span');
+    size.textContent = file.size + ' MB';
+    link.append(file.title + ' .' + extension, size);
+    list.append(link);
+  }
+  if (room.files.some(f => f.title === 'MuJoCo')) {
+    const note = document.createElement('p');
+    note.textContent = 'In MuJoCo, load the room/snapshot keyframe for the poses shown here.';
+    list.append(note);
+  }
+}
+function mark(panel, active) {
+  Array.from(panel.children).forEach((item,i) => item.setAttribute('aria-current',i === active));
+  panel.children[active].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function fitImage(image) {
+  image.parentElement.classList.remove('zoomed');
+  image.style.width = '';
+  image.style.height = '';
+  image.parentElement.scrollTo(0,0);
+  syncZoom();
+}
+function syncZoom() {
+  const active = !!document.querySelector('.pane.zoomed');
+  zoom.setAttribute('aria-pressed',active);
+  zoom.textContent = active ? 'Fit' : 'Zoom';
+}
+function fit() {
+  fitImage(render);
+  fitImage(reference);
+}
+function magnify(image,event) {
+  const area = image.parentElement;
+  if (area.classList.contains('zoomed')) return fitImage(image);
+  if (!image.naturalWidth) return;
+  const {left,top,width,height} = area.getBoundingClientRect();
+  const scale = Math.min(width/image.naturalWidth,height/image.naturalHeight);
+  const factor = 2.5;
+  const w = image.naturalWidth * scale * factor;
+  const h = image.naturalHeight * scale * factor;
+  area.classList.add('zoomed');
+  image.style.width = w + 'px';
+  image.style.height = h + 'px';
+  const x = event ? event.clientX - left - width/2 : 0;
+  const y = event ? event.clientY - top - height/2 : 0;
+  area.scrollTo((w-width)/2 + factor*x,(h-height)/2 + factor*y);
+  syncZoom();
+}
+for (const image of [render, reference]) {
+  const area = image.parentElement;
+  let dragging = false, start;
+  // Touch uses the pane's native scrolling. On desktop, pan with the mouse.
+  image.onpointerdown = event => {
+    dragging = false;
+    if (event.pointerType !== 'mouse' || event.button || !area.classList.contains('zoomed')) return;
+    start = {x:event.clientX,y:event.clientY,left:area.scrollLeft,top:area.scrollTop};
+    image.setPointerCapture(event.pointerId);
+  };
+  image.onpointermove = event => {
+    if (!start || !image.hasPointerCapture(event.pointerId)) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    if (Math.abs(dx)+Math.abs(dy) > 3) dragging = true;
+    if (dragging) area.scrollTo(start.left-dx,start.top-dy);
+  };
+  image.onlostpointercapture = () => { start = null };
+  image.onclick = event => { if (!dragging) magnify(image,event) };
+}
+zoom.onclick = () => {
+  if (document.querySelector('.pane.zoomed')) return fit();
+  magnify(render);
+  if (!element('source').hidden) magnify(reference);
+};
+function photo() {
+  const id = element('photo').value;
+  fitImage(reference);
+  reference.src = room.photos[id];
+  reference.alt = room.title + ', ' + element('photo').selectedOptions[0].text;
+}
+function compare() {
+  fit();
+  const available = views === room.images && element('photo').options.length > 0;
+  element('compare').hidden = !available;
+  element('compare').setAttribute('aria-pressed',comparing);
+  element('tag').hidden = element('source').hidden = !available || !comparing;
+  if (available && comparing) photo();
+}
+function show() {
+  const [station, shot] = location.hash.slice(1).split('/');
+  const scene = scenes.find(s => s.id === station) || scenes[0];
+  element('downloads').open = false;
+  if (room !== scene) {
+    room = scene;
+    element('title').textContent = room.heading || room.title;
+    element('count').textContent = room.movable + ' movable bodies · ' + room.cables + ' cables';
+    element('instrument').hidden = !room.instrument;
+    if (room.instrument) element('instrument').href = room.instrument;
+    mark(element('rooms'),scenes.indexOf(room));
+    select.value = room.id;
+    files();
+    const photos = Object.keys(room.photos).map(id =>
+      new Option('Lab photo · ' + (room.photoNames?.[id] || id),id));
+    element('photo').replaceChildren(...photos);
+  }
+  const movie = room.films.some(item => item.id === shot);
+  const group = movie ? room.films : room.images;
+  element('tabs').hidden = !room.films.length;
+  element('stills').setAttribute('aria-pressed',!movie);
+  element('motion').setAttribute('aria-pressed',movie);
+  if (views !== group) {
+    views = group;
+    const items = views.map(item => {
+      const tile = button(item.title,item.thumb,() => navigate(room,item));
+      tile.className = movie ? 'thumb clip' : 'thumb';
+      return tile;
+    });
+    element('reel').replaceChildren(...items);
+    element('prev').hidden = element('next').hidden = views.length < 2;
+  }
+  index = Math.max(0,views.findIndex(item => item.id === shot));
+  const view = views[index];
+  mark(element('reel'),index);
+  element('label').textContent = view.title;
+  element('full').textContent = movie ? 'Full MP4' : 'Full PNG';
+  element('full').title = movie ? 'Full-resolution video' : 'Full-resolution render';
+  element('full').href = view.file;
+  document.title = room.title + ' · ' + view.title + ' · Quantum Lab';
+  const video = element('film');
+  video.pause();
+  video.hidden = !movie;
+  zoom.hidden = render.parentElement.hidden = movie;
+  element('video-fallback').hidden = true;
+  if (movie) {
+    video.poster = view.image;
+    video.src = view.clip || view.file;
+    video.setAttribute('aria-label',view.title);
+  } else {
+    video.removeAttribute('src');
+    video.load();
+    render.src = view.image;
+    render.alt = room.title + ', rendered ' + view.title;
+    element('photo').value = room.photos[view.photo] ? view.photo : Object.keys(room.photos)[0];
+  }
+  compare();
+}
+element('film').onerror = () => {
+  if (element('film').error && !element('film').hidden) element('video-fallback').hidden = false;
+};
+element('stills').onclick = () => navigate(room,room.images[0]);
+element('motion').onclick = () => navigate(room,room.films[0]);
+element('compare').onclick = () => {comparing = !comparing; compare()};
+element('photo').onchange = photo;
+element('prev').onclick = () => navigate(room,views[(index+views.length-1)%views.length]);
+element('next').onclick = () => navigate(room,views[(index+1)%views.length]);
+document.addEventListener('click',event => {
+  if (!event.target.closest('details')) element('downloads').open = false;
+});
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape') {
+    if (element('downloads').open) element('downloads').open = false;
+    else fit();
+  }
+  if (event.target.closest('video,select,details') || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.key === 'ArrowLeft') element('prev').click();
+  if (event.key === 'ArrowRight') element('next').click();
+});
+window.addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>

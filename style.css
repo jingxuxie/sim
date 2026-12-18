@@ -8,7 +8,7 @@
 
 /* Server-rendered cards remain useful if interactive startup is unavailable. */
 .gallery-modes{display:inline-flex;gap:3px;padding:4px;background:#e5ebe5;border:1px solid #c9d6cc;border-radius:9px;margin-top:26px}
-.gallery-modes a{padding:7px 20px;text-decoration:none;border-radius:6px;font-size:14px;color:#306150;font-weight:600}
+.gallery-modes a{padding:7px clamp(10px,5vw - 50px,20px);text-decoration:none;border-radius:6px;font-size:14px;color:#306150;font-weight:600}
 .gallery-modes a[aria-current]{background:#225846;color:white}
 .gallery-modes + .intro{padding-top:24px}
 .gallery-modes{flex-wrap:wrap}
