@@ -1,0 +1,42 @@
+{
+  "task": "litho.load_wafer",
+  "scene": "litho",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "wafer",
+  "time_s": 19.880000000001314,
+  "fps": 25.0,
+  "frames": 498,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "phase": "Withdraw",
+    "success": true,
+    "failure": null,
+    "peak_force_N": 0.5870375971507648,
+    "error_m": 0.000246538864546967,
+    "bilateral_carry_m": 0.35652157047258903,
+    "clearance_m": 0.09023325538511923,
+    "vacuum": true
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 0.5870375971507648,
+    "peak_penetration_m": 2.9263027270828957e-05,
+    "contact_steps": 8079,
+    "bilateral_steps": 7431,
+    "pairs": {
+      "room/wafer_left/0 / room/litho_wafer/0": 0.045610769287636355,
+      "room/wafer_right/0 / room/litho_wafer/0": 0.2367650944927398,
+      "room/wafer_right/3 / room/litho_wafer/0": 0.2402574639730619,
+      "room/wafer_left/3 / room/litho_wafer/0": 0.04772597857110051,
+      "room/wafer_right/1 / room/litho_wafer/0": 0.1350683768948857,
+      "room/wafer_right/4 / room/litho_wafer/0": 0.13400380222283031,
+      "room/wafer_left/4 / room/litho_wafer/0": 0.09807965981137814
+    },
+    "unexpected": {},
+    "steps": 19880
+  }
+}

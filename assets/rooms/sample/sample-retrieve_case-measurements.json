@@ -1,0 +1,50 @@
+{
+  "task": "sample.retrieve_case",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "waterloo",
+  "time_s": 22.440000000004442,
+  "fps": 25.0,
+  "frames": 562,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Present case",
+    "peak_force_N": 12.169891783902372,
+    "travel_m": 0.26377820465527085,
+    "bilateral_travel_m": 0.26381826125776686,
+    "case_lift_m": 0.22503864214644043,
+    "case_out_m": 0.15956114099171725,
+    "bilateral_lift_m": 0.225035414503015,
+    "speed_m_s": 0.0010766845289545202,
+    "pad_force_N": [
+      3.5305804958926448,
+      3.5306962019256614
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 12.169891783902372,
+    "peak_penetration_m": 2.5410897937139068e-05,
+    "contact_steps": 6825,
+    "bilateral_steps": 6730,
+    "pairs": {
+      "right_left_pad_2 / room/waterloo_drawer1l/5": 2.225439036193353,
+      "right_left_pad_3 / room/waterloo_drawer1l/5": 3.3986326744297672,
+      "right_right_pad_4 / room/waterloo_drawer1l/6": 1.328606455981442,
+      "right_right_pad_5 / room/waterloo_drawer1l/6": 2.8228940015721067,
+      "right_right_pad_2 / room/drawer_case1/0": 0.561998860408398,
+      "right_right_pad_3 / room/drawer_case1/0": 0.47785845019550277,
+      "right_left_pad_2 / room/drawer_case1/0": 0.561047867871989,
+      "right_left_pad_3 / room/drawer_case1/0": 0.526382523791957,
+      "right_left_pad_5 / room/drawer_case1/0": 0.1908055966037073
+    },
+    "unexpected": {},
+    "steps": 22440
+  }
+}

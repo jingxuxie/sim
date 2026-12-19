@@ -1,0 +1,49 @@
+{
+  "task": "afm.move_plate",
+  "scene": "afm",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "preparation",
+  "time_s": 12.71999999999839,
+  "fps": 25.0,
+  "frames": 319,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 6.581485698997102,
+    "goal_xyz_m": [
+      0.8265610038703578,
+      1.8572195489744296,
+      0.904
+    ],
+    "height_m": 2.653048817191639e-06,
+    "placement_m": 0.00011245730062455681,
+    "disc_offset_m": 8.082711609208242e-05,
+    "carried": true,
+    "clearance_m": 0.07834254903237914,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 6.581485698997102,
+    "peak_penetration_m": 3.104691711263477e-05,
+    "contact_steps": 5928,
+    "bilateral_steps": 5926,
+    "pairs": {
+      "right_left_pad_2 / room/sample_plate/2": 3.2055566061670304,
+      "right_left_pad_3 / room/sample_plate/2": 3.2088310518772496,
+      "right_right_pad_2 / room/sample_plate/2": 3.208989034608768,
+      "right_right_pad_3 / room/sample_plate/2": 3.2007360263018168
+    },
+    "unexpected": {},
+    "steps": 12720
+  }
+}

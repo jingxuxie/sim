@@ -1,0 +1,49 @@
+{
+  "task": "robot.bonder.align",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "bonder",
+  "time_s": 6.800000000000606,
+  "fps": 25.0,
+  "frames": 171,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "time_s": 6.800000000000606,
+    "phase": "Verify the result",
+    "delta": -0.000999785509861846,
+    "engaged": true,
+    "contact": 0,
+    "contact_travel": -0.0009997777472786954,
+    "withdraw_m": 0.08940466988857469,
+    "hold_s": 0.3,
+    "condition": true,
+    "wedge_error_m": 2.544945192438541e-07,
+    "gap_m": 0.00025051175312473806,
+    "peak_force_N": 3.2075092449958618,
+    "success": true,
+    "failure": null
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 3.2075092449958618,
+    "peak_penetration_m": 3.3890982879213744e-05,
+    "contact_steps": 2697,
+    "bilateral_steps": 2697,
+    "pairs": {
+      "right_left_pad_2 / handle_z__Manual_ball_handle": 0.8097713891000085,
+      "right_left_pad_3 / handle_z__Manual_ball_handle": 0.8261419553937863,
+      "right_left_pad_4 / handle_z__Manual_ball_handle": 0.8040481062947157,
+      "right_left_pad_5 / handle_z__Manual_ball_handle": 0.8248383110980109,
+      "right_right_pad_2 / handle_z__Manual_ball_handle": 0.8202933083258629,
+      "right_right_pad_3 / handle_z__Manual_ball_handle": 0.8079587868992609,
+      "right_right_pad_4 / handle_z__Manual_ball_handle": 0.8164434208931076,
+      "right_right_pad_5 / handle_z__Manual_ball_handle": 0.8008744485991869
+    },
+    "unexpected": {},
+    "steps": 6800
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "task": "litho.open_hatch",
+  "scene": "litho",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "writer",
+  "time_s": 12.919999999998279,
+  "fps": 25.0,
+  "frames": 324,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 15.676542317537235,
+    "goal_rad": 0.925,
+    "travel_rad": 0.9238905319687892,
+    "bilateral_travel_rad": 0.9238847371601064,
+    "speed_rad_s": 9.965895528168017e-17,
+    "clearance_m": 0.07003384902790852,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 15.676542317537235,
+    "peak_penetration_m": 2.5205283776041677e-05,
+    "contact_steps": 4310,
+    "bilateral_steps": 4306,
+    "pairs": {
+      "right_left_pad_2 / room/writer_hatch/9": 3.7224351183399236,
+      "right_left_pad_3 / room/writer_hatch/9": 4.864741948428741,
+      "right_right_pad_2 / room/writer_hatch/9": 1.9724575713371906,
+      "right_right_pad_3 / room/writer_hatch/9": 3.8348674617526344
+    },
+    "unexpected": {},
+    "steps": 12920
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "task": "afm.extract_wipe",
+  "scene": "afm",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "preparation",
+  "time_s": 10.11999999999983,
+  "fps": 25.0,
+  "frames": 254,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Hold",
+    "peak_force_N": 0.19058195328070995,
+    "wipe_clearance_m": 0.10794749074528356,
+    "box_displacement_m": 6.335152982791696e-06,
+    "bilateral_lift_m": 0.1472174525119352,
+    "speed_m_s": 0.008532906367648635,
+    "pad_force_N": [
+      0.1806412098084455,
+      0.17989228701828658
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 0.19058195328070995,
+    "peak_penetration_m": 0.00013035612017433103,
+    "contact_steps": 3094,
+    "bilateral_steps": 2926,
+    "pairs": {
+      "right_left_pad_4 / room/kimwipes_sheet_p1_4/0": 0.010786648686757178,
+      "right_left_pad_5 / room/kimwipes_sheet_p1_4/0": 0.01078919589495634,
+      "right_right_pad_2 / room/kimwipes_sheet_p1_3/0": 0.02358512606511575,
+      "right_right_pad_3 / room/kimwipes_sheet_p1_3/0": 0.023593520253556,
+      "right_left_pad_2 / room/kimwipes_sheet_p1_3/0": 0.01699497710174904,
+      "right_left_pad_3 / room/kimwipes_sheet_p1_3/0": 0.01699705543826726,
+      "right_right_pad_4 / room/kimwipes_sheet_p1_4/0": 0.009626622508101645,
+      "right_right_pad_5 / room/kimwipes_sheet_p1_4/0": 0.009628936713647928
+    },
+    "unexpected": {},
+    "steps": 10120
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "task": "afm.lift_glove",
+  "scene": "afm",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "preparation",
+  "time_s": 9.340000000000263,
+  "fps": 25.0,
+  "frames": 235,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Land",
+    "peak_force_N": 1.214020638345069,
+    "lowest_m": -1.7410033132516517e-05,
+    "highest_m": 0.04371176486072527,
+    "held_clearance_m": 0.06731288253300555,
+    "released": true,
+    "bilateral_lift_m": 0.21789944354638158,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ],
+    "speed_m_s": 3.0138859909994547e-06
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 1.214020638345069,
+    "peak_penetration_m": 9.087256714595656e-05,
+    "contact_steps": 2869,
+    "bilateral_steps": 2869,
+    "pairs": {
+      "right_left_pad_2 / room/used_glove/0": 0.22894191359873511,
+      "right_left_pad_3 / room/used_glove/0": 0.20180668288202722,
+      "right_right_pad_2 / room/used_glove/0": 0.23163698238904512,
+      "right_right_pad_3 / room/used_glove/0": 0.19700773213772685
+    },
+    "unexpected": {},
+    "steps": 9340
+  }
+}

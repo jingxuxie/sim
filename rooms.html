@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum Lab · Rooms</title>
 <link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <style>
 :root {
   color-scheme: dark;
@@ -58,6 +59,53 @@ summary::-webkit-details-marker {display:none}
 .stage {display:flex;justify-content:center;align-items:stretch;min-height:0;background:#070a0d}
 figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
 .stage img,.stage video {display:block;width:100%;height:100%;object-fit:contain}
+#walk {position:absolute;inset:0;container-type:size;background:center / cover no-repeat}
+#walk canvas {width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#walk canvas:active {cursor:grabbing}
+#bench {position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.bench-stage {position:relative;overflow:hidden;container-type:size}
+.bench-image {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,145cqh)}
+@media (orientation:portrait) {
+  .bench-image {width:min(123cqw,145cqh)}
+}
+.bench-image canvas {display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.bench-image canvas:active {cursor:grabbing}
+.bench-goal {position:absolute;width:26px;height:26px;border-radius:50%;pointer-events:none;
+             border:2px solid #abffe4;box-shadow:0 0 0 1px #014534,inset 0 0 0 1px #014534;
+             transform:translate(-50%,-50%)}
+.bench-controls {display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px}
+.bench-controls span {color:var(--paper);font-size:13px;max-width:400px}
+.bench-controls button {font-size:13px;white-space:nowrap}
+#activity {color:var(--paper);background:var(--panel);border:1px solid #47535d;
+  border-radius:5px;padding:4px 7px;max-width:100%}
+.scope-view {position:absolute;right:12px;top:12px;pointer-events:none;overflow:hidden;
+  width:min(41cqw,36cqh,268px);background:var(--panel);color:var(--paper);
+  border:1px solid #46545f;border-radius:5px;box-shadow:0 5px 18px #0004}
+.scope-view div {position:relative;overflow:hidden;background:#181720}
+.scope-view div::after {content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 42% 30%,transparent 15%,#0003 100%)}
+.scope-view canvas {display:block;width:100%;height:auto}
+.scope-view output {display:block;padding:6px 2px;text-align:center;font-variant-numeric:tabular-nums;
+  font-size:clamp(11px,2.3cqw,14px)}
+.scope-view.acquired {color:var(--accent);border-color:var(--accent)}
+.bench-stage:has(.scope-view) .bench-image {width:clamp(100cqh,100cqw,145cqh)}
+#walk-status,#walk-tools,#plan {position:absolute;border-radius:7px;background:#151b21ee}
+#walk-status {pointer-events:none;left:12px;bottom:12px;padding:8px 12px;font-size:13px}
+#walk-tools {display:flex;right:12px;top:12px;gap:1px;box-shadow:0 1px 5px #0003}
+#walk-tools button {font-size:13px;padding:8px 12px;border-radius:6px}
+#walk-tools [aria-pressed=true] {color:var(--accent)}
+#plan {top:55px;right:12px;border:4px solid #151b21;box-shadow:0 1px 8px #0004}
+#plan img {border-radius:4px;width:auto;height:auto;max-width:min(65vw,225px);
+           max-height:56vh;max-height:calc(100cqh - 116px)}
+#plan button {position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;padding:0;
+              background:transparent;display:grid;place-items:center;isolation:isolate}
+#plan button::after {content:"";border-radius:50%;background:#142823;border:2px solid white;
+                     width:11px;height:11px;box-shadow:0 1px 4px #0009}
+#plan button[aria-current=true]::after,#plan button:hover::after {background:#57e5b6;border-color:#122925}
+#plan button[aria-current=true]::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-15px;border-radius:50%;
+  background:conic-gradient(from calc(var(--angle) - 36deg),#13a57da0 72deg,transparent 72deg)
+}
 .pane {position:absolute;inset:0;display:flex;overflow:hidden;scrollbar-width:none}
 .pane img {cursor:zoom-in;flex:none;margin:auto;user-select:none}
 .pane.zoomed {overflow:auto;overscroll-behavior:contain}
@@ -73,7 +121,15 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
 #zoom,#full {font-size:13px;white-space:nowrap}
 #zoom {border-radius:5px;padding:7px 10px;min-width:60px;color:var(--muted)}
 #zoom[aria-pressed=true] {color:var(--accent)}
-#label {margin:0 auto 0 7px}
+#view-control {margin-right:auto;position:relative;min-width:0;padding:7px;border-radius:5px}
+#view-control.pickable {padding-right:24px;background:#252d35}
+#view-control.pickable:hover {background:#313d47}
+#view-control:focus-within {outline:2px solid var(--accent);outline-offset:2px}
+#view-control.pickable::after {content:"";position:absolute;right:10px;top:calc(50% - 5px);
+  width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);pointer-events:none}
+#view-select {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#label {overflow-wrap:anywhere}
 #reel {display:flex;gap:9px;overflow:auto;scrollbar-width:thin;scrollbar-color:#58636d transparent;
        padding:2px 24px 16px}
 .thumb {padding:0;flex:0 0 116px;min-width:0;border-radius:4px;color:var(--muted);text-align:left;align-self:start}
@@ -139,11 +195,14 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       <h1 id="title"></h1>
       <div class="info">
         <span id="count"></span>
+        <select id="activity" aria-label="Live MuJoCo task" hidden></select>
         <a id="instrument" hidden title="Open the live instrument simulator">Instrument tasks →</a>
       </div>
     </div>
     <div class="actions">
       <div class="selector" id="tabs">
+        <button id="around" hidden>360°</button>
+        <button id="interact" hidden>Interact</button>
         <button id="stills">Stills</button>
         <button id="motion">Motion</button>
       </div>
@@ -156,6 +215,24 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       <div class="pane"><img id="image" alt="" draggable="false"></div>
       <span id="tag" hidden>Render</span>
       <video id="film" controls playsinline preload="metadata" hidden></video>
+      <div id="walk" hidden>
+        <canvas tabindex="0"></canvas>
+        <span id="walk-status" role="status"></span>
+        <div id="walk-tools">
+          <button id="walk-map" aria-pressed="false">Map</button>
+          <button id="walk-reset">Recenter</button>
+          <button id="walk-expand">Expand</button>
+        </div>
+        <div id="plan" hidden></div>
+      </div>
+      <div id="bench" hidden>
+        <div class="bench-stage"><div class="bench-image"><i class="bench-goal" hidden></i></div></div>
+        <div class="bench-controls">
+          <span role="status"></span>
+          <button class="bench-pump bordered" hidden>Vacuum</button>
+          <button class="bench-reset bordered">Reset</button>
+        </div>
+      </div>
       <div id="video-fallback" hidden>Playback unavailable. Download the MP4 below.</div>
     </figure>
     <figure id="source" hidden>
@@ -166,13 +243,1302 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
   <div class="toolbar">
     <button id="prev" class="step" aria-label="Previous view" title="Left arrow">‹</button>
     <button id="next" class="step" aria-label="Next view" title="Right arrow">›</button>
-    <span id="label" aria-live="polite"></span>
+    <div id="view-control">
+      <span id="label" aria-live="polite"></span>
+      <select id="view-select" aria-label="Choose a view"></select>
+    </div>
     <button id="zoom" aria-pressed="false" title="Click an image to zoom, then drag to pan">Zoom</button>
+    <a id="grade" hidden target="_blank" rel="noopener" title="Open the measured trial result">Result</a>
     <a id="full" target="_blank" rel="noopener"></a>
   </div>
   <div id="reel"></div>
 </main>
 <script id="scenes" type="application/json">[
+  {
+    "id": "sample",
+    "title": "Sample room",
+    "movable": 772,
+    "cables": 79,
+    "photos": {},
+    "referenceLabels": {},
+    "plan": "assets/rooms/sample/plan.webp",
+    "images": [
+      {
+        "id": "aisle",
+        "title": "Central aisle",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-aisle.png",
+        "image": "assets/rooms/sample/aisle.webp",
+        "thumb": "assets/rooms/sample/aisle-thumb.webp"
+      },
+      {
+        "id": "room",
+        "title": "View from the entrance",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-room.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/room.webp",
+        "thumb": "assets/rooms/sample/room-thumb.webp"
+      },
+      {
+        "id": "overview",
+        "title": "Microscopy benches",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-overview.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/overview.webp",
+        "thumb": "assets/rooms/sample/overview-thumb.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Preparation bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-detail.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/detail.webp",
+        "thumb": "assets/rooms/sample/detail-thumb.webp"
+      },
+      {
+        "id": "north",
+        "title": "Nikon bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-north.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/north.webp",
+        "thumb": "assets/rooms/sample/north-thumb.webp"
+      },
+      {
+        "id": "south",
+        "title": "Storage aisle",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-south.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/south.webp",
+        "thumb": "assets/rooms/sample/south-thumb.webp"
+      },
+      {
+        "id": "nikon",
+        "title": "Nikon E1000",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-nikon.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/nikon.webp",
+        "thumb": "assets/rooms/sample/nikon-thumb.webp",
+        "instrument": "./?task=nikon.switch"
+      },
+      {
+        "id": "nikon_mechanism",
+        "title": "Nikon objectives",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-nikon-mechanism.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/nikon_mechanism.webp",
+        "thumb": "assets/rooms/sample/nikon_mechanism-thumb.webp",
+        "instrument": "./?task=nikon.switch"
+      },
+      {
+        "id": "nikon_service",
+        "title": "Nikon power and USB hub",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-nikon-service.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/nikon_service.webp",
+        "thumb": "assets/rooms/sample/nikon_service-thumb.webp",
+        "instrument": "./?task=nikon.switch"
+      },
+      {
+        "id": "zeiss",
+        "title": "Zeiss Axioskop",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-zeiss.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/zeiss.webp",
+        "thumb": "assets/rooms/sample/zeiss-thumb.webp",
+        "instrument": "./?task=zeiss.switch"
+      },
+      {
+        "id": "zeiss_mechanism",
+        "title": "Zeiss specimen stage",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-zeiss-mechanism.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/zeiss_mechanism.webp",
+        "thumb": "assets/rooms/sample/zeiss_mechanism-thumb.webp",
+        "instrument": "./?task=zeiss.switch"
+      },
+      {
+        "id": "zeiss_tools",
+        "title": "Zeiss bench tools",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-zeiss-tools.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/zeiss_tools.webp",
+        "thumb": "assets/rooms/sample/zeiss_tools-thumb.webp",
+        "instrument": "./?task=zeiss.switch"
+      },
+      {
+        "id": "zeiss_supply",
+        "title": "Zeiss lamp supply",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-zeiss-supply.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/zeiss_supply.webp",
+        "thumb": "assets/rooms/sample/zeiss_supply-thumb.webp",
+        "instrument": "./?task=zeiss.switch"
+      },
+      {
+        "id": "transfer",
+        "title": "Transfer stage",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-transfer.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/transfer.webp",
+        "thumb": "assets/rooms/sample/transfer-thumb.webp",
+        "instrument": "./?task=transfer.align"
+      },
+      {
+        "id": "transfer_mechanism",
+        "title": "Stamp and sample",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-transfer-mechanism.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/transfer_mechanism.webp",
+        "thumb": "assets/rooms/sample/transfer_mechanism-thumb.webp",
+        "instrument": "./?task=transfer.align"
+      },
+      {
+        "id": "bonder",
+        "title": "WEST·BOND",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-bonder.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/bonder.webp",
+        "thumb": "assets/rooms/sample/bonder-thumb.webp",
+        "instrument": "./?task=bonder.two_bonds"
+      },
+      {
+        "id": "bonder_mechanism",
+        "title": "Wire and bonding wedge",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-bonder-mechanism.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/bonder_mechanism.webp",
+        "thumb": "assets/rooms/sample/bonder_mechanism-thumb.webp",
+        "instrument": "./?task=bonder.two_bonds"
+      },
+      {
+        "id": "probe",
+        "title": "Probe station",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-probe.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/probe.webp",
+        "thumb": "assets/rooms/sample/probe-thumb.webp",
+        "instrument": "./?task=probe.full"
+      },
+      {
+        "id": "probe_shelf",
+        "title": "Meter and oscilloscope",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-probe-shelf.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/probe_shelf.webp",
+        "thumb": "assets/rooms/sample/probe_shelf-thumb.webp",
+        "instrument": "./?task=probe.full"
+      },
+      {
+        "id": "compressor",
+        "title": "Air compressor",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-compressor.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/compressor.webp",
+        "thumb": "assets/rooms/sample/compressor-thumb.webp"
+      },
+      {
+        "id": "olympus",
+        "title": "Olympus microscope",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-olympus.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/olympus.webp",
+        "thumb": "assets/rooms/sample/olympus-thumb.webp"
+      },
+      {
+        "id": "olympus_stage",
+        "title": "Olympus stage",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-olympus-stage.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/olympus_stage.webp",
+        "thumb": "assets/rooms/sample/olympus_stage-thumb.webp"
+      },
+      {
+        "id": "olympus_desk",
+        "title": "Imaging computer",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-olympus-desk.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/olympus_desk.webp",
+        "thumb": "assets/rooms/sample/olympus_desk-thumb.webp"
+      },
+      {
+        "id": "olympus_workspace",
+        "title": "Imaging bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-olympus-workspace.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/olympus_workspace.webp",
+        "thumb": "assets/rooms/sample/olympus_workspace-thumb.webp"
+      },
+      {
+        "id": "chest",
+        "title": "Waterloo tool chest",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-chest.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/chest.webp",
+        "thumb": "assets/rooms/sample/chest-thumb.webp"
+      },
+      {
+        "id": "specimens",
+        "title": "Sample cases",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-specimens.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/specimens.webp",
+        "thumb": "assets/rooms/sample/specimens-thumb.webp"
+      },
+      {
+        "id": "shelves",
+        "title": "Stock rack",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-shelves.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/shelves.webp",
+        "thumb": "assets/rooms/sample/shelves-thumb.webp"
+      },
+      {
+        "id": "stored_devices",
+        "title": "Stored instruments",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-stored-devices.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/stored_devices.webp",
+        "thumb": "assets/rooms/sample/stored_devices-thumb.webp"
+      },
+      {
+        "id": "rack_floor",
+        "title": "Lower shelves",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-rack-floor.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/rack_floor.webp",
+        "thumb": "assets/rooms/sample/rack_floor-thumb.webp"
+      },
+      {
+        "id": "nitrogen",
+        "title": "Gas cylinder",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-nitrogen.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/nitrogen.webp",
+        "thumb": "assets/rooms/sample/nitrogen-thumb.webp"
+      },
+      {
+        "id": "hood",
+        "title": "Purair enclosure",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-hood.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/hood.webp",
+        "thumb": "assets/rooms/sample/hood-thumb.webp"
+      },
+      {
+        "id": "chemicals",
+        "title": "Reagent bottles",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-chemicals.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/chemicals.webp",
+        "thumb": "assets/rooms/sample/chemicals-thumb.webp"
+      },
+      {
+        "id": "hood_stock",
+        "title": "Supplies below the hood",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-hood-stock.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/hood_stock.webp",
+        "thumb": "assets/rooms/sample/hood_stock-thumb.webp"
+      },
+      {
+        "id": "prep_drawers",
+        "title": "Bench drawers",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-prep-drawers.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/prep_drawers.webp",
+        "thumb": "assets/rooms/sample/prep_drawers-thumb.webp"
+      },
+      {
+        "id": "preparation",
+        "title": "Stereo microscope",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-preparation.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/preparation.webp",
+        "thumb": "assets/rooms/sample/preparation-thumb.webp"
+      },
+      {
+        "id": "sealer",
+        "title": "Vacuum sealer",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-sealer.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/sealer.webp",
+        "thumb": "assets/rooms/sample/sealer-thumb.webp"
+      },
+      {
+        "id": "stockpile",
+        "title": "Bench supplies",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-stockpile.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/stockpile.webp",
+        "thumb": "assets/rooms/sample/stockpile-thumb.webp"
+      },
+      {
+        "id": "tools",
+        "title": "Tools on the blue mat",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-tools.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/tools.webp",
+        "thumb": "assets/rooms/sample/tools-thumb.webp"
+      },
+      {
+        "id": "hand_tools",
+        "title": "Hand tools",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-hand-tools.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/hand_tools.webp",
+        "thumb": "assets/rooms/sample/hand_tools-thumb.webp"
+      },
+      {
+        "id": "south_controls",
+        "title": "Bench controls",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-south-controls.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/south_controls.webp",
+        "thumb": "assets/rooms/sample/south_controls-thumb.webp"
+      }
+    ],
+    "panoramas": [
+      {
+        "id": "pano-entrance",
+        "title": "Entrance",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-pano-entrance.png",
+        "image": "assets/rooms/sample/pano-entrance.webp",
+        "thumb": "assets/rooms/sample/pano-entrance-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/pano-entrance-sphere.webp",
+        "angles": [
+          -2.338557804851349,
+          -0.16428839066096945
+        ],
+        "point": [
+          0.7995454545454544,
+          0.15188405797101448
+        ]
+      },
+      {
+        "id": "pano-bonder",
+        "title": "Bonder aisle",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-pano-bonder.png",
+        "image": "assets/rooms/sample/pano-bonder.webp",
+        "thumb": "assets/rooms/sample/pano-bonder-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/pano-bonder-sphere.webp",
+        "angles": [
+          -1.113664532058656,
+          -0.3553460988426444
+        ],
+        "point": [
+          0.38499999999999995,
+          0.39985507246376817
+        ],
+        "instrument": "./?task=bonder.two_bonds"
+      },
+      {
+        "id": "pano-transfer",
+        "title": "Transfer stage",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-pano-transfer.png",
+        "image": "assets/rooms/sample/pano-transfer.webp",
+        "thumb": "assets/rooms/sample/pano-transfer-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/pano-transfer-sphere.webp",
+        "angles": [
+          0.9504570983731166,
+          -0.2874828793711733
+        ],
+        "point": [
+          0.6343181818181818,
+          0.3633333333333334
+        ],
+        "instrument": "./?task=transfer.align"
+      },
+      {
+        "id": "pano-zeiss",
+        "title": "Zeiss cart",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-pano-zeiss.png",
+        "image": "assets/rooms/sample/pano-zeiss.webp",
+        "thumb": "assets/rooms/sample/pano-zeiss-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/pano-zeiss-sphere.webp",
+        "angles": [
+          -1.7908124620000911,
+          -0.29702158068621826
+        ],
+        "point": [
+          0.35818181818181816,
+          0.6546376811594203
+        ],
+        "instrument": "./?task=zeiss.switch"
+      },
+      {
+        "id": "pano-probe",
+        "title": "Probe station",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-pano-probe.png",
+        "image": "assets/rooms/sample/pano-probe.webp",
+        "thumb": "assets/rooms/sample/pano-probe-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/pano-probe-sphere.webp",
+        "angles": [
+          2.462205031675864,
+          -0.309166682885669
+        ],
+        "point": [
+          0.5497727272727272,
+          0.8002898550724638
+        ],
+        "instrument": "./?task=probe.full"
+      }
+    ],
+    "films": [
+      {
+        "id": "sample.center_contacts",
+        "title": "Panda · Center the Olympus contacts in X and Y",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-center-contacts.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/sample-center_contacts.webp",
+        "thumb": "assets/rooms/sample/sample-center_contacts-thumb.webp",
+        "grade": "assets/rooms/sample/sample-center_contacts-measurements.json",
+        "outcome": "1.6 µm alignment error · 4.98 N peak contact"
+      },
+      {
+        "id": "robot.bonder.align",
+        "title": "Panda · Align the bonding wedge",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-robot-bonder-align.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/robot-bonder-align.webp",
+        "thumb": "assets/rooms/sample/robot-bonder-align-thumb.webp",
+        "grade": "assets/rooms/sample/robot-bonder-align-measurements.json",
+        "outcome": "0.3 µm alignment error · 3.21 N peak contact"
+      },
+      {
+        "id": "robot.nikon.camera",
+        "title": "Panda · Select the Nikon camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-robot-nikon-camera.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/robot-nikon-camera.webp",
+        "thumb": "assets/rooms/sample/robot-nikon-camera-thumb.webp",
+        "grade": "assets/rooms/sample/robot-nikon-camera-measurements.json",
+        "outcome": "5× objective · 4.21 N peak contact"
+      },
+      {
+        "id": "robot.probe.measure",
+        "title": "Panda · Measure between two pads",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-robot-probe-measure.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/robot-probe-measure.webp",
+        "thumb": "assets/rooms/sample/robot-probe-measure-thumb.webp",
+        "grade": "assets/rooms/sample/robot-probe-measure-measurements.json",
+        "outcome": "1,000 Ω · 2.08 N peak contact"
+      },
+      {
+        "id": "robot.zeiss.camera",
+        "title": "Panda · Select the Zeiss camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-robot-zeiss-camera.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/robot-zeiss-camera.webp",
+        "thumb": "assets/rooms/sample/robot-zeiss-camera-thumb.webp",
+        "grade": "assets/rooms/sample/robot-zeiss-camera-measurements.json",
+        "outcome": "5× objective · 4.58 N peak contact"
+      },
+      {
+        "id": "sample.open_drawer",
+        "title": "Panda · Pull out the slide drawer",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-open-drawer.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/sample-open_drawer.webp",
+        "thumb": "assets/rooms/sample/sample-open_drawer-thumb.webp",
+        "grade": "assets/rooms/sample/sample-open_drawer-measurements.json",
+        "outcome": "205 mm travel · 11.77 N peak contact"
+      },
+      {
+        "id": "sample.register_stamp",
+        "title": "Panda · Register the stamp on the chip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-register-stamp.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/sample-register_stamp.webp",
+        "thumb": "assets/rooms/sample/sample-register_stamp-thumb.webp",
+        "grade": "assets/rooms/sample/sample-register_stamp-measurements.json",
+        "outcome": "0.8 µm alignment error · 8.52 N peak contact"
+      },
+      {
+        "id": "sample.retrieve_case",
+        "title": "Panda · Retrieve a die case from the closed tool chest",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-retrieve-case.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/sample/sample-retrieve_case.webp",
+        "thumb": "assets/rooms/sample/sample-retrieve_case-thumb.webp",
+        "grade": "assets/rooms/sample/sample-retrieve_case-measurements.json",
+        "outcome": "225 mm case lift · 12.17 N peak contact"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample.blend",
+        "size": 209
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/sample-mujoco.zip",
+        "size": 179
+      },
+      {
+        "title": "Python tasks",
+        "group": "All three rooms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/walkthroughs-python.zip",
+        "size": 303
+      }
+    ],
+    "activities": [
+      {
+        "id": "interact",
+        "title": "Retrieve a sample case",
+        "assets": "assets/rooms/sample/live",
+        "thumb": "assets/rooms/sample/aisle-thumb.webp",
+        "image": "assets/rooms/sample/aisle.webp",
+        "file": ""
+      },
+      {
+        "id": "inspect",
+        "title": "Center the Olympus contacts",
+        "assets": "assets/rooms/sample/inspect",
+        "thumb": "assets/rooms/sample/aisle-thumb.webp",
+        "image": "assets/rooms/sample/aisle.webp",
+        "file": ""
+      },
+      {
+        "id": "soft",
+        "title": "Pull out a lens tissue",
+        "assets": "assets/rooms/sample/soft",
+        "thumb": "assets/rooms/sample/aisle-thumb.webp",
+        "image": "assets/rooms/sample/aisle.webp",
+        "file": ""
+      }
+    ]
+  },
+  {
+    "id": "litho",
+    "title": "Photolithography",
+    "movable": 599,
+    "cables": 30,
+    "photos": {},
+    "referenceLabels": {},
+    "plan": "assets/rooms/litho/plan.webp",
+    "images": [
+      {
+        "id": "walkthrough",
+        "title": "Storage wall",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-walkthrough.png",
+        "image": "assets/rooms/litho/walkthrough.webp",
+        "thumb": "assets/rooms/litho/walkthrough-thumb.webp"
+      },
+      {
+        "id": "workstations",
+        "title": "Writing bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-workstations.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/workstations.webp",
+        "thumb": "assets/rooms/litho/workstations-thumb.webp"
+      },
+      {
+        "id": "aisle",
+        "title": "Hood aisle",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-aisle.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/aisle.webp",
+        "thumb": "assets/rooms/litho/aisle-thumb.webp"
+      },
+      {
+        "id": "writer",
+        "title": "MicroWriter",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-writer.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/writer.webp",
+        "thumb": "assets/rooms/litho/writer-thumb.webp"
+      },
+      {
+        "id": "platen",
+        "title": "MicroWriter platen",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-platen.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/platen.webp",
+        "thumb": "assets/rooms/litho/platen-thumb.webp"
+      },
+      {
+        "id": "microscope",
+        "title": "Nikon Optiphot",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-microscope.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/microscope.webp",
+        "thumb": "assets/rooms/litho/microscope-thumb.webp"
+      },
+      {
+        "id": "slide",
+        "title": "Specimen stage",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-slide.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/slide.webp",
+        "thumb": "assets/rooms/litho/slide-thumb.webp"
+      },
+      {
+        "id": "sony",
+        "title": "Sony camera",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-sony.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/sony.webp",
+        "thumb": "assets/rooms/litho/sony-thumb.webp"
+      },
+      {
+        "id": "coater",
+        "title": "Laurell spin coater",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-coater.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/coater.webp",
+        "thumb": "assets/rooms/litho/coater-thumb.webp"
+      },
+      {
+        "id": "process",
+        "title": "Inside the coater",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-process.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/process.webp",
+        "thumb": "assets/rooms/litho/process-thumb.webp"
+      },
+      {
+        "id": "chuck",
+        "title": "Vacuum chuck",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-chuck.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/chuck.webp",
+        "thumb": "assets/rooms/litho/chuck-thumb.webp"
+      },
+      {
+        "id": "water_baths",
+        "title": "Water baths",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-water-baths.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/water_baths.webp",
+        "thumb": "assets/rooms/litho/water_baths-thumb.webp"
+      },
+      {
+        "id": "bath",
+        "title": "Heated bath",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-bath.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/bath.webp",
+        "thumb": "assets/rooms/litho/bath-thumb.webp"
+      },
+      {
+        "id": "cleaner",
+        "title": "Ultrasonic cleaner",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-cleaner.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/cleaner.webp",
+        "thumb": "assets/rooms/litho/cleaner-thumb.webp"
+      },
+      {
+        "id": "clean_bench",
+        "title": "Clean bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-clean-bench.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/clean_bench.webp",
+        "thumb": "assets/rooms/litho/clean_bench-thumb.webp"
+      },
+      {
+        "id": "storage",
+        "title": "Glass-front cabinets",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-storage.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/storage.webp",
+        "thumb": "assets/rooms/litho/storage-thumb.webp"
+      },
+      {
+        "id": "resists",
+        "title": "Resist cabinet",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-resists.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/resists.webp",
+        "thumb": "assets/rooms/litho/resists-thumb.webp"
+      },
+      {
+        "id": "fume",
+        "title": "Fume hoods",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-fume.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/fume.webp",
+        "thumb": "assets/rooms/litho/fume-thumb.webp"
+      },
+      {
+        "id": "hoods",
+        "title": "Hood bank",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-hoods.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/hoods.webp",
+        "thumb": "assets/rooms/litho/hoods-thumb.webp"
+      },
+      {
+        "id": "overview",
+        "title": "Double doors",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-overview.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/overview.webp",
+        "thumb": "assets/rooms/litho/overview-thumb.webp"
+      },
+      {
+        "id": "cylinders",
+        "title": "Gas cylinders",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-cylinders.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/cylinders.webp",
+        "thumb": "assets/rooms/litho/cylinders-thumb.webp"
+      },
+      {
+        "id": "glassware",
+        "title": "Glassware cabinet",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-glassware.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/glassware.webp",
+        "thumb": "assets/rooms/litho/glassware-thumb.webp"
+      },
+      {
+        "id": "developer",
+        "title": "Development bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-developer.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/developer.webp",
+        "thumb": "assets/rooms/litho/developer-thumb.webp"
+      },
+      {
+        "id": "printer",
+        "title": "Ember printer",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-printer.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/printer.webp",
+        "thumb": "assets/rooms/litho/printer-thumb.webp"
+      },
+      {
+        "id": "room",
+        "title": "Entrance",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-room.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/room.webp",
+        "thumb": "assets/rooms/litho/room-thumb.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Worktop",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-detail.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/detail.webp",
+        "thumb": "assets/rooms/litho/detail-thumb.webp"
+      },
+      {
+        "id": "wet_lab",
+        "title": "Wet bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-wet-lab.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/wet_lab.webp",
+        "thumb": "assets/rooms/litho/wet_lab-thumb.webp"
+      },
+      {
+        "id": "cart",
+        "title": "Utility cart",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-cart.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/cart.webp",
+        "thumb": "assets/rooms/litho/cart-thumb.webp"
+      },
+      {
+        "id": "desktop",
+        "title": "Keyboard and mouse",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-desktop.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/desktop.webp",
+        "thumb": "assets/rooms/litho/desktop-thumb.webp"
+      },
+      {
+        "id": "display",
+        "title": "MicroWriter console",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-display.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/display.webp",
+        "thumb": "assets/rooms/litho/display-thumb.webp"
+      },
+      {
+        "id": "pipettes",
+        "title": "Pipettes",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-pipettes.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/pipettes.webp",
+        "thumb": "assets/rooms/litho/pipettes-thumb.webp"
+      },
+      {
+        "id": "spares",
+        "title": "Clean bench supplies",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-spares.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/spares.webp",
+        "thumb": "assets/rooms/litho/spares-thumb.webp"
+      },
+      {
+        "id": "wash_tools",
+        "title": "Wash bottles and tools",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-wash-tools.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/wash_tools.webp",
+        "thumb": "assets/rooms/litho/wash_tools-thumb.webp"
+      },
+      {
+        "id": "dispenser",
+        "title": "Dispenser",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-dispenser.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/dispenser.webp",
+        "thumb": "assets/rooms/litho/dispenser-thumb.webp"
+      }
+    ],
+    "panoramas": [
+      {
+        "id": "pano-aisle",
+        "title": "Hood aisle",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-pano-aisle.png",
+        "image": "assets/rooms/litho/pano-aisle.webp",
+        "thumb": "assets/rooms/litho/pano-aisle-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/pano-aisle-sphere.webp",
+        "angles": [
+          1.2132304752184657,
+          -0.1446577661804369
+        ],
+        "point": [
+          0.2573248407643312,
+          0.3140625000000001
+        ]
+      },
+      {
+        "id": "pano-writer",
+        "title": "Writing bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-pano-writer.png",
+        "image": "assets/rooms/litho/pano-writer.webp",
+        "thumb": "assets/rooms/litho/pano-writer-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/pano-writer-sphere.webp",
+        "angles": [
+          1.551553698491172,
+          -0.3174706272623328
+        ],
+        "point": [
+          0.17070063694267518,
+          0.8406250000000001
+        ]
+      },
+      {
+        "id": "pano-coater",
+        "title": "Spin coater",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-pano-coater.png",
+        "image": "assets/rooms/litho/pano-coater.webp",
+        "thumb": "assets/rooms/litho/pano-coater-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/pano-coater-sphere.webp",
+        "angles": [
+          0.011992045037884808,
+          -0.31229060978719425
+        ],
+        "point": [
+          0.5528662420382165,
+          0.2515625
+        ]
+      },
+      {
+        "id": "pano-sink",
+        "title": "Sink and eyewash",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-pano-sink.png",
+        "image": "assets/rooms/litho/pano-sink.webp",
+        "thumb": "assets/rooms/litho/pano-sink-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/pano-sink-sphere.webp",
+        "angles": [
+          -1.405174516600434,
+          -0.19642419717394308
+        ],
+        "point": [
+          0.845859872611465,
+          0.28437500000000004
+        ]
+      }
+    ],
+    "films": [
+      {
+        "id": "litho.load_and_spin",
+        "title": "Panda · Load a wafer, close the lid and spin",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-load-and-spin.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-load_and_spin.webp",
+        "thumb": "assets/rooms/litho/litho-load_and_spin-thumb.webp",
+        "grade": "assets/rooms/litho/litho-load_and_spin-measurements.json",
+        "outcome": "1,789 RPM · 4.84 N peak contact"
+      },
+      {
+        "id": "litho.focus",
+        "title": "Panda · Focus the Optiphot calibration slide",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-focus.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-focus.webp",
+        "thumb": "assets/rooms/litho/litho-focus-thumb.webp",
+        "grade": "assets/rooms/litho/litho-focus-measurements.json",
+        "outcome": "-0.48 µm defocus · 13.59 N peak contact"
+      },
+      {
+        "id": "litho.load_wafer",
+        "title": "Panda · Load a wafer onto the vacuum chuck",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-load-wafer.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-load_wafer.webp",
+        "thumb": "assets/rooms/litho/litho-load_wafer-thumb.webp",
+        "grade": "assets/rooms/litho/litho-load_wafer-measurements.json",
+        "outcome": "0.25 mm placement error · 0.59 N peak contact"
+      },
+      {
+        "id": "litho.load_writer",
+        "title": "Panda · Load the MicroWriter platen",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-load-writer.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-load_writer.webp",
+        "thumb": "assets/rooms/litho/litho-load_writer-thumb.webp",
+        "grade": "assets/rooms/litho/litho-load_writer-measurements.json",
+        "outcome": "0.11 mm placement error · 0.69 N peak contact"
+      },
+      {
+        "id": "litho.open_hatch",
+        "title": "Panda · Open the MicroWriter hatch",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-open-hatch.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-open_hatch.webp",
+        "thumb": "assets/rooms/litho/litho-open_hatch-thumb.webp",
+        "grade": "assets/rooms/litho/litho-open_hatch-measurements.json",
+        "outcome": "53° travel · 15.68 N peak contact"
+      },
+      {
+        "id": "litho.raise_sash",
+        "title": "Panda · Raise the spin coater sash",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-raise-sash.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-raise_sash.webp",
+        "thumb": "assets/rooms/litho/litho-raise_sash-thumb.webp",
+        "grade": "assets/rooms/litho/litho-raise_sash-measurements.json",
+        "outcome": "195 mm travel · 8.89 N peak contact"
+      },
+      {
+        "id": "litho.run_cleaner",
+        "title": "Panda · Set a heated cleaning cycle and close the sash",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-run-cleaner.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-run_cleaner.webp",
+        "thumb": "assets/rooms/litho/litho-run_cleaner-thumb.webp",
+        "grade": "assets/rooms/litho/litho-run_cleaner-measurements.json",
+        "outcome": "36 °C set point · 9.27 N peak contact"
+      },
+      {
+        "id": "litho.run_coater",
+        "title": "Panda · Run the coater from its keypad",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-run-coater.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-run_coater.webp",
+        "thumb": "assets/rooms/litho/litho-run_coater-thumb.webp",
+        "grade": "assets/rooms/litho/litho-run_coater-measurements.json",
+        "outcome": "2.10 s at speed · 0.99 N peak contact"
+      },
+      {
+        "id": "litho.expose",
+        "title": "Fixture · Center and expose a wafer",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-expose.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-expose.webp",
+        "thumb": "assets/rooms/litho/litho-expose-thumb.webp",
+        "grade": "assets/rooms/litho/litho-expose-measurements.json",
+        "outcome": "280 ms exposure"
+      },
+      {
+        "id": "litho.resists",
+        "title": "Fixture · Open the cabinet and withdraw the loaded tray",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-resists.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-resists.webp",
+        "thumb": "assets/rooms/litho/litho-resists-thumb.webp",
+        "grade": "assets/rooms/litho/litho-resists-measurements.json",
+        "outcome": "28 vials upright"
+      },
+      {
+        "id": "litho.spin",
+        "title": "Fixture · Spin a wafer and brake under vacuum",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-spin.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/litho/litho-spin.webp",
+        "thumb": "assets/rooms/litho/litho-spin-thumb.webp",
+        "grade": "assets/rooms/litho/litho-spin-measurements.json",
+        "outcome": "0.38 s at speed"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho.blend",
+        "size": 106
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/litho-mujoco.zip",
+        "size": 69
+      },
+      {
+        "title": "Python tasks",
+        "group": "All three rooms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/walkthroughs-python.zip",
+        "size": 303
+      }
+    ],
+    "activities": [
+      {
+        "id": "interact",
+        "title": "Seat a wafer on the vacuum chuck",
+        "assets": "assets/rooms/litho/live",
+        "thumb": "assets/rooms/litho/walkthrough-thumb.webp",
+        "image": "assets/rooms/litho/walkthrough.webp",
+        "file": ""
+      },
+      {
+        "id": "inspect",
+        "title": "Focus the Nikon Optiphot",
+        "assets": "assets/rooms/litho/inspect",
+        "thumb": "assets/rooms/litho/walkthrough-thumb.webp",
+        "image": "assets/rooms/litho/walkthrough.webp",
+        "file": ""
+      }
+    ]
+  },
+  {
+    "id": "afm",
+    "title": "AFM room",
+    "movable": 219,
+    "cables": 20,
+    "photos": {},
+    "referenceLabels": {},
+    "plan": "assets/rooms/afm/plan.webp",
+    "images": [
+      {
+        "id": "overview",
+        "title": "Microscope and controller",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-overview.png",
+        "image": "assets/rooms/afm/overview.webp",
+        "thumb": "assets/rooms/afm/overview-thumb.webp",
+        "instrument": "./?task=afm.full"
+      },
+      {
+        "id": "room",
+        "title": "View from the doors",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-room.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/room.webp",
+        "thumb": "assets/rooms/afm/room-thumb.webp"
+      },
+      {
+        "id": "walkthrough",
+        "title": "Preparation desk",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-walkthrough.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/walkthrough.webp",
+        "thumb": "assets/rooms/afm/walkthrough-thumb.webp"
+      },
+      {
+        "id": "instrument",
+        "title": "Observation window",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-instrument.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/instrument.webp",
+        "thumb": "assets/rooms/afm/instrument-thumb.webp",
+        "instrument": "./?task=afm.full"
+      },
+      {
+        "id": "scanner",
+        "title": "Scanner drawer",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-scanner.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/scanner.webp",
+        "thumb": "assets/rooms/afm/scanner-thumb.webp",
+        "instrument": "./?task=afm.full"
+      },
+      {
+        "id": "counter",
+        "title": "Utility counter",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-counter.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/counter.webp",
+        "thumb": "assets/rooms/afm/counter-thumb.webp"
+      },
+      {
+        "id": "entry",
+        "title": "Double doors",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-entry.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/entry.webp",
+        "thumb": "assets/rooms/afm/entry-thumb.webp"
+      },
+      {
+        "id": "cabinet",
+        "title": "Isolation cabinet",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-cabinet.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/cabinet.webp",
+        "thumb": "assets/rooms/afm/cabinet-thumb.webp"
+      },
+      {
+        "id": "services",
+        "title": "Overhead services",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-services.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/services.webp",
+        "thumb": "assets/rooms/afm/services-thumb.webp"
+      },
+      {
+        "id": "detail",
+        "title": "Oxford Cypher S",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-detail.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/detail.webp",
+        "thumb": "assets/rooms/afm/detail-thumb.webp",
+        "instrument": "./?task=afm.full"
+      },
+      {
+        "id": "controller",
+        "title": "ARC controller",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-controller.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/controller.webp",
+        "thumb": "assets/rooms/afm/controller-thumb.webp"
+      },
+      {
+        "id": "isolation",
+        "title": "Inside the Herzan enclosure",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-isolation.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/isolation.webp",
+        "thumb": "assets/rooms/afm/isolation-thumb.webp"
+      },
+      {
+        "id": "inspection",
+        "title": "Through the Cypher window",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-inspection.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/inspection.webp",
+        "thumb": "assets/rooms/afm/inspection-thumb.webp",
+        "instrument": "./?task=afm.full"
+      },
+      {
+        "id": "electronics",
+        "title": "Test electronics",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-electronics.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/electronics.webp",
+        "thumb": "assets/rooms/afm/electronics-thumb.webp"
+      },
+      {
+        "id": "stores",
+        "title": "Utility cart",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-stores.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/stores.webp",
+        "thumb": "assets/rooms/afm/stores-thumb.webp"
+      },
+      {
+        "id": "sink",
+        "title": "Utility sinks",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-sink.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/sink.webp",
+        "thumb": "assets/rooms/afm/sink-thumb.webp"
+      },
+      {
+        "id": "faucet",
+        "title": "Eyewash and tap",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-faucet.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/faucet.webp",
+        "thumb": "assets/rooms/afm/faucet-thumb.webp"
+      },
+      {
+        "id": "desktop",
+        "title": "AFM workstation",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-desktop.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/desktop.webp",
+        "thumb": "assets/rooms/afm/desktop-thumb.webp"
+      },
+      {
+        "id": "preparation",
+        "title": "Sample plates and cases",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-preparation.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/preparation.webp",
+        "thumb": "assets/rooms/afm/preparation-thumb.webp"
+      },
+      {
+        "id": "tools",
+        "title": "Desk tools",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-tools.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/tools.webp",
+        "thumb": "assets/rooms/afm/tools-thumb.webp"
+      },
+      {
+        "id": "kimwipes",
+        "title": "Kimwipes dispenser",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-kimwipes.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/kimwipes.webp",
+        "thumb": "assets/rooms/afm/kimwipes-thumb.webp"
+      },
+      {
+        "id": "glove",
+        "title": "Nitrile glove",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-glove.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/glove.webp",
+        "thumb": "assets/rooms/afm/glove-thumb.webp"
+      },
+      {
+        "id": "probe_case",
+        "title": "Probe cases and tweezers",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-probe-case.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/probe_case.webp",
+        "thumb": "assets/rooms/afm/probe_case-thumb.webp"
+      }
+    ],
+    "panoramas": [
+      {
+        "id": "pano-desk",
+        "title": "Preparation desk",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-pano-desk.png",
+        "image": "assets/rooms/afm/pano-desk.webp",
+        "thumb": "assets/rooms/afm/pano-desk-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/pano-desk-sphere.webp",
+        "angles": [
+          -0.821677607246836,
+          -0.21703884146336033
+        ],
+        "point": [
+          0.4559471365638766,
+          0.4918032786885246
+        ]
+      },
+      {
+        "id": "pano-cypher",
+        "title": "Cypher S",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-pano-cypher.png",
+        "image": "assets/rooms/afm/pano-cypher.webp",
+        "thumb": "assets/rooms/afm/pano-cypher-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/pano-cypher-sphere.webp",
+        "angles": [
+          -0.011024911614623089,
+          -0.3489285147823199
+        ],
+        "point": [
+          0.3237885462555066,
+          0.25828779599271406
+        ],
+        "instrument": "./?task=afm.full"
+      },
+      {
+        "id": "pano-isolation",
+        "title": "Isolation cabinet",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-pano-isolation.png",
+        "image": "assets/rooms/afm/pano-isolation.webp",
+        "thumb": "assets/rooms/afm/pano-isolation-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/pano-isolation-sphere.webp",
+        "angles": [
+          0.7207823594994652,
+          -0.18351066742396552
+        ],
+        "point": [
+          0.6299559471365639,
+          0.6484517304189436
+        ]
+      }
+    ],
+    "films": [
+      {
+        "id": "afm.pull_drawer",
+        "title": "Panda · Withdraw the scanner drawer",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-pull-drawer.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/afm-pull_drawer.webp",
+        "thumb": "assets/rooms/afm/afm-pull_drawer-thumb.webp",
+        "grade": "assets/rooms/afm/afm-pull_drawer-measurements.json",
+        "outcome": "102 mm travel · 9.60 N peak contact"
+      },
+      {
+        "id": "afm.extract_wipe",
+        "title": "Panda · Pull a Kimwipe from its box",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-extract-wipe.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/afm-extract_wipe.webp",
+        "thumb": "assets/rooms/afm/afm-extract_wipe-thumb.webp",
+        "grade": "assets/rooms/afm/afm-extract_wipe-measurements.json",
+        "outcome": "108 mm clear of the carton · 0.19 N peak contact"
+      },
+      {
+        "id": "afm.lift_glove",
+        "title": "Panda · Lift and drop the glove by its cuff",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-lift-glove.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/afm-lift_glove.webp",
+        "thumb": "assets/rooms/afm/afm-lift_glove-thumb.webp",
+        "grade": "assets/rooms/afm/afm-lift_glove-measurements.json",
+        "outcome": "67 mm clear before release · 1.21 N peak contact"
+      },
+      {
+        "id": "afm.move_plate",
+        "title": "Panda · Carry a sample plate with a loose disc",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-move-plate.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/afm-move_plate.webp",
+        "thumb": "assets/rooms/afm/afm-move_plate-thumb.webp",
+        "grade": "assets/rooms/afm/afm-move_plate-measurements.json",
+        "outcome": "0.11 mm placement error · 6.58 N peak contact"
+      },
+      {
+        "id": "afm.open_isolation",
+        "title": "Panda · Unlatch and open the isolation cabinet",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-open-isolation.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-5/room-media/afm/afm-open_isolation.webp",
+        "thumb": "assets/rooms/afm/afm-open_isolation-thumb.webp",
+        "grade": "assets/rooms/afm/afm-open_isolation-measurements.json",
+        "outcome": "Both doors open 35° · 19.67 N peak contact"
+      }
+    ],
+    "files": [
+      {
+        "title": "Blender",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm.blend",
+        "size": 95
+      },
+      {
+        "title": "MuJoCo",
+        "group": "Room",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/afm-mujoco.zip",
+        "size": 57
+      },
+      {
+        "title": "Python tasks",
+        "group": "All three rooms",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-5/walkthroughs-python.zip",
+        "size": 303
+      }
+    ],
+    "activities": [
+      {
+        "id": "interact",
+        "title": "Move a loaded sample plate",
+        "assets": "assets/rooms/afm/live",
+        "thumb": "assets/rooms/afm/overview-thumb.webp",
+        "image": "assets/rooms/afm/overview.webp",
+        "file": ""
+      },
+      {
+        "id": "cabinet-access",
+        "title": "Open the isolation cabinet",
+        "assets": "assets/rooms/afm/cabinet-access",
+        "thumb": "assets/rooms/afm/overview-thumb.webp",
+        "image": "assets/rooms/afm/overview.webp",
+        "file": ""
+      },
+      {
+        "id": "soft",
+        "title": "Lift and drop the glove",
+        "assets": "assets/rooms/afm/soft",
+        "thumb": "assets/rooms/afm/overview-thumb.webp",
+        "image": "assets/rooms/afm/overview.webp",
+        "file": ""
+      }
+    ]
+  },
   {
     "id": "nikon",
     "title": "Nikon E1000",
@@ -1525,6 +2891,246 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
   }
 ]</script>
 <script>
+// Project north-facing Cycles panoramas with a level, variable-FOV camera.
+function panoramaRenderer(canvas) {
+  const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false});
+  if (!gl) throw new Error('WebGL 2 is unavailable.');
+  const program = gl.createProgram();
+  function attach(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, '#version 300 es\n' + source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, `
+    out vec2 point;
+    void main() {
+      point = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
+      gl_Position = vec4(point, 0.0, 1.0);
+    }`);
+  attach(gl.FRAGMENT_SHADER, `
+    precision highp float;
+    uniform sampler2D scene;
+    uniform vec2 angles;
+    uniform vec2 extent;
+    in vec2 point;
+    out vec4 color;
+    const float PI = 3.14159265359;
+    void main() {
+      vec3 ray = normalize(vec3(point * extent, 1.0));
+      float c = cos(angles.y), s = sin(angles.y);
+      float latitude = asin(clamp(c * ray.y + s * ray.z, -1.0, 1.0));
+      float longitude = angles.x + atan(ray.x, c * ray.z - s * ray.y);
+      vec2 uv = vec2(0.5 + longitude/(2.0*PI), 0.5 - latitude/PI);
+      float falloff = 1.0 - 0.045 * dot(point, point);
+      color = vec4(texture(scene, uv).rgb * falloff, 1.0);
+    }`);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const angles = gl.getUniformLocation(program, 'angles');
+  const extent = gl.getUniformLocation(program, 'extent');
+  let texture;
+
+  function clear() {
+    if (texture) gl.deleteTexture(texture);
+    texture = null;
+  }
+  function load(image) {
+    clear();
+    const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), navigator.deviceMemory <= 4 ? 4096 : 8192);
+    if (image.naturalWidth > limit) {
+      const copy = document.createElement('canvas');
+      copy.width = limit;
+      copy.height = Math.round(limit * image.naturalHeight/image.naturalWidth);
+      copy.getContext('2d').drawImage(image, 0, 0, copy.width, copy.height);
+      image = copy;
+    }
+    texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    if (gl.getError() !== gl.NO_ERROR) throw new Error('Unable to display this panorama.');
+  }
+  function draw(yaw, pitch, zoom) {
+    if (!texture || !canvas.clientHeight) return;
+    const scale = Math.min(devicePixelRatio, 2);
+    const width = Math.round(canvas.clientWidth * scale);
+    const height = Math.round(canvas.clientHeight * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.viewport(0, 0, width, height);
+    // Bound the longer side on ultrawide monitors and narrow phones.
+    const diagonal = Math.hypot(width, height);
+    gl.uniform2f(extent, width * zoom / diagonal, height * zoom / diagonal);
+    gl.uniform2f(angles, yaw, pitch);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  return {clear, load, draw};
+}
+
+function createWalkthrough() {
+  const panel = element('walk');
+  const canvas = panel.querySelector('canvas');
+  const status = element('walk-status');
+  const map = element('plan');
+  const buttons = element('walk-tools');
+  let scene, view, renderer, marker, pending, yaw, pitch, zoom;
+  let mapVisible = false;
+  const pointers = new Map();
+
+  function draw() {
+    yaw %= 2 * Math.PI;
+    pitch = Math.max(-1.52, Math.min(1.52, pitch));
+    zoom = Math.max(0.225, Math.min(1.45, zoom));
+    renderer?.draw(yaw, pitch, zoom);
+    marker?.style.setProperty('--angle', yaw + 'rad');
+  }
+  function center() {
+    [yaw, pitch] = view.angles;
+    zoom = 1.08;
+    draw();
+  }
+  function toggleMap() {
+    mapVisible = !mapVisible;
+    map.hidden = !mapVisible;
+    element('walk-map').setAttribute('aria-pressed', mapVisible);
+  }
+  function makeMap() {
+    map.replaceChildren();
+    marker = null;
+    element('walk-map').hidden = !scene.plan;
+    map.hidden = !scene.plan || !mapVisible;
+    if (!scene.plan) return;
+    const image = new Image();
+    image.src = scene.plan;
+    image.alt = scene.title + ', floor plan';
+    map.append(image);
+    for (const place of scene.panoramas) {
+      const pin = document.createElement('button');
+      pin.title = place.title;
+      pin.setAttribute('aria-label', place.title);
+      pin.setAttribute('aria-current', place === view);
+      pin.style.left = place.point[0] * 100 + '%';
+      pin.style.top = place.point[1] * 100 + '%';
+      pin.onclick = () => navigate(scene, place);
+      if (place === view) marker = pin;
+      map.append(pin);
+    }
+  }
+  canvas.onpointerdown = event => {
+    if (event.button) return;
+    canvas.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, [event.clientX, event.clientY]);
+    status.hidden = true;
+  };
+  canvas.onlostpointercapture = event => pointers.delete(event.pointerId);
+  canvas.onpointermove = event => {
+    const last = pointers.get(event.pointerId);
+    if (!last) return;
+    const x = event.clientX, y = event.clientY;
+    pointers.set(event.pointerId, [x,y]);
+    if (pointers.size === 1) {
+      const gain = 2 * zoom / Math.hypot(canvas.clientWidth, canvas.clientHeight);
+      yaw -= gain * (x - last[0]);
+      pitch += gain * (y - last[1]);
+    } else if (pointers.size === 2) {
+      const [a,b] = [...pointers].find(([key]) => key !== event.pointerId)[1];
+      zoom *= Math.hypot(last[0]-a,last[1]-b) / Math.max(1,Math.hypot(x-a,y-b));
+    }
+    draw();
+  };
+  canvas.addEventListener('wheel', event => {
+    event.preventDefault();
+    status.hidden = true;
+    zoom *= Math.exp(event.deltaY * (event.deltaMode ? 0.055 : 0.0016));
+    draw();
+  }, {passive:false});
+  canvas.onkeydown = event => {
+    const step = 0.09 * zoom;
+    switch (event.key) {
+      case 'ArrowLeft': yaw -= step; break;
+      case 'ArrowRight': yaw += step; break;
+      case 'ArrowUp': pitch += step; break;
+      case 'ArrowDown': pitch -= step; break;
+      case '=': case '+': zoom /= 1.2; break;
+      case '-': zoom *= 1.2; break;
+      case 'Home': center(); break;
+      default: return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    status.hidden = true;
+    draw();
+  };
+  element('walk-map').onclick = toggleMap;
+  element('walk-reset').onclick = center;
+  const expand = element('walk-expand');
+  expand.hidden = !document.fullscreenEnabled;
+  expand.onclick = () => document.fullscreenElement ? document.exitFullscreen() : panel.requestFullscreen();
+  panel.onfullscreenchange = () => {
+    expand.textContent = document.fullscreenElement ? 'Exit' : 'Expand';
+  };
+  new ResizeObserver(() => { if (view) draw() }).observe(canvas);
+
+  async function show(room, next) {
+    if (pending) pending.removeAttribute('src');
+    pending = null;
+    renderer?.clear();
+    scene = room;
+    view = next;
+    panel.hidden = !next;
+    pointers.clear();
+    if (!next) {
+      if (document.fullscreenElement === panel) document.exitFullscreen();
+      return;
+    }
+    panel.style.backgroundImage = 'url("' + next.image + '")';
+    canvas.hidden = buttons.hidden = map.hidden = true;
+    status.hidden = false;
+    status.textContent = 'Loading 360° view…';
+    const image = pending = new Image();
+    try {
+      renderer ||= panoramaRenderer(canvas);
+      image.crossOrigin = 'anonymous';
+      image.src = next.panorama;
+      await image.decode();
+      if (pending !== image) return;
+      renderer.load(image);
+      makeMap();
+      canvas.hidden = buttons.hidden = false;
+      canvas.setAttribute('aria-label', next.title + '. Arrow keys turn. Plus and minus zoom. Home resets.');
+      center();
+      const touch = matchMedia('(pointer: coarse)').matches;
+      status.textContent = touch ? 'Drag to turn · Pinch to zoom' : 'Drag to turn · Scroll to zoom';
+    } catch (error) {
+      if (pending !== image) return;
+      status.textContent = location.protocol === 'file:'
+        ? 'Serve this gallery over HTTP to look around.'
+        : '360° view unavailable. Select Stills or another viewpoint.';
+    } finally {
+      if (pending === image) pending = null;
+    }
+  }
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    renderer = null;
+    canvas.hidden = true;
+    status.hidden = false;
+    status.textContent = 'Restoring 360° view…';
+  });
+  canvas.addEventListener('webglcontextrestored', () => show(scene, view));
+  return show;
+}
+
+</script>
+<script>
 const element = id => document.getElementById(id);
 const scenes = JSON.parse(element('scenes').textContent);
 const render = element('image');
@@ -1532,13 +3138,39 @@ const reference = element('reference');
 const zoom = element('zoom');
 const select = element('room-select');
 let room, views, index, comparing = false;
-if (scenes[0].instrument) {
+if (scenes.some(scene => scene.instrument)) {
   element('brand').href = './';
   element('brand').title = 'Back to Quantum Lab';
 }
 function navigate(scene, shot) {
   location.hash = scene.id + '/' + shot.id;
 }
+const walk = scenes.some(s => s.panoramas?.length) ? createWalkthrough() : null;
+let benchSession;
+async function openBench(view) {
+  benchSession?.abort();
+  const panel = element('bench');
+  panel.hidden = !view;
+  if (!view) return;
+  const reset = panel.querySelector('.bench-reset');
+  const status = panel.querySelector('[role=status]');
+  status.textContent = 'Loading work area…';
+  reset.disabled = true;
+  panel.querySelector('.bench-pump').hidden = true;
+  benchSession = new AbortController();
+  const signal = benchSession.signal;
+  try {
+    const module = await import('./rooms-bench.js');
+    if (!signal.aborted) await module.open(panel, view, signal);
+  } catch (error) {
+    if (!signal.aborted) {
+      status.textContent = 'Unable to open this work area. ' + (error.message || '');
+      reset.disabled = false;
+      reset.onclick = () => openBench(view);
+    }
+  }
+}
+const first = scene => scene.panoramas?.[0] || scene.images[0];
 function button(text, thumb, click) {
   const item = document.createElement('button');
   const image = new Image();
@@ -1553,12 +3185,12 @@ function button(text, thumb, click) {
   return item;
 }
 for (const scene of scenes) {
-  element('rooms').append(button(scene.title, scene.images[0].thumb, () => navigate(scene, scene.images[0])));
+  element('rooms').append(button(scene.title, first(scene).thumb, () => navigate(scene, first(scene))));
   select.add(new Option(scene.title,scene.id));
 }
 select.onchange = () => {
   const next = scenes[select.selectedIndex];
-  navigate(next,next.images[0]);
+  navigate(next,first(next));
 };
 function files() {
   const list = element('files');
@@ -1576,6 +3208,7 @@ function files() {
     link.href = file.file;
     const extension = file.file.split('.').pop();
     link.download = room.id + (group === 'With Panda arms' ? '-panda' : '') + '.' + extension;
+    if (room.panoramas) link.download = file.file.split('/').pop();
     const size = document.createElement('span');
     size.textContent = file.size + ' MB';
     link.append(file.title + ' .' + extension, size);
@@ -1583,7 +3216,9 @@ function files() {
   }
   if (room.files.some(f => f.title === 'MuJoCo')) {
     const note = document.createElement('p');
-    note.textContent = 'In MuJoCo, load the room/snapshot keyframe for the poses shown here.';
+    note.textContent = room.panoramas
+      ? 'Load the room/snapshot keyframe for the starting poses. Python runs the controllers and scores the tasks.'
+      : 'In MuJoCo, load the room/snapshot keyframe for the poses shown here.';
     list.append(note);
   }
 }
@@ -1623,6 +3258,16 @@ function magnify(image,event) {
   const y = event ? event.clientY - top - height/2 : 0;
   area.scrollTo((w-width)/2 + factor*x,(h-height)/2 + factor*y);
   syncZoom();
+  // Keep the fast preview while loading the fine surface detail for close-ups.
+  const shot = views[index];
+  if (image === render && room.panoramas && shot.file?.endsWith('.png') &&
+      image.getAttribute('src') !== shot.file) {
+    const original = new Image();
+    original.src = shot.file;
+    original.decode().then(() => {
+      if (views[index] === shot && area.classList.contains('zoomed')) image.src = shot.file;
+    }).catch(() => { /* Keep the preview if the download is unavailable. */ });
+  }
 }
 for (const image of [render, reference]) {
   const area = image.parentElement;
@@ -1656,7 +3301,8 @@ function photo() {
 }
 function compare() {
   fit();
-  const available = views === room.images && element('photo').options.length > 0;
+  const paired = !room.panoramas || room.photos[views[index].photo];
+  const available = views === room.images && paired && element('photo').options.length > 0;
   element('compare').hidden = !available;
   element('compare').setAttribute('aria-pressed',comparing);
   element('tag').hidden = element('source').hidden = !available || !comparing;
@@ -1669,23 +3315,46 @@ function show() {
   if (room !== scene) {
     room = scene;
     element('title').textContent = room.heading || room.title;
-    element('count').textContent = room.movable + ' movable bodies · ' + room.cables + ' cables';
-    element('instrument').hidden = !room.instrument;
-    if (room.instrument) element('instrument').href = room.instrument;
     mark(element('rooms'),scenes.indexOf(room));
     select.value = room.id;
     files();
     const photos = Object.keys(room.photos).map(id =>
-      new Option('Lab photo · ' + (room.photoNames?.[id] || id),id));
+      new Option(room.referenceLabels?.[id] || 'Lab photo · ' + (room.photoNames?.[id] || id),id));
     element('photo').replaceChildren(...photos);
   }
   const movie = room.films.some(item => item.id === shot);
-  const group = movie ? room.films : room.images;
-  element('tabs').hidden = !room.films.length;
-  element('stills').setAttribute('aria-pressed',!movie);
+  const around = !!room.panoramas?.length && (!shot || room.panoramas.some(item => item.id === shot));
+  const activities = room.activities || [];
+  const activity = activities.find(item => shot === item.id);
+  const interactive = !!activity;
+  const picker = element('activity');
+  picker.hidden = !interactive || activities.length < 2;
+  if (!picker.hidden) {
+    picker.replaceChildren(...activities.map(item => new Option(item.title,item.id)));
+    picker.value = shot;
+    picker.onchange = () => navigate(room,activities[picker.selectedIndex]);
+  }
+  element('count').hidden = !picker.hidden;
+  element('count').textContent = interactive ? 'Live MuJoCo · ' + activity.title :
+    room.movable + ' movable bodies · ' + room.cables + ' cables';
+  element('view-control').parentElement.hidden = interactive;
+  const group = interactive ? [activity] : movie ? room.films : around ? room.panoramas : room.images;
+  element('tabs').hidden = !room.films.length && !room.panoramas?.length && !activities.length;
+  element('interact').hidden = !activities.length;
+  element('interact').setAttribute('aria-pressed',interactive);
+  element('full').hidden = element('reel').hidden = interactive;
+  element('around').hidden = !room.panoramas?.length;
+  element('around').setAttribute('aria-pressed',around);
+  element('motion').hidden = !room.films.length;
+  element('stills').setAttribute('aria-pressed',!movie && !around && !interactive);
   element('motion').setAttribute('aria-pressed',movie);
   if (views !== group) {
     views = group;
+    const choose = element('view-select');
+    choose.hidden = views.length < 2;
+    element('view-control').classList.toggle('pickable',!choose.hidden);
+    choose.setAttribute('aria-label',movie ? 'Choose a trial' : 'Choose a view');
+    choose.replaceChildren(...views.map(v => new Option(v.title,v.id)));
     const items = views.map(item => {
       const tile = button(item.title,item.thumb,() => navigate(room,item));
       tile.className = movie ? 'thumb clip' : 'thumb';
@@ -1696,16 +3365,32 @@ function show() {
   }
   index = Math.max(0,views.findIndex(item => item.id === shot));
   const view = views[index];
+  const instrument = view.instrument || room.instrument;
+  element('instrument').hidden = !instrument;
+  if (instrument) {
+    element('instrument').href = instrument;
+    element('instrument').textContent = view.instrument ? 'Standalone instrument →' : 'Instrument tasks →';
+  }
   mark(element('reel'),index);
   element('label').textContent = view.title;
+  element('view-select').value = view.id;
+  if (movie && view.outcome) element('count').textContent = view.outcome;
+  element('grade').hidden = !view.grade;
+  if (view.grade) element('grade').href = view.grade;
   element('full').textContent = movie ? 'Full MP4' : 'Full PNG';
   element('full').title = movie ? 'Full-resolution video' : 'Full-resolution render';
   element('full').href = view.file;
+  if (around) {
+    element('full').textContent = 'Panorama';
+    element('full').title = 'Full-resolution equirectangular render';
+  }
   document.title = room.title + ' · ' + view.title + ' · Quantum Lab';
   const video = element('film');
   video.pause();
   video.hidden = !movie;
-  zoom.hidden = render.parentElement.hidden = movie;
+  zoom.hidden = render.parentElement.hidden = movie || around || interactive;
+  if (walk) walk(room, around ? view : null);
+  openBench(interactive ? view : null);
   element('video-fallback').hidden = true;
   if (movie) {
     video.poster = view.image;
@@ -1724,7 +3409,10 @@ element('film').onerror = () => {
   if (element('film').error && !element('film').hidden) element('video-fallback').hidden = false;
 };
 element('stills').onclick = () => navigate(room,room.images[0]);
+element('around').onclick = () => navigate(room,room.panoramas[0]);
+element('interact').onclick = () => navigate(room,room.activities[0]);
 element('motion').onclick = () => navigate(room,room.films[0]);
+element('view-select').onchange = event => navigate(room,views[event.target.selectedIndex]);
 element('compare').onclick = () => {comparing = !comparing; compare()};
 element('photo').onchange = photo;
 element('prev').onclick = () => navigate(room,views[(index+views.length-1)%views.length]);

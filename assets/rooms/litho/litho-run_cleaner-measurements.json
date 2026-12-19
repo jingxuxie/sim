@@ -1,0 +1,60 @@
+{
+  "task": "litho.run_cleaner",
+  "scene": "litho",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "cleaner",
+  "time_s": 25.680000000008402,
+  "fps": 25.0,
+  "frames": 643,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 9.26933903758817,
+    "goal_c": 36.0,
+    "goal_cycle_s": 110.0,
+    "target_c": 36.0,
+    "cycle_s": 110.0,
+    "temperature_c": 21.232974000009573,
+    "heating": true,
+    "running": true,
+    "remaining_s": 100.45799999995444,
+    "pressed": [
+      "add_time",
+      "heat",
+      "run",
+      "up"
+    ],
+    "gap_m": 0.01916217838871477,
+    "peak_lift_m": 0.413578938287771,
+    "raised_m": 0.3943441785412672,
+    "lowered_m": 0.40564071800299817,
+    "clearance_m": 0.08292407083790909
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 9.26933903758817,
+    "peak_penetration_m": 2.3879186944242292e-05,
+    "contact_steps": 7221,
+    "bilateral_steps": 1063,
+    "pairs": {
+      "right_left_housing / room/hood_2_sash/3": 6.199648049350402,
+      "right_right_housing / room/hood_2_sash/3": 9.26933903758817,
+      "right_left_housing / room/creworks_up/0": 0.2866637240702569,
+      "right_left_housing / room/creworks_heat/0": 0.2866766033623094,
+      "right_left_housing / room/creworks_add_time/0": 0.28547433675349015,
+      "right_left_housing / room/creworks_run/0": 0.2854800347559091,
+      "right_left_pad_1 / room/hood_2_sash/3": 2.272180867957559,
+      "right_left_pad_2 / room/hood_2_sash/3": 1.7172605311966394,
+      "right_right_pad_1 / room/hood_2_sash/3": 8.377258578876564,
+      "right_right_pad_3 / room/hood_2_sash/3": 1.9086781841095133
+    },
+    "unexpected": {},
+    "steps": 25680
+  }
+}

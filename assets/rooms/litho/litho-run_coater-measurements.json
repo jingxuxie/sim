@@ -1,0 +1,40 @@
+{
+  "task": "litho.run_coater",
+  "scene": "litho",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "coater",
+  "time_s": 8.940000000000484,
+  "fps": 25.0,
+  "frames": 225,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "phase": "Withdraw",
+    "spin_rpm": 1.5328101403830408e-07,
+    "dwell_s": 2.1000000000000014,
+    "target_rpm": 1350.0,
+    "vacuum": true,
+    "success": true,
+    "failure": null,
+    "started": true,
+    "stopped": true,
+    "withdraw_m": 0.06162206265631608,
+    "peak_force_N": 0.9944731348875679
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 0.9944731348875679,
+    "peak_penetration_m": 0.00014188699372622796,
+    "contact_steps": 1056,
+    "bilateral_steps": 0,
+    "pairs": {
+      "right_right_housing / room/spin_start/0": 0.9944731348875679,
+      "right_right_housing / room/spin_stop/0": 0.9932891675645824
+    },
+    "unexpected": {},
+    "steps": 8940
+  }
+}

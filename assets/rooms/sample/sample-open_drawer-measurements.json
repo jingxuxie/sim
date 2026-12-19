@@ -1,0 +1,44 @@
+{
+  "task": "sample.open_drawer",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "waterloo",
+  "time_s": 12.119999999998722,
+  "fps": 25.0,
+  "frames": 304,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 11.770577489744342,
+    "goal_m": 0.205,
+    "travel_m": 0.2048440113619059,
+    "bilateral_travel_m": 0.2048852483558561,
+    "speed_m_s": 2.858658728917303e-09,
+    "clearance_m": 0.0657094181037048,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 11.770577489744342,
+    "peak_penetration_m": 2.1473251982657883e-05,
+    "contact_steps": 3350,
+    "bilateral_steps": 3260,
+    "pairs": {
+      "right_left_pad_2 / room/waterloo_drawer1l/5": 1.9116249656047712,
+      "right_left_pad_3 / room/waterloo_drawer1l/5": 2.8153601374485078,
+      "right_right_pad_4 / room/waterloo_drawer1l/6": 1.275919918724029,
+      "right_right_pad_5 / room/waterloo_drawer1l/6": 2.2590245684951102
+    },
+    "unexpected": {},
+    "steps": 12120
+  }
+}

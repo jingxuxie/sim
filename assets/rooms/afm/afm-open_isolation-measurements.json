@@ -1,0 +1,80 @@
+{
+  "task": "afm.open_isolation",
+  "scene": "afm",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "isolation",
+  "time_s": 37.920000000002325,
+  "fps": 25.0,
+  "frames": 949,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw \u00b7 left door",
+    "peak_force_N": 19.666589405861902,
+    "catch_lift_m": {
+      "upper": 0.030890942060916096,
+      "lower": 0.03061687878002701
+    },
+    "opening_rad": {
+      "right": 0.6098318727306052,
+      "left": 0.6098048408134065
+    },
+    "bilateral_lift_m": [
+      0.0309265394691412,
+      0.030655923990775026
+    ],
+    "bilateral_swing_rad": [
+      0.6098279562584702,
+      0.6098007284414187
+    ],
+    "clearance_m": 0.07098602117880763,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 19.666589405861902,
+    "peak_penetration_m": 3.884489543763353e-05,
+    "contact_steps": 16894,
+    "bilateral_steps": 16836,
+    "pairs": {
+      "right_left_pad_4 / room/herzan_bolt_top/3": 1.3512321778880314,
+      "right_right_pad_2 / room/herzan_bolt_top/3": 0.7629130476785574,
+      "right_right_pad_3 / room/herzan_bolt_top/3": 1.4054772774094808,
+      "right_right_pad_5 / room/herzan_bolt_top/3": 0.7443540392411075,
+      "right_left_pad_2 / room/herzan_bolt_top/3": 0.643710771496201,
+      "right_left_pad_3 / room/herzan_bolt_top/3": 1.3998440173944857,
+      "right_left_pad_3 / room/herzan_bolt_bottom/3": 1.0255874581896656,
+      "right_right_pad_2 / room/herzan_bolt_bottom/3": 1.070790358525102,
+      "right_right_pad_3 / room/herzan_bolt_bottom/3": 0.6162029923497407,
+      "right_right_pad_5 / room/herzan_bolt_bottom/3": 0.5946502689596366,
+      "right_left_pad_2 / room/herzan_bolt_bottom/3": 0.6173769411425463,
+      "right_left_pad_4 / room/herzan_bolt_bottom/3": 0.6931234979200893,
+      "right_left_pad_2 / room/herzan_right/56": 3.4199141197123515,
+      "right_left_pad_3 / room/herzan_right/56": 1.5519067016816368,
+      "right_left_pad_4 / room/herzan_right/56": 0.7519000304708908,
+      "right_left_pad_5 / room/herzan_right/56": 0.8631553353012755,
+      "right_right_pad_2 / room/herzan_right/56": 0.7478736103591521,
+      "right_right_pad_3 / room/herzan_right/56": 1.3619017479162048,
+      "right_right_pad_4 / room/herzan_right/56": 7.04746282499838,
+      "right_right_pad_5 / room/herzan_right/56": 3.8332757310318084,
+      "right_left_pad_2 / room/herzan_left/56": 3.5247845789281835,
+      "right_left_pad_3 / room/herzan_left/56": 3.3883681837437614,
+      "right_left_pad_4 / room/herzan_left/56": 3.4509332057599122,
+      "right_left_pad_5 / room/herzan_left/56": 5.823795218991887,
+      "right_right_pad_2 / room/herzan_left/56": 2.572035699225711,
+      "right_right_pad_3 / room/herzan_left/56": 3.2492515513991527,
+      "right_right_pad_4 / room/herzan_left/56": 3.1703903483445095,
+      "right_right_pad_5 / room/herzan_left/56": 2.4453143418118484
+    },
+    "unexpected": {},
+    "steps": 37920
+  }
+}

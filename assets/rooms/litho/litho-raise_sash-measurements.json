@@ -1,0 +1,48 @@
+{
+  "task": "litho.raise_sash",
+  "scene": "litho",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "coater",
+  "time_s": 12.079999999998744,
+  "fps": 25.0,
+  "frames": 303,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 8.886115882027815,
+    "goal_m": 0.195,
+    "travel_m": 0.19481121889732878,
+    "bilateral_travel_m": 0.1948079935532113,
+    "speed_m_s": 8.794369596107998e-17,
+    "clearance_m": 0.06747075470831732,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 8.886115882027815,
+    "peak_penetration_m": 2.1938059244558145e-05,
+    "contact_steps": 3274,
+    "bilateral_steps": 3262,
+    "pairs": {
+      "right_left_pad_2 / room/hood_4_sash/3": 0.5125708438695444,
+      "right_left_pad_3 / room/hood_4_sash/3": 0.6514205763155095,
+      "right_left_pad_4 / room/hood_4_sash/3": 1.6694314462557698,
+      "right_left_pad_5 / room/hood_4_sash/3": 3.058031295110177,
+      "right_right_pad_2 / room/hood_4_sash/3": 1.2788195778867752,
+      "right_right_pad_3 / room/hood_4_sash/3": 2.459913483658008,
+      "right_right_pad_4 / room/hood_4_sash/3": 0.4464557765420716,
+      "right_right_pad_5 / room/hood_4_sash/3": 0.4696645926283423
+    },
+    "unexpected": {},
+    "steps": 12080
+  }
+}
