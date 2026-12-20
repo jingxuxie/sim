@@ -1,0 +1,51 @@
+{
+  "task": "sample.snip_filament",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "snip",
+  "time_s": 7.680000000000899,
+  "fps": 50.0,
+  "frames": 385,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 4.856878070646646,
+    "initial_angle_rad": 0.07545873181125018,
+    "hinge_rad": -0.01222111642168856,
+    "closure_at_cut_rad": 0.02653721027339228,
+    "bilateral_closure_rad": 0.059368717954994786,
+    "offcut_drop_m": 0.029209216738572685,
+    "placement_m": 0.0015412963940654534,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ],
+    "cut_time_s": 5.896000000000304,
+    "shear_N": 0.6580591775342368,
+    "blade_force_N": [
+      0.6537826218524119,
+      0.6688957759851628
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 4.856878070646646,
+    "peak_penetration_m": 2.944365648432443e-05,
+    "contact_steps": 1133,
+    "bilateral_steps": 1050,
+    "pairs": {
+      "right_left_pad_2 / room/scissors/8": 2.4992508009652443,
+      "right_right_pad_3 / room/scissors_blade/7": 1.6216389209054258,
+      "right_right_pad_2 / room/scissors_blade/7": 2.019694725059137,
+      "right_left_pad_3 / room/scissors/8": 2.475475359761875
+    },
+    "unexpected": {},
+    "steps": 7680
+  }
+}

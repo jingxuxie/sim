@@ -1,0 +1,46 @@
+{
+  "task": "sample.lift_scissors",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "south_prep",
+  "time_s": 10.199999999999786,
+  "fps": 25.0,
+  "frames": 256,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 4.969071535795065,
+    "initial_angle_rad": 0.07545873181125018,
+    "hinge_rad": -0.012095606809195884,
+    "bilateral_closure_rad": 0.054048083134775333,
+    "bilateral_lift_m": 0.11446913293531502,
+    "height_m": -1.9868445599868778e-07,
+    "placement_m": 0.0016131155555997275,
+    "speed_m_s": 6.634062757297588e-08,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 4.969071535795065,
+    "peak_penetration_m": 5.142330710061847e-05,
+    "contact_steps": 3648,
+    "bilateral_steps": 3573,
+    "pairs": {
+      "right_left_pad_2 / room/scissors/8": 2.2037980099041667,
+      "right_right_pad_3 / room/scissors_blade/7": 1.5968452433319982,
+      "right_right_pad_2 / room/scissors_blade/7": 4.4028580222368205,
+      "right_left_pad_3 / room/scissors/8": 2.580136857620184
+    },
+    "unexpected": {},
+    "steps": 10200
+  }
+}

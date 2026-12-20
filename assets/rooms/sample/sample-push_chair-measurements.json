@@ -1,0 +1,47 @@
+{
+  "task": "sample.push_chair",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "prep",
+  "time_s": 12.71999999999839,
+  "fps": 25.0,
+  "frames": 319,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 7.303867285695939,
+    "goal_m": 0.142,
+    "travel_m": 0.14288186610587728,
+    "lateral_m": 0.010050997382346827,
+    "pad_travel_m": 0.14281810809131912,
+    "mean_roll_rad": 3.159246840661914,
+    "tilt_rad": 1.4730316017698634e-05,
+    "speed_m_s": 6.673339875214613e-07,
+    "clearance_m": 0.10182452255556289,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 7.303867285695939,
+    "peak_penetration_m": 9.16295910423446e-06,
+    "contact_steps": 3980,
+    "bilateral_steps": 426,
+    "pairs": {
+      "right_left_pad_1 / room/drafting_seat_seat/24": 5.137233516555116,
+      "right_left_pad_2 / room/drafting_seat_seat/24": 1.4086295458398075,
+      "right_right_pad_1 / room/drafting_seat_seat/24": 4.193678576262474,
+      "right_right_pad_3 / room/drafting_seat_seat/24": 1.8573465743620112
+    },
+    "unexpected": {},
+    "steps": 12720
+  }
+}
