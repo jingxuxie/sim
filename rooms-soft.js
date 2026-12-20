@@ -22,6 +22,56 @@ function vertexOwners(m) {
   return owners;
 }
 
+// The collision pieces carry the load. Compress finer, interpolated wrinkles
+// that extend past those pieces into the desk, lid or walls of the carton.
+// Blend the two directions at a corner so a fold can slide around the lip.
+function pressFolds(vertices, support) {
+  const [x, y, z] = support.top;
+  const [c, s] = support.axis;
+  const [w, d] = support.half;
+  const slot = support.slot;
+  const cushion = .00038;
+  const skin = (slot ? .00056 : .00025) + cushion;
+  for (let j=0; j<vertices.length; j+=3) {
+    let dz = vertices[j+2]-z;
+    if (dz >= skin || dz < -support.depth) continue;
+    const dx = vertices[j]-x, dy = vertices[j+1]-y;
+    const u = dx*c+dy*s, v = dy*c-dx*s;
+    const du = Math.abs(u)-w, dv = Math.abs(v)-d;
+    if (support.recess) {
+      // Drape over the raised rim and settle against the lid between ribs.
+      dz += support.recess*THREE.MathUtils.smoothstep(-Math.max(du,dv),.004,.008);
+    }
+    // A crease crossing into the carton can be closest to the lid,
+    // the outside wall, or the inside of the slit. A point belongs to
+    // the open slit only if it clears both inner walls.
+    const insideU = slot ? slot[0]-Math.abs(u) : -Infinity;
+    const insideV = slot ? slot[1]-Math.abs(v) : -Infinity;
+    const slit = Math.min(insideU,insideV);
+    const face = Math.max(du,dv,dz,slit);
+    if (face >= skin || face < -.008) continue;
+    // Approach the surface smoothly. A hard clamp makes overlapping
+    // wrinkles coplanar and produces speckles when their depths tie.
+    const gap = skin-face;
+    const offset = gap*gap/(gap+cushion);
+    const blend = .0017+offset;
+    let a = Math.max(0, 1-(face-du)/blend);
+    let b = Math.max(0, 1-(face-dv)/blend);
+    if (slot) {
+      // Squeeze toward the open slit as the sheet passes the torn edge.
+      // At the end of the slit both horizontal directions can contribute.
+      const squeeze = 1-(face-slit)/blend;
+      a -= Math.max(0, squeeze-(insideU-slit)/blend);
+      b -= Math.max(0, squeeze-(insideV-slit)/blend);
+    }
+    a *= Math.sign(u);
+    b *= Math.sign(v);
+    vertices[j] += offset*(a*c-b*s);
+    vertices[j+1] += offset*(a*s+b*c);
+    vertices[j+2] += offset*Math.max(0, 1-(face-dz)/blend);
+  }
+}
+
 // Project the moving skin into a small height map. The shallow folds
 // cast sharp shadows; mip levels average progressively wider patches
 // of the overhead light as the glove or sheet lifts off the surface.
@@ -51,23 +101,42 @@ function foldLighting(sheet, background) {
   Object.assign(bg.uniforms, uniforms);
   bg.fragmentShader = occlusion + bg.fragmentShader.replace('gl_FragColor = vec4(rgb, 1.0);', `
     vec3 p = (orientation * local).xyz;
-    float mask = .33*blocked(p, .3, .007, false) + .23*blocked(p, 1.2, .017, false)
-               + .17*blocked(p, 2.6, .036, false) + .13*blocked(p, 4., .092, false);
-    gl_FragColor = vec4(rgb * (1.-mask), 1.);
+    float mask = .54*blocked(p, .3, .004, false) + .21*blocked(p, 1.2, .009, false)
+               + .15*blocked(p, 2.6, .028, false) + .10*blocked(p, 4., .083, false);
+    // The blue nitrile tints the light beneath it. A white ply passes
+    // much more light through to the carton.
+    vec3 absorb = ${sheet.glove ? 'vec3(.77,.69,.60)' : 'vec3(.36)'};
+    gl_FragColor = vec4(rgb * (1.-mask*absorb), 1.);
   `);
   const material = sheet.surface.material, finish = material.onBeforeCompile;
   material.onBeforeCompile = shader => {
     finish(shader);
     Object.assign(shader.uniforms, uniforms);
-    const varying = 'varying vec3 posed;\n';
+    shader.uniforms.depthBehind = bg.uniforms.distanceMap;
+    const varying = 'varying vec3 posed; varying vec4 projected;\n';
     shader.vertexShader = varying + shader.vertexShader.replace('#include <project_vertex>',
-      '#include <project_vertex>\n posed = position;');
-    const sky = sheet.glove ? 'mix(.71,1.85,upward)*vec3(1.,.94,1.22)' : 'mix(.86,1.05,upward)';
-    shader.fragmentShader = varying + occlusion +
+      '#include <project_vertex>\n posed = position; projected = gl_Position;');
+    shader.fragmentShader = 'uniform sampler2D depthBehind;\n' + varying + occlusion +
       shader.fragmentShader.replace('#include <opaque_fragment>', `
-        float upward = smoothstep(-.22,.87,inverseTransformDirection(normal,viewMatrix).z);
+        vec3 facing = inverseTransformDirection(normal,viewMatrix);
+        float upward = smoothstep(-.22,.87,facing.z);
         float shadow = .43*blocked(posed, .5, .017, true) + .33*blocked(posed, 1.8, .051, true);
-        outgoingLight *= ${sky} * (1.-shadow);
+        // The desk obscures light at the bottom edge of a fold.
+        vec2 uv = .5 + .5*projected.xy/projected.w;
+        float gap = texture2D(depthBehind,uv).r - projected.w;
+        float edge = (1.-upward) * (1.-smoothstep(0.,.011,gap));
+        // Directional exposure in stops, fitted to the same three poses
+        // in Cycles. Light bounced off the pale desk fades with height.
+        if (${sheet.glove}) {
+          float raised = smoothstep(.002,.219,posed.z - ${sheet.settings.surfaceZ.toFixed(6)});
+          float probe = dot(facing,vec3(.59,-.20,.61));
+          float light = .56*upward + max(probe,-.06) - .34*raised - .86*shadow - .65*edge;
+          outgoingLight.r += (.32-.10*shadow)*outgoingLight.g;
+          outgoingLight *= vec3(.71,.83,1.18)*exp2(light);
+        } else {
+          float light = dot(facing,vec3(-.05,.08,.82)) - .30*shadow - .81*edge;
+          outgoingLight *= vec3(.81,.86,.88)*exp2(light);
+        }
         #include <opaque_fragment>
       `);
   };
@@ -136,11 +205,13 @@ export class Sheet extends Assembly {
 
   finish(reference, background) {
     const castShadow = foldLighting(this, background);
+    const supports = this.settings.supports || [];
     return () => {
       const geo = this.surface.geometry;
       const {position, normal} = geo.attributes;
       position.array.set(this.scene.skinvert);
       normal.array.set(this.scene.skinnormal);
+      for (const support of supports) pressFolds(position.array, support);
       position.needsUpdate = normal.needsUpdate = true;
       geo.computeBoundingSphere();
       castShadow(geo);

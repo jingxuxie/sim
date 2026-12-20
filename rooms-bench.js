@@ -152,19 +152,42 @@ function finish(material, tile, spec, disc) {
         #include <dithering_fragment>
         gl_FragColor.rgb = smoothstep(vec3(.06), vec3(.94), gl_FragColor.rgb);
       `);
-    if (!tile) {
-      // The bind pose keeps the fine grain on a bending glove or tissue.
+    if (spec.soft) {
+      // Sample the grain in the bind frame. Mip levels average the very
+      // fine texture as a fold turns edge-on or the phone view shrinks.
+      shader.uniforms.grainMap = {value:tile};
+      shader.uniforms.nitrile = {value:spec.name==='afm'};
       shader.vertexShader = 'varying vec3 partPoint; attribute vec3 bindPoint;\n' +
         shader.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\n partPoint = bindPoint;');
-      shader.fragmentShader = 'varying vec3 partPoint;\n' + shader.fragmentShader
+      shader.fragmentShader = `
+        varying vec3 partPoint;
+        uniform sampler2D grainMap;
+        uniform bool nitrile;
+      ` + shader.fragmentShader
         .replace('#include <roughnessmap_fragment>', `
           #include <roughnessmap_fragment>
-          vec3 grain = fract(floor(partPoint * 4200.) * vec3(.1257,.1373,.1639));
-          grain += dot(grain, grain.yzx + 19.19);
-          float mark = fract((grain.x + grain.y) * grain.z) - 0.5;
-          roughnessFactor = clamp(roughnessFactor * (1.0 + .11 * mark), .04, 1.);
-          diffuseColor.rgb *= 1. + .029 * mark;
+          vec2 stock = nitrile ? partPoint.xy + .43*partPoint.z :
+                                 vec2(.37*partPoint.x, partPoint.z + .63*partPoint.y);
+          vec3 grain = texture2D(grainMap,stock/.148).rgb - .5;
+          float density = .61*grain.r + .83*grain.b;
+          if (nitrile) {
+            float pads = max(smoothstep(.044,.058,partPoint.x),smoothstep(.118,.142,-partPoint.y));
+            roughnessFactor += .16*grain.r - .056 + pads*(.095+.25*grain.b);
+            diffuseColor.rgb *= 1. + .22*density;
+          } else {
+            diffuseColor.rgb *= 1. + .28*density;
+          }
+        `)
+        .replace('#include <lights_fragment_maps>', `
+          #include <lights_fragment_maps>
+          #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV) && defined(RE_IndirectDiffuse)
+            // Thin fibre patches admit more light from the far side.
+            if (!nitrile) {
+              float through = clamp(.34 - .47*density, .13, .55);
+              iblIrradiance = mix(iblIrradiance, getIBLIrradiance(-geometryNormal), through);
+            }
+          #endif
         `);
       return;
     }
@@ -334,7 +357,7 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
   const stage = bench.parts.get('olympus_x');
   const background = backdrop(camera, color, depth, shadow, Boolean(knob));
   world.add(parts, background);
-  const tile = spec.soft ? null : handlingTexture();
+  const tile = handlingTexture();
   const disc = bench.parts.get('sample_disc');
   const discBase = disc && new THREE.Vector3();
   parts.traverse(node => {
@@ -557,7 +580,7 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
       node.material?.dispose();
     });
     for (const map of [color, depth, probe]) map.dispose();
-    tile?.dispose();
+    tile.dispose();
     reference?.color.dispose();
     reference?.depth.dispose();
     renderer.dispose();
