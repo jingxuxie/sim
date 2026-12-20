@@ -324,14 +324,161 @@ function dispensing(root,spec,yUp){
   };
 }
 
+function temperatureDisplays(root, plates) {
+  const displays=plates.map(plate=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=384;
+    canvas.height=144;
+    const ctx=canvas.getContext('2d');
+    const map=new T.CanvasTexture(canvas);
+    map.colorSpace=T.SRGBColorSpace;
+    const material=new T.MeshBasicMaterial({map});
+    const screen=new T.Mesh(new T.PlaneGeometry(.072,.028),material);
+    screen.position.set(-.007,.0065,-.008);
+    screen.rotation.x=-Math.PI/2;
+    root.getObjectByName('panel'+plate.number).add(screen);
+    screen.geometry.addEventListener('dispose',()=>{ map.dispose(); material.dispose(); });
+    return {ctx,map};
+  });
+  return (liquid,dispense,temperatures)=>{
+    displays.forEach((display,i)=>{
+      const value=Math.round(temperatures?.[i]??24);
+      if(value===display.value)return;
+      const {ctx,map}=display;
+      ctx.fillStyle='#142534';
+      ctx.fillRect(0,0,384,144);
+      ctx.fillStyle='#bbecff';
+      ctx.textAlign='center';
+      ctx.font='bold 110px monospace';
+      ctx.fillText(String(value),145,110);
+      ctx.font='bold 50px sans-serif';
+      ctx.fillText('°C',326,85);
+      map.needsUpdate=true;
+      display.value=value;
+    });
+  };
+}
+
+// A canvas plane replaces the printed rest value on the pressure display.
+// Local GLB coordinates survive the bench and robot world-frame transforms.
+function meter(base,position,width,height,front=false) {
+  const canvas=document.createElement('canvas');
+  canvas.height=144;
+  canvas.width=Math.round(144*width/height);
+  const ctx=canvas.getContext('2d'), map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  const material=new T.MeshBasicMaterial({map});
+  const screen=new T.Mesh(new T.PlaneGeometry(width,height),material);
+  screen.position.set(...position);
+  if(!front)screen.rotation.x=-Math.PI/2;
+  base.add(screen);
+  screen.geometry.addEventListener('dispose',()=>{ map.dispose(); material.dispose(); });
+  let last;
+  return (value,active)=>{
+    const key=value+active;
+    if(last===key)return;
+    last=key;
+    ctx.fillStyle='#132331';
+    ctx.fillRect(0,0,canvas.width,144);
+    ctx.fillStyle=active?'#79ffaa':'#bbecff';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.font='bold 105px monospace';
+    ctx.fillText(value,canvas.width/2,76,canvas.width*.91);
+    map.needsUpdate=true;
+  };
+}
+
+function indicator(root,key,radius) {
+  const bulb=new T.Mesh(new T.CylinderGeometry(radius,radius,.0048,32),
+                        new T.MeshBasicMaterial({color:0x80ffc0}));
+  root.getObjectByName(key).add(bulb);
+  return active=>bulb.material.color.set(active?0x76ff9c:0x173834);
+}
+
+function instrumentPanel(root,switches) {
+  const base=root.getObjectByName('base');
+  if(switches.vacuum_btn) {
+    const gauge=meter(base,[.341,.89145,.419],.068,.034);
+    const vacuum=indicator(root,'vacuum_lamp',.0056);
+    const lamp=new T.PointLight(0xffedbb,.48,.89);
+    lamp.position.set(0,1.34,.44);
+    base.add(lamp);
+    const bay=root.userData.bayLight={value:new T.Vector4()};
+    return state=>{
+      lamp.visible=state?.lamp??true;
+      const p=lamp.getWorldPosition(V());
+      bay.value.set(p.x,p.y,p.z,lamp.visible?1:-1);
+      vacuum(state?.suction);
+      gauge((state?.pressure||0).toFixed(1),state?.suction);
+    };
+  }
+  if(switches.pump_btn) {
+    const gauge=meter(base,[.280,1.0976,.099],.065,.029);
+    const status=meter(base,[.475,1.508,-.1073],.346,.034,true);
+    const pump=indicator(root,'pump_lamp',.005),vent=indicator(root,'vent_lamp',.005);
+    return state=>{
+      const pressure=state?.pressure??101.3;
+      pump(state?.pump);
+      vent(!state?.pump);
+      gauge(pressure.toFixed(1),state?.pump);
+      status(state?.pump?'PUMP  ·  '+pressure.toFixed(1)+' kPa':pressure<101?'VENTING':'VENTED  /  READY',!state?.pump);
+    };
+  }
+}
+
+function hoseAndJet(root,spec,yUp) {
+  const water=spec.key==='water';
+  const hose=surface(root,'Retractable '+spec.key+' line',
+                     new T.MeshStandardMaterial({color:water?0x256580:0x172540,roughness:.37}));
+  // A translucent plume makes the invisible nitrogen jet and its direction legible.
+  const stream=surface(root,spec.key+' jet',new T.MeshBasicMaterial({
+    color:water?0x75d6fb:0x94b5ff,opacity:water ? .82 : .22,transparent:true,depthWrite:false
+  }));
+  const local=([x,y,z])=>root.worldToLocal(yUp?V(x,z,-y):V(x,y,z));
+  let old;
+  return state=>{
+    const line=state?.jets?.[spec.key];
+    hose.visible=!!line;
+    stream.visible=!!line?.points.length;
+    if(!line)return;
+    const end=local(line.hose);
+    if(!old || end.distanceToSquared(old)>1e-10) {
+      old=end;
+      const [x,y,z]=line.anchor;
+      const deck=z+.20, rise=line.hose[2]-deck;
+      const points=[local(line.anchor)];
+      if(rise>.012 || Math.hypot(x-line.hose[0],y-line.hose[1])>.036) {
+        points.push(local([x,y,deck-.018]),local([x,y,deck+Math.min(.04,Math.max(.006,rise*.28))]));
+      }
+      points.push(end);
+      hose.geometry.dispose();
+      hose.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(points),24,.005,12);
+    }
+    if(stream.visible) {
+      const pts=line.points.map(local);
+      const length=pts[0].distanceTo(pts.at(-1));
+      if(length<1e-6){stream.visible=false;return;}
+      jet(stream,pts,water ? .0016 : .001,water?[1,.94]:[1,1+length*75]);
+    }
+  };
+}
+
 export function bindDetails(root,meta,yUp=false){
   root.updateMatrixWorld(true);
   const updates=[];
+  const panel=meta.switches && instrumentPanel(root,meta.switches);
+  const lines=(meta.sprays||[]).map(spec=>hoseAndJet(root,spec,yUp));
+  if(meta.plates)updates.push(temperatureDisplays(root,meta.plates));
   if(meta.visual_cable)updates.push(jacket(root,meta.visual_cable));
   if(meta.liquid)updates.push(pouring(root,meta,yUp));
   if(meta.dispense)updates.push(dispensing(root,meta.dispense,yUp));
   for(const tool of meta.dispense?.tools||[])for(const joint of tool.pads)updates.push(dent(root,joint.replace('_travel','')));
-  const refresh=(liquid,dispense)=>{for(const update of updates)update(liquid,dispense);};
+  const refresh=(liquid,dispense,temperatures,station)=>{
+    panel?.(station);
+    for(const line of lines)line(station);
+    for(const update of updates)update(liquid,dispense,temperatures);
+  };
   refresh();
   return refresh;
 }

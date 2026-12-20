@@ -1,7 +1,9 @@
 // Instrument physics of the 007-012 assets inside the robot workcell: quasi-static liquid, laser spot,
 // button-operated vacuum wand, squeeze dispensers, the lid seal and the SMA thread catch. The hook classes are the ones of the
 // fixture page (../lab.js); this adapter gives them the names and helpers they expect from that page's Lab.
-import { Liquid, Beam, Vacuum, Seal, Dispenser, Threads, ThreadSets } from '../lab.js?v=18';
+import { Liquid, Beam, Vacuum, Seal, Dispenser, Threads, ThreadSets, heatPlates, StationPhysics } from '../lab.js?v=20';
+
+import {stationRows} from '../station-ui.js?v=20';
 
 export class Mechanism {
   constructor(sim) {
@@ -16,6 +18,7 @@ export class Mechanism {
     const force6 = sim.force;
     let scratch = null;
     const a = this.adapter = {
+      key: sim.asset, drives: sim.drives, get targets() { return sim.targets; },
       mj, m, d, meta, names, dt: m.opt.timestep, gains: sim.gains, eqStride: m.eq_data.length / Math.max(1, m.neq),
       jq: name => m.jnt_qposadr[names.jnt[name]],
       q: name => d.qpos[m.jnt_qposadr[names.jnt[name]]],
@@ -50,15 +53,26 @@ export class Mechanism {
   }
   reset() {
     const { mj, m, d } = this.sim;
+    this.temperatures=this.sim.meta.plates?.map(()=>24);
+    this.station=this.sim.meta.switches ? new StationPhysics(this.adapter) : null;
     this.liquid?.reset(); this.vacuum?.reset(); this.dispense?.reset(); this.seal?.reset(); this.threads?.reset();
     mj.mj_forward(m, d);
     if (this.beam?.show()) mj.mj_forward(m, d);
   }
   command() {}
-  before_step() { this.liquid?.update(this.adapter.dt); this.vacuum?.update(); this.seal?.update(); this.threads?.update(); }
+  before_step() {
+    if (this.temperatures) heatPlates(this.adapter,this.temperatures);
+    this.station?.update();
+    this.liquid?.update(this.adapter.dt);
+    this.vacuum?.update();
+    this.seal?.update();
+    this.threads?.update();
+  }
   after_step() { this.dispense?.update(); this.beam?.show(); }
   state() {
     const out = {};
+    if(this.temperatures)out.temperatures=this.temperatures.slice();
+    if(this.station)out.station=this.station.state();
     if (this.liquid) out.liquid = this.liquid.state();
     if (this.beam) out.beam = this.beam.trace();
     if (this.vacuum) out.vacuum = this.vacuum.state();
@@ -72,6 +86,10 @@ export class Mechanism {
 // Rows for the Measurements panel (same wording as the fixture page).
 export function labRows(s) {
   const lab = s.lab || {}, rows = [], fmt = (x, n = 2) => Number(x).toFixed(n);
+  lab.temperatures?.forEach((t,i)=>rows.push(['Plate '+(i+1)+' surface',fmt(t,1)+' °C']));
+  if(lab.station)rows.push(...stationRows(lab.station));
+  for(const name of ['stage_x','stage_y','sash','hood','pickup'])
+    if(name in (s.q||{}))rows.push([name.replace('_',' '),fmt(s.q[name]*1000,1)+' mm']);
   if (lab.liquid) {
     for (const [k, v] of Object.entries(lab.liquid.volumes_mL)) rows.push([k + ' liquid', fmt(v, 1) + ' mL']);
     rows.push(['Spilled', fmt(lab.liquid.spilled_mL, 2) + ' mL']);
@@ -95,7 +113,8 @@ export function labRows(s) {
   }
   for (const [name, label] of [['nut_push', 'BNC nut pushed in'], ['hole_travel', 'Loose screw in its thread']])
     if (name in (s.q || {})) rows.push([label, fmt(s.q[name] * 1000, 2) + ' mm']);
-  for (const name of ['door_angle', 'latch_angle', 'lid_angle'])
+  for (const name of ['door_angle', 'latch_angle', 'lid_angle','viewport','spout','cap_left','cap_right',
+                      'boom'])
     if (name in (s.q || {})) rows.push([name.replace('_', ' '), fmt(s.q[name] * 180 / Math.PI, 1) + '°']);
   return rows;
 }

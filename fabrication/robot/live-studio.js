@@ -48,7 +48,7 @@ const fragmentShader=`
 #include <metalnessmap_pars_fragment>
 #include <normalmap_pars_fragment>
 varying vec3 world,worldNormal,shadowUV;
-uniform vec3 diffuse,emissive;
+uniform vec3 diffuse,emissive; uniform vec4 bay;
 uniform float metalness,roughness,opacity,coat,glass,cutoff,grain2;
 uniform highp sampler2DShadow keyDepth;
 uniform highp sampler3D grade;
@@ -88,6 +88,10 @@ void main(){
   shade=.60+.40*visibility;
  }
  float sky=1.143-.226*n.x+1.108*n.y-.263*n.x*n.y-.571*n.x*n.z+.417*n.y*n.y-.015*(n.x*n.x-n.z*n.z);
+ if(bay.w!=0. && abs(world.x-bay.x)<.51 && world.z<bay.z+.15 && abs(world.y-bay.y+.21)<.32){
+  float inside=1.-smoothstep(.62,.86,distance(world,bay.xyz));
+  sky*=1.+(bay.w>0. ? .48 : -.73)*inside;
+ }
  vec3 toEye=cameraPosition-world,v=normalize(toEye);
  float m=metalnessFactor;
  float rou=clamp(roughnessFactor,.035,.96);
@@ -202,7 +206,7 @@ export class LiveStudio {
   this.key.lookAt(sphere.center);this.key.updateMatrixWorld();
   this.mirrorCamera=new T.PerspectiveCamera();
   this.mirror=new T.WebGLRenderTarget(384,384,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
-  this.uniforms={room:{value:room},grade:{value:grade},keyDepth:{value:this.depth.depthTexture},
+  this.uniforms={bay:model.userData.bayLight||{value:new T.Vector4(0,0,0,0)},room:{value:room},grade:{value:grade},keyDepth:{value:this.depth.depthTexture},
     depthProjection:{value:new T.Matrix4().multiplyMatrices(this.key.projectionMatrix,this.key.matrixWorldInverse)},
     haze:{value:studio.scene.background.clone().convertLinearToSRGB()},
     mirroring:{value:false},mirrorReady:{value:false},mirrorY:{value:-.001},mirrorMap:{value:null},mirrorMatrix:{value:new T.Matrix4()}};

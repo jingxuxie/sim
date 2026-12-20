@@ -8,6 +8,7 @@ window.viewerBooted=true;
 const $=id=>document.getElementById(id), fmt=(x,d=3)=>Number(x).toFixed(d);
 let instruments=[],current=null,renderer=null,scene,camera,orbit,model=null,ground=null,THREE,ready=false,selection=0,lastState=null,photograph=false;
 let flexibleDetails,contactOverlay,nikonPanel,hose,paintPads,robotCameras,cameraDepth;
+const isShoulderView=view=>view==='overhead'||view.startsWith('aim:');
 let sceneReflections=null,reflectionSetupError=null,poseRevision=0;
 let viewDirty=true,poseNodes={},inspectionLight,composer,occlusion,reflections,studio,renderFrames=0,modelAbort=null;const baseURL=new URL('./',location.href).href;
 let gpuFrame=null,completedFrame=0,gpuSyncSupported=true,modelLoading=false,modelReady=false;
@@ -232,7 +233,10 @@ async function send(op,extra={}){
    extra.practice=!nikonPanel.practiceRow.hidden&&nikonPanel.practice.checked;
  if(current.robot){
    if(op==='reset'){extra.task=current.robot.id;extra.seed=+$('seed').value;}
-   if(op==='task'||op==='reset')extra.practice=!current.robot.force_only&&!extra.run&&$('practice-arm').checked;
+   if(op==='task'||op==='reset'){
+     extra.practice=!current.robot.force_only&&!extra.run&&$('practice-arm').checked;
+     if(robotCameras?.spec===current.robot)extra.view=robotCameras.select.value;
+   }
  }
  const key=current.id,token=selection,pauseTarget=op==='pause'?!lastState?.paused:null;
  const cancelled=renderMode==='photo'?stopPhoto():null;
@@ -281,7 +285,7 @@ async function send(op,extra={}){
  finally{if(valid()){operationBusy=false;$('run').disabled=false;$('manual').disabled=false;}}
 }
 async function setup3D(){
- const mods=await Promise.all([import('three'),import('../../vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('../../motion-glass.js?v=speed7'),import('./live-studio.js?v=d415a'),robotMode?import('../../camera-depth.js?v=d415a'):null]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
+ const mods=await Promise.all([import('three'),import('../../vendor/three/OrbitControls.js'),import('./studio-renderer.js?v=live2'),import('../../motion-glass.js?v=speed7'),import('./live-studio.js?v=20'),robotMode?import('../../camera-depth.js?v=d415a'):null]);THREE=mods[0];MotionGlass=mods[3].MotionGlass;flexibleDetails=new FlexibleDetails(THREE);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd2d4d1);camera=new THREE.PerspectiveCamera(32,1,.001,20);
  // Blend the far edge of the studio floor into the backdrop behind the arms.
  if(floorMode)scene.fog=new THREE.Fog(scene.background,6.5,17);
@@ -509,7 +513,7 @@ async function openInstrument(item){++qualityRequest;displayPose=null;stopPhoto(
     ['probe','bonder'].includes(item.id)?await import('../../pads-view.js?v=bench9'):null;
   if(token!==selection){disposeModel(gltf.scene);return;}
   if(item.robot){
-   const {instrumentAppearance}=await import('./appearance.js?v=18');
+   const {instrumentAppearance}=await import('./appearance.js?v=20');
    gltf.scene.refreshDetails=instrumentAppearance(gltf.scene,item);
    robotUI.addRobot(gltf,item.robot,robot);
    displayPose=nominal;
@@ -532,7 +536,7 @@ async function openInstrument(item){++qualityRequest;displayPose=null;stopPhoto(
     if(item.initialView&&Array.from(select.options).some(o=>o.value===item.initialView))select.value=item.initialView;
     cameraDepth?.restore(item.initialOutput,item.initialRange);
     delete item.initialOutput;delete item.initialRange;
-    if(select.value&&occlusion)occlusion.kernelRadius=select.value==='overhead'?.018:.004;
+    if(select.value&&occlusion)occlusion.kernelRadius=isShoulderView(select.value) ? .018 : .004;
     delete item.initialView;taskAddress();
   }
   if(lastState){applyPoses(lastState.poses);flexibleDetails.update(lastState.q);}$('poster').hidden=false;
@@ -629,11 +633,13 @@ function applyPoses(poses,paused=false){
    if(pixels>=1)drift=false;
   }
  }
- const {liquid,dispense}=lastState?.lab||{};
- const fluidMoving=!!(liquid?.flow||dispense?.parcels?.length);
- if(moved || fluidMoving || model.wasPouring){
+ const {liquid,dispense,temperatures,station}=lastState?.lab||{};
+ const fluidMoving=!!(liquid?.flow||dispense?.parcels?.length||station?.jets?.water?.flow||station?.jets?.gas?.flow);
+ const degrees=[temperatures?.map(Math.round),station?.lamp,station?.suction,station?.pump,station?.pressure?.toFixed(1)].join();
+ if(moved || fluidMoving || model.wasPouring || degrees!==model.degrees){
+  model.degrees=degrees;
   model.wasPouring=fluidMoving;
-  model.refreshDetails?.(liquid,dispense);
+  model.refreshDetails?.(liquid,dispense,temperatures,station);
   for(const b of bodies.values())b.drawn=b.applied;
   poseRevision++;studio.dirty=true;
   // For isolated subpixel drift, refresh in the background and go straight
@@ -800,7 +806,7 @@ function state(s){
  setText($('connection'),'Live MuJoCo · in your browser');
  if(current.robot){
   if(s.task!==current.robot.id)return;
-  const detail=current.robot.force_only&&s.failure==='excess_force'?' · Reset to retry':
+  const detail=current.robot.force_only&&s.failure?' · Reset to retry':
     s.unexpected?' · '+s.unexpected.replaceAll('_',' '):'';
   const label=s.failure?'Stopped · '+readable(s.failure):s.success?'Task completed':s.done?'Time limit reached':
     s.time===0&&s.paused?'Ready':s.paused?'Paused':s.running?
@@ -920,12 +926,13 @@ const modeLink=$(floorMode?'stand-mode':dualMode?'dual-mode':robotMode?'robot-mo
 if(modeLink)modeLink.setAttribute('aria-current','page');
 if(robotMode){
  try{
-  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=18'),import('../../robot-controls.js?v=stand1')]);
+  [robotUI,robotControls]=await Promise.all([import('./robot-panel.js?v=23'),import('../../robot-controls.js?v=stand1')]);
   const cells=await robotUI.gallery(instruments,openInstrument,dualMode,floorMode);
   runtime=new robotUI.RobotRuntime(...handlers);
   robotUI.preparePanel(()=>{photograph=false;$('poster').hidden=true;cameraView('table');},dualMode,floorMode);
   if(floorMode)robotUI.stands.prepare(cells,cell=>{
-    openInstrument({...cell});taskAddress();
+    const initialView=isShoulderView(robotCameras.select.value)?'overhead':'';
+    openInstrument({...cell,initialView});taskAddress();
   },()=>cameraView('chip'),send);
   if(dualMode){
     const label=document.createElement('label');
@@ -939,18 +946,24 @@ if(robotMode){
       if(modelReady&&robotDetail&&!robotCameras.active)cameraView(true);
     };
   }
-  const {RobotCameras}=await import('../../robot-cameras.js?v=d415a');
+  const {RobotCameras}=await import('./robot-cameras.js?v=23');
   robotCameras=new RobotCameras(view=>{
+    if(physicsReady&&isShoulderView(view))send('aim',{view});
     if(!modelReady)return;
     photograph=false;$('poster').hidden=true;
     if(!view)cameraView(false);
-    else if(occlusion)occlusion.kernelRadius=view==='overhead'?.018:.004;
+    else if(occlusion)occlusion.kernelRadius=isShoulderView(view) ? .018 : .004;
     taskAddress();
     photoCameraDirty=true;viewDirty=true;
   });
   $('task').onchange=()=>{
     const selected=cells.find(i=>i.robot.id===$('task').value);if(!selected)return;
     if(current.robot.id===selected.robot.id)return;
+    const shoulder=isShoulderView(robotCameras.select.value);
+    if(current.robot.model!==selected.robot.model){
+      openInstrument(shoulder?{...selected,initialView:'overhead'}:selected);
+      return;
+    }
     current={...selected};$('robot-phase').hidden=true;cameraEnabled=false;
     $('robot-image').hidden=true;$('robot-image').removeAttribute('src');
     $('enable-camera').hidden=false;$('specimen-image').hidden=true;
@@ -960,6 +973,7 @@ if(robotMode){
     if(floorMode)updateArm=robotControls.buildArmControls(send,current.robot);
     $('poster').src=current.preview;$('full-render').href=current.render;
     updateDemo();send('reset');if(modelReady)cameraView(false);
+    if(modelReady&&shoulder){robotCameras.select.value='overhead';taskAddress();}
   };
   const initial=cells.find(item=>item.robot.id===bookmark.get('task'));
   if(initial){

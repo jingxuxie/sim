@@ -1,6 +1,6 @@
 // Floor setups share the instrument graders, with a separate open chip bench.
 import {instrumentReadouts} from '../../instrument-controls.js?v=bench9';
-import {labRows} from './lab-rows.js?v=fab2';
+import {labRows} from './lab-rows.js?v=21';
 const $=id=>document.getElementById(id);
 const labels={
   'bridge-rm75':'RealMan RM75-B · Sharpa Wave',
@@ -16,7 +16,7 @@ const labels={
 };
 const mount=t=>t.furniture.head?'Tilted shoulder mounts · Camera mast':
   t.profile==='panda'?'Two independent floor posts':'Shared chest on a floor stand';
-const defaults={"beaker":"place","mirror":"center","wafer":"tweezer_transfer","squeeze":"eyedrop_place","door":"open","lid":"open","spin":"lid_open","fridge":"screw_mount","lockin":"bnc_connect","sma":"connect"};
+const defaults={"beaker":"place","mirror":"center","wafer":"tweezer_transfer","squeeze":"eyedrop_place","door":"open","mla":"position","etcher_2":"open","sink_1":"uncover","sink_2":"open","multi_hotplate":"adjust","lid":"open","spin":"lid_open","fridge":"screw_mount","lockin":"bnc_connect","sma":"connect"};
 const crossbar=p=>p.startsWith('bridge-');
 const group=p=>crossbar(p)?'Shared crossbar':p==='panda'?'Separate posts':'YAM-7 Duo';
 
@@ -31,18 +31,18 @@ export async function openBench(path){
 
 export function workflows(config,profile,item){
   const model=config.models[item.id],force_only=true;
-  return item.tasks.map(t=>({...model,hardware:config.hardware,robots:config.robots,point:config.point,
+  return item.tasks.map(t=>({...model,...config.setups?.[t.id],hardware:config.hardware,robots:config.robots,point:config.point,
     id:'stand.'+profile+'.'+t.id,workflow:t.id,title:t.title,asset:item.id,initial:t.initial,
     force_only,seconds:force_only?null:20*t.seconds,chip_task:t.chip_task,exposures:t.exposures,requires_finish:t.requires_finish,
     description:t.id==='nikon.pick'?'Use the tweezers to lift the chip more than 12 mm from the bench.':
-      (t.description||t.title)+' All contacts are allowed. A load over 35 N on any one robot part stops the attempt. Reset to retry. The task is graded in Python, not on this page.'}));
+      (t.description||t.title)+(model.wristGap?' Keep both wrist cameras at least '+(model.wristGap*1000)+' mm clear. A closer approach stops the trial.':'')+' A load over 35 N on any robot part stops the trial. Reset to retry. Python grades the task.'}));
 }
 
 export function gallery(configs,instruments,open,path){
   const intro=document.querySelector('.intro'),cards=$('cards'),cells=[];
   intro.querySelector('.eyebrow').textContent='TWO ARMS · FLOOR MOUNTS';
   intro.querySelector('h1').textContent='Floor stands';
-  intro.querySelector('h1 + p').textContent='Two YAM-7 arms with Sharpa Wave hands on a floor stand, at ten lab setups. Choose a setup, then operate the arms and fingers by hand.';
+  intro.querySelector('h1 + p').textContent='Choose a station and operate the two YAM-7 arms and Sharpa Wave hands.';
   cards.className='floor-gallery';
   cards.replaceChildren();
   const makeGroup=(title,description,cls)=>{
@@ -118,7 +118,7 @@ export function prepare(cells,change,inspect,send){
   $('robot-description').after(help);
   $('events').parentElement.hidden=false;
   $('events').parentElement.previousElementSibling.querySelector('p').textContent=
-    'The floor stand is anchored outside a 1.20 × 0.80 m desk (the plasma cabinet and the dilution refrigerator stand on the floor). Stand dimensions and hand adapters are estimates. Only the robot motors receive commands; the bench fixtures of the instrument page are off.';
+    'The stand is anchored to the floor. Stand dimensions and hand adapters are estimates. Use the arm and hand controls to operate the instrument.';
 }
 
 export function identify(t){

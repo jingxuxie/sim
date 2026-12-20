@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fabrication &amp; electronics · Quantum Lab</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css?v=18">
+<link rel="stylesheet" href="./style.css?v=20">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
@@ -17,6 +17,11 @@
   <h1>Fabrication &amp; electronics</h1>
   <p>Open a live instrument, inspect a rendered close-up, or <a href="./robot/">work with two robot arms</a>.</p>
   <div class="grid"><!-- fab cards -->
+<article class="card"><a href="./?scene=mla"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/mla/card.jpg?v=20" alt="Heidelberg MLA150"></a><div class="caption"><div class="tag">4 tasks · live physics</div><h2><a href="./?scene=mla">Heidelberg MLA150</a></h2><p>Maskless aligner · write head, vacuum chuck &amp; interlocked window</p><div class="links"><a href="./?scene=mla">Live 3D →</a><a href="./?scene=mla&amp;still=overview">10 stills</a></div></div></article>
+<article class="card"><a href="./?scene=etcher_2"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/etcher_2/card.jpg?v=20" alt="XACTIX XETCH X3"></a><div class="caption"><div class="tag">4 tasks · live physics</div><h2><a href="./?scene=etcher_2">XACTIX XETCH X3</a></h2><p>XeF₂ etcher · pump, lift lid &amp; swinging microscope</p><div class="links"><a href="./?scene=etcher_2">Live 3D →</a><a href="./?scene=etcher_2&amp;still=overview">11 stills</a></div></div></article>
+<article class="card"><a href="./?scene=sink_1"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/sink_1/card.jpg?v=20" alt="Sink 1 · WAFAB MSINK1"></a><div class="caption"><div class="tag">4 tasks · live physics</div><h2><a href="./?scene=sink_1">Sink 1 · WAFAB MSINK1</a></h2><p>Lift-off baths · DI water, nitrogen &amp; hotplate</p><div class="links"><a href="./?scene=sink_1">Live 3D →</a><a href="./?scene=sink_1&amp;still=overview">10 stills</a></div></div></article>
+<article class="card"><a href="./?scene=sink_2"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/sink_2/card.jpg?v=20" alt="Sink 2 · WAFAB MSINK18"></a><div class="caption"><div class="tag">4 tasks · live physics</div><h2><a href="./?scene=sink_2">Sink 2 · WAFAB MSINK18</a></h2><p>Waste funnels · DI water, nitrogen &amp; hotplate</p><div class="links"><a href="./?scene=sink_2">Live 3D →</a><a href="./?scene=sink_2&amp;still=overview">10 stills</a></div></div></article>
+<article class="card"><a href="./?scene=multi_hotplate"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/multi_hotplate/card.jpg?v=20" alt="Four digital hotplates"></a><div class="caption"><div class="tag">3 tasks · live physics</div><h2><a href="./?scene=multi_hotplate">Four digital hotplates</a></h2><p>Independent dials · sliding sample pickup stage</p><div class="links"><a href="./?scene=multi_hotplate">Live 3D →</a><a href="./?scene=multi_hotplate&amp;still=overview">9 stills</a></div></div></article>
 <article class="card"><a href="./?scene=spin"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/spin/card.jpg?v=18" alt="Spin coater"></a><div class="caption"><div class="tag">2 tasks · live physics</div><h2><a href="./?scene=spin">Spin coater</a></h2><p>Lift-off lid · keyed vacuum chuck</p><div class="links"><a href="./?scene=spin">Live 3D →</a><a href="./?scene=spin&amp;still=overview">9 stills</a></div></div></article>
 <article class="card"><a href="./?scene=lid"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/lid/card.jpg?v=18" alt="Benchtop plasma etcher"></a><div class="caption"><div class="tag">1 task · live physics</div><h2><a href="./?scene=lid">Benchtop plasma etcher</a></h2><p>Sealed clamshell · electrode platen</p><div class="links"><a href="./?scene=lid">Live 3D →</a><a href="./?scene=lid&amp;still=overview">5 stills</a></div></div></article>
 <article class="card"><a href="./?scene=door"><img loading="lazy" decoding="async" width="720" height="600" src="./assets/door/card.jpg?v=18" alt="Cabinet plasma system"></a><div class="caption"><div class="tag">1 task · live physics</div><h2><a href="./?scene=door">Cabinet plasma system</a></h2><p>Latch &amp; keeper · chamber rack</p><div class="links"><a href="./?scene=door">Live 3D →</a><a href="./?scene=door&amp;still=overview">6 stills</a></div></div></article>
@@ -59,8 +64,10 @@
   </div>
   <aside id="panel">
     <h1 id="title"></h1><p id="identity"></p>
+    <details id="spec" hidden></details>
     <section id="collection" hidden><h2>Rendered views</h2><div id="photos"></div></section>
     <section id="controls" hidden>
+      <div id="switches" class="group" hidden></div>
       <h2>Tasks</h2>
       <div id="tasks"></div>
       <div id="run" hidden><div class="progress"><i></i></div><div id="runtext"></div></div>
@@ -77,7 +84,7 @@
 </main>
 <script type="module">
 if(location.hash || new URLSearchParams(location.search).has('scene')) {
-  import('./app.js?v=18a').catch(e=>{document.getElementById('gallery').hidden=false;
+  import('./app.js?v=23').catch(e=>{document.getElementById('gallery').hidden=false;
     const p=document.createElement('p');p.textContent='Viewer unavailable: '+e.message;document.getElementById('gallery').prepend(p);});
 }
 </script>

@@ -1,0 +1,236 @@
+<mujoco model="etcher_2">
+  <compiler angle="radian"/>
+
+  <option timestep="0.001" tolerance="1e-10" integrator="implicitfast" cone="elliptic" iterations="80">
+    <flag multiccd="enable"/>
+  </option>
+
+  <visual>
+    <global fovy="29.7568" azimuth="105.614" elevation="-14.049" offwidth="1280" offheight="1120"/>
+    <map znear="0.001763"/>
+  </visual>
+
+  <statistic extent="2.83607" center="0.081677 -0.010432 0.871995"/>
+
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+    </default>
+    <default class="contact">
+      <geom contype="2" condim="4" group="3" friction="0.8 0.002" solref="0.003" solimp="0.95 0.995 0.0001" rgba="0.8 0.3 0.1 0.3"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="ivory" specular="0.29" rgba="0.847059 0.835294 0.788235 1"/>
+    <material name="white" specular="0.29" rgba="0.901961 0.901961 0.87451 1"/>
+    <material name="warm" specular="0.29" rgba="0.858824 0.827451 0.729412 1"/>
+    <material name="alloy" specular="0.675" rgba="0.72549 0.760784 0.780392 1"/>
+    <material name="steel" specular="0.71" rgba="0.819608 0.839216 0.847059 1"/>
+    <material name="brushed" specular="0.67" rgba="0.670588 0.709804 0.721569 1"/>
+    <material name="darkmetal" specular="0.625" rgba="0.266667 0.286275 0.32549 1"/>
+    <material name="black" specular="0.38" rgba="0.0901961 0.105882 0.12549 1"/>
+    <material name="rubber" specular="0.255" rgba="0.0862745 0.101961 0.117647 1"/>
+    <material name="graphite" specular="0.42" rgba="0.203922 0.219608 0.231373 1"/>
+    <material name="purple" specular="0.275" rgba="0.160784 0.2 0.403922 1"/>
+    <material name="blue" rgba="0.160784 0.337255 0.545098 1"/>
+    <material name="cyan" specular="0.49" rgba="0.172549 0.572549 0.768627 1"/>
+    <material name="bluepaint" specular="0.38" rgba="0.113725 0.329412 0.560784 1"/>
+    <material name="bronze" specular="0.65" rgba="0.690196 0.592157 0.388235 1"/>
+    <material name="orange" specular="0.36" rgba="0.709804 0.294118 0.164706 1"/>
+    <material name="copper" specular="0.625" rgba="0.733333 0.509804 0.403922 1"/>
+    <material name="gold" specular="0.655" rgba="0.788235 0.65098 0.32549 1"/>
+    <material name="ink" specular="0.265" rgba="0.0823529 0.113725 0.145098 1"/>
+    <material name="paper" specular="0.255" rgba="0.933333 0.917647 0.870588 1"/>
+    <material name="red" specular="0.35" rgba="0.741176 0.247059 0.180392 1"/>
+    <material name="green" specular="0.37" rgba="0.156863 0.466667 0.286275 1"/>
+    <material name="yellow" specular="0.355" rgba="0.847059 0.721569 0.172549 1"/>
+    <material name="violet" specular="0.375" rgba="0.4 0.376471 0.631373 1"/>
+    <material name="optic" specular="0.45" rgba="0.160784 0.231373 0.333333 1"/>
+    <material name="glass" specular="0.275" rgba="0.631373 0.756863 0.772549 1"/>
+    <material name="window" specular="0.295" rgba="0.2 0.305882 0.25098 1"/>
+    <material name="led" specular="0.3" rgba="0.486275 0.886275 0.584314 1"/>
+    <material name="screen" specular="0.275" rgba="0.282353 0.4 0.231373 1"/>
+    <material name="screenink" specular="0.25" rgba="0.0941176 0.176471 0.129412 1"/>
+    <material name="ceramic" specular="0.26" rgba="0.901961 0.87451 0.792157 1"/>
+    <material name="wafer" specular="0.6" rgba="0.243137 0.25098 0.360784 1"/>
+    <material name="wire" specular="0.3" rgba="0.160784 0.180392 0.196078 1"/>
+    <material name="foil" specular="0.7" rgba="0.701961 0.721569 0.737255 1"/>
+    <material name="etched" specular="0.325" rgba="0.615686 0.670588 0.694118 1"/>
+    <material name="tape" specular="0.255" rgba="0.835294 0.823529 0.74902 1"/>
+    <material name="vermiculite" specular="0.26" rgba="0.45098 0.384314 0.254902 1"/>
+    <material name="satin" specular="0.675" rgba="0.784314 0.788235 0.780392 1"/>
+    <material name="polish" specular="0.735" rgba="0.854902 0.858824 0.85098 1"/>
+    <material name="charcoal" specular="0.57" rgba="0.188235 0.192157 0.215686 1"/>
+    <material name="signal" specular="0.37" rgba="0.709804 0.133333 0.176471 1"/>
+    <material name="clean_white" specular="0.27" rgba="0.909804 0.909804 0.886275 1"/>
+    <material name="acrylic" specular="0.25" rgba="0.937255 0.968627 0.976471 0.12"/>
+    <material name="smoked" specular="0.25" rgba="0.835294 0.819608 0.807843 0.24"/>
+    <material name="amber" specular="0.25" rgba="0.964706 0.831373 0.576471 0.27"/>
+    <material name="indigo" specular="0.33" rgba="0.0941176 0.180392 0.286275 1"/>
+    <material name="teal" specular="0.34" rgba="0.223529 0.478431 0.552941 1"/>
+    <material name="display" specular="0.355" rgba="0.0784314 0.145098 0.203922 1"/>
+    <material name="ice" specular="0.25" rgba="0.572549 0.858824 1 1"/>
+    <material name="coral" specular="0.26" rgba="1 0.380392 0.313726 1"/>
+    <material name="chip" specular="0.65" rgba="0.286275 0.223529 0.376471 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="2 -3 5" dir="-0.268328 0.357771 -0.894427" type="directional" diffuse="0.75 0.74 0.71"/>
+    <body name="base">
+      <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
+      <geom name="base__Castor_tyre" class="contact" size="0.039 0.018" pos="-0.247 -0.183 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Castor_tyre_2" class="contact" size="0.039 0.018" pos="-0.247 0.183 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Castor_tyre_3" class="contact" size="0.039 0.018" pos="0.247 -0.183 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Castor_tyre_4" class="contact" size="0.039 0.018" pos="0.247 0.183 0.039" quat="0.707107 0 0.707107 0" type="cylinder"/>
+      <geom name="base__Frame" class="contact" size="0.327 0.268 0.473" pos="0 0 0.577" type="box"/>
+      <geom name="base__Service_door" class="contact" size="0.328 0.0035 0.468" pos="0 -0.2715 0.573" type="box"/>
+      <geom name="base__Service_door_2" class="contact" size="0.328 0.0035 0.468" pos="0 0.2715 0.573" type="box"/>
+      <geom name="base__Deck" class="contact" size="0.33 0.275 0.0105" pos="0 0 1.0605" type="box"/>
+      <geom name="base__Safety_switch_guard" class="contact" size="0.064 0.007 0.0685" pos="0 -0.282 0.885" type="box"/>
+      <geom name="base__Linear_guide" class="contact" size="0.013 0.2525 0.012" pos="-0.207 0.002 1.084" type="box"/>
+      <geom name="base__Linear_guide_2" class="contact" size="0.013 0.2525 0.012" pos="0.207 0.002 1.084" type="box"/>
+      <geom name="base__Reactor_block" class="contact" size="0.1435 0.143 0.011" pos="0 -0.044 1.082" type="box"/>
+      <geom name="base__Rim" class="contact" size="0.016 0.0135 0.0136" pos="0.125 -0.044 1.1066" type="box"/>
+      <geom name="base__Rim_2" class="contact" size="0.016 0.0135 0.0136" pos="0.122598 -0.0196137 1.1066" quat="0.995185 0 0 0.0980171" type="box"/>
+      <geom name="base__Rim_3" class="contact" size="0.016 0.0135 0.0136" pos="0.115485 0.00383543 1.1066" quat="0.980785 0 0 0.19509" type="box"/>
+      <geom name="base__Rim_4" class="contact" size="0.016 0.0135 0.0136" pos="0.103934 0.0254463 1.1066" quat="0.95694 0 0 0.290285" type="box"/>
+      <geom name="base__Rim_5" class="contact" size="0.016 0.0135 0.0136" pos="0.0883883 0.0443883 1.1066" quat="0.92388 0 0 0.382683" type="box"/>
+      <geom name="base__Rim_6" class="contact" size="0.016 0.0135 0.0136" pos="0.0694463 0.0599337 1.1066" quat="0.881921 0 0 0.471397" type="box"/>
+      <geom name="base__Rim_7" class="contact" size="0.016 0.0135 0.0136" pos="0.0478354 0.0714849 1.1066" quat="0.83147 0 0 0.55557" type="box"/>
+      <geom name="base__Rim_8" class="contact" size="0.016 0.0135 0.0136" pos="0.0243863 0.0785982 1.1066" quat="0.77301 0 0 0.634393" type="box"/>
+      <geom name="base__Rim_9" class="contact" size="0.016 0.0135 0.0136" pos="0 0.081 1.1066" quat="0.707107 0 0 0.707107" type="box"/>
+      <geom name="base__Rim_10" class="contact" size="0.016 0.0135 0.0136" pos="-0.0243863 0.0785982 1.1066" quat="0.634393 0 0 0.77301" type="box"/>
+      <geom name="base__Rim_11" class="contact" size="0.016 0.0135 0.0136" pos="-0.0478354 0.0714849 1.1066" quat="0.55557 0 0 0.83147" type="box"/>
+      <geom name="base__Rim_12" class="contact" size="0.016 0.0135 0.0136" pos="-0.0694463 0.0599337 1.1066" quat="0.471397 0 0 0.881921" type="box"/>
+      <geom name="base__Rim_13" class="contact" size="0.016 0.0135 0.0136" pos="-0.0883883 0.0443883 1.1066" quat="0.382683 0 0 0.92388" type="box"/>
+      <geom name="base__Rim_14" class="contact" size="0.016 0.0135 0.0136" pos="-0.103934 0.0254463 1.1066" quat="0.290285 0 0 0.95694" type="box"/>
+      <geom name="base__Rim_15" class="contact" size="0.016 0.0135 0.0136" pos="-0.115485 0.00383543 1.1066" quat="0.19509 0 0 0.980785" type="box"/>
+      <geom name="base__Rim_16" class="contact" size="0.016 0.0135 0.0136" pos="-0.122598 -0.0196137 1.1066" quat="0.0980171 0 0 0.995185" type="box"/>
+      <geom name="base__Rim_17" class="contact" size="0.016 0.0135 0.0136" pos="-0.125 -0.044 1.1066" quat="0 0 0 1" type="box"/>
+      <geom name="base__Rim_18" class="contact" size="0.016 0.0135 0.0136" pos="-0.122598 -0.0683863 1.1066" quat="-0.0980171 0 0 0.995185" type="box"/>
+      <geom name="base__Rim_19" class="contact" size="0.016 0.0135 0.0136" pos="-0.115485 -0.0918354 1.1066" quat="-0.19509 0 0 0.980785" type="box"/>
+      <geom name="base__Rim_20" class="contact" size="0.016 0.0135 0.0136" pos="-0.103934 -0.113446 1.1066" quat="-0.290285 0 0 0.95694" type="box"/>
+      <geom name="base__Rim_21" class="contact" size="0.016 0.0135 0.0136" pos="-0.0883883 -0.132388 1.1066" quat="-0.382683 0 0 0.92388" type="box"/>
+      <geom name="base__Rim_22" class="contact" size="0.016 0.0135 0.0136" pos="-0.0694463 -0.147934 1.1066" quat="-0.471397 0 0 0.881921" type="box"/>
+      <geom name="base__Rim_23" class="contact" size="0.016 0.0135 0.0136" pos="-0.0478354 -0.159485 1.1066" quat="-0.55557 0 0 0.83147" type="box"/>
+      <geom name="base__Rim_24" class="contact" size="0.016 0.0135 0.0136" pos="-0.0243863 -0.166598 1.1066" quat="-0.634393 0 0 0.77301" type="box"/>
+      <geom name="base__Rim_25" class="contact" size="0.016 0.0135 0.0136" pos="0 -0.169 1.1066" quat="-0.707107 0 0 0.707107" type="box"/>
+      <geom name="base__Rim_26" class="contact" size="0.016 0.0135 0.0136" pos="0.0243863 -0.166598 1.1066" quat="-0.77301 0 0 0.634393" type="box"/>
+      <geom name="base__Rim_27" class="contact" size="0.016 0.0135 0.0136" pos="0.0478354 -0.159485 1.1066" quat="-0.83147 0 0 0.55557" type="box"/>
+      <geom name="base__Rim_28" class="contact" size="0.016 0.0135 0.0136" pos="0.0694463 -0.147934 1.1066" quat="-0.881921 0 0 0.471397" type="box"/>
+      <geom name="base__Rim_29" class="contact" size="0.016 0.0135 0.0136" pos="0.0883883 -0.132388 1.1066" quat="-0.92388 0 0 0.382683" type="box"/>
+      <geom name="base__Rim_30" class="contact" size="0.016 0.0135 0.0136" pos="0.103934 -0.113446 1.1066" quat="-0.95694 0 0 0.290285" type="box"/>
+      <geom name="base__Rim_31" class="contact" size="0.016 0.0135 0.0136" pos="0.115485 -0.0918354 1.1066" quat="-0.980785 0 0 0.19509" type="box"/>
+      <geom name="base__Rim_32" class="contact" size="0.016 0.0135 0.0136" pos="0.122598 -0.0683863 1.1066" quat="-0.995185 0 0 0.0980171" type="box"/>
+      <geom name="base__Seat" class="contact" size="0.069 0.069 0.004" pos="0 -0.044 1.097" type="box"/>
+      <geom name="base__Seat_edge" class="contact" size="0.099 0.00399" pos="0 -0.044 1.09698" type="cylinder"/>
+      <geom name="base__Locating_pin" class="contact" size="0.0017 0.002" pos="0.0465119 -0.0185904 1.103" type="cylinder"/>
+      <geom name="base__Locating_pin_2" class="contact" size="0.0017 0.002" pos="-0.0452613 -0.0164243 1.103" type="cylinder"/>
+      <geom name="base__Locating_pin_3" class="contact" size="0.0017 0.002" pos="-0.00125062 -0.0969852 1.103" type="cylinder"/>
+      <geom name="base__Outrigger" class="contact" size="0.077 0.041 0.007" pos="-0.337 0.076 1.078" type="box"/>
+      <geom name="base__Pillar" class="contact" size="0.017 0.146" pos="-0.375 0.076 1.23" type="cylinder"/>
+      <geom name="base__Pressure_panel" class="contact" size="0.0395 0.0925 0.012" pos="0.28 -0.143 1.083" type="box"/>
+      <geom name="base__Display_mount" class="contact" size="0.019 0.241" pos="0.419 0.16 1.323" type="cylinder"/>
+      <geom name="base__LCD" class="contact" size="0.201 0.024 0.157" pos="0.475 0.134 1.606" type="box"/>
+      <geom name="base__Floor" class="contact" size="1.75 1.5 0.025" pos="0 0 -0.025" type="box"/>
+      <site name="chuck_center" pos="0 -0.044 1.101" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <body name="hood" pos="0 0 1.098">
+        <inertial pos="0 0.012 0.219" mass="6.7" diaginertia="0.207928 0.208415 0.211788"/>
+        <joint name="hood" pos="0 0 0" axis="0 1 0" type="slide" range="0 0.39" damping="15.2" frictionloss="0.135"/>
+        <geom name="hood__Rail" class="contact" size="0.0125 0.216 0.012" pos="-0.207 0 0.012" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Rail_2" class="contact" size="0.0125 0.216 0.012" pos="-0.207 0 0.416" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Upright" class="contact" size="0.012 0.012 0.19" pos="-0.207 -0.204 0.214" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Upright_2" class="contact" size="0.012 0.012 0.19" pos="-0.207 0.204 0.214" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Side_glazing" class="contact" size="0.002 0.192 0.19" pos="-0.207 0 0.214" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Header" class="contact" size="0.194 0.012 0.012" pos="0 -0.204 0.416" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Rail_3" class="contact" size="0.0125 0.216 0.012" pos="0.207 0 0.012" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Rail_4" class="contact" size="0.0125 0.216 0.012" pos="0.207 0 0.416" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Upright_3" class="contact" size="0.012 0.012 0.19" pos="0.207 -0.204 0.214" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Upright_4" class="contact" size="0.012 0.012 0.19" pos="0.207 0.204 0.214" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Side_glazing_2" class="contact" size="0.002 0.192 0.19" pos="0.207 0 0.214" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Header_2" class="contact" size="0.194 0.012 0.012" pos="0 0.204 0.416" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Roof" class="contact" size="0.196 0.193 0.0025" pos="0 0 0.421" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Rear_exhaust" class="contact" size="0.194 0.0025 0.2" pos="0 0.208 0.21" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Partial_front_shield" class="contact" size="0.217 0.0015 0.1095" pos="0 -0.217 0.313" type="box" contype="1" conaffinity="3"/>
+        <geom name="hood__Hand_pull" class="contact" size="0.012 0.01 0.068" pos="0.207 -0.25 0.095" type="box" contype="1" conaffinity="3"/>
+        <site name="hood_grip" pos="0.207 -0.254 0.093" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+      <body name="viewport" pos="0 0.105 1.1202">
+        <inertial pos="0 -0.149 0.011" mass="2.3" diaginertia="0.0153349 0.0153349 0.0304842"/>
+        <joint name="viewport" pos="0 0 0" axis="-1 0 0" range="0 1.66" damping="0.276" frictionloss="0.027"/>
+        <geom name="viewport__Clear_chamber_lid" class="contact" size="0.141 0.141 0.011" pos="0 -0.149 0.011" type="box" contype="1" conaffinity="3"/>
+        <geom name="viewport__Finger_lift" class="contact" size="0.0525 0.008 0.0075" pos="0 -0.296 0.011" type="box" contype="1" conaffinity="3"/>
+        <site name="lid_grip" pos="0 -0.304 0.011" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+      <body name="boom" pos="-0.375 0.076 1.275">
+        <inertial pos="0 -0.18 0" mass="1.45" diaginertia="0.0188162 0.00124748 0.0184387"/>
+        <joint name="boom" pos="0 0 0" axis="0 0 1" range="0 1.38" damping="0.76" frictionloss="0.018"/>
+        <geom name="boom__Rail" class="contact" size="0.011 0.16" pos="0 -0.19 -0.02" quat="0.707107 -0.707107 0 0" type="cylinder" contype="1" conaffinity="3"/>
+        <geom name="boom__Rail_2" class="contact" size="0.011 0.16" pos="0 -0.19 0.02" quat="0.707107 -0.707107 0 0" type="cylinder" contype="1" conaffinity="3"/>
+        <geom name="boom__Rack_bracket" class="contact" size="0.0325 0.019 0.048" pos="0 -0.336732 0" type="box" contype="1" conaffinity="3"/>
+        <body name="focus_knob" pos="0 -0.320732 0">
+          <inertial pos="0 0 0" mass="0.058" diaginertia="2.1e-05 0.00016 0.00016"/>
+          <joint name="focus_knob" pos="0 0 0" axis="1 0 0" range="-0.05 3.05" damping="4e-05" frictionloss="2e-05"/>
+          <geom name="focus_knob__Fine_focus" class="contact" size="0.025 0.0125" pos="-0.051 0 0" quat="0.707107 0 0.707107 0" type="cylinder"/>
+          <geom name="focus_knob__Fine_focus_2" class="contact" size="0.025 0.0125" pos="0.051 0 0" quat="0.707107 0 0.707107 0" type="cylinder"/>
+        </body>
+        <body name="focus" pos="0 -0.393732 -0.101975" gravcomp="1">
+          <inertial pos="0 0 0.083" mass="1.63" diaginertia="0.0047467 0.00564768 0.00281786"/>
+          <joint name="focus" pos="0 0 0" axis="0 0 -1" type="slide" range="0 0.003" damping="170" frictionloss="0.063"/>
+          <geom name="focus__Optical_housing" class="contact" size="0.041 0.0435" pos="0 0 0.088" type="cylinder"/>
+          <geom name="focus__Barrel" class="contact" size="0.026 0.018" pos="0 0 0.018" type="cylinder"/>
+          <geom name="focus__Binocular_head" class="contact" size="0.0545 0.0405 0.0255" pos="0 0 0.142" type="box" contype="1" conaffinity="3"/>
+          <geom name="focus__Eyepiece" class="contact" size="0.019 0.032" pos="-0.031 -0.026 0.188" quat="0.948683 0.316228 0 0" type="cylinder"/>
+          <geom name="focus__Eyepiece_2" class="contact" size="0.019 0.032" pos="0.031 -0.026 0.188" quat="0.948683 0.316228 0 0" type="cylinder"/>
+          <site name="optical_axis" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+          <camera name="inspection" pos="0 0 -0.001" fovy="2.159"/>
+        </body>
+      </body>
+      <body name="pump_btn" pos="0.28 -0.184 1.095" gravcomp="1">
+        <inertial pos="0 0 0.009" mass="0.032" diaginertia="6.16533e-06 6.16533e-06 6.16533e-06"/>
+        <joint name="pump_btn" pos="0 0 0" axis="0 0 -1" type="slide" stiffness="1100" range="0 0.004" damping="8" frictionloss="0.08"/>
+        <geom name="pump_btn__Push_face" class="contact" size="0.017 0.003" pos="0 0 0.012" type="cylinder" contype="1" conaffinity="3"/>
+        <site name="pump_btn_face" pos="0 0 0.015" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      </body>
+      <body name="vent_lamp" pos="0.261 -0.141 1.096">
+        <inertial pos="0.261 -0.141 1.096" mass="0" diaginertia="0 0 0"/>
+      </body>
+      <body name="pump_lamp" pos="0.299 -0.141 1.096">
+        <inertial pos="0.299 -0.141 1.096" mass="0" diaginertia="0 0 0"/>
+      </body>
+    </body>
+    <body name="substrate" pos="0 -0.044 1.10126">
+      <inertial pos="0 0 0" mass="0.00960738" diaginertia="6.00461e-06 6.00461e-06 1.20092e-05"/>
+      <joint name="wafer_pose" type="free"/>
+      <geom name="substrate__Sole" class="contact" size="0.035 0.035 0.0002625" type="box" contype="1" conaffinity="3"/>
+      <geom name="substrate__Rim" class="contact" size="0.05 0.00025" pos="0 0 1.25e-05" type="cylinder" contype="1" conaffinity="3"/>
+      <site name="wafer_center" pos="0 0 0" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+      <site name="surface" pos="0 0 0.0002625" size="0.0006" group="4" rgba="0.1 0.8 0.4 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <joint name="rack" joint1="focus_knob" joint2="focus" polycoef="0 1000 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+    <joint name="lock_viewport" joint1="viewport" polycoef="0 0 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+    <joint name="lock_boom" joint1="boom" polycoef="0 0 0 0 0" solref="0.002" solimp="0.99 0.999 0.0001"/>
+    <joint name="lock_hood" joint1="hood" polycoef="0 0 0 0 0" active="false" solref="0.002" solimp="0.99 0.999 0.0001"/>
+  </equality>
+
+  <actuator>
+    <general name="hood_drive" joint="hood" ctrlrange="0 0.39" forcerange="-45 45" biastype="affine" gainprm="5600" biasprm="0 -5600 -380"/>
+    <general name="viewport_drive" joint="viewport" ctrlrange="0 1.66" forcerange="-9 9" biastype="affine" gainprm="140" biasprm="0 -140 -6.9"/>
+    <general name="boom_drive" joint="boom" ctrlrange="0 1.38" forcerange="-6 6" biastype="affine" gainprm="182" biasprm="0 -182 -19"/>
+    <general name="focus_drive" joint="focus" ctrlrange="0 0.003" forcerange="-21 21" biastype="affine" gainprm="185000" biasprm="0 -185000 -4250"/>
+    <general name="pump_btn_drive" joint="pump_btn" ctrlrange="0 0.004" forcerange="-20 20" biastype="affine" gainprm="10500" biasprm="0 -10500 -30"/>
+  </actuator>
+
+  <sensor>
+    <jointpos joint="hood" name="hood_position"/>
+    <jointpos joint="viewport" name="viewport_position"/>
+    <jointpos joint="boom" name="boom_position"/>
+    <jointpos joint="focus_knob" name="focus_knob_position"/>
+    <jointpos joint="focus" name="focus_position"/>
+    <jointpos joint="pump_btn" name="pump_btn_position"/>
+  </sensor>
+</mujoco>

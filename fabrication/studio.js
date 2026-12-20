@@ -23,7 +23,7 @@ uniform mat4 lightSpace;
 uniform float bias,mm,grain,glaze;
 uniform vec2 rangeZ;
 uniform float aperture,sequence;
-uniform vec4 vessels[2];
+uniform vec4 vessels[2],bay;
 uniform vec4 plane;
 uniform mat4 reflectionSpace;
 uniform sampler2D reflectedView;
@@ -91,6 +91,17 @@ void main(){
   vec3 reflected=textureLod(room,vec3(d.x,d.z,-d.y),lod).rgb;
   vec3 light=irradiance(n,key);
   vec3 spec=f*reflected*(.78+.22*key);
+  if(bay.w!=0. && abs(world.x)<.509 && world.y>-.593 && world.z>.808 && world.z<1.44){
+    vec3 delta=bay.xyz-world;
+    float inside=1.-smoothstep(.65,.85,length(delta));
+    light*=1.-.72*inside;
+    spec*=1.-.58*inside;
+    if(bay.w>0.){
+      float glow=inside*(.28+max(0.,dot(n,normalize(delta))))/(.28+dot(delta,delta));
+      light+=glow*vec3(.76,.72,.56);
+      spec+=glow*.22*f;
+    }
+  }
   if(glaze>0.){
     // Energy-conserving alpha for several nested surfaces (the inner and
     // outer glass wall, fluid and etched legends). Keep the rim reflective.
@@ -154,7 +165,7 @@ export async function setupStudio(renderer,scene,camera){
   const shadow=new T.WebGLRenderTarget(n,n,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const depth=shadow.depthTexture=new T.DepthTexture(n,n,T.UnsignedIntType);
   depth.compareFunction=T.LessEqualCompare;depth.minFilter=depth.magFilter=T.LinearFilter;
-  const lights={room:u(env.room),grade:u(env.grade),lightSpace:u(new T.Matrix4()),depthTex:u(depth),shadow:u(shadow.texture),
+  const lights={bay:u(new T.Vector4(0,0,0,0)),room:u(env.room),grade:u(env.grade),lightSpace:u(new T.Matrix4()),depthTex:u(depth),shadow:u(shadow.texture),
     roomScale:u(1),mm:u(1),bias:u(0),rangeZ:u(new T.Vector2()),aperture:u(-1),sequence:u(0),
     vessels:u([new T.Vector4(),new T.Vector4()]),plane:u(new T.Vector4()),
     reflectionSpace:u(new T.Matrix4()),reflectedView:u(null),capturing:u(false),hasPlane:u(false),pixels:u(new T.Vector2())};
@@ -231,7 +242,9 @@ export async function setupStudio(renderer,scene,camera){
     lights.reflectedView.value=reflected.texture;lights.capturing.value=false;lights.hasPlane.value=true;
   }
   function configure(root,z,meta){
-    lights.roomScale.value=({door:2.25,fridge:3.7,beaker:1.36})[meta.key]||1;
+    lights.bay=root.userData.bayLight||u(new T.Vector4(0,0,0,0));
+    lights.roomScale.value=({door:2.25,fridge:3.7,beaker:1.36,mla:3.3,etcher_2:2.65,
+      sink_1:3.55,sink_2:3.55,multi_hotplate:1.55})[meta.key]||1;
     door=meta.key==='door'?root.getObjectByName('door'):null;
     vessels=(meta.liquid?.containers||[]).map(v=>[root.getObjectByName(v.body),v.inner_radius_m+.001]);
     for(const t of meta.dispense?.targets||[])if(t.kind==='container')
