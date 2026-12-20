@@ -121,16 +121,41 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
 #walk-tools button {font-size:13px;padding:8px 12px;border-radius:6px}
 #walk-tools [aria-pressed=true] {color:var(--accent)}
 #plan {top:55px;right:12px;border:4px solid #151b21;box-shadow:0 1px 8px #0004}
-#plan img {border-radius:4px;width:auto;height:auto;max-width:min(65vw,225px);
+#plan img {border-radius:4px;width:auto;height:auto;max-width:min(65vw,256px);
            max-height:56vh;max-height:calc(100cqh - 116px)}
-#plan button {position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;padding:0;
+/* Both the wide hood aisle and the tall sample room need distinct tap targets. */
+#plan button {position:absolute;transform:translate(-50%,-50%);padding:0;
+              min-width:min(32px,13%);min-height:min(32px,9.25%);aspect-ratio:1;
               background:transparent;display:grid;place-items:center;isolation:isolate}
 #plan button::after {content:"";border-radius:50%;background:#142823;border:2px solid white;
-                     width:11px;height:11px;box-shadow:0 1px 4px #0009}
+                     box-sizing:border-box;width:min(15px,74%);aspect-ratio:1;box-shadow:0 1px 4px #0009}
 #plan button[aria-current=true]::after,#plan button:hover::after {background:#57e5b6;border-color:#122925}
 #plan button[aria-current=true]::before {
-  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-15px;border-radius:50%;
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-45%;border-radius:50%;
   background:conic-gradient(from calc(var(--angle) - 36deg),#13a57da0 72deg,transparent 72deg)
+}
+@container (max-height:400px) {
+  #walk:has(#plan:not([hidden])) #walk-status {visibility:hidden}
+  #plan {top:5px;left:5px;right:auto;border-width:3px}
+  #plan img {max-width:min(44cqw,256px);max-height:calc(100cqh - 75px)}
+  #walk:not(:fullscreen) #plan img {max-height:calc(100cqh - 16px)}
+  #plan button::after {border-width:1px}
+}
+@container (max-height:400px) and (max-width:469px) {
+  #walk-tools {flex-direction:column}
+  #plan img {max-width:min(256px,100cqw - 118px)}
+}
+@media (max-height:700px) and (max-width:1100px) {
+  main:has(#around[aria-pressed=true]) :is(header,.toolbar) {padding-block:6px}
+  main:has(#around[aria-pressed=true]) .thumb {flex-basis:146px;display:flex;align-items:center;gap:8px}
+  main:has(#around[aria-pressed=true]) .thumb img {width:52px;height:36px}
+  main:has(#around[aria-pressed=true]) .thumb span {padding:0}
+}
+@media (max-height:460px) and (min-width:560px) and (max-width:1100px) {
+  main:has(#around[aria-pressed=true]) {grid-template-columns:min(352px,62vw) minmax(0,1fr);
+                                       grid-template-rows:auto max(208px,100dvh - 44px) auto}
+  main:has(#around[aria-pressed=true]) :is(header,.stage) {grid-column:1/-1}
+  main:has(#around[aria-pressed=true]) #reel {padding:4px}
 }
 .pane {position:absolute;inset:0;display:flex;overflow:hidden;scrollbar-width:none}
 .pane img {cursor:zoom-in;flex:none;margin:auto;user-select:none}
@@ -1546,6 +1571,46 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         ]
       },
       {
+        "id": "pano-nikon",
+        "title": "Nikon E1000",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-nikon-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-nikon.webp",
+        "thumb": "assets/rooms/sample/pano-nikon-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-nikon-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-nikon-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-nikon-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-nikon-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-nikon-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-nikon-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-nikon-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-nikon-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-nikon-sphere.webp",
+        "angles": [
+          0.24386532580018103,
+          -0.3925634436815419
+        ],
+        "point": [
+          0.4352272727272727,
+          0.23028985507246383
+        ],
+        "instrument": "./?task=nikon.switch"
+      },
+      {
         "id": "pano-bonder",
         "title": "Bonder aisle",
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-bonder-50.png",
@@ -1626,6 +1691,45 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "instrument": "./?task=transfer.align"
       },
       {
+        "id": "pano-chest",
+        "title": "Tool chest",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-chest-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-chest.webp",
+        "thumb": "assets/rooms/sample/pano-chest-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-chest.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-chest-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-chest-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-chest.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-chest-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-chest-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-chest.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-chest-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-chest-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-chest.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-chest-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-chest-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-chest-sphere.webp",
+        "angles": [
+          0.8694020933265639,
+          -0.5950716620738747
+        ],
+        "point": [
+          0.40727272727272723,
+          0.5172463768115942
+        ]
+      },
+      {
         "id": "pano-zeiss",
         "title": "Zeiss cart",
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-zeiss-50.png",
@@ -1666,6 +1770,45 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "instrument": "./?task=zeiss.switch"
       },
       {
+        "id": "pano-prep",
+        "title": "Preparation bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-prep-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-prep.webp",
+        "thumb": "assets/rooms/sample/pano-prep-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-prep.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-prep-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-prep-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-prep.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-prep-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-prep-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-prep.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-prep-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-prep-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-prep.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-prep-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-prep-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-prep-sphere.webp",
+        "angles": [
+          -3.0890541096300708,
+          -0.501967503391713
+        ],
+        "point": [
+          0.4034090909090909,
+          0.7605797101449275
+        ]
+      },
+      {
         "id": "pano-probe",
         "title": "Probe station",
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-probe-50.png",
@@ -1704,6 +1847,84 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           0.8002898550724638
         ],
         "instrument": "./?task=probe.full"
+      },
+      {
+        "id": "pano-olympus",
+        "title": "Olympus BX60",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-olympus-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-olympus.webp",
+        "thumb": "assets/rooms/sample/pano-olympus-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-olympus.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-olympus-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-olympus-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-olympus.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-olympus-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-olympus-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-olympus.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-olympus-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-olympus-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-olympus.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-olympus-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-olympus-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-olympus-sphere.webp",
+        "angles": [
+          1.7061720804938556,
+          -0.37695860573063233
+        ],
+        "point": [
+          0.6772727272727272,
+          0.6843478260869565
+        ]
+      },
+      {
+        "id": "pano-rack",
+        "title": "Stock rack",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-rack-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-rack.webp",
+        "thumb": "assets/rooms/sample/pano-rack-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-rack.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-rack-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/0/pano-rack-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-rack.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-rack-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/25/pano-rack-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-rack.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-rack-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/75/pano-rack-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-rack.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample-pano-rack-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/levels/100/pano-rack-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/sample/pano-rack-sphere.webp",
+        "angles": [
+          1.164204084333235,
+          -0.18128394660795288
+        ],
+        "point": [
+          0.7052272727272727,
+          0.562463768115942
+        ]
       }
     ],
     "films": [
@@ -1820,7 +2041,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-8.1.blend",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/sample.blend",
         "size": 216
       },
       {
@@ -1832,7 +2053,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Python tasks",
         "group": "All three rooms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/walkthroughs-python-8.1.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/walkthroughs-python.zip",
         "size": 304
       }
     ],
@@ -2204,6 +2425,22 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         ]
       },
       {
+        "id": "pano-glassware",
+        "title": "Glassware cabinets",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/litho-pano-glassware.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-glassware.webp",
+        "thumb": "assets/rooms/litho/pano-glassware-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-glassware-sphere.webp",
+        "angles": [
+          -2.35201041419027,
+          -0.021692849086708137
+        ],
+        "point": [
+          0.15044585987261147,
+          0.48328125000000005
+        ]
+      },
+      {
         "id": "pano-writer",
         "title": "Writing bench",
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/litho-pano-writer.png",
@@ -2220,6 +2457,54 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         ]
       },
       {
+        "id": "pano-microscope",
+        "title": "Nikon Optiphot",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/litho-pano-microscope.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-microscope.webp",
+        "thumb": "assets/rooms/litho/pano-microscope-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-microscope-sphere.webp",
+        "angles": [
+          1.654750000473015,
+          -0.3958226934320158
+        ],
+        "point": [
+          0.24738853503184713,
+          0.65203125
+        ]
+      },
+      {
+        "id": "pano-bath",
+        "title": "Water bath",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/litho-pano-bath.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-bath.webp",
+        "thumb": "assets/rooms/litho/pano-bath-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-bath-sphere.webp",
+        "angles": [
+          -0.5807563535676704,
+          -0.2990472754495892
+        ],
+        "point": [
+          0.12178343949044586,
+          0.21281250000000002
+        ]
+      },
+      {
+        "id": "pano-developer",
+        "title": "Developer hood",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/litho-pano-developer.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-developer.webp",
+        "thumb": "assets/rooms/litho/pano-developer-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-developer-sphere.webp",
+        "angles": [
+          -0.014562077392738284,
+          -0.2626895798380594
+        ],
+        "point": [
+          0.4024203821656051,
+          0.24328125000000006
+        ]
+      },
+      {
         "id": "pano-coater",
         "title": "Spin coater",
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/litho-pano-coater.png",
@@ -2233,6 +2518,22 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "point": [
           0.5528662420382165,
           0.2515625
+        ]
+      },
+      {
+        "id": "pano-clean_bench",
+        "title": "Clean bench",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/litho-pano-clean-bench.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-clean_bench.webp",
+        "thumb": "assets/rooms/litho/pano-clean_bench-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/litho/pano-clean_bench-sphere.webp",
+        "angles": [
+          -2.6134712810397764,
+          -0.26299483836089976
+        ],
+        "point": [
+          0.6978343949044586,
+          0.22953125000000005
         ]
       },
       {
@@ -2375,7 +2676,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/litho.blend",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/litho.blend",
         "size": 107
       },
       {
@@ -2387,7 +2688,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Python tasks",
         "group": "All three rooms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/walkthroughs-python-8.1.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/walkthroughs-python.zip",
         "size": 304
       }
     ],
@@ -3106,6 +3407,45 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         ]
       },
       {
+        "id": "pano-tools",
+        "title": "Probe cases and tools",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-tools-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/pano-tools.webp",
+        "thumb": "assets/rooms/afm/pano-tools-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/0/pano-tools.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-tools-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/0/pano-tools-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/25/pano-tools.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-tools-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/25/pano-tools-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/75/pano-tools.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-tools-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/75/pano-tools-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/100/pano-tools.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-tools-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/100/pano-tools-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/pano-tools-sphere.webp",
+        "angles": [
+          -0.567615966721029,
+          -0.3608818475533525
+        ],
+        "point": [
+          0.2667400881057269,
+          0.5879781420765028
+        ]
+      },
+      {
         "id": "pano-cypher",
         "title": "Cypher S",
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-pano-cypher-50.png",
@@ -3146,6 +3486,45 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "instrument": "./?task=afm.full"
       },
       {
+        "id": "pano-controller",
+        "title": "AFM controller",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-controller-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/pano-controller.webp",
+        "thumb": "assets/rooms/afm/pano-controller-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/0/pano-controller.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-controller-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/0/pano-controller-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/25/pano-controller.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-controller-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/25/pano-controller-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/75/pano-controller.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-controller-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/75/pano-controller-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/100/pano-controller.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-controller-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/100/pano-controller-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/pano-controller-sphere.webp",
+        "angles": [
+          -1.0353115380857483,
+          -0.2207783175786067
+        ],
+        "point": [
+          0.4834801762114537,
+          0.34153005464480873
+        ]
+      },
+      {
         "id": "pano-isolation",
         "title": "Isolation cabinet",
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-pano-isolation-50.png",
@@ -3182,6 +3561,45 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "point": [
           0.6299559471365639,
           0.6484517304189436
+        ]
+      },
+      {
+        "id": "pano-sink",
+        "title": "Sink and drying rack",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-sink-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/pano-sink.webp",
+        "thumb": "assets/rooms/afm/pano-sink-thumb.webp",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/0/pano-sink.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-sink-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/0/pano-sink-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/25/pano-sink.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-sink-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/25/pano-sink-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/75/pano-sink.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-sink-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/75/pano-sink-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/100/pano-sink.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm-pano-sink-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/levels/100/pano-sink-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-9/room-media/afm/pano-sink-sphere.webp",
+        "angles": [
+          -2.530070741467079,
+          -0.3583314768535665
+        ],
+        "point": [
+          0.802863436123348,
+          0.7823315118397085
         ]
       }
     ],
@@ -3236,7 +3654,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm.blend",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/afm.blend",
         "size": 95
       },
       {
@@ -3248,7 +3666,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Python tasks",
         "group": "All three rooms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/walkthroughs-python-8.1.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-9/walkthroughs-python.zip",
         "size": 304
       }
     ],
