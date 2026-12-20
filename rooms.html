@@ -42,6 +42,32 @@ h1 {margin:0;font-size:23px;letter-spacing:-.5px;font-weight:590}
 .selector {display:flex;padding:3px;background:#252d35;border-radius:6px}
 .selector button {color:var(--muted);border-radius:4px;padding:6px 14px}
 .selector [aria-pressed=true] {color:white;background:#46545f}
+#lighting {display:flex;align-items:center;gap:9px;max-width:100%;position:relative;
+           font-size:13px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+#lighting .selector {flex:1;min-width:0}
+#lighting label {flex:1;position:relative;text-align:center;border-radius:4px;
+                 min-width:0;width:45px;line-height:29px}
+#lighting label:hover {color:var(--paper)}
+#lighting input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#lighting input:disabled {cursor:default}
+#lighting label:has(:disabled) {opacity:.38}
+#lighting label:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:1px}
+#lighting label:has(:checked) {background:var(--accent);color:#0b2721}
+#lighting [aria-busy=true] label:has(:checked) {color:var(--accent);background:#344a48;
+                                              box-shadow:inset 0 -2px var(--accent)}
+#lighting [role=status] {position:absolute;pointer-events:none}
+#lighting [role=status]:not(:empty) {z-index:2;top:100%;right:0;color:var(--paper);
+  padding:8px 12px;border-radius:6px;background:#151b21ee;max-width:100%;white-space:normal}
+#walk #lighting {position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  width:max-content;padding:3px 4px 3px 12px;border-radius:7px;background:#151b21ee}
+#walk #lighting [role=status] {top:auto;bottom:100%}
+#walk:has(#lighting:not([hidden])) #walk-status {bottom:64px}
+@media (min-width:691px) {
+  header:has(#lighting:not([hidden])) > :first-child {flex:1 1 208px;min-width:0}
+  header:has(#lighting:not([hidden])) .actions {margin-left:0}
+}
+@media (max-width:690px) {header #lighting {order:3;width:min(370px,100%)}#lighting label {line-height:34px}}
+@media (max-width:375px) {#lighting {font-size:12px;gap:5px}}
 .bordered,summary {list-style:none;border:1px solid #47535d;border-radius:6px;padding:8px 12px}
 .bordered[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
 details {position:relative}
@@ -200,6 +226,11 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         <a id="instrument" hidden title="Open the live instrument simulator">Instrument tasks →</a>
       </div>
     </div>
+    <div id="lighting" hidden>
+      <span id="lighting-label">Ceiling lights</span>
+      <div class="selector" role="radiogroup" aria-labelledby="lighting-label"></div>
+      <span role="status"></span>
+    </div>
     <div class="actions">
       <div class="selector" id="tabs">
         <button id="around" hidden>360°</button>
@@ -262,14 +293,33 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
     "cables": 78,
     "photos": {},
     "referenceLabels": {},
-    "plan": "assets/rooms/sample/plan.webp",
+    "plan": "assets/rooms/sample/plan.webp?lab-rooms-8",
     "images": [
       {
         "id": "aisle",
         "title": "Central aisle",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample-aisle.png",
-        "image": "assets/rooms/sample/aisle.webp",
-        "thumb": "assets/rooms/sample/aisle-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-aisle-50.png",
+        "image": "assets/rooms/sample/aisle.webp?lab-rooms-8",
+        "thumb": "assets/rooms/sample/aisle-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/aisle.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-aisle-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/aisle.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-aisle-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/aisle.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-aisle-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/aisle.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-aisle-100.png"
+          }
+        }
       },
       {
         "id": "room",
@@ -309,9 +359,28 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "nikon",
         "title": "Nikon E1000",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample-nikon.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/sample/nikon.webp",
-        "thumb": "assets/rooms/sample/nikon-thumb.webp",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-nikon-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/nikon.webp",
+        "thumb": "assets/rooms/sample/nikon-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-nikon-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-nikon-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-nikon-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/nikon.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-nikon-100.png"
+          }
+        },
         "instrument": "./?task=nikon.switch"
       },
       {
@@ -441,9 +510,28 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "olympus_desk",
         "title": "Imaging computer",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample-olympus-desk.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/sample/olympus_desk.webp",
-        "thumb": "assets/rooms/sample/olympus_desk-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-desk-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/olympus_desk.webp",
+        "thumb": "assets/rooms/sample/olympus_desk-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/olympus_desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-desk-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/olympus_desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-desk-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/olympus_desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-desk-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/olympus_desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-desk-100.png"
+          }
+        }
       },
       {
         "id": "olympus_workspace",
@@ -451,6 +539,58 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample-olympus-workspace.png",
         "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/sample/olympus_workspace.webp",
         "thumb": "assets/rooms/sample/olympus_workspace-thumb.webp"
+      },
+      {
+        "id": "olympus_computer",
+        "title": "Olympus computer tower",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-computer-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/olympus_computer.webp",
+        "thumb": "assets/rooms/sample/olympus_computer-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/olympus_computer.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-computer-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/olympus_computer.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-computer-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/olympus_computer.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-computer-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/olympus_computer.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-olympus-computer-100.png"
+          }
+        }
+      },
+      {
+        "id": "light_switch",
+        "title": "Entrance light switch",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-light-switch-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/light_switch.webp",
+        "thumb": "assets/rooms/sample/light_switch-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-light-switch-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-light-switch-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-light-switch-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-light-switch-100.png"
+          }
+        }
       },
       {
         "id": "chest",
@@ -581,19 +721,61 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "south_controls",
         "title": "Bench controls",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample-south-controls.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/sample/south_controls.webp",
-        "thumb": "assets/rooms/sample/south_controls-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-south-controls-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/south_controls.webp",
+        "thumb": "assets/rooms/sample/south_controls-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/south_controls.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-south-controls-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/south_controls.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-south-controls-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/south_controls.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-south-controls-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/south_controls.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-south-controls-100.png"
+          }
+        }
       }
     ],
     "panoramas": [
       {
         "id": "pano-entrance",
         "title": "Entrance",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample-pano-entrance.png",
-        "image": "assets/rooms/sample/pano-entrance.webp",
-        "thumb": "assets/rooms/sample/pano-entrance-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/sample/pano-entrance-sphere.webp",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-entrance-50.png",
+        "image": "assets/rooms/sample/pano-entrance.webp?lab-rooms-8",
+        "thumb": "assets/rooms/sample/pano-entrance-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/pano-entrance.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-entrance-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/0/pano-entrance-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/pano-entrance.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-entrance-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/25/pano-entrance-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/pano-entrance.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-entrance-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/75/pano-entrance-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/pano-entrance.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-pano-entrance-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/levels/100/pano-entrance-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/sample/pano-entrance-sphere.webp",
         "angles": [
           -2.338557804851349,
           -0.16428839066096945
@@ -786,20 +968,20 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample.blend",
-        "size": 215
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample.blend",
+        "size": 218
       },
       {
         "title": "MuJoCo",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/sample-mujoco.zip",
-        "size": 186
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/sample-mujoco.zip",
+        "size": 188
       },
       {
         "title": "Python tasks",
         "group": "All three rooms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/walkthroughs-python.zip",
-        "size": 303
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/walkthroughs-python.zip",
+        "size": 304
       }
     ],
     "activities": [
@@ -1293,8 +1475,8 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Python tasks",
         "group": "All three rooms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/walkthroughs-python.zip",
-        "size": 303
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/walkthroughs-python.zip",
+        "size": 304
       }
     ],
     "activities": [
@@ -1339,14 +1521,33 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
     "cables": 20,
     "photos": {},
     "referenceLabels": {},
-    "plan": "assets/rooms/afm/plan.webp",
+    "plan": "assets/rooms/afm/plan.webp?lab-rooms-8",
     "images": [
       {
         "id": "overview",
         "title": "Microscope and controller",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/afm-overview.png",
-        "image": "assets/rooms/afm/overview.webp",
-        "thumb": "assets/rooms/afm/overview-thumb.webp",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-overview-50.png",
+        "image": "assets/rooms/afm/overview.webp?lab-rooms-8",
+        "thumb": "assets/rooms/afm/overview-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/0/overview.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-overview-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/25/overview.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-overview-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/75/overview.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-overview-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/100/overview.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-overview-100.png"
+          }
+        },
         "instrument": "./?task=afm.full"
       },
       {
@@ -1392,6 +1593,32 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/afm-entry.png",
         "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/afm/entry.webp",
         "thumb": "assets/rooms/afm/entry-thumb.webp"
+      },
+      {
+        "id": "light_switch",
+        "title": "Entrance light switch",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-light-switch-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/light_switch.webp",
+        "thumb": "assets/rooms/afm/light_switch-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/0/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-light-switch-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/25/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-light-switch-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/75/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-light-switch-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/100/light_switch.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-light-switch-100.png"
+          }
+        }
       },
       {
         "id": "cabinet",
@@ -1468,16 +1695,54 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "desktop",
         "title": "AFM workstation",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/afm-desktop.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/afm/desktop.webp",
-        "thumb": "assets/rooms/afm/desktop-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-desktop-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/desktop.webp",
+        "thumb": "assets/rooms/afm/desktop-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/0/desktop.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-desktop-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/25/desktop.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-desktop-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/75/desktop.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-desktop-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/100/desktop.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-desktop-100.png"
+          }
+        }
       },
       {
         "id": "preparation",
         "title": "Sample plates and cases",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/afm-preparation.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/afm/preparation.webp",
-        "thumb": "assets/rooms/afm/preparation-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-preparation-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/preparation.webp",
+        "thumb": "assets/rooms/afm/preparation-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/0/preparation.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-preparation-0.png"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/25/preparation.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-preparation-25.png"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/75/preparation.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-preparation-75.png"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/100/preparation.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-preparation-100.png"
+          }
+        }
       },
       {
         "id": "tools",
@@ -1512,10 +1777,33 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "pano-desk",
         "title": "Preparation desk",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/afm-pano-desk.png",
-        "image": "assets/rooms/afm/pano-desk.webp",
-        "thumb": "assets/rooms/afm/pano-desk-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-7/room-media/afm/pano-desk-sphere.webp",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-pano-desk-50.png",
+        "image": "assets/rooms/afm/pano-desk.webp?lab-rooms-8",
+        "thumb": "assets/rooms/afm/pano-desk-thumb.webp?lab-rooms-8",
+        "lighting": {
+          "50": {},
+          "0": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/0/pano-desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-pano-desk-0.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/0/pano-desk-sphere.webp"
+          },
+          "25": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/25/pano-desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-pano-desk-25.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/25/pano-desk-sphere.webp"
+          },
+          "75": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/75/pano-desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-pano-desk-75.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/75/pano-desk-sphere.webp"
+          },
+          "100": {
+            "image": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/100/pano-desk.webp",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-pano-desk-100.png",
+            "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/levels/100/pano-desk-sphere.webp"
+          }
+        },
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/lab-rooms-8/room-media/afm/pano-desk-sphere.webp",
         "angles": [
           -0.821677607246836,
           -0.21703884146336033
@@ -1610,20 +1898,20 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/afm.blend",
-        "size": 96
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm.blend",
+        "size": 95
       },
       {
         "title": "MuJoCo",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/afm-mujoco.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/afm-mujoco.zip",
         "size": 61
       },
       {
         "title": "Python tasks",
         "group": "All three rooms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-7/walkthroughs-python.zip",
-        "size": 303
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-8/walkthroughs-python.zip",
+        "size": 304
       }
     ],
     "activities": [
@@ -3005,6 +3293,182 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
   }
 ]</script>
 <script>
+// Top-level media are the half-power render. All other levels use the same
+// projection, geometry and depth, with separately rendered illumination.
+function createLighting() {
+  const levels = [0, 25, 50, 75, 100];
+  const preferences = new Map();
+  const panel = element('lighting');
+  const group = panel.querySelector('[role=radiogroup]');
+  const message = panel.querySelector('[role=status]');
+  const controls = new Map();
+  let shot, media, storageKey, request;
+
+  for (const level of levels) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'ceiling';
+    input.value = level;
+    input.onclick = () => change(level);
+    label.append(input, level + '%');
+    group.append(label);
+    controls.set(level, input);
+  }
+  // Leave arrow keys to native radio navigation, including disabled options.
+  group.onkeydown = event => {
+    if (event.key.startsWith('Arrow')) event.stopPropagation();
+  };
+  const actions = document.querySelector('header .actions');
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === element('walk')) element('walk').append(panel);
+    else actions.before(panel);
+  });
+
+  function preference() {
+    if (preferences.has(storageKey)) return preferences.get(storageKey);
+    try {
+      const stored = localStorage.getItem(storageKey);
+      if (stored !== null) return Number(stored);
+    } catch { /* Storage can be blocked in embedded galleries. */ }
+    return 50;
+  }
+  function remember(level) {
+    preferences.set(storageKey, level);
+    try { localStorage.setItem(storageKey, level) } catch { /* Use the in-memory preference. */ }
+  }
+  function available(level) {
+    if (!shot?.lighting) return false;
+    if (level === 50) return true;
+    const files = shot.lighting[level];
+    if (shot.assets) return !!files?.assets;
+    return !!(files?.image && files.file && (!shot.panorama || files.panorama));
+  }
+  function select(level) {
+    controls.get(level).checked = true;
+    return {...shot, ...shot.lighting[level], ceiling:level};
+  }
+  function cancel() {
+    request?.abort();
+    request = null;
+    group.removeAttribute('aria-busy');
+    message.textContent = '';
+  }
+  function prepare(scene, next) {
+    cancel();
+    shot = next;
+    media = null;
+    render.style.cursor = '';
+    render.title = '';
+    panel.hidden = !levels.some(level => level !== 50 && available(level));
+    if (panel.hidden) return next;
+    storageKey = 'qlab/ceiling/' + scene.id;
+    for (const [level, input] of controls) input.disabled = !available(level);
+    const saved = preference();
+    media = select(controls.has(saved) && available(saved) ? saved : 50);
+    return media;
+  }
+
+  async function change(level) {
+    cancel();
+    remember(level);
+    if (level === media.ceiling) return;
+    const next = select(level);
+    request = new AbortController();
+    const {signal} = request;
+    group.setAttribute('aria-busy', 'true');
+    const slow = setTimeout(() => {
+      if (!signal.aborted) message.textContent = 'Loading ' + level + '% lighting…';
+    }, 750);
+    try {
+      if (shot.assets) {
+        const relight = await benchReady;
+        if (signal.aborted) return;
+        // A failed initial load leaves no running model to preserve.
+        if (!relight) {
+          show();
+          return;
+        }
+        await relight(next, signal);
+      } else {
+        const image = new Image();
+        signal.addEventListener('abort', () => image.removeAttribute('src'), {once:true});
+        if (next.panorama) image.crossOrigin = 'anonymous';
+        image.src = next.panorama || next.image;
+        await image.decode();
+        if (signal.aborted) return;
+        if (next.panorama) walk.relight(next, image);
+        else render.src = next.image;
+        setDownload(next);
+        if (render.parentElement.classList.contains('zoomed')) loadOriginal();
+      }
+      if (!signal.aborted) {
+        media = next;
+        message.textContent = '';
+      }
+    } catch {
+      if (signal.aborted) return;
+      controls.get(media.ceiling).checked = true;
+      remember(media.ceiling);
+      message.textContent = 'Unable to load ' + level + '% lighting. Try again.';
+    } finally {
+      clearTimeout(slow);
+      if (!signal.aborted) {
+        request = null;
+        group.removeAttribute('aria-busy');
+      }
+    }
+  }
+
+  // A saved selection may refer to media temporarily unavailable on this
+  // device. Retry the default once on entry to a view.
+  function fallback(failed) {
+    if (!media || failed !== media) return false;
+    if (request) {
+      // A newer choice arrived while the initial lighting was loading.
+      show();
+      return true;
+    }
+    if (media.ceiling === 50) return false;
+    remember(50);
+    show();
+    message.textContent = 'Unable to load ' + failed.ceiling + '% lighting. Using 50%.';
+    return true;
+  }
+  render.addEventListener('error', () => {
+    if (!render.parentElement.hidden && render.getAttribute('src') === media?.image) fallback(media);
+  });
+
+  // The five physical keys are centered in a calibrated front view. Use the
+  // fitted image rectangle so letterboxing, scroll and zoom have no effect.
+  function keyAt(event) {
+    if (!media || shot.id !== 'light_switch' || !render.naturalWidth) return;
+    const rect = render.getBoundingClientRect();
+    const width = Math.min(rect.width, rect.height * render.naturalWidth/render.naturalHeight);
+    // Project the 14 mm key pitch at 365 mm through a 55 mm lens (36 mm gate).
+    const pitch = width * (14/365) * (55/36);
+    const x = event.clientX - rect.left - rect.width/2;
+    const y = event.clientY - rect.top - rect.height/2;
+    if (Math.abs(x) > .08*width || Math.abs(y) >= 2.5*pitch) return;
+    return controls.get(levels[Math.round(2 - y/pitch)]);
+  }
+  render.addEventListener('pointermove', event => {
+    if (shot?.id !== 'light_switch') return;
+    const key = !event.buttons && keyAt(event);
+    render.style.cursor = key ? (key.disabled ? 'not-allowed' : 'pointer') : '';
+    render.title = key ? 'Ceiling lights · ' + key.value + '%' : '';
+  });
+  function press(event) {
+    const key = keyAt(event);
+    if (!key) return false;
+    key.click();
+    return true;
+  }
+  return {prepare, fallback, press};
+}
+
+</script>
+<script>
 // Project north-facing Cycles panoramas with a level, variable-FOV camera.
 function panoramaRenderer(canvas) {
   const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false});
@@ -3053,7 +3517,6 @@ function panoramaRenderer(canvas) {
     texture = null;
   }
   function load(image) {
-    clear();
     const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), navigator.deviceMemory <= 4 ? 4096 : 8192);
     if (image.naturalWidth > limit) {
       const copy = document.createElement('canvas');
@@ -3062,13 +3525,21 @@ function panoramaRenderer(canvas) {
       copy.getContext('2d').drawImage(image, 0, 0, copy.width, copy.height);
       image = copy;
     }
-    texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
+    const next = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, next);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
-    if (gl.getError() !== gl.NO_ERROR) throw new Error('Unable to display this panorama.');
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+      if (gl.getError() !== gl.NO_ERROR) throw new Error('Unable to display this panorama.');
+    } catch (error) {
+      gl.deleteTexture(next);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      throw error;
+    }
+    clear();
+    texture = next;
   }
   function draw(yaw, pitch, zoom) {
     if (!texture || !canvas.clientHeight) return;
@@ -3095,7 +3566,7 @@ function createWalkthrough() {
   const status = element('walk-status');
   const map = element('plan');
   const buttons = element('walk-tools');
-  let scene, view, renderer, marker, pending, yaw, pitch, zoom;
+  let scene, view, media, renderer, marker, pending, yaw, pitch, zoom;
   let mapVisible = false;
   const pointers = new Map();
 
@@ -3193,19 +3664,37 @@ function createWalkthrough() {
   };
   new ResizeObserver(() => { if (view) draw() }).observe(canvas);
 
-  async function show(room, next) {
+  function relight(next, image) {
+    renderer.load(image);
+    if (pending && pending !== image) pending.removeAttribute('src');
+    pending = null;
+    media = next;
+    panel.style.backgroundImage = 'url("' + media.image + '")';
+    if (canvas.hidden) {
+      makeMap();
+      canvas.hidden = buttons.hidden = false;
+      canvas.setAttribute('aria-label', view.title + '. Arrow keys turn. Plus and minus zoom. Home resets.');
+      const touch = matchMedia('(pointer: coarse)').matches;
+      status.textContent = touch ? 'Drag to turn · Pinch to zoom' : 'Drag to turn · Scroll to zoom';
+    }
+    draw();
+  }
+  async function show(room, next, selected = next) {
     if (pending) pending.removeAttribute('src');
     pending = null;
     renderer?.clear();
     scene = room;
+    const moved = view !== next;
     view = next;
+    media = selected;
     panel.hidden = !next;
     pointers.clear();
     if (!next) {
       if (document.fullscreenElement === panel) document.exitFullscreen();
       return;
     }
-    panel.style.backgroundImage = 'url("' + next.image + '")';
+    if (moved) center();
+    panel.style.backgroundImage = 'url("' + media.image + '")';
     canvas.hidden = buttons.hidden = map.hidden = true;
     status.hidden = false;
     status.textContent = 'Loading 360° view…';
@@ -3213,18 +3702,13 @@ function createWalkthrough() {
     try {
       renderer ||= panoramaRenderer(canvas);
       image.crossOrigin = 'anonymous';
-      image.src = next.panorama;
+      image.src = media.panorama;
       await image.decode();
       if (pending !== image) return;
-      renderer.load(image);
-      makeMap();
-      canvas.hidden = buttons.hidden = false;
-      canvas.setAttribute('aria-label', next.title + '. Arrow keys turn. Plus and minus zoom. Home resets.');
-      center();
-      const touch = matchMedia('(pointer: coarse)').matches;
-      status.textContent = touch ? 'Drag to turn · Pinch to zoom' : 'Drag to turn · Scroll to zoom';
+      relight(media, image);
     } catch (error) {
       if (pending !== image) return;
+      if (renderer && lighting?.fallback(selected)) return;
       status.textContent = location.protocol === 'file:'
         ? 'Serve this gallery over HTTP to look around.'
         : '360° view unavailable. Select Stills or another viewpoint.';
@@ -3239,8 +3723,8 @@ function createWalkthrough() {
     status.hidden = false;
     status.textContent = 'Restoring 360° view…';
   });
-  canvas.addEventListener('webglcontextrestored', () => show(scene, view));
-  return show;
+  canvas.addEventListener('webglcontextrestored', () => show(scene, view, media));
+  return {show, relight};
 }
 
 </script>
@@ -3260,8 +3744,9 @@ function navigate(scene, shot) {
   location.hash = scene.id + '/' + shot.id;
 }
 const walk = scenes.some(s => s.panoramas?.length) ? createWalkthrough() : null;
-let benchSession;
-async function openBench(view) {
+const lighting = typeof createLighting === 'function' ? createLighting() : null;
+let benchSession, benchReady;
+async function openBench(view, media) {
   benchSession?.abort();
   const panel = element('bench');
   panel.hidden = !view;
@@ -3274,13 +3759,14 @@ async function openBench(view) {
   benchSession = new AbortController();
   const signal = benchSession.signal;
   try {
-    const module = await import('./rooms-bench.js?lab-rooms-7');
-    if (!signal.aborted) await module.open(panel, view, signal);
+    const module = await import('./rooms-bench.js?lab-rooms-8');
+    if (!signal.aborted) return await module.open(panel, view, signal, media);
   } catch (error) {
     if (!signal.aborted) {
+      if (lighting?.fallback(media)) return;
       status.textContent = 'Unable to open this work area. ' + (error.message || '');
       reset.disabled = false;
-      reset.onclick = () => openBench(view);
+      reset.onclick = () => { benchReady = openBench(view, media) };
     }
   }
 }
@@ -3372,16 +3858,20 @@ function magnify(image,event) {
   const y = event ? event.clientY - top - height/2 : 0;
   area.scrollTo((w-width)/2 + factor*x,(h-height)/2 + factor*y);
   syncZoom();
+  if (image === render) loadOriginal();
+}
+function loadOriginal() {
   // Keep the fast preview while loading the fine surface detail for close-ups.
-  const shot = views[index];
-  if (image === render && room.panoramas && shot.file?.endsWith('.png') &&
-      image.getAttribute('src') !== shot.file) {
-    const original = new Image();
-    original.src = shot.file;
-    original.decode().then(() => {
-      if (views[index] === shot && area.classList.contains('zoomed')) image.src = shot.file;
-    }).catch(() => { /* Keep the preview if the download is unavailable. */ });
-  }
+  const full = element('full');
+  const file = full.getAttribute('href');
+  if (!room.panoramas || !file?.split('?')[0].endsWith('.png') || render.getAttribute('src') === file) return;
+  const original = new Image();
+  original.src = file;
+  original.decode().then(() => {
+    if (full.getAttribute('href') === file && render.parentElement.classList.contains('zoomed')) {
+      render.src = file;
+    }
+  }).catch(() => { /* Keep the preview if the download is unavailable. */ });
 }
 for (const image of [render, reference]) {
   const area = image.parentElement;
@@ -3400,7 +3890,10 @@ for (const image of [render, reference]) {
     if (dragging) area.scrollTo(start.left-dx,start.top-dy);
   };
   image.onlostpointercapture = () => { start = null };
-  image.onclick = event => { if (!dragging) magnify(image,event) };
+  image.onclick = event => {
+    if (dragging || (image === render && lighting?.press(event))) return;
+    magnify(image,event);
+  };
 }
 zoom.onclick = () => {
   if (document.querySelector('.pane.zoomed')) return fit();
@@ -3421,6 +3914,17 @@ function compare() {
   element('compare').setAttribute('aria-pressed',comparing);
   element('tag').hidden = element('source').hidden = !available || !comparing;
   if (available && comparing) photo();
+}
+function setDownload(view, movie = false) {
+  const full = element('full');
+  full.href = view.file;
+  if (view.panorama) {
+    full.textContent = 'Panorama';
+    full.title = 'Full-resolution equirectangular render';
+    return;
+  }
+  full.textContent = movie ? 'Full MP4' : 'Full PNG';
+  full.title = movie ? 'Full-resolution video' : 'Full-resolution render';
 }
 function show() {
   const [station, shot] = location.hash.slice(1).split('/');
@@ -3483,6 +3987,7 @@ function show() {
   }
   index = Math.max(0,views.findIndex(item => item.id === shot));
   const view = views[index];
+  const media = lighting?.prepare(room, movie ? null : view) || view;
   const instrument = view.instrument || room.instrument;
   element('instrument').hidden = !instrument;
   if (instrument) {
@@ -3495,20 +4000,14 @@ function show() {
   if (movie && view.outcome) element('count').textContent = view.outcome;
   element('grade').hidden = !view.grade;
   if (view.grade) element('grade').href = view.grade;
-  element('full').textContent = movie ? 'Full MP4' : 'Full PNG';
-  element('full').title = movie ? 'Full-resolution video' : 'Full-resolution render';
-  element('full').href = view.file;
-  if (around) {
-    element('full').textContent = 'Panorama';
-    element('full').title = 'Full-resolution equirectangular render';
-  }
+  setDownload(media, movie);
   document.title = room.title + ' · ' + view.title + ' · Quantum Lab';
   const video = element('film');
   video.pause();
   video.hidden = !movie;
   zoom.hidden = render.parentElement.hidden = movie || around || interactive;
-  if (walk) walk(room, around ? view : null);
-  openBench(interactive ? view : null);
+  walk?.show(room, around ? view : null, media);
+  benchReady = openBench(interactive ? view : null, media);
   element('video-fallback').hidden = true;
   if (movie) {
     video.poster = view.image;
@@ -3517,7 +4016,7 @@ function show() {
   } else {
     video.removeAttribute('src');
     video.load();
-    render.src = view.image;
+    render.src = media.image;
     render.alt = room.title + ', rendered ' + view.title;
     element('photo').value = room.photos[view.photo] ? view.photo : Object.keys(room.photos)[0];
   }

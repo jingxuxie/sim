@@ -36,6 +36,45 @@ function lightProbe(bytes) {
   return map;
 }
 
+function referencePrefix(spec) {
+  if (spec.travel) return 'tray-';
+  if (spec.cabinet || spec.access) return 'closed-';
+}
+
+async function lighting(media, spec, signal) {
+  const base = media.assets + '/';
+  const prefix = referencePrefix(spec);
+  async function photograph(file) {
+    const image = new Image();
+    const cancel = () => image.removeAttribute('src');
+    signal.addEventListener('abort', cancel, {once:true});
+    image.crossOrigin = 'anonymous';
+    image.src = base + file;
+    try {
+      await image.decode();
+      return image;
+    } finally {
+      signal.removeEventListener('abort', cancel);
+    }
+  }
+  const [color, reference, bytes] = await Promise.all([
+    photograph('color.webp'), prefix && photograph(prefix+'color.webp'), read(base+'probe.hdr', signal)
+  ]);
+  signal.throwIfAborted();
+  const level = media.ceiling ?? (media.lighting ? 50 : 100);
+  return {color, reference, probe:lightProbe(bytes), level};
+}
+
+// Compiled projection shaders keep references to these texture objects.
+// Change their pixels in place, including the closed door or tray projection.
+function setImage(texture, image) {
+  if (texture.image && (texture.image.width !== image.width || texture.image.height !== image.height)) {
+    texture.dispose();
+  }
+  texture.image = image;
+  texture.needsUpdate = true;
+}
+
 function backdrop(camera, color, depth, shadow, sideDial) {
   const material = new THREE.ShaderMaterial({
     uniforms: {
@@ -144,10 +183,22 @@ function handlingTexture() {
   return map;
 }
 
-function finish(material, tile, spec, disc) {
+// Match Blender's low-light camera response before AgX. The room probe is
+// linear. Projected photographs are already exposed and get mixed in later.
+function cameraResponse(shader, lowLight) {
+  shader.uniforms.lowLight = lowLight;
+  shader.fragmentShader = 'uniform bool lowLight;\n' + shader.fragmentShader.replace(
+    '#include <tonemapping_fragment>', `
+      if (lowLight) gl_FragColor.rgb = pow(max(gl_FragColor.rgb, vec3(0.)), vec3(.62));
+      #include <tonemapping_fragment>
+    `);
+}
+
+function finish(material, tile, spec, disc, lowLight) {
   const name = material.name.replace('Room · ', '');
   const protectedFinish = material.map || /wafer|silicon|glass|resist|ink|label|paper/.test(name);
   material.onBeforeCompile = shader => {
+    cameraResponse(shader, lowLight);
     shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', `
         #include <dithering_fragment>
         // Keep shading in bright steel and paper after the AgX shoulder.
@@ -269,7 +320,7 @@ function finish(material, tile, spec, disc) {
 // Reflective drawer fronts travel along a single axis. Project the measured
 // enamel and steel finish along the rail, checking visibility in the bake.
 // The loose cases cast soft contact shadows at their current poses.
-function chestFinish(bench, tray, travel) {
+function chestFinish(bench, tray, travel, lowLight) {
   const contents = [], drawers = [];
   for (const part of bench.parts.values()) {
     if (part.drawer) {
@@ -293,6 +344,7 @@ function chestFinish(bench, tray, travel) {
       if (!node.material) return;
       node.material = node.material.clone();
       node.material.onBeforeCompile = shader => {
+        cameraResponse(shader, lowLight);
         Object.assign(shader.uniforms, {
           trayColor:{value:tray.color}, trayDepth:{value:tray.depth}, slide:{value:shift},
           base:{value:contents.map(s => s.start)}, edge:{value:contents.map(s => s.edge)}
@@ -345,7 +397,7 @@ function chestFinish(bench, tray, travel) {
   };
 }
 
-function workArea(panel, spec, bench, color, depth, reference, probe, parts, signal) {
+function workArea(panel, spec, bench, depth, reference, lights, parts, signal) {
   const world = new THREE.Scene();
   const aspect = spec.width / spec.height;
   const fov = (360/Math.PI)*Math.atan(18/(aspect*spec.lens));
@@ -354,7 +406,7 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
   camera.up.set(0,0,1);
   camera.lookAt(...spec.center);
   camera.updateMatrixWorld();
-  world.environment = probe;
+  const color = new THREE.Texture();
   const shadow = new THREE.Vector4(0,0,0,0);
   const knob = bench.parts.get('optiphot_focus');
   const stage = bench.parts.get('olympus_x');
@@ -363,18 +415,29 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
   const tile = handlingTexture();
   const disc = bench.parts.get('sample_disc');
   const discBase = disc && new THREE.Vector3();
+  const lowLight = {value:false};
   parts.traverse(node => {
     if (node.userData.part) bench.parts.get(node.userData.part).node = node;
-    if (node.material) finish(node.material, tile, spec, discBase);
+    if (node.material) finish(node.material, tile, spec, discBase, lowLight);
   });
   const microscope = Boolean(spec.optics);
+  let beam;
   if (microscope) {
     // The column shades the probe from lights reflected by the white casing.
     const amber = spec.name==='litho';
-    const beam = new THREE.DirectionalLight(amber ? 0xffcf95 : 0xfff8ee, amber ? 2.1 : .67);
+    beam = new THREE.DirectionalLight(amber ? 0xffcf95 : 0xfff8ee, amber ? 2.1 : .67);
     beam.position.set(-.49, .13, amber ? .63 : .071);
     world.add(beam);
   }
+  function setLighting(bake) {
+    lowLight.value = bake.level === 0;
+    setImage(color, bake.color);
+    if (reference) setImage(reference.color, bake.reference);
+    world.environment?.dispose();
+    world.environment = bake.probe;
+    if (beam && spec.name === 'sample') beam.intensity = .67 * bake.level / 100;
+  }
+  setLighting(lights);
   const flexible = Boolean(spec.soft || spec.lead);
   const jointControls = microscope || Boolean(spec.cabinet || spec.access) || flexible;
   if (microscope || spec.cabinet || spec.access) {
@@ -384,7 +447,8 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
   }
   const updateCamera = microscope ? cameraView(panel,bench,signal) : null;
   const isChest = Boolean(spec.travel);
-  const updateSurface = isChest ? chestFinish(bench, reference, spec.travel) : bench.finish?.(reference, background);
+  const updateSurface = isChest ? chestFinish(bench, reference, spec.travel, lowLight) :
+                                  bench.finish?.(reference, background);
   const surface = panel.querySelector('.bench-image');
   surface.style.aspectRatio = aspect;
   const target = panel.querySelector('.bench-goal');
@@ -586,7 +650,7 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
       node.material?.map?.dispose();
       node.material?.dispose();
     });
-    for (const map of [color, depth, probe]) map.dispose();
+    for (const map of [color, depth, world.environment]) map.dispose();
     tile.dispose();
     reference?.color.dispose();
     reference?.depth.dispose();
@@ -596,6 +660,12 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
     bench.dispose();
   }, {once:true});
   controls();
+  return async (media, request) => {
+    const bake = await lighting(media, spec, request);
+    if (signal.aborted || request.aborted) return;
+    setLighting(bake);
+    renderer.render(world, camera);
+  };
 }
 
 function depthMap(z, spec) {
@@ -605,24 +675,21 @@ function depthMap(z, spec) {
   return depth;
 }
 
-export async function open(panel, view, signal) {
+export async function open(panel, view, signal, media = view) {
   const base = view.assets + '/';
-  const [mj, data, model, color, z, lights] = await Promise.all([
-    engine(), read(base+'scene.json', signal),
+  const settings = read(base+'scene.json', signal).then(data => JSON.parse(new TextDecoder().decode(data)));
+  const [mj, spec, model, z, lights, distances] = await Promise.all([
+    engine(), settings,
     ['soft','lead'].includes(view.id) ? null : read(base+'moving.glb', signal),
-    new THREE.TextureLoader().loadAsync(base+'color.webp'), read(base+'depth.bin', signal),
-    read(base+'probe.hdr', signal)
+    read(base+'depth.bin', signal),
+    settings.then(spec => lighting(media, spec, signal)),
+    settings.then(spec => {
+      const prefix = referencePrefix(spec);
+      return prefix && read(base+prefix+'depth.bin', signal);
+    })
   ]);
-  const spec = JSON.parse(new TextDecoder().decode(data));
   const parts = model ? (await new GLTFLoader().parseAsync(model,'')).scene : null;
-  let reference;
-  if (spec.travel || spec.cabinet || spec.access) {
-    const prefix = base + (spec.travel ? 'tray-' : 'closed-');
-    const [color, distances] = await Promise.all([
-      new THREE.TextureLoader().loadAsync(prefix+'color.webp'), read(prefix+'depth.bin',signal)
-    ]);
-    reference = {color, depth:depthMap(distances, spec)};
-  }
+  const reference = distances && {color:new THREE.Texture(), depth:depthMap(distances, spec)};
   let Workspace = spec.optics ? Microscope : Bench;
   if (spec.cabinet) Workspace = (await import('./rooms-cabinet.js')).Cabinet;
   if (spec.access) Workspace = (await import('./rooms-access.js')).Access;
@@ -631,7 +698,7 @@ export async function open(panel, view, signal) {
   if (signal.aborted) return;
   const bench = new Workspace(mj, spec);
   try {
-    workArea(panel, spec, bench, color, depthMap(z,spec), reference, lightProbe(lights), parts || bench.mesh(), signal);
+    return workArea(panel, spec, bench, depthMap(z,spec), reference, lights, parts || bench.mesh(), signal);
   } catch (error) {
     bench.dispose();
     throw error;
