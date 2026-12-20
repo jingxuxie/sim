@@ -1,0 +1,55 @@
+{
+  "task": "litho.unload_bottle",
+  "scene": "litho",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "bottles",
+  "time_s": 11.899999999998844,
+  "fps": 25.0,
+  "frames": 299,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 11.984622562937885,
+    "goal_xyz_m": [
+      5.435691386997144,
+      5.676316587420222,
+      0.91
+    ],
+    "bilateral_lift_m": 0.17964833215221465,
+    "height_m": -1.079216964461338e-06,
+    "placement_m": 0.00032626059472420644,
+    "tilt_rad": 1.7756782901008428e-07,
+    "speed_m_s": 7.038669233151365e-08,
+    "disturbance_m": 0.0003206569708184896,
+    "clearance_m": 0.11393094461762132,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 11.984622562937885,
+    "peak_penetration_m": 4.731927386640862e-05,
+    "contact_steps": 6305,
+    "bilateral_steps": 6299,
+    "pairs": {
+      "right_right_pad_2 / room/sample_bin_0/4": 2.933040382558625,
+      "right_right_pad_3 / room/sample_bin_0/4": 3.862677466197297,
+      "right_right_pad_5 / room/sample_bin_0/4": 3.123346902620282,
+      "right_left_pad_2 / room/sample_bin_0/4": 3.6991470713709895,
+      "right_left_pad_3 / room/sample_bin_0/4": 3.3970763902611427,
+      "right_left_pad_4 / room/sample_bin_0/4": 3.201627189332636,
+      "right_left_pad_5 / room/sample_bin_0/4": 2.4572824507262605,
+      "right_right_pad_4 / room/sample_bin_0/4": 2.6712226834020396
+    },
+    "unexpected": {},
+    "steps": 11900
+  }
+}

@@ -131,11 +131,11 @@ function foldLighting(sheet, background) {
           float raised = smoothstep(.002,.219,posed.z - ${sheet.settings.surfaceZ.toFixed(6)});
           float probe = dot(facing,vec3(.59,-.20,.61));
           float light = .56*upward + max(probe,-.06) - .34*raised - .86*shadow - .65*edge;
-          outgoingLight.r += (.32-.10*shadow)*outgoingLight.g;
-          outgoingLight *= vec3(.71,.83,1.18)*exp2(light);
+          outgoingLight.r += (.24-.09*shadow)*outgoingLight.g;
+          outgoingLight *= vec3(.67,.81,1.15)*exp2(light);
         } else {
           float light = dot(facing,vec3(-.05,.08,.82)) - .30*shadow - .81*edge;
-          outgoingLight *= vec3(.81,.86,.88)*exp2(light);
+          outgoingLight *= vec3(.75,.80,.82)*exp2(light);
         }
         #include <opaque_fragment>
       `);
@@ -159,22 +159,18 @@ function foldLighting(sheet, background) {
   };
 }
 
-export class Sheet extends Assembly {
+class Flexible extends Assembly {
   constructor(mj, spec) {
     super(mj, spec);
-    this.settings = spec.soft;
+    this.settings = spec.soft || spec.lead;
     this.center = new THREE.Vector3(...spec.center);
     const view = this.center.clone().sub(new THREE.Vector3(...spec.eye));
     this.width = view.length()*36/spec.lens;
     this.right = view.normalize().cross(up);
     this.vertical = this.width/this.right.length();
     this.right.normalize();
-    this.mass = Array.from(this.parts.values()).reduce((sum, p) => sum+p.mass, 0);
     this.owners = vertexOwners(this.m);
     this.scene = new mj.MjvScene(this.m, 1);
-    this.glove = spec.name === 'afm';
-    this.help = this.glove ? 'Lift and drop the glove with Space.' : 'Lift and drop the lens tissue with Space.';
-    this.reset();
   }
 
   reset() {
@@ -182,8 +178,28 @@ export class Sheet extends Assembly {
     this.mj.mj_forward(this.m, this.d);
     this.grip = null;
     this.clear = false;
-    this.hang = 0;
+    this.maximum = 0;
     this.update();
+  }
+
+  release(tapped) {
+    if (tapped) {
+      this.raise(this.grip.target);
+    } else {
+      this.grip = null;
+      this.d.xfrc_applied.fill(0);
+    }
+  }
+
+  nudge(event) {
+    if (event.code !== 'Space' || event.repeat) return false;
+    if (this.grip) {
+      this.release(false);
+    } else {
+      this.pick(this.gripPoint());
+      this.release(true);
+    }
+    return true;
   }
 
   mesh() {
@@ -204,7 +220,7 @@ export class Sheet extends Assembly {
   }
 
   finish(reference, background) {
-    const castShadow = foldLighting(this, background);
+    const castShadow = this.lighting?.(background);
     const supports = this.settings.supports || [];
     return () => {
       const geo = this.surface.geometry;
@@ -214,7 +230,7 @@ export class Sheet extends Assembly {
       for (const support of supports) pressFolds(position.array, support);
       position.needsUpdate = normal.needsUpdate = true;
       geo.computeBoundingSphere();
-      castShadow(geo);
+      castShadow?.(geo);
     };
   }
 
@@ -229,9 +245,72 @@ export class Sheet extends Assembly {
     const inertia = this.m.body_inertia.subarray(3*part.id,3*part.id+3);
     const drag = 105*Math.min(...inertia);
     this.clear = false;
-    this.hang = 0;
+    this.maximum = 0;
     this.grip = {part, start, drag, target:start.clone(), aim:start.clone(), previous:start.clone()};
     return this.grip;
+  }
+
+  advance(ticks) {
+    const {m,d,mj,grip} = this, dt = m.opt.timestep;
+    const {stiffness, damping, limit} = this.pinch;
+    const point = new THREE.Vector3(), delta = new THREE.Vector3();
+    for (let j=0; j<ticks; j++) {
+      if (grip) {
+        const {part, aim, target, previous} = grip;
+        mj.mj_kinematics(m,d);
+        point.fromArray(d.xipos,3*part.id);
+        aim.add(delta.subVectors(target,aim).clampLength(0,.36*dt));
+        // Dampen the COM velocity. Limit the impulse even at a fingertip.
+        const drag = Math.min(damping, .78*part.mass/dt);
+        delta.subVectors(previous,point).multiplyScalar(drag/dt);
+        previous.copy(point);
+        delta.addScaledVector(point.sub(aim),-stiffness);
+        delta.clampLength(0,limit).toArray(d.xfrc_applied,6*part.id);
+        // Friction at the pinch slows the free spin without setting an angle.
+        delta.fromArray(d.cvel,6*part.id).multiplyScalar(-grip.drag);
+        delta.clampLength(0,.32*part.mass).toArray(d.xfrc_applied,6*part.id+3);
+      }
+      mj.mj_step(m,d);
+    }
+    mj.mj_kinematics(m,d);
+    this.update();
+  }
+
+  dispose() {
+    this.shadowMap?.dispose();
+    this.scene.delete();
+    super.dispose();
+  }
+}
+
+export class Sheet extends Flexible {
+  constructor(mj, spec) {
+    super(mj, spec);
+    const mass = [...this.parts.values()].reduce((sum, p) => sum+p.mass, 0);
+    this.pinch = {stiffness:1200*mass, damping:62*mass, limit:30*mass};
+    this.glove = spec.name === 'afm';
+    this.help = this.glove ? 'Lift and drop the glove with Space.' : 'Lift and drop the lens tissue with Space.';
+    this.reset();
+  }
+
+  lighting(background) {
+    return foldLighting(this, background);
+  }
+
+  gripPoint() {
+    if (this.glove) return this.settings.root;
+    const pos = this.d.xipos;
+    let point = this.parts.get(this.settings.root);
+    for (const part of this.parts.values()) {
+      if (pos[3*part.id+2] > pos[3*point.id+2]) point = part;
+    }
+    return point.name;
+  }
+
+  raise(target) {
+    target.z = this.settings.surfaceZ+this.settings.lift;
+    // Carry the lifted cuff above the clear part of the preparation desk.
+    if (this.glove) target.lerp(this.center.clone().setZ(target.z), .72);
   }
 
   drag(dy, dx, size) {
@@ -242,62 +321,6 @@ export class Sheet extends Assembly {
     target.copy(start).addScaledVector(this.right, shift);
     const high = this.settings.surfaceZ+this.settings.lift;
     target.z = THREE.MathUtils.clamp(start.z + dy*this.vertical/size, start.z, high);
-  }
-
-  release(tapped) {
-    if (tapped) {
-      this.grip.target.z = this.settings.surfaceZ+this.settings.lift;
-      // Carry the lifted cuff above the clear part of the preparation desk.
-      if (this.glove) this.grip.target.lerp(
-        this.center.clone().setZ(this.grip.target.z), .72);
-    } else {
-      this.grip = null;
-      this.d.xfrc_applied.fill(0);
-    }
-  }
-
-  nudge(event) {
-    if (event.code !== 'Space' || event.repeat) return false;
-    if (this.grip) {
-      this.release(false);
-    } else {
-      let point = this.parts.get(this.settings.root);
-      if (!this.glove) {
-        const pos = this.d.xipos;
-        for (const part of this.parts.values()) {
-          if (pos[3*part.id+2] > pos[3*point.id+2]) point = part;
-        }
-      }
-      this.pick(point.name);
-      this.release(true);
-    }
-    return true;
-  }
-
-  advance(ticks) {
-    const {m,d,mj,grip,mass} = this, dt = m.opt.timestep;
-    const k = 1200*mass;
-    const point = new THREE.Vector3(), delta = new THREE.Vector3();
-    for (let j=0; j<ticks; j++) {
-      if (grip) {
-        const {part, aim, target, previous} = grip;
-        mj.mj_kinematics(m,d);
-        point.fromArray(d.xipos,3*part.id);
-        aim.add(delta.subVectors(target,aim).clampLength(0,.36*dt));
-        // Dampen the COM velocity. Limit the impulse even at a fingertip.
-        const damping = Math.min(62*mass, .78*part.mass/dt);
-        delta.subVectors(previous,point).multiplyScalar(damping/dt);
-        previous.copy(point);
-        delta.addScaledVector(point.sub(aim),-k);
-        delta.clampLength(0,30*mass).toArray(d.xfrc_applied,6*part.id);
-        // Friction at the pinch slows the free spin without setting an angle.
-        delta.fromArray(d.cvel,6*part.id).multiplyScalar(-grip.drag);
-        delta.clampLength(0,.32*part.mass).toArray(d.xfrc_applied,6*part.id+3);
-      }
-      mj.mj_step(m,d);
-    }
-    mj.mj_kinematics(m,d);
-    this.update();
   }
 
   update() {
@@ -322,10 +345,67 @@ export class Sheet extends Assembly {
     }
     return this.glove ? 'Drag up or tap the glove to lift.' : 'Drag up or tap the tissue to pull it out.';
   }
+}
 
-  dispose() {
-    this.shadowMap?.dispose();
-    this.scene.delete();
-    super.dispose();
+export class Lead extends Flexible {
+  constructor(mj, spec) {
+    super(mj, spec);
+    this.help = 'Drag the HI lead. Tap or press Space to lift and release it.';
+    this.pinch = {stiffness:48, damping:.19, limit:.17};
+    for (const name of this.settings.links) {
+      const id = mj.mj_name2id(this.m, mj.mjtObj.mjOBJ_BODY.value, name);
+      this.parts.set(name, {name, id, mass:this.m.body_mass[id]});
+    }
+    this.reset();
+  }
+
+  nearest(uv, camera, canvas, depth) {
+    const p = new THREE.Vector3(), vertices = this.scene.skinvert;
+    let best = 12*12, owner;
+    for (let i=0; i<vertices.length; i+=3) {
+      p.fromArray(vertices,i).applyMatrix4(camera.matrixWorldInverse);
+      const z = -p.z;
+      if (z<camera.near) continue;
+      p.applyMatrix4(camera.projectionMatrix);
+      const x = .5*p.x+.5, y = .5*p.y+.5;
+      if (x<0 || x>=1 || y<0 || y>=1) continue;
+      const distance = ((x-uv.x)*canvas.clientWidth)**2 + ((y-uv.y)*canvas.clientHeight)**2;
+      if (distance >= best) continue;
+      const index = Math.floor(y*depth.height)*depth.width + Math.floor(x*depth.width);
+      if (z > depth.data[index]+.0003) continue;
+      best = distance;
+      owner = this.owners[i/3];
+    }
+    for (const part of this.parts.values()) if (part.id === owner) return part.name;
+  }
+
+  gripPoint() {
+    return this.settings.grip;
+  }
+
+  drag(dy, dx, size) {
+    const {start, target} = this.grip;
+    target.copy(this.right).multiplyScalar(dx*this.width/size);
+    target.z = dy*this.vertical/size;
+    target.clampLength(0,.078).add(start);
+  }
+
+  raise(target) {
+    target.z = this.grip.start.z+.031;
+  }
+
+  update() {
+    this.mj.mjv_updateSkin(this.m,this.d,this.scene);
+    if (!this.grip) return;
+    const {part,start} = this.grip;
+    const here = new THREE.Vector3().fromArray(this.d.xipos, 3*part.id);
+    this.travel = Math.round(1000*here.distanceTo(start));
+    this.maximum = Math.max(this.maximum, this.travel);
+  }
+
+  status() {
+    if (this.grip) return this.travel + ' mm moved · release or tap again to let go.';
+    if (this.maximum) return 'Released after ' + this.maximum + ' mm · both ends stay plugged in.';
+    return 'Drag or tap the white lead at the red terminal.';
   }
 }

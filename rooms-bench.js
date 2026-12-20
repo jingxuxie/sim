@@ -150,7 +150,9 @@ function finish(material, tile, spec, disc) {
   material.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', `
         #include <dithering_fragment>
-        gl_FragColor.rgb = smoothstep(vec3(.06), vec3(.94), gl_FragColor.rgb);
+        // Keep shading in bright steel and paper after the AgX shoulder.
+        vec3 rgb = gl_FragColor.rgb;
+        gl_FragColor.rgb = mix(rgb, smoothstep(vec3(.035), vec3(.985), rgb), .76);
       `);
     if (spec.soft) {
       // Sample the grain in the bind frame. Mip levels average the very
@@ -202,9 +204,10 @@ function finish(material, tile, spec, disc) {
       discBase:{value:disc || new THREE.Vector3()}
     });
     const varyings = 'varying vec3 partPoint, partNormal, tangentToRing;\n';
-    shader.vertexShader = varyings + shader.vertexShader.replace('#include <begin_vertex>', `
+    const binding = spec.lead ? 'attribute vec3 bindPoint;\n' : '';
+    shader.vertexShader = binding + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
-      partPoint = position;
+      partPoint = ${spec.lead ? 'bindPoint' : 'position'};
       partNormal = normal;
       tangentToRing = normalMatrix * vec3(-position.y,position.x,0.);
     `);
@@ -372,8 +375,9 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
     beam.position.set(-.49, .13, amber ? .63 : .071);
     world.add(beam);
   }
-  const jointControls = microscope || Boolean(spec.cabinet || spec.soft);
-  if (microscope || spec.cabinet) {
+  const flexible = Boolean(spec.soft || spec.lead);
+  const jointControls = microscope || Boolean(spec.cabinet || spec.access) || flexible;
+  if (microscope || spec.cabinet || spec.access) {
     // Nested handles share a parent in Blender. The simulator returns
     // world poses, so don't apply the parent's motion twice.
     for (const {node} of bench.parts.values()) parts.attach(node);
@@ -389,13 +393,13 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
   const pump = panel.querySelector('.bench-pump');
   const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'low-power'});
   renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = 2.0;
+  renderer.toneMappingExposure = spec.name === 'litho' ? 1.9 : 1.6;
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   let help = 'MuJoCo work area. Space lifts or places the part.';
   if (microscope) help = 'Microscope. Arrow keys adjust the stage. Hold Shift for larger steps.';
   if (spec.cabinet) help = 'Isolation cabinet. Space operates the next latch or door.';
-  if (spec.soft) help = bench.help;
+  if (flexible || spec.access) help = bench.help;
   canvas.setAttribute('aria-label', help);
   surface.prepend(canvas);
 
@@ -453,6 +457,9 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
     return uv;
   }
   function select(uv) {
+    // The cable can be only three pixels wide on a phone. Accept a nearby
+    // visible segment, while respecting parts in front of the cable.
+    if (spec.lead) return bench.nearest(uv, camera, canvas, depth.image);
     const hit = caster.intersectObject(parts, true)[0];
     if (!hit) return;
     // Do not allow a ray to reach cases through a shut drawer or the chest.
@@ -487,7 +494,7 @@ function workArea(panel, spec, bench, color, depth, reference, probe, parts, sig
 
   canvas.onpointerdown = event => {
     if (event.button || pointer) return;
-    if (spec.soft && bench.grip) {
+    if (flexible && bench.grip) {
       bench.release(false);
       return wake();
     }
@@ -601,14 +608,15 @@ function depthMap(z, spec) {
 export async function open(panel, view, signal) {
   const base = view.assets + '/';
   const [mj, data, model, color, z, lights] = await Promise.all([
-    engine(), read(base+'scene.json', signal), view.id === 'soft' ? null : read(base+'moving.glb', signal),
+    engine(), read(base+'scene.json', signal),
+    ['soft','lead'].includes(view.id) ? null : read(base+'moving.glb', signal),
     new THREE.TextureLoader().loadAsync(base+'color.webp'), read(base+'depth.bin', signal),
     read(base+'probe.hdr', signal)
   ]);
   const spec = JSON.parse(new TextDecoder().decode(data));
   const parts = model ? (await new GLTFLoader().parseAsync(model,'')).scene : null;
   let reference;
-  if (spec.travel || spec.cabinet) {
+  if (spec.travel || spec.cabinet || spec.access) {
     const prefix = base + (spec.travel ? 'tray-' : 'closed-');
     const [color, distances] = await Promise.all([
       new THREE.TextureLoader().loadAsync(prefix+'color.webp'), read(prefix+'depth.bin',signal)
@@ -617,7 +625,9 @@ export async function open(panel, view, signal) {
   }
   let Workspace = spec.optics ? Microscope : Bench;
   if (spec.cabinet) Workspace = (await import('./rooms-cabinet.js')).Cabinet;
-  if (spec.soft) Workspace = (await import('./rooms-soft.js')).Sheet;
+  if (spec.access) Workspace = (await import('./rooms-access.js')).Access;
+  if (spec.soft) Workspace = (await import('./rooms-soft.js?lab-rooms-7')).Sheet;
+  if (spec.lead) Workspace = (await import('./rooms-soft.js?lab-rooms-7')).Lead;
   if (signal.aborted) return;
   const bench = new Workspace(mj, spec);
   try {
