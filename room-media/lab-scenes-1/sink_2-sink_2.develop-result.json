@@ -1,0 +1,295 @@
+{
+  "goal": "Develop the exposed chip in 1× aqueous developer for 60 seconds. Return it clean and dry to its box. Leave the bench clean and safe.",
+  "task": "sink_2.develop",
+  "success": true,
+  "seconds": 275.12,
+  "checks": {
+    "treatment": true,
+    "rinse": true,
+    "dry": true,
+    "clean_glass": true,
+    "waste": true,
+    "contained": true,
+    "sealed_stock": true,
+    "dry_box": true,
+    "hose_reach": true,
+    "handling": true,
+    "tools_stowed": true
+  },
+  "transfers": [
+    {
+      "t": 8.870000000000001,
+      "from_seat": "box",
+      "to_seat": "holder",
+      "error_mm": [
+        0.008691903059826478,
+        3.218491323453421e-05,
+        -1.3946923983765291e-05
+      ]
+    },
+    {
+      "t": 148.97,
+      "from_seat": "holder",
+      "to_seat": "dryer",
+      "error_mm": [
+        -0.0008890471252520626,
+        -0.002136323823023756,
+        -7.344416214083438e-06
+      ]
+    },
+    {
+      "t": 184.05,
+      "from_seat": "dryer",
+      "to_seat": "box",
+      "error_mm": [
+        0.00017426629805861182,
+        0.00542822531977849,
+        -0.0005243444492382399
+      ]
+    }
+  ],
+  "bilateral_N": [
+    0.07295205399950279,
+    0.13343903857893555,
+    0.1318851294419296
+  ],
+  "exposure_s": 59.99999999999999,
+  "spans": [
+    {
+      "cup": "beaker",
+      "start_s": 63.080000000000005,
+      "end_s": 123.08,
+      "minimum": 1.0,
+      "maximum": 1.0
+    }
+  ],
+  "off_spec_s": 0.0,
+  "partial_s": 0.0,
+  "rinse_s": 6.719999999999901,
+  "gas_s": 4.999999999999938,
+  "unsecured_jet_s": 0.0,
+  "peak_jet_N": 0.035204023351156744,
+  "balance_error_g": 3.922195901395753e-12,
+  "di_added_g": 318.8869077054309,
+  "grams_stock_DI": {
+    "beaker": [
+      0.00045646499672783315,
+      0.2495435350032722
+    ],
+    "receiver": [
+      4.0287499515158027e-07,
+      0.2499995971250048
+    ],
+    "stock": [
+      69.18101388129082,
+      0.0
+    ],
+    "waste": [
+      140.81852235503177,
+      318.3573714691068
+    ],
+    "spill": [
+      0.0,
+      0.0
+    ],
+    "film": [
+      1.6575684134052857e-09,
+      7.209544292904275e-06
+    ],
+    "mist": [
+      6.894148894709528e-06,
+      0.029985894649244012
+    ]
+  },
+  "cap_opened": true,
+  "cap_sealed": true,
+  "peak_pull_mm": 49.857901532241286,
+  "peak_pad_N": 5.647124615185903,
+  "peak_hose_m": 1.0534088402507482,
+  "actions": [
+    {
+      "command": "box open",
+      "start_s": 0.0,
+      "time_s": 1.0,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.01
+    },
+    {
+      "command": "chip holder",
+      "start_s": 1.0,
+      "time_s": 11.97,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.01
+    },
+    {
+      "command": "box close",
+      "start_s": 11.97,
+      "time_s": 12.97,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.01
+    },
+    {
+      "command": "cap lift",
+      "start_s": 12.97,
+      "time_s": 17.16,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -105.01
+    },
+    {
+      "command": "pour stock a 95 10",
+      "start_s": 17.16,
+      "time_s": 37.28,
+      "A_g": 140.8,
+      "B_g": 0.0,
+      "cap_rise_mm": -105.01
+    },
+    {
+      "command": "cap seat",
+      "start_s": 37.28,
+      "time_s": 41.12,
+      "A_g": 140.8,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "di b 10",
+      "start_s": 41.12,
+      "time_s": 59.96,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "carrier a",
+      "start_s": 59.96,
+      "time_s": 63.54,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "wait 59.18",
+      "start_s": 63.54,
+      "time_s": 122.72,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "carrier b",
+      "start_s": 122.72,
+      "time_s": 126.3,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "wait 6",
+      "start_s": 126.3,
+      "time_s": 132.3,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "carrier rack",
+      "start_s": 132.3,
+      "time_s": 135.88,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "chip dryer",
+      "start_s": 135.88,
+      "time_s": 154.72,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "gas 5",
+      "start_s": 154.72,
+      "time_s": 168.56,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "box open",
+      "start_s": 168.56,
+      "time_s": 169.56,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "chip box",
+      "start_s": 169.56,
+      "time_s": 189.8,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "box close",
+      "start_s": 189.8,
+      "time_s": 190.8,
+      "A_g": 140.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour a waste 96 5",
+      "start_s": 190.8,
+      "time_s": 205.96,
+      "A_g": 0.2,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour b waste 96 5",
+      "start_s": 205.96,
+      "time_s": 221.12,
+      "A_g": 0.2,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "di a 9",
+      "start_s": 221.12,
+      "time_s": 238.96,
+      "A_g": 136.9,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour a waste 96 4",
+      "start_s": 238.96,
+      "time_s": 253.12,
+      "A_g": 0.3,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "di b 2",
+      "start_s": 253.12,
+      "time_s": 263.96,
+      "A_g": 0.3,
+      "B_g": 30.6,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour b waste 96 1",
+      "start_s": 263.96,
+      "time_s": 275.12,
+      "A_g": 0.3,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "task": "etcher_2.close",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "controller": "Replay of archived agent actions",
+  "moves": 42,
+  "gauge_reads": 0,
+  "ticks": 2941,
+  "frames": 492,
+  "interval": 0.12,
+  "time_s": 58.819999999953616,
+  "success": true,
+  "failure": null,
+  "warnings": 0,
+  "milestones": [
+    "instrument_ready",
+    "work_complete",
+    "hands_returned"
+  ],
+  "events": [
+    {
+      "event": "instrument_ready",
+      "time": 52.58
+    },
+    {
+      "event": "work_complete",
+      "time": 52.58
+    },
+    {
+      "event": "hands_returned",
+      "time": 58.54
+    }
+  ],
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "peak_contact_N": 70.98779173305945,
+    "phase": "At rest",
+    "hands_home": true,
+    "positions": {
+      "hood": 1.5201064466253015e-24,
+      "viewport": -1.358631603663465e-07
+    }
+  },
+  "max_joint_difference_rad": 0.0009217924383484455,
+  "force_window_s": 0.05,
+  "force_limit_N": 35.0,
+  "left_peak_mean_N": 0.0,
+  "right_peak_mean_N": 7.418292621315237,
+  "source": "evaluations/lab/runs/cleanroom-tips/etcher_2.close/trace.jsonl",
+  "trace_sha256": "f55a45e1356f0a9f14a5fa9b71e026eaa63c585aa8a7041624d6f029019177bf",
+  "agent": "codex",
+  "model": "eos-alpha",
+  "effort": "high",
+  "recorded_moves": 42,
+  "recorded_ticks": 2941,
+  "recorded_contact_rule": "35 N per link averaged over 50 ms",
+  "recorded_time_s": 58.819999999953616,
+  "recorded_success": true,
+  "playback_speed": 4.8
+}

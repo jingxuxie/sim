@@ -1,0 +1,62 @@
+{
+  "task": "mla.access",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "controller": "Replay of archived agent actions",
+  "moves": 7,
+  "gauge_reads": 0,
+  "ticks": 697,
+  "frames": 141,
+  "interval": 0.1,
+  "time_s": 13.94000000001172,
+  "success": true,
+  "failure": null,
+  "warnings": 0,
+  "milestones": [
+    "instrument_ready",
+    "work_complete",
+    "hands_returned"
+  ],
+  "events": [
+    {
+      "event": "instrument_ready",
+      "time": 12.84
+    },
+    {
+      "event": "work_complete",
+      "time": 12.84
+    },
+    {
+      "event": "hands_returned",
+      "time": 13.66
+    }
+  ],
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "peak_contact_N": 18.29525661886831,
+    "phase": "At rest",
+    "hands_home": true,
+    "positions": {
+      "sash": 7.757347986194665e-06,
+      "stage_x": 1.5e-323,
+      "stage_y": -1.2802915698469965e-09
+    }
+  },
+  "max_joint_difference_rad": 4.978030586855198e-06,
+  "force_window_s": 0.05,
+  "force_limit_N": 35.0,
+  "left_peak_mean_N": 0.0,
+  "right_peak_mean_N": 4.237783462491053,
+  "source": "evaluations/lab/runs/cleanroom-tips/mla.access/trace.jsonl",
+  "trace_sha256": "2f712e9fbb5679a956902d7b0a493571f9ccabb3e8a449feda6b6d6a126ba4a8",
+  "agent": "codex",
+  "model": "eos-alpha",
+  "effort": "high",
+  "recorded_moves": 7,
+  "recorded_ticks": 697,
+  "recorded_contact_rule": "35 N per link averaged over 50 ms",
+  "recorded_time_s": 13.94000000001172,
+  "recorded_success": true,
+  "playback_speed": 1.5
+}

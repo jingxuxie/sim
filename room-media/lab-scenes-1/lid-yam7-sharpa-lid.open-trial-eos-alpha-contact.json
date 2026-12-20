@@ -1,0 +1,779 @@
+{
+  "task": "lid.open",
+  "model": "eos-alpha",
+  "effort": "xhigh",
+  "wall_s": 3600,
+  "elapsed_s": 3606.54,
+  "complete": true,
+  "reason": "wall_limit",
+  "success": false,
+  "attempts": 5,
+  "calls": 159,
+  "moves": 100,
+  "frames": 105,
+  "grade": {
+    "success": false,
+    "failure": null,
+    "peak_contact_N": 70.9877917333263,
+    "angle_rad": 0.417758569861425,
+    "angle_deg": 23.935802908480806,
+    "speed_rad_s": 0.2532260787032626,
+    "error_m": 1.2403042195331881,
+    "hinge_friction_scale": 1.156635119600136,
+    "peak_speed_rad_s": 1.0982574362297712,
+    "end_stop_speed_rad_s": 0.0,
+    "peak_drive_torque_N_m": {
+      "lid_angle": 0.0,
+      "left_joint1": 20.263837173250266,
+      "left_joint2": 4.211696259409386,
+      "left_joint3": 7.397663896141324,
+      "left_joint4": 6.426120654626768,
+      "left_joint5": 1.8132916104903742,
+      "left_joint6": 1.660088429070611,
+      "left_joint7": 1.9984706719066931,
+      "left_thumb_CMC_FE": 0.07310361006352824,
+      "left_thumb_CMC_AA": 0.07444080202830737,
+      "left_thumb_MCP_FE": 0.01020387168913368,
+      "left_thumb_MCP_AA": 0.010234628183610995,
+      "left_thumb_IP": 0.0006451962293713925,
+      "left_index_MCP_FE": 0.02761161240065488,
+      "left_index_MCP_AA": 0.02729599050695203,
+      "left_index_PIP": 0.00423569461889072,
+      "left_index_DIP": 0.0005896971878663105,
+      "left_middle_MCP_FE": 0.02757644611462342,
+      "left_middle_MCP_AA": 0.027352769840714265,
+      "left_middle_PIP": 0.004232350222050452,
+      "left_middle_DIP": 0.0005894484271292423,
+      "left_ring_MCP_FE": 0.027524859936050035,
+      "left_ring_MCP_AA": 0.02742106898409696,
+      "left_ring_PIP": 0.004227419474669686,
+      "left_ring_DIP": 0.0005889692343248826,
+      "left_pinky_CMC": 0.06562189328670727,
+      "left_pinky_MCP_FE": 0.2473594489858741,
+      "left_pinky_MCP_AA": 0.4407568687861154,
+      "left_pinky_PIP": 0.28591349459010995,
+      "left_pinky_DIP": 0.15681377383833392,
+      "right_joint1": 26.730657072124444,
+      "right_joint2": 4.213898979589985,
+      "right_joint3": 9.871471795942568,
+      "right_joint4": 9.497229018061638,
+      "right_joint5": 5.858901683000987,
+      "right_joint6": 2.0983008962220477,
+      "right_joint7": 1.9975854342336508,
+      "right_thumb_CMC_FE": 0.07544379199870344,
+      "right_thumb_CMC_AA": 0.07444061790079866,
+      "right_thumb_MCP_FE": 0.010202396743191325,
+      "right_thumb_MCP_AA": 0.01061804059509986,
+      "right_thumb_IP": 0.0006793445957207828,
+      "right_index_MCP_FE": 0.2709325906067678,
+      "right_index_MCP_AA": 0.07853420106750661,
+      "right_index_PIP": 0.006413137202683504,
+      "right_index_DIP": 0.007345968217601022,
+      "right_middle_MCP_FE": 0.194764899660286,
+      "right_middle_MCP_AA": 0.05906624501325945,
+      "right_middle_PIP": 0.006903441740338545,
+      "right_middle_DIP": 0.005925361533775484,
+      "right_ring_MCP_FE": 0.2896100695334568,
+      "right_ring_MCP_AA": 0.07991706828536213,
+      "right_ring_PIP": 0.008088805211496035,
+      "right_ring_DIP": 0.007280454313429805,
+      "right_pinky_CMC": 0.02164604621099369,
+      "right_pinky_MCP_FE": 0.3450858916395061,
+      "right_pinky_MCP_AA": 0.09755235783704944,
+      "right_pinky_PIP": 0.008243711927642363,
+      "right_pinky_DIP": 0.030283047363365678
+    },
+    "seal_stuck": false,
+    "seal_torque_N_m": 0.0,
+    "breakaway_drive_torque_N_m": 0.0,
+    "lifting_drive_torque_N_m": 0.0,
+    "phase": "Manual control",
+    "time_s": 9.999999999999897,
+    "peak_mean_N": {
+      "left": 12.321727507527829,
+      "right": 6.364832984939599
+    },
+    "milestones": [
+      "seal_broken",
+      "opening_started"
+    ]
+  },
+  "controller": "Isolated agent trial",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "attempts_with_motion": 5,
+  "attempt_ends": [
+    {
+      "attempt": 1,
+      "observation": 58,
+      "sim_s": 104.3,
+      "video_s": 30.0,
+      "final": {
+        "success": false,
+        "failure": null,
+        "peak_contact_N": 184.5646076087145,
+        "angle_rad": 1.2816510763987268,
+        "angle_deg": 73.43319748604608,
+        "speed_rad_s": -0.0010356956247759219,
+        "error_m": 0.3764117129958864,
+        "hinge_friction_scale": 1.156635119600136,
+        "peak_speed_rad_s": 1.275417115097736,
+        "end_stop_speed_rad_s": 0.0,
+        "peak_drive_torque_N_m": {
+          "lid_angle": 0.0,
+          "left_joint1": 34.18197212148195,
+          "left_joint2": 4.097457176175752,
+          "left_joint3": 5.786292348330409,
+          "left_joint4": 16.983561713241464,
+          "left_joint5": 0.3798197596925945,
+          "left_joint6": 5.9722533768386965,
+          "left_joint7": 1.9623169595273993,
+          "left_thumb_CMC_FE": 0.07408523976824655,
+          "left_thumb_CMC_AA": 0.07414294066920551,
+          "left_thumb_MCP_FE": 0.00991341125864362,
+          "left_thumb_MCP_AA": 0.011093218236318918,
+          "left_thumb_IP": 0.0006802667253784166,
+          "left_index_MCP_FE": 0.7209483084836557,
+          "left_index_MCP_AA": 0.2512418870689852,
+          "left_index_PIP": 0.16439058008905194,
+          "left_index_DIP": 0.15424651721879046,
+          "left_middle_MCP_FE": 0.6672872299323427,
+          "left_middle_MCP_AA": 0.0829409662759707,
+          "left_middle_PIP": 0.03708146986208159,
+          "left_middle_DIP": 0.03581980460302694,
+          "left_ring_MCP_FE": 0.36849011343011684,
+          "left_ring_MCP_AA": 0.03935451910220004,
+          "left_ring_PIP": 0.015719399926274844,
+          "left_ring_DIP": 0.023967479606330045,
+          "left_pinky_CMC": 0.02032897359300874,
+          "left_pinky_MCP_FE": 0.31266014889567945,
+          "left_pinky_MCP_AA": 0.02654784648123312,
+          "left_pinky_PIP": 0.010244580801098595,
+          "left_pinky_DIP": 0.010069841467722789,
+          "right_joint1": 34.17986902227736,
+          "right_joint2": 7.8526146804980765,
+          "right_joint3": 10.538800746160717,
+          "right_joint4": 16.980842503876225,
+          "right_joint5": 5.695580327134476,
+          "right_joint6": 5.985232440573615,
+          "right_joint7": 2.456425761202059,
+          "right_thumb_CMC_FE": 0.07737793556238672,
+          "right_thumb_CMC_AA": 0.09777242817742919,
+          "right_thumb_MCP_FE": 0.010798049880253754,
+          "right_thumb_MCP_AA": 0.011673767896331125,
+          "right_thumb_IP": 0.000786345056587459,
+          "right_index_MCP_FE": 1.0169316040460796,
+          "right_index_MCP_AA": 1.1642431821607948,
+          "right_index_PIP": 0.06196760528540396,
+          "right_index_DIP": 0.06533070820919663,
+          "right_middle_MCP_FE": 0.8962770628953739,
+          "right_middle_MCP_AA": 0.9063230922752733,
+          "right_middle_PIP": 0.06147641100826918,
+          "right_middle_DIP": 0.11282695614663746,
+          "right_ring_MCP_FE": 0.3706526966715045,
+          "right_ring_MCP_AA": 0.3206152255483907,
+          "right_ring_PIP": 0.021256224715436596,
+          "right_ring_DIP": 0.028567170771902517,
+          "right_pinky_CMC": 0.024616431613548533,
+          "right_pinky_MCP_FE": 0.3813757793233654,
+          "right_pinky_MCP_AA": 0.13534917536266017,
+          "right_pinky_PIP": 0.09097420956507296,
+          "right_pinky_DIP": 0.059069090130788704
+        },
+        "seal_stuck": false,
+        "seal_torque_N_m": 0.0,
+        "breakaway_drive_torque_N_m": 0.0,
+        "lifting_drive_torque_N_m": 0.0,
+        "phase": "Manual control",
+        "time_s": 104.30000000013396,
+        "peak_mean_N": {
+          "left": 15.607163194063606,
+          "right": 15.977551790923926
+        },
+        "milestones": [
+          "seal_broken",
+          "opening_started"
+        ]
+      }
+    },
+    {
+      "attempt": 2,
+      "observation": 73,
+      "sim_s": 29.36,
+      "video_s": 37.5,
+      "final": {
+        "success": false,
+        "failure": "thrown_open",
+        "peak_contact_N": 70.9877917333263,
+        "angle_rad": 1.7465828768068787,
+        "angle_deg": 100.07182741085195,
+        "speed_rad_s": -0.1454975219168344,
+        "error_m": 0.0,
+        "hinge_friction_scale": 1.156635119600136,
+        "peak_speed_rad_s": 2.3921650577831572,
+        "end_stop_speed_rad_s": 1.8572316616669073,
+        "peak_drive_torque_N_m": {
+          "lid_angle": 0.0,
+          "left_joint1": 39.13174155048077,
+          "left_joint2": 4.211696259409386,
+          "left_joint3": 10.851206004064963,
+          "left_joint4": 20.0,
+          "left_joint5": 4.131729261207646,
+          "left_joint6": 7.65206681248334,
+          "left_joint7": 1.9984706719066931,
+          "left_thumb_CMC_FE": 0.07429605557214941,
+          "left_thumb_CMC_AA": 0.07444080202830737,
+          "left_thumb_MCP_FE": 0.01020387168913368,
+          "left_thumb_MCP_AA": 0.012524034561880388,
+          "left_thumb_IP": 0.0006451962293713925,
+          "left_index_MCP_FE": 1.0188335414624383,
+          "left_index_MCP_AA": 0.28565176330246383,
+          "left_index_PIP": 0.05821865968808868,
+          "left_index_DIP": 0.060118365932518264,
+          "left_middle_MCP_FE": 0.9667223941307108,
+          "left_middle_MCP_AA": 0.17255124925309498,
+          "left_middle_PIP": 0.0395850562627272,
+          "left_middle_DIP": 0.045541623355372075,
+          "left_ring_MCP_FE": 0.5317343170692772,
+          "left_ring_MCP_AA": 0.02790438314246348,
+          "left_ring_PIP": 0.0346509332356346,
+          "left_ring_DIP": 0.02828366504681193,
+          "left_pinky_CMC": 0.02164279597334844,
+          "left_pinky_MCP_FE": 0.26462514113046065,
+          "left_pinky_MCP_AA": 0.027563715091340226,
+          "left_pinky_PIP": 0.03183133619376839,
+          "left_pinky_DIP": 0.01662902600040643,
+          "right_joint1": 39.099467780645426,
+          "right_joint2": 4.213898979589985,
+          "right_joint3": 10.019280056619863,
+          "right_joint4": 20.0,
+          "right_joint5": 5.822816340139013,
+          "right_joint6": 7.530417849688183,
+          "right_joint7": 1.9975854342336508,
+          "right_thumb_CMC_FE": 0.07561657286693282,
+          "right_thumb_CMC_AA": 0.07444061790079866,
+          "right_thumb_MCP_FE": 0.010202396743191325,
+          "right_thumb_MCP_AA": 0.012977029055413841,
+          "right_thumb_IP": 0.0006793445957207828,
+          "right_index_MCP_FE": 1.0274978049679218,
+          "right_index_MCP_AA": 0.27159472360065945,
+          "right_index_PIP": 0.11794187411459481,
+          "right_index_DIP": 0.17886540702117867,
+          "right_middle_MCP_FE": 0.9393386493022002,
+          "right_middle_MCP_AA": 0.16645328135343318,
+          "right_middle_PIP": 0.05250476598873883,
+          "right_middle_DIP": 0.040287493225293264,
+          "right_ring_MCP_FE": 0.5534043138823199,
+          "right_ring_MCP_AA": 0.06914025690888823,
+          "right_ring_PIP": 0.02809698234748148,
+          "right_ring_DIP": 0.06730171783809348,
+          "right_pinky_CMC": 0.02164604621099369,
+          "right_pinky_MCP_FE": 0.3919215544319727,
+          "right_pinky_MCP_AA": 0.1547428814604673,
+          "right_pinky_PIP": 0.020228892868787467,
+          "right_pinky_DIP": 0.0606946033497911
+        },
+        "seal_stuck": false,
+        "seal_torque_N_m": 0.0,
+        "breakaway_drive_torque_N_m": 0.0,
+        "lifting_drive_torque_N_m": 0.0,
+        "phase": "Manual control",
+        "time_s": 29.3600000000129,
+        "peak_mean_N": {
+          "left": 8.210976013527283,
+          "right": 21.216927811030224
+        },
+        "milestones": [
+          "seal_broken",
+          "opening_started",
+          "fully_open"
+        ]
+      }
+    },
+    {
+      "attempt": 3,
+      "observation": 87,
+      "sim_s": 29.6,
+      "video_s": 44.5,
+      "final": {
+        "success": false,
+        "failure": "thrown_open",
+        "peak_contact_N": 70.9877917333263,
+        "angle_rad": 1.7401990703981052,
+        "angle_deg": 99.70606224640066,
+        "speed_rad_s": 1.6773175064402053,
+        "error_m": 0.0,
+        "hinge_friction_scale": 1.156635119600136,
+        "peak_speed_rad_s": 2.03711727223544,
+        "end_stop_speed_rad_s": 1.6773175064402053,
+        "peak_drive_torque_N_m": {
+          "lid_angle": 0.0,
+          "left_joint1": 37.16958174182429,
+          "left_joint2": 4.211696259409386,
+          "left_joint3": 10.851206004064963,
+          "left_joint4": 18.980979091188654,
+          "left_joint5": 4.131729261207646,
+          "left_joint6": 6.9847494189954205,
+          "left_joint7": 1.9984706719066931,
+          "left_thumb_CMC_FE": 0.07429605557214941,
+          "left_thumb_CMC_AA": 0.07444080202830737,
+          "left_thumb_MCP_FE": 0.01020387168913368,
+          "left_thumb_MCP_AA": 0.012206467307675984,
+          "left_thumb_IP": 0.0006451962293713925,
+          "left_index_MCP_FE": 0.8941782252386958,
+          "left_index_MCP_AA": 0.28565176330246383,
+          "left_index_PIP": 0.05821865943332646,
+          "left_index_DIP": 0.060118365932518264,
+          "left_middle_MCP_FE": 0.8750134542800807,
+          "left_middle_MCP_AA": 0.17255124925309498,
+          "left_middle_PIP": 0.0395850472219798,
+          "left_middle_DIP": 0.045541623355372075,
+          "left_ring_MCP_FE": 0.468812953902334,
+          "left_ring_MCP_AA": 0.02790438314246348,
+          "left_ring_PIP": 0.0346205705772407,
+          "left_ring_DIP": 0.02746807808810787,
+          "left_pinky_CMC": 0.02164279597334844,
+          "left_pinky_MCP_FE": 0.2477252047268951,
+          "left_pinky_MCP_AA": 0.027563715091340226,
+          "left_pinky_PIP": 0.02404976579790729,
+          "left_pinky_DIP": 0.01490748602480284,
+          "right_joint1": 37.14101021464168,
+          "right_joint2": 4.213898979589985,
+          "right_joint3": 10.019280056619863,
+          "right_joint4": 18.931736543509857,
+          "right_joint5": 5.822816340139013,
+          "right_joint6": 6.961498440618174,
+          "right_joint7": 1.9975854342336508,
+          "right_thumb_CMC_FE": 0.07515187934688586,
+          "right_thumb_CMC_AA": 0.07444061790079866,
+          "right_thumb_MCP_FE": 0.010202396743191325,
+          "right_thumb_MCP_AA": 0.012092747170608457,
+          "right_thumb_IP": 0.0006793445957207828,
+          "right_index_MCP_FE": 0.9746534750230182,
+          "right_index_MCP_AA": 0.27159472360065945,
+          "right_index_PIP": 0.11794187411459481,
+          "right_index_DIP": 0.17886540702117867,
+          "right_middle_MCP_FE": 0.8319834134826046,
+          "right_middle_MCP_AA": 0.16645328135343318,
+          "right_middle_PIP": 0.05250473460342829,
+          "right_middle_DIP": 0.04028746876270289,
+          "right_ring_MCP_FE": 0.47880454711152076,
+          "right_ring_MCP_AA": 0.06914025690888823,
+          "right_ring_PIP": 0.03291071330620204,
+          "right_ring_DIP": 0.06730171783809348,
+          "right_pinky_CMC": 0.02164604621099369,
+          "right_pinky_MCP_FE": 0.3919215544319727,
+          "right_pinky_MCP_AA": 0.1547428814604673,
+          "right_pinky_PIP": 0.0174244973653338,
+          "right_pinky_DIP": 0.0606946033497911
+        },
+        "seal_stuck": false,
+        "seal_torque_N_m": 0.0,
+        "breakaway_drive_torque_N_m": 0.0,
+        "lifting_drive_torque_N_m": 0.0,
+        "phase": "Manual control",
+        "time_s": 29.600000000013193,
+        "peak_mean_N": {
+          "left": 8.210976013527283,
+          "right": 21.216927811030224
+        },
+        "milestones": [
+          "seal_broken",
+          "opening_started",
+          "fully_open"
+        ]
+      }
+    },
+    {
+      "attempt": 4,
+      "observation": 101,
+      "sim_s": 30.14,
+      "video_s": 51.5,
+      "final": {
+        "success": false,
+        "failure": "thrown_open",
+        "peak_contact_N": 70.9877917333263,
+        "angle_rad": 1.7477100442370064,
+        "angle_deg": 100.13640934740287,
+        "speed_rad_s": 0.2140490071383888,
+        "error_m": 0.0,
+        "hinge_friction_scale": 1.156635119600136,
+        "peak_speed_rad_s": 1.693489451347973,
+        "end_stop_speed_rad_s": 1.5754760594617223,
+        "peak_drive_torque_N_m": {
+          "lid_angle": 0.0,
+          "left_joint1": 35.6766860344768,
+          "left_joint2": 4.211696259409386,
+          "left_joint3": 10.851206004064963,
+          "left_joint4": 18.00017594737356,
+          "left_joint5": 4.131729261207646,
+          "left_joint6": 6.476582030552888,
+          "left_joint7": 1.9984706719066931,
+          "left_thumb_CMC_FE": 0.07429605557214941,
+          "left_thumb_CMC_AA": 0.07444080202830737,
+          "left_thumb_MCP_FE": 0.01020387168913368,
+          "left_thumb_MCP_AA": 0.01150901880562482,
+          "left_thumb_IP": 0.0006451962293713925,
+          "left_index_MCP_FE": 0.8374929097300841,
+          "left_index_MCP_AA": 0.28565176330246383,
+          "left_index_PIP": 0.058218659142709,
+          "left_index_DIP": 0.060118365932518264,
+          "left_middle_MCP_FE": 0.7256756787589252,
+          "left_middle_MCP_AA": 0.17255124925309498,
+          "left_middle_PIP": 0.0395850369451027,
+          "left_middle_DIP": 0.045541623355372075,
+          "left_ring_MCP_FE": 0.4444056155320638,
+          "left_ring_MCP_AA": 0.02790438314246348,
+          "left_ring_PIP": 0.03458362223896786,
+          "left_ring_DIP": 0.0269327120754764,
+          "left_pinky_CMC": 0.02164279597334844,
+          "left_pinky_MCP_FE": 0.22840508661338144,
+          "left_pinky_MCP_AA": 0.027563715091340226,
+          "left_pinky_PIP": 0.022123664854997966,
+          "left_pinky_DIP": 0.015223605134363343,
+          "right_joint1": 35.66810306597685,
+          "right_joint2": 4.213898979589985,
+          "right_joint3": 10.019280056619863,
+          "right_joint4": 17.98216267795377,
+          "right_joint5": 5.822816340139013,
+          "right_joint6": 6.5052220980637845,
+          "right_joint7": 1.9975854342336508,
+          "right_thumb_CMC_FE": 0.07515187934688586,
+          "right_thumb_CMC_AA": 0.07444061790079866,
+          "right_thumb_MCP_FE": 0.010202396743191325,
+          "right_thumb_MCP_AA": 0.012106754701014348,
+          "right_thumb_IP": 0.0006793445957207828,
+          "right_index_MCP_FE": 0.8144118841684808,
+          "right_index_MCP_AA": 0.27159472360065945,
+          "right_index_PIP": 0.11794187411459481,
+          "right_index_DIP": 0.17886540702117867,
+          "right_middle_MCP_FE": 0.75727978531941,
+          "right_middle_MCP_AA": 0.16645328135343318,
+          "right_middle_PIP": 0.05250469893125357,
+          "right_middle_DIP": 0.04028744099587164,
+          "right_ring_MCP_FE": 0.4378034103390634,
+          "right_ring_MCP_AA": 0.06914025690888823,
+          "right_ring_PIP": 0.032539877982648284,
+          "right_ring_DIP": 0.06730171783809348,
+          "right_pinky_CMC": 0.02164604621099369,
+          "right_pinky_MCP_FE": 0.3919215544319727,
+          "right_pinky_MCP_AA": 0.1547428814604673,
+          "right_pinky_PIP": 0.015072113933469524,
+          "right_pinky_DIP": 0.0606946033497911
+        },
+        "seal_stuck": false,
+        "seal_torque_N_m": 0.0,
+        "breakaway_drive_torque_N_m": 0.0,
+        "lifting_drive_torque_N_m": 0.0,
+        "phase": "Manual control",
+        "time_s": 30.140000000013853,
+        "peak_mean_N": {
+          "left": 8.210976013527283,
+          "right": 21.216927811030224
+        },
+        "milestones": [
+          "seal_broken",
+          "opening_started",
+          "fully_open"
+        ]
+      }
+    },
+    {
+      "attempt": 5,
+      "observation": 104,
+      "sim_s": 10.0,
+      "video_s": 53.0,
+      "final": {
+        "success": false,
+        "failure": null,
+        "peak_contact_N": 70.9877917333263,
+        "angle_rad": 0.417758569861425,
+        "angle_deg": 23.935802908480806,
+        "speed_rad_s": 0.2532260787032626,
+        "error_m": 1.2403042195331881,
+        "hinge_friction_scale": 1.156635119600136,
+        "peak_speed_rad_s": 1.0982574362297712,
+        "end_stop_speed_rad_s": 0.0,
+        "peak_drive_torque_N_m": {
+          "lid_angle": 0.0,
+          "left_joint1": 20.263837173250266,
+          "left_joint2": 4.211696259409386,
+          "left_joint3": 7.397663896141324,
+          "left_joint4": 6.426120654626768,
+          "left_joint5": 1.8132916104903742,
+          "left_joint6": 1.660088429070611,
+          "left_joint7": 1.9984706719066931,
+          "left_thumb_CMC_FE": 0.07310361006352824,
+          "left_thumb_CMC_AA": 0.07444080202830737,
+          "left_thumb_MCP_FE": 0.01020387168913368,
+          "left_thumb_MCP_AA": 0.010234628183610995,
+          "left_thumb_IP": 0.0006451962293713925,
+          "left_index_MCP_FE": 0.02761161240065488,
+          "left_index_MCP_AA": 0.02729599050695203,
+          "left_index_PIP": 0.00423569461889072,
+          "left_index_DIP": 0.0005896971878663105,
+          "left_middle_MCP_FE": 0.02757644611462342,
+          "left_middle_MCP_AA": 0.027352769840714265,
+          "left_middle_PIP": 0.004232350222050452,
+          "left_middle_DIP": 0.0005894484271292423,
+          "left_ring_MCP_FE": 0.027524859936050035,
+          "left_ring_MCP_AA": 0.02742106898409696,
+          "left_ring_PIP": 0.004227419474669686,
+          "left_ring_DIP": 0.0005889692343248826,
+          "left_pinky_CMC": 0.06562189328670727,
+          "left_pinky_MCP_FE": 0.2473594489858741,
+          "left_pinky_MCP_AA": 0.4407568687861154,
+          "left_pinky_PIP": 0.28591349459010995,
+          "left_pinky_DIP": 0.15681377383833392,
+          "right_joint1": 26.730657072124444,
+          "right_joint2": 4.213898979589985,
+          "right_joint3": 9.871471795942568,
+          "right_joint4": 9.497229018061638,
+          "right_joint5": 5.858901683000987,
+          "right_joint6": 2.0983008962220477,
+          "right_joint7": 1.9975854342336508,
+          "right_thumb_CMC_FE": 0.07544379199870344,
+          "right_thumb_CMC_AA": 0.07444061790079866,
+          "right_thumb_MCP_FE": 0.010202396743191325,
+          "right_thumb_MCP_AA": 0.01061804059509986,
+          "right_thumb_IP": 0.0006793445957207828,
+          "right_index_MCP_FE": 0.2709325906067678,
+          "right_index_MCP_AA": 0.07853420106750661,
+          "right_index_PIP": 0.006413137202683504,
+          "right_index_DIP": 0.007345968217601022,
+          "right_middle_MCP_FE": 0.194764899660286,
+          "right_middle_MCP_AA": 0.05906624501325945,
+          "right_middle_PIP": 0.006903441740338545,
+          "right_middle_DIP": 0.005925361533775484,
+          "right_ring_MCP_FE": 0.2896100695334568,
+          "right_ring_MCP_AA": 0.07991706828536213,
+          "right_ring_PIP": 0.008088805211496035,
+          "right_ring_DIP": 0.007280454313429805,
+          "right_pinky_CMC": 0.02164604621099369,
+          "right_pinky_MCP_FE": 0.3450858916395061,
+          "right_pinky_MCP_AA": 0.09755235783704944,
+          "right_pinky_PIP": 0.008243711927642363,
+          "right_pinky_DIP": 0.030283047363365678
+        },
+        "seal_stuck": false,
+        "seal_torque_N_m": 0.0,
+        "breakaway_drive_torque_N_m": 0.0,
+        "lifting_drive_torque_N_m": 0.0,
+        "phase": "Manual control",
+        "time_s": 9.999999999999897,
+        "peak_mean_N": {
+          "left": 12.321727507527829,
+          "right": 6.364832984939599
+        },
+        "milestones": [
+          "seal_broken",
+          "opening_started"
+        ]
+      }
+    }
+  ],
+  "prompt": "Leave the clamshell chamber lid open by at least 95° and at rest. Avoid slamming the lid. Maintain the final condition for 0.30 s. Each attempt lasts up to 200 simulated seconds.  You have 60 minutes of total wall time including retries. Scene time is PAUSED while you think, compute or receive images. Only requested windows advance it. Targets and pending trajectories resume on the next window. All contacts are allowed. A compressive load above 35 N averaged over 50 ms on one robot segment ends the attempt; you receive the failed observation and reset. An old command cannot cross a reset. To start over send reset:true alone. Keep working until the goal is met or the time expires.\nSimulated tactile readings per side: normal_N is the largest compressive load on any one robot link at the latest physics tick. Sum the normal forces of all contacts on that link (including self-contact); different fingers never add. peak_N is the maximum since the last observation, sampled every 1 ms; peak_part names your link. These peaks are instantaneous. The limit uses a 50 ms mean. pads lists only digits loaded since the last observation. Pad normal_N and peak_N cover just that pad. force_N = current net force on the pad, shear_N = net friction force, center_mm = normal-load weighted contact center relative to the pad center (null when unloaded). Vectors are in local pad axes (+Z distal, +X flexion side); R_hand maps them to the hand frame. These are simulated loads and centroids, not measured hardware pressure maps.\nEach D415 RGB image is followed by a registered depth heatmap. Depth is camera-forward Z, not distance along a ray. Colors run on a log scale: yellow = 450 mm, teal = 2121 mm, violet = 10000 mm. Black = no return, including surfaces too close or outside stereo coverage. To read measured Z at pixels of the latest frame, call move with only {\"depth\":{\"camera\":\"overhead\",\"pixels\":[[480,270],[320,200]]}}. Choose one camera (overhead, left_wrist, right_wrist) and 1–32 integer [u,v] pairs, counting columns from the left and rows from the top, starting at 0. The reply gives z_mm in input order, rounded to 1 mm; 0 = no return. \nWorld frame (mm): +x right, +y away from the robot, +z up. The shared overhead camera looks forward and down from above the shoulders. Each hand_R maps local vectors to world (columns = hand axes); +X out of palm, +Z along extended fingers. wrist is hand origin, tcp fixed at [45,0,145] in hand, digit points are pad centers, pinch is thumb/index midpoint. Camera R columns = image right, down, forward. Pixel (u,v) ray = p_mm + depth_mm * R @ [(u-cx)/f,(v-cy)/f,1]. Images 960x540; (cx,cy)=(479.5,269.5); f in pixels.\nq_rad and v_rad_s are measured angles and velocities. target_rad is the current joint command. Both sides can move together. Use absolute joint angles in radians: indices 0–6 are the arm, 7 onward the hand. Omitted joints keep their targets; joint limits clip. The controller ramps the arm and hand toward the targets.\nJoint indices and limits in radians, both sides: 0 joint1 [-2.793,2.793]; 1 joint2 [-0.436,3.578]; 2 joint3 [-1.833,1.833]; 3 joint4 [-2.094,2.094]; 4 joint5 [-1.833,1.833]; 5 joint6 [-0.960,0.785]; 6 joint7 [-1.571,1.571]; 7 thumb_CMC_FE [-0.174,1.920]; 8 thumb_CMC_AA [-0.349,0.349]; 9 thumb_MCP_FE [-0.524,1.396]; 10 thumb_MCP_AA [-0.349,0.349]; 11 thumb_IP [0.000,1.745]; 12 index_MCP_FE [-0.175,1.571]; 13 index_MCP_AA [-0.349,0.349]; 14 index_PIP [0.000,1.745]; 15 index_DIP [0.000,1.396]; 16 middle_MCP_FE [-0.175,1.571]; 17 middle_MCP_AA [-0.349,0.349]; 18 middle_PIP [0.000,1.745]; 19 middle_DIP [0.000,1.396]; 20 ring_MCP_FE [-0.175,1.571]; 21 ring_MCP_AA [-0.349,0.349]; 22 ring_PIP [0.000,1.745]; 23 ring_DIP [0.000,1.396]; 24 pinky_CMC [0.000,0.262]; 25 pinky_MCP_FE [-0.175,1.571]; 26 pinky_MCP_AA [-0.349,0.349]; 27 pinky_PIP [0.000,1.745]; 28 pinky_DIP [0.000,1.396]\nUse the two YAM-7 arms and Sharpa hands. Joint angles only. Give a short intent label\nwhen moving, e.g. \"reach for knob\". It has no effect on the robot. Send left and/or\nright with joints:[[index,radians],…], or trajectory:[{at:0,left:…},{at:1.2,right:…},…].\nTimes are seconds from application on distinct 20 ms ticks up to 300 s.\nspeed scales the nominal 1 rad/s rate until changed. New targets or speed replace\nqueued updates. Omitted joints hold their targets. Sampling delay seconds defaults\nto 2 with targets, 0 with no targets. Use {\"seconds\":3} to advance another 3 s.\n\nChoose your own method to produce joint position targets. Send them directly or use Python (including your own perception, optimization, planning or IK). To run Python, supply only plan:\n{\"plan\":{\"code\":\"q = obs['right']['q_rad']\\n{'right':{'joints':[[0,q[0]+args['step']]]}}\",\"args\":{\"step\":0.01},\"execute\":false}}\nEnd the script with an expression. A preview returns its JSON value. With execute:true its value is sent as a joint command or trajectory. Omit code to reuse the last accepted source. Use args for inputs and the memory dictionary for your own persistent data across calls and retries. Otherwise variables start fresh. \nInputs are copies of the last delivered frame, timestamped by obs['time_s']. obs includes joint readings, touch and calibration. For each view ('overhead', 'left_wrist', 'right_wrist'), rgb[view] is a NumPy RGB uint8 array [v,u,channel], and depth_mm[view] is registered measured Z [v,u], rounded to mm; 0 means no return. model contains robot-only kinematics. fk('right', q) returns points_mm and hand_R for a full list of arm and finger angles; use 'left' for the other side. axes=True adds joint_origins_mm and joint_axes in world coordinates.\nThe script runs in isolated CPython with np (NumPy), scipy (including optimize, spatial, linalg, signal and ndimage), math and Pillow available. Only preloaded packages are available; no host files, network, simulator state or grading data. Print output is discarded. NumPy result arrays and scalars are converted to JSON. Maximum sizes: source 256 KiB, result 512 KiB, memory 2 MiB. Scripts use the trial's remaining wall time; optionally set plan.timeout_s for a shorter limit.\nOptional tools in your own plan scripts (world mm). They use only your images, encoders and robot geometry. You choose the strategy, target positions, orientations and when to make contact.\n\nxyz([[u,v],...],view='overhead') returns world XYZ as a NumPy array; missing depth = [0,0,0]. P,colors=cloud((left,top,right,bottom),view='overhead') returns all valid XYZ and RGB in that image rectangle. For an occluded target try another view or move the wrist for a better angle.\n\nrh = right arm, lh = left. rh.q is measured, rh.target commanded. Example preview:\np = rh.info()['index'] + [0,0,10]\nq = rh.ik(p, hand='point')\nmemory['goal']=q\nrh.check(q)\nTo send, use code \"rh.send(memory['goal'],v=40)\" with execute:true.\n\nrh.ik(p,R=None,part='index',hand=None,q=None) returns 29 angles, seeded from q (default rh.target). R=None keeps orientation; R=False frees it; orient(x,z) builds a hand_R from palm-facing x, straight-finger z. part may be any point in points_mm, 'camera' (lens), or 'grip' below. IK is best effort: rh.info(q) returns predicted positions, R and camera_R, so check accuracy. With straight index the tip extends ~9 mm beyond pad center along +Z.\nhand=None keeps fingers; 'flat', 'point' (other fingers folded), {joint_index: angle}, or number (pinch gap, -2 to 24 mm) sets them. rh.shape(hand,q=None) changes fingers without IK. For opposed pads use rh.ik(center,gripR(approach,axis),part='grip',hand=15) where axis points thumb→index and approach points into the object. 'grip' is the calibrated contact midpoint; fingertips extend ~8 mm beyond it along approach. Narrow gap slowly, check tactile loads.\n\nQ=rh.path([p1,p2,...],R,part,hand) solves a joint-space approach to p1 then tracks straight segments. Or form Q=[q1,q2,...] yourself. rh.check(Q) reports 'end' and 'sweep_mm': [estimated minimum gap, nearby depth XYZ] by body region along the path. Negative suggests contact; check whether intended. Advisory only: rough spheres against stationary depth can miss occlusions and self collisions, or flag the robot's own surfaces. It never blocks a move. rh.send(Q,v=100,w=0.7) schedules joint targets at approximate tip speed v mm/s and joint speed w rad/s; reduce v to ~10 near contact. It requests up to 5 s; longer queues need more time. Check tracking and avoid holding a target past a blocked surface.\n\nobs[\"display\"] contains the instrument panel readings visible at the bench.",
+  "tool": {
+    "name": "move",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Sampling delay 0–5 s; default 2 for action, 0 otherwise."
+        },
+        "left": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "joints": {
+              "type": "array",
+              "maxItems": 29,
+              "description": "Pairs [joint index 0..28, absolute angle in radians].",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "right": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "joints": {
+              "type": "array",
+              "maxItems": 29,
+              "description": "Pairs [joint index 0..28, absolute angle in radians].",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "depth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "camera",
+            "pixels"
+          ],
+          "properties": {
+            "camera": {
+              "type": "string",
+              "enum": [
+                "overhead",
+                "left_wrist",
+                "right_wrist"
+              ]
+            },
+            "pixels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 959
+                }
+              },
+              "description": "Pixel pairs [u=0..959, v=0..539]."
+            }
+          }
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1,
+          "description": "Fraction of nominal joint target rate. Persists until changed."
+        },
+        "reset": {
+          "type": "boolean",
+          "description": "Use only reset:true to abandon the attempt."
+        },
+        "trajectory": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 15001,
+          "description": "Updates at offsets in seconds. Start at 0; one per 20 ms tick.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "left": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "joints": {
+                    "type": "array",
+                    "maxItems": 29,
+                    "description": "Pairs [joint index 0..28, absolute angle in radians].",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              },
+              "right": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "joints": {
+                    "type": "array",
+                    "maxItems": 29,
+                    "description": "Pairs [joint index 0..28, absolute angle in radians].",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 1,
+                "description": "Fraction of nominal joint target rate. Persists until changed."
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 300.0
+              }
+            },
+            "required": [
+              "at"
+            ]
+          }
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string",
+              "maxLength": 262144,
+              "description": "Python source. Omit to reuse the last accepted script."
+            },
+            "args": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Your inputs for this calculation."
+            },
+            "execute": {
+              "type": "boolean",
+              "description": "Send the resulting joint command or trajectory (default false)."
+            },
+            "timeout_s": {
+              "type": "number",
+              "minimum": 0.01,
+              "description": "Optional shorter timeout for this script, in wall seconds."
+            }
+          }
+        },
+        "intent": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional short label for the intended action."
+        }
+      }
+    },
+    "description": "Scene time is PAUSED while you think, compute or receive images. Only requested windows advance it. Targets and pending trajectories resume on the next window. Send an action, query depth, take an observation, or reset."
+  },
+  "trace_sha256": "1922812a3a0f3cd42f00d3a9d06663eeafbf352ac18f172725e0795fb5137fa3",
+  "verification": {
+    "observations": 105,
+    "rgbd_pairs": 315,
+    "motion_samples": 2646,
+    "matched_grade": true,
+    "attempts": 5,
+    "moves": 100,
+    "furnished": true
+  }
+}

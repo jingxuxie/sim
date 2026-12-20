@@ -1,0 +1,276 @@
+{
+  "task": "mla.unload",
+  "model": "eos-alpha",
+  "effort": "xhigh",
+  "wall_s": 3600,
+  "elapsed_s": 3603.11,
+  "complete": true,
+  "reason": "wall_limit",
+  "success": false,
+  "attempts": 1,
+  "calls": 69,
+  "moves": 42,
+  "frames": 43,
+  "grade": {
+    "success": false,
+    "failure": null,
+    "peak_contact_N": 57.39983130098409,
+    "phase": "Unload the chip",
+    "hands_home": true,
+    "time_s": 126.8199999997578,
+    "peak_mean_N": {
+      "left": 21.065343013145323,
+      "right": 22.329832409261716
+    },
+    "milestones": []
+  },
+  "controller": "Isolated agent trial",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "attempts_with_motion": 1,
+  "attempt_ends": [
+    {
+      "attempt": 1,
+      "observation": 42,
+      "sim_s": 126.82,
+      "video_s": 22.0,
+      "final": {
+        "success": false,
+        "failure": null,
+        "peak_contact_N": 57.39983130098409,
+        "phase": "Unload the chip",
+        "hands_home": true,
+        "time_s": 126.8199999997578,
+        "peak_mean_N": {
+          "left": 21.065343013145323,
+          "right": 22.329832409261716
+        },
+        "milestones": []
+      },
+      "reading": "Window position 642 mm · Chuck 0.0 kPa · Transfer unconfirmed · Peak supported lift 46.76 mm · Release height error 2.54 mm (limit 0.60) · Shift at release 1.47 mm (limit 1.00)",
+      "review": {
+        "tool_height_error_mm": 0.01642905408549833,
+        "tool_tilt_deg": 1.8684632610239993,
+        "transfer_accepted": false,
+        "peak_supported_lift_mm": 46.758531955273575,
+        "chuck_kPa": 0.0,
+        "releases": [
+          {
+            "attempt": 1,
+            "sim_s": 58.35119999991736,
+            "site": "pickup",
+            "lifted": true,
+            "transfer": false,
+            "release_height_mm": 2.5448354832625566,
+            "shift_30ms_mm": 1.4684669470147826,
+            "centre_error_mm": 2.672626134133853
+          }
+        ]
+      }
+    }
+  ],
+  "prompt": "You're at the Heidelberg MLA150. Unload the chip into its tray and leave the machine idle. Finish with tools put away and both arms and hands back at their initial joint angles. Maintain the final condition for 0.30 s. Each attempt lasts up to 300 simulated seconds.  You have 60 minutes of total wall time including retries. Scene time is PAUSED while you think, compute or receive images. Only requested windows advance it. Targets and pending trajectories resume on the next window. Direct robot contact with a chip, wafer or cassette ends the attempt. Use the provided tools. A compressive load above 35 N averaged over 50 ms on one robot segment ends the attempt; you receive the failed observation and reset. An old command cannot cross a reset. To start over send reset:true alone. Keep working until the goal is met or the time expires.\nSimulated tactile readings per side: normal_N is the largest compressive load on any one robot link at the latest physics tick. Sum the normal forces of all contacts on that link (including self-contact); different fingers never add. peak_N is the maximum since the last observation, sampled every 1 ms; peak_part names your link. These peaks are instantaneous. The limit uses a 50 ms mean. pads lists only digits loaded since the last observation. Pad normal_N and peak_N cover just that pad. force_N = current net force on the pad, shear_N = net friction force, center_mm = normal-load weighted contact center relative to the pad center (null when unloaded). Vectors are in local pad axes (+Z distal, +X flexion side); R_hand maps them to the hand frame. These are simulated loads and centroids, not measured hardware pressure maps.\nEach D415 RGB image is followed by a registered depth heatmap. Depth is camera-forward Z, not distance along a ray. Colors run on a log scale: yellow = 450 mm, teal = 2121 mm, violet = 10000 mm. Black = no return, including surfaces too close or outside stereo coverage. To read measured Z at pixels of the latest frame, call move with only {\"depth\":{\"camera\":\"overhead\",\"pixels\":[[480,270],[320,200]]}}. Choose one camera (overhead, left_wrist, right_wrist) and 1–32 integer [u,v] pairs, counting columns from the left and rows from the top, starting at 0. The reply gives z_mm in input order, rounded to 1 mm; 0 = no return. \nWorld frame (mm): +x right, +y away from the robot, +z up. The shared overhead camera looks forward and down from above the shoulders. Each hand_R maps local vectors to world (columns = hand axes); +X out of palm, +Z along extended fingers. wrist is hand origin, tcp fixed at [45,0,145] in hand, digit points are pad centers, pinch is thumb/index midpoint. Camera R columns = image right, down, forward. Pixel (u,v) ray = p_mm + depth_mm * R @ [(u-cx)/f,(v-cy)/f,1]. Images 960x540; (cx,cy)=(479.5,269.5); f in pixels.\nq_rad and v_rad_s are measured angles and velocities. target_rad is the current joint command. Both sides can move together. Use absolute joint angles in radians: indices 0–6 are the arm, 7 onward the hand. Omitted joints keep their targets; joint limits clip. The controller ramps the arm and hand toward the targets.\nJoint indices and limits in radians, both sides: 0 joint1 [-2.793,2.793]; 1 joint2 [-0.436,3.578]; 2 joint3 [-1.833,1.833]; 3 joint4 [-2.094,2.094]; 4 joint5 [-1.833,1.833]; 5 joint6 [-0.960,0.785]; 6 joint7 [-1.571,1.571]; 7 thumb_CMC_FE [-0.174,1.920]; 8 thumb_CMC_AA [-0.349,0.349]; 9 thumb_MCP_FE [-0.524,1.396]; 10 thumb_MCP_AA [-0.349,0.349]; 11 thumb_IP [0.000,1.745]; 12 index_MCP_FE [-0.175,1.571]; 13 index_MCP_AA [-0.349,0.349]; 14 index_PIP [0.000,1.745]; 15 index_DIP [0.000,1.396]; 16 middle_MCP_FE [-0.175,1.571]; 17 middle_MCP_AA [-0.349,0.349]; 18 middle_PIP [0.000,1.745]; 19 middle_DIP [0.000,1.396]; 20 ring_MCP_FE [-0.175,1.571]; 21 ring_MCP_AA [-0.349,0.349]; 22 ring_PIP [0.000,1.745]; 23 ring_DIP [0.000,1.396]; 24 pinky_CMC [0.000,0.262]; 25 pinky_MCP_FE [-0.175,1.571]; 26 pinky_MCP_AA [-0.349,0.349]; 27 pinky_PIP [0.000,1.745]; 28 pinky_DIP [0.000,1.396]\nUse the two YAM-7 arms and Sharpa hands. Joint angles only. Give a short intent label\nwhen moving, e.g. \"reach for knob\". It has no effect on the robot. Send left and/or\nright with joints:[[index,radians],…], or trajectory:[{at:0,left:…},{at:1.2,right:…},…].\nTimes are seconds from application on distinct 20 ms ticks up to 300 s.\nspeed scales the nominal 1 rad/s rate until changed. New targets or speed replace\nqueued updates. Omitted joints hold their targets. Sampling delay seconds defaults\nto 2 with targets, 0 with no targets. Use {\"seconds\":3} to advance another 3 s.\n\nChoose your own method to produce joint position targets. Send them directly or use Python (including your own perception, optimization, planning or IK). To run Python, supply only plan:\n{\"plan\":{\"code\":\"q = obs['right']['q_rad']\\n{'right':{'joints':[[0,q[0]+args['step']]]}}\",\"args\":{\"step\":0.01},\"execute\":false}}\nEnd the script with an expression. A preview returns its JSON value. With execute:true its value is sent as a joint command or trajectory. Omit code to reuse the last accepted source. Use args for inputs and the memory dictionary for your own persistent data across calls and retries. Otherwise variables start fresh. \nInputs are copies of the last delivered frame, timestamped by obs['time_s']. obs includes joint readings, touch and calibration. For each view ('overhead', 'left_wrist', 'right_wrist'), rgb[view] is a NumPy RGB uint8 array [v,u,channel], and depth_mm[view] is registered measured Z [v,u], rounded to mm; 0 means no return. model contains robot-only kinematics. fk('right', q) returns points_mm and hand_R for a full list of arm and finger angles; use 'left' for the other side. axes=True adds joint_origins_mm and joint_axes in world coordinates.\nThe script runs in isolated CPython with np (NumPy), scipy (including optimize, spatial, linalg, signal and ndimage), math and Pillow available. Only preloaded packages are available; no host files, network, simulator state or grading data. Print output is discarded. NumPy result arrays and scalars are converted to JSON. Maximum sizes: source 256 KiB, result 512 KiB, memory 2 MiB. Scripts use the trial's remaining wall time; optionally set plan.timeout_s for a shorter limit.\nOptional tools in your own plan scripts (world mm). They use only your images, encoders and robot geometry. You choose the strategy, target positions, orientations and when to make contact.\n\nxyz([[u,v],...],view='overhead') returns world XYZ as a NumPy array; missing depth = [0,0,0]. P,colors=cloud((left,top,right,bottom),view='overhead') returns all valid XYZ and RGB in that image rectangle. For an occluded target try another view or move the wrist for a better angle.\n\nrh = right arm, lh = left. rh.q is measured, rh.target commanded. Example preview:\np = rh.info()['index'] + [0,0,10]\nq = rh.ik(p, hand='point')\nmemory['goal']=q\nrh.check(q)\nTo send, use code \"rh.send(memory['goal'],v=40)\" with execute:true.\n\nrh.ik(p,R=None,part='index',hand=None,q=None) returns 29 angles, seeded from q (default rh.target). R=None keeps orientation; R=False frees it; orient(x,z) builds a hand_R from palm-facing x, straight-finger z. part may be any point in points_mm, 'camera' (lens), or 'grip' below. IK is best effort: rh.info(q) returns predicted positions, R and camera_R, so check accuracy. With straight index the tip extends ~9 mm beyond pad center along +Z.\nhand=None keeps fingers; 'flat', 'point' (other fingers folded), {joint_index: angle}, or number (pinch gap, -2 to 24 mm) sets them. rh.shape(hand,q=None) changes fingers without IK. For opposed pads use rh.ik(center,gripR(approach,axis),part='grip',hand=15) where axis points thumb→index and approach points into the object. 'grip' is the calibrated contact midpoint; fingertips extend ~8 mm beyond it along approach. Narrow gap slowly, check tactile loads.\n\nQ=rh.path([p1,p2,...],R,part,hand) solves a joint-space approach to p1 then tracks straight segments. Or form Q=[q1,q2,...] yourself. rh.check(Q) reports 'end' and 'sweep_mm': [estimated minimum gap, nearby depth XYZ] by body region along the path. Negative suggests contact; check whether intended. Advisory only: rough spheres against stationary depth can miss occlusions and self collisions, or flag the robot's own surfaces. It never blocks a move. rh.send(Q,v=100,w=0.7) schedules joint targets at approximate tip speed v mm/s and joint speed w rad/s; reduce v to ~10 near contact. It requests up to 5 s; longer queues need more time. Check tracking and avoid holding a target past a blocked surface.\n\nobs[\"display\"] contains the instrument panel readings visible at the bench.",
+  "tool": {
+    "name": "move",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Sampling delay 0–5 s; default 2 for action, 0 otherwise."
+        },
+        "left": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "joints": {
+              "type": "array",
+              "maxItems": 29,
+              "description": "Pairs [joint index 0..28, absolute angle in radians].",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "right": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "joints": {
+              "type": "array",
+              "maxItems": 29,
+              "description": "Pairs [joint index 0..28, absolute angle in radians].",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "depth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "camera",
+            "pixels"
+          ],
+          "properties": {
+            "camera": {
+              "type": "string",
+              "enum": [
+                "overhead",
+                "left_wrist",
+                "right_wrist"
+              ]
+            },
+            "pixels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 959
+                }
+              },
+              "description": "Pixel pairs [u=0..959, v=0..539]."
+            }
+          }
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1,
+          "description": "Fraction of nominal joint target rate. Persists until changed."
+        },
+        "reset": {
+          "type": "boolean",
+          "description": "Use only reset:true to abandon the attempt."
+        },
+        "trajectory": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 15001,
+          "description": "Updates at offsets in seconds. Start at 0; one per 20 ms tick.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "left": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "joints": {
+                    "type": "array",
+                    "maxItems": 29,
+                    "description": "Pairs [joint index 0..28, absolute angle in radians].",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              },
+              "right": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "joints": {
+                    "type": "array",
+                    "maxItems": 29,
+                    "description": "Pairs [joint index 0..28, absolute angle in radians].",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 1,
+                "description": "Fraction of nominal joint target rate. Persists until changed."
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 300.0
+              }
+            },
+            "required": [
+              "at"
+            ]
+          }
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string",
+              "maxLength": 262144,
+              "description": "Python source. Omit to reuse the last accepted script."
+            },
+            "args": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Your inputs for this calculation."
+            },
+            "execute": {
+              "type": "boolean",
+              "description": "Send the resulting joint command or trajectory (default false)."
+            },
+            "timeout_s": {
+              "type": "number",
+              "minimum": 0.01,
+              "description": "Optional shorter timeout for this script, in wall seconds."
+            }
+          }
+        },
+        "intent": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional short label for the intended action."
+        }
+      }
+    },
+    "description": "Scene time is PAUSED while you think, compute or receive images. Only requested windows advance it. Targets and pending trajectories resume on the next window. Send an action, query depth, take an observation, or reset."
+  },
+  "trace_sha256": "f18459d1e97a3d1e984f9c0086933f36cac6ba6cc0572ee055b2e9c5a3bc0572",
+  "verification": {
+    "observations": 43,
+    "rgbd_pairs": 129,
+    "motion_samples": 1628,
+    "matched_grade": true,
+    "attempts": 1,
+    "moves": 42,
+    "furnished": true
+  }
+}

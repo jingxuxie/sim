@@ -1,0 +1,90 @@
+{
+  "task": "sink_2.develop",
+  "model": "eos-alpha",
+  "profile": "yam7-sharpa",
+  "controller": "Replay of archived joint targets in the furnished room",
+  "source_attempt": 6,
+  "trace_sha256": "49a7161555b6c48f03b15c61685e861a75218b1f84b62cbff4f4617d1a2acbb9",
+  "source_moves": 53,
+  "source_ticks": 11099,
+  "moves": 2,
+  "ticks": 256,
+  "warnings": 0,
+  "failure": "force_limit",
+  "success": false,
+  "grade": {
+    "task": "sink_2.develop",
+    "success": false,
+    "seconds": 5.11,
+    "checks": {
+      "treatment": false,
+      "rinse": false,
+      "dry": false,
+      "clean_glass": false,
+      "waste": false,
+      "contained": true,
+      "sealed_stock": false,
+      "dry_box": true,
+      "hose_reach": true,
+      "handling": false,
+      "tools_stowed": true,
+      "force": false
+    },
+    "transfers": [],
+    "bilateral_N": [],
+    "exposure_s": 0,
+    "spans": [],
+    "off_spec_s": 0.0,
+    "partial_s": 0.0,
+    "rinse_s": 0.0,
+    "gas_s": 0.0,
+    "unsecured_jet_s": 0.0,
+    "peak_jet_N": 0.0,
+    "balance_error_g": 0.0,
+    "di_added_g": 0.0,
+    "grams_stock_DI": {
+      "beaker": [
+        0.0,
+        0.0
+      ],
+      "receiver": [
+        0.0,
+        0.0
+      ],
+      "stock": [
+        210.0,
+        0.0
+      ],
+      "waste": [
+        0.0,
+        0.0
+      ],
+      "spill": [
+        0.0,
+        0.0
+      ],
+      "film": [
+        0.0,
+        0.0
+      ],
+      "mist": [
+        0.0,
+        0.0
+      ]
+    },
+    "cap_opened": false,
+    "cap_sealed": true,
+    "peak_pull_mm": 0.0,
+    "peak_pad_N": 0.0,
+    "peak_hose_m": 0.22300579782306254,
+    "peak_open_mm": 0.0,
+    "peak_mean_N": {
+      "left": 0.0,
+      "right": 35.57136520461608
+    },
+    "peak_link": {
+      "left": null,
+      "right": "hand"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "goal": "Spin-coat the chip with 25 µL of positive photoresist at 3,000 rpm for 30 seconds. Return it to its box and leave the coater idle.",
+  "task": "spin.coat",
+  "success": true,
+  "seconds": 89.16,
+  "checks": {
+    "vacuum": true,
+    "resist": true,
+    "treatment": true,
+    "idle": true,
+    "button": true,
+    "handling": true,
+    "tools_stowed": true
+  },
+  "transfers": [
+    {
+      "t": 12.72,
+      "from_seat": "box",
+      "to_seat": "chuck",
+      "error_mm": [
+        0.008720814278245781,
+        -3.1524525524739833e-06,
+        -1.9620167712730563e-06
+      ]
+    },
+    {
+      "t": 81.21000000000001,
+      "from_seat": "chuck",
+      "to_seat": "box",
+      "error_mm": [
+        -0.007633978330701119,
+        -2.606756813183786e-05,
+        -0.0005241184846613289
+      ]
+    }
+  ],
+  "bilateral_N": [
+    0.0729368976118142,
+    0.07301096164387527
+  ],
+  "switches": [
+    {
+      "t": 16.16,
+      "event": "hold",
+      "stroke_mm": 2.060516528121913
+    },
+    {
+      "t": 30.03,
+      "event": "spin",
+      "stroke_mm": 2.060516528121913
+    },
+    {
+      "t": 71.10000000000001,
+      "event": "vent",
+      "stroke_mm": 2.060516528121913
+    }
+  ],
+  "min_kPa": -59.999999999999936,
+  "load_fraction": 0.00025351295810461735,
+  "cycles": 1,
+  "peak_chip_rpm": 3000.0866004640648,
+  "at_speed_s": 30.00000000000189,
+  "received_uL": 25.000011874004908,
+  "missed_uL": 0.0,
+  "cartridge_uL": 74.99998812599509,
+  "offset_mm": 6.955712670498378e-09,
+  "actions": [
+    {
+      "command": "box open",
+      "start_s": 0.0,
+      "time_s": 1.0,
+      "rpm": 0,
+      "kPa": 0.0,
+      "used_uL": 0.0
+    },
+    {
+      "command": "lid open",
+      "start_s": 1.0,
+      "time_s": 4.85,
+      "rpm": 0,
+      "kPa": 0.0,
+      "used_uL": 0.0
+    },
+    {
+      "command": "chip chuck",
+      "start_s": 4.8500000000000005,
+      "time_s": 15.82,
+      "rpm": 0,
+      "kPa": 0.0,
+      "used_uL": 0.0
+    },
+    {
+      "command": "vacuum on",
+      "start_s": 15.82,
+      "time_s": 18.4,
+      "rpm": 0,
+      "kPa": -60.0,
+      "used_uL": 0.0
+    },
+    {
+      "command": "dose 25",
+      "start_s": 18.400000000000002,
+      "time_s": 25.84,
+      "rpm": 0,
+      "kPa": -60.0,
+      "used_uL": 25.0
+    },
+    {
+      "command": "lid close",
+      "start_s": 25.84,
+      "time_s": 29.69,
+      "rpm": 0,
+      "kPa": -60.0,
+      "used_uL": 25.0
+    },
+    {
+      "command": "spin 3000 29.59",
+      "start_s": 29.69,
+      "time_s": 66.91,
+      "rpm": 0,
+      "kPa": -60.0,
+      "used_uL": 25.0
+    },
+    {
+      "command": "lid open",
+      "start_s": 66.91,
+      "time_s": 70.76,
+      "rpm": 0,
+      "kPa": -60.0,
+      "used_uL": 25.0
+    },
+    {
+      "command": "vacuum off",
+      "start_s": 70.76,
+      "time_s": 73.34,
+      "rpm": 0,
+      "kPa": -0.0,
+      "used_uL": 25.0
+    },
+    {
+      "command": "chip box",
+      "start_s": 73.34,
+      "time_s": 84.31,
+      "rpm": 0,
+      "kPa": -0.0,
+      "used_uL": 25.0
+    },
+    {
+      "command": "lid close",
+      "start_s": 84.31,
+      "time_s": 88.16,
+      "rpm": 0,
+      "kPa": -0.0,
+      "used_uL": 25.0
+    },
+    {
+      "command": "box close",
+      "start_s": 88.16,
+      "time_s": 89.16,
+      "rpm": 0,
+      "kPa": -0.0,
+      "used_uL": 25.0
+    }
+  ]
+}

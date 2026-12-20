@@ -1,0 +1,54 @@
+{
+  "profile": "Item retention test",
+  "material": "PTFE",
+  "silicon_thickness_mm": 0.6,
+  "slot_width_mm": 0.66,
+  "basket_outer_diameter_mm": 35,
+  "friction_coefficient": 0.1,
+  "assumptions": "Slot clearance, jet forces and surface friction are estimates.",
+  "vendor": [
+    "https://cleanroomlabware.com/products/pieces-dipper-style-2",
+    "https://cleanroomlabware.com/products/pieces-dipper-style-11"
+  ],
+  "measurements": [
+    {
+      "style": 11,
+      "mu": 0.1,
+      "clearance_um": null,
+      "test": "tilt",
+      "max_motion_mm": 10.435184009573888,
+      "angle_deg": 16,
+      "standoff_mm": null,
+      "step_ms": 1.0,
+      "rise_mm": 0.007886976852287345,
+      "peak_N": 0.0,
+      "retained": true
+    },
+    {
+      "style": 11,
+      "mu": 0.1,
+      "clearance_um": null,
+      "test": "jet",
+      "max_motion_mm": 168.17349106007075,
+      "angle_deg": 24,
+      "standoff_mm": 110,
+      "step_ms": 1.0,
+      "rise_mm": 26.534635884984272,
+      "peak_N": 0.010000413256805514,
+      "retained": false
+    },
+    {
+      "style": 2,
+      "mu": 0.1,
+      "clearance_um": 60,
+      "test": "jet",
+      "max_motion_mm": 0.10611496121566438,
+      "angle_deg": 24,
+      "standoff_mm": 110,
+      "step_ms": 1.0,
+      "rise_mm": 0.010187859080182035,
+      "peak_N": 0.017685891247862195,
+      "retained": true
+    }
+  ]
+}

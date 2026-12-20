@@ -1,0 +1,46 @@
+{
+  "task": "sink_1.uncover",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "controller": "Replay of archived agent actions",
+  "moves": 3,
+  "gauge_reads": 0,
+  "ticks": 179,
+  "frames": 31,
+  "interval": 0.12,
+  "time_s": 3.5799999999997167,
+  "success": false,
+  "failure": "excess_force",
+  "warnings": 0,
+  "milestones": [],
+  "events": [],
+  "measurements": {
+    "success": false,
+    "failure": null,
+    "peak_contact_N": 70.98779173305923,
+    "phase": "Uncover the short-soak bath",
+    "hands_home": false
+  },
+  "max_joint_difference_rad": 5.851782672494643e-05,
+  "force_window_s": 0.05,
+  "force_limit_N": 35.0,
+  "left_peak_mean_N": 0.0,
+  "right_peak_mean_N": 42.42629530296317,
+  "source": "evaluations/lab/runs/cleanroom-tips/sink_1.uncover/trace.jsonl",
+  "trace_sha256": "dc68d4ebea67ce27aaeb423ffae5676c06348b3bd82de54fcdd91a8fd4b1aee8",
+  "agent": "codex",
+  "model": "eos-alpha",
+  "effort": "high",
+  "recorded_moves": 3,
+  "recorded_ticks": 179,
+  "recorded_contact_rule": "35 N per link averaged over 50 ms",
+  "wrist_camera": {
+    "sharpa": {
+      "x": 0.05,
+      "z": -0.004,
+      "pitch": 0.03
+    }
+  },
+  "recorded_time_s": 3.5799999999997167,
+  "recorded_success": false
+}

@@ -195,6 +195,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       <h1 id="title"></h1>
       <div class="info">
         <span id="count"></span>
+        <a href="./temp-review.html#new">Temp review</a>
         <select id="activity" aria-label="Live MuJoCo task" hidden></select>
         <a id="instrument" hidden title="Open the live instrument simulator">Instrument tasks →</a>
       </div>
@@ -3310,6 +3311,10 @@ function compare() {
 }
 function show() {
   const [station, shot] = location.hash.slice(1).split('/');
+  if (station === 'new') {
+    location.replace('./temp-review.html#' + (location.hash.slice(5) || 'new'));
+    return;
+  }
   const scene = scenes.find(s => s.id === station) || scenes[0];
   element('downloads').open = false;
   if (room !== scene) {

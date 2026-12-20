@@ -1,0 +1,70 @@
+{
+  "task": "spin.coat",
+  "model": "eos-alpha",
+  "profile": "yam7-sharpa",
+  "controller": "Replay of archived joint targets in the furnished room",
+  "source_attempt": 4,
+  "trace_sha256": "5c6c22fdab4dc25f94d8e668a6e7edde28f7385156dde0bfb5281a0d331706ca",
+  "source_moves": 67,
+  "source_ticks": 14765,
+  "moves": 67,
+  "ticks": 14765,
+  "warnings": 0,
+  "failure": null,
+  "success": false,
+  "grade": {
+    "task": "spin.coat",
+    "success": false,
+    "seconds": 295.3,
+    "checks": {
+      "vacuum": false,
+      "resist": false,
+      "treatment": false,
+      "idle": false,
+      "button": false,
+      "handling": false,
+      "tools_stowed": false,
+      "force": true
+    },
+    "transfers": [
+      {
+        "t": 121.69,
+        "from_seat": "box",
+        "to_seat": "chuck"
+      }
+    ],
+    "bilateral_N": [
+      0.002693702705840507
+    ],
+    "switches": [
+      {
+        "t": 129.7,
+        "event": "hold",
+        "stroke_mm": 2.0335226619332003
+      },
+      {
+        "t": 293.81,
+        "event": "vent",
+        "stroke_mm": 2.0700520040138666
+      }
+    ],
+    "min_kPa": -59.999999999999936,
+    "load_fraction": 3.2894416391723844e-11,
+    "cycles": 0,
+    "peak_chip_rpm": 0.7431455858773601,
+    "at_speed_s": 0.0,
+    "received_uL": 25.001330638466772,
+    "missed_uL": 0.0,
+    "cartridge_uL": 74.99866936153323,
+    "offset_mm": 1.0332154050241202,
+    "peak_open_mm": 58.766256277979295,
+    "peak_mean_N": {
+      "left": 22.94117778127005,
+      "right": 15.488359287481192
+    },
+    "peak_link": {
+      "left": "thumb_DP",
+      "right": "index_PP"
+    }
+  }
+}

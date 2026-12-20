@@ -1,0 +1,152 @@
+{
+  "task": "beaker.place",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "controller": "Replay of archived agent actions",
+  "moves": 88,
+  "gauge_reads": 0,
+  "ticks": 6436,
+  "frames": 323,
+  "interval": 0.4,
+  "time_s": 128.72000000025056,
+  "success": true,
+  "failure": null,
+  "warnings": 0,
+  "milestones": [
+    "beaker_gripped",
+    "beaker_lifted",
+    "beaker_released",
+    "beaker_resting",
+    "fixture_retracted"
+  ],
+  "events": [
+    {
+      "event": "beaker_gripped",
+      "time": 20.6
+    },
+    {
+      "event": "beaker_lifted",
+      "time": 46.4
+    },
+    {
+      "event": "beaker_released",
+      "time": 89.9
+    },
+    {
+      "event": "beaker_resting",
+      "time": 89.9
+    },
+    {
+      "event": "fixture_retracted",
+      "time": 128.44
+    }
+  ],
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "peak_contact_N": 70.98779173325714,
+    "phase": "Manual control",
+    "error_m": 0.0029343202333976196,
+    "beaker_tilt_deg": 0.001098191222843451,
+    "gripped": false,
+    "initial_volume_mL": 163.76979365903992,
+    "beaker_volume_mL": 163.76979365903992,
+    "receiver_volume_mL": 0.0,
+    "spilled_mL": 0.0,
+    "sloshed_mL": 0.0,
+    "liquid_accel_m_s2": 7.297237258536626e-05,
+    "peak_liquid_accel_m_s2": 1.180553829877531,
+    "surface_tilt_deg": 0.0006540959330238235,
+    "peak_surface_tilt_deg": 8.717751931576583,
+    "spill_tilt_deg": 48.50133429043581,
+    "peak_set_down_N": 18.879032830661323,
+    "set_down_load_factor": 7.597295986917677,
+    "landing_speed_m_s": 0.0,
+    "peak_beaker_receiver_N": 0.0,
+    "fixture_clear": true,
+    "pour_rate_mL_s": 0.0,
+    "peak_pour_rate_mL_s": 0.0,
+    "max_tilt_deg": 8.645823104699637,
+    "beakers_aligned": false,
+    "alignment_reason": "pour_point_outside_receiver_mouth",
+    "pour_point_offset_m": 0.26509351035264067,
+    "pour_point_height_m": -0.01679815222867849,
+    "spout_azimuth_error_deg": 0.0
+  },
+  "max_joint_difference_rad": 0.009896366394202993,
+  "force_window_s": 0.05,
+  "force_limit_N": 35.0,
+  "left_peak_mean_N": 12.269664957072894,
+  "right_peak_mean_N": 0.0,
+  "source": "../lrc_scratch/jx/sim_env/evaluations/lab/runs/astra-all-6b/beaker.place/trace.jsonl",
+  "trace_sha256": "003d9b178461f413785a703b7198c228266f94776a10962d992f8c8b6f42d520",
+  "agent": "codex",
+  "model": "gpt-6.2-astra",
+  "effort": "xhigh",
+  "recorded_moves": 88,
+  "recorded_ticks": 6437,
+  "recorded_contact_rule": "35 N per link averaged over 50 ms, any contact",
+  "wrist_camera": {
+    "sharpa": null
+  },
+  "solver_tolerance": 1e-13,
+  "recorded_time_s": 128.74000000025066,
+  "recorded_success": true,
+  "precision_comparison": [
+    {
+      "solver_tolerance": 1e-10,
+      "success": false,
+      "time_s": 129.22000000025295,
+      "error_m": 0.0030555914885151926,
+      "spilled_mL": 0.0,
+      "peak_mean_N": 12.271950670590368,
+      "moves": 88,
+      "warnings": 0
+    },
+    {
+      "solver_tolerance": 1.1697685403518206e-12,
+      "success": false,
+      "time_s": 129.22000000025295,
+      "error_m": 0.0031361707111528555,
+      "spilled_mL": 0.0,
+      "peak_mean_N": 12.258772854072587,
+      "moves": 88,
+      "warnings": 0
+    },
+    {
+      "solver_tolerance": 1e-12,
+      "success": false,
+      "time_s": 129.22000000025295,
+      "error_m": 0.0035374754278572574,
+      "spilled_mL": 0.0,
+      "peak_mean_N": 12.260309010634755,
+      "moves": 88,
+      "warnings": 0
+    },
+    {
+      "solver_tolerance": 1e-13,
+      "success": true,
+      "time_s": 128.72000000025056,
+      "error_m": 0.0029343202333976196,
+      "spilled_mL": 0.0,
+      "peak_mean_N": 12.269664957072894,
+      "moves": 88,
+      "warnings": 0
+    },
+    {
+      "solver_tolerance": 1e-14,
+      "success": true,
+      "time_s": 128.72000000025056,
+      "error_m": 0.0028030746037443605,
+      "spilled_mL": 0.0,
+      "peak_mean_N": 12.26376545729839,
+      "moves": 88,
+      "warnings": 0
+    }
+  ],
+  "camera_bracket": "Workcell configuration from the original Astra run",
+  "recorded_error_m": 0.002220837743407389,
+  "placement_tolerance_m": 0.003,
+  "playback_speed": 10,
+  "note": "The standard room solver missed the 3 mm placement requirement. The clip uses tighter numerical convergence with the same wrist bracket, 88 commands and grader."
+}

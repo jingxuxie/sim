@@ -1,0 +1,61 @@
+{
+  "task": "multi_hotplate.adjust",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "controller": "Replay of archived agent actions",
+  "moves": 48,
+  "gauge_reads": 0,
+  "ticks": 3877,
+  "frames": 555,
+  "interval": 0.14,
+  "time_s": 77.53999999987265,
+  "success": false,
+  "failure": null,
+  "warnings": 0,
+  "milestones": [
+    "instrument_ready",
+    "work_complete"
+  ],
+  "events": [
+    {
+      "event": "instrument_ready",
+      "time": 40.44
+    },
+    {
+      "event": "work_complete",
+      "time": 40.44
+    }
+  ],
+  "measurements": {
+    "success": false,
+    "failure": null,
+    "peak_contact_N": 70.98779173324888,
+    "surface_C": [
+      24.0,
+      24.0,
+      24.0,
+      101.29822063817754
+    ],
+    "phase": "Set plate 4 to 120 °C",
+    "hands_home": true,
+    "positions": {
+      "dial4": 1.2259826646507297
+    }
+  },
+  "max_joint_difference_rad": 0.008120436724294472,
+  "force_window_s": 0.05,
+  "force_limit_N": 35.0,
+  "left_peak_mean_N": 0.0,
+  "right_peak_mean_N": 1.2303808050099279,
+  "source": "evaluations/lab/runs/cleanroom-tips/multi_hotplate.adjust/trace.jsonl",
+  "trace_sha256": "76aca65d664c0129816e53f9bcbc9a819ba9cfaa5ddf43f6a28766ddb4c2ab74",
+  "agent": "codex",
+  "model": "eos-alpha",
+  "effort": "high",
+  "recorded_moves": 48,
+  "recorded_ticks": 3720,
+  "recorded_contact_rule": "35 N per link averaged over 50 ms",
+  "recorded_time_s": 74.39999999987997,
+  "recorded_success": true,
+  "playback_speed": 5.6
+}

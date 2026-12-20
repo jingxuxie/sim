@@ -1,0 +1,303 @@
+{
+  "goal": "Etch the chip in 10% (w/w) phosphoric acid for 60 seconds. Return it clean and dry to its box. Leave the bench clean and safe.",
+  "task": "sink_2.etch",
+  "success": true,
+  "seconds": 283.34000000000003,
+  "checks": {
+    "treatment": true,
+    "rinse": true,
+    "dry": true,
+    "clean_glass": true,
+    "waste": true,
+    "contained": true,
+    "sealed_stock": true,
+    "dry_box": true,
+    "hose_reach": true,
+    "handling": true,
+    "tools_stowed": true
+  },
+  "transfers": [
+    {
+      "t": 8.870000000000001,
+      "from_seat": "box",
+      "to_seat": "holder",
+      "error_mm": [
+        0.008691903059826478,
+        3.218491323453421e-05,
+        -1.3946923983765291e-05
+      ]
+    },
+    {
+      "t": 157.19,
+      "from_seat": "holder",
+      "to_seat": "dryer",
+      "error_mm": [
+        -0.0008890471252520626,
+        -0.0021363238230584503,
+        -7.344416214083438e-06
+      ]
+    },
+    {
+      "t": 192.27,
+      "from_seat": "dryer",
+      "to_seat": "box",
+      "error_mm": [
+        0.00017425871429166406,
+        0.005428113154293257,
+        -0.0005243444445857115
+      ]
+    }
+  ],
+  "bilateral_N": [
+    0.07295205399950279,
+    0.1334390385789565,
+    0.13189548561020878
+  ],
+  "exposure_s": 60.0,
+  "spans": [
+    {
+      "cup": "beaker",
+      "start_s": 71.31,
+      "end_s": 131.31,
+      "minimum": 9.995224593992138,
+      "maximum": 9.995224593992138
+    }
+  ],
+  "off_spec_s": 0.0,
+  "partial_s": 0.01,
+  "rinse_s": 6.719999999999901,
+  "gas_s": 4.999999999999938,
+  "unsecured_jet_s": 0.0,
+  "peak_jet_N": 0.035204022670488014,
+  "balance_error_g": 7.389644451905042e-12,
+  "di_added_g": 422.16085799498694,
+  "grams_stock_DI": {
+    "beaker": [
+      0.0001520823383388107,
+      0.2498479176616612
+    ],
+    "receiver": [
+      1.342275370797181e-07,
+      0.24999986577246291
+    ],
+    "stock": [
+      158.39999999999804,
+      0.0
+    ],
+    "waste": [
+      51.59984548593034,
+      421.63101250905004
+    ],
+    "spill": [
+      0.0,
+      0.0
+    ],
+    "film": [
+      5.522589847929388e-10,
+      7.210649603258666e-06
+    ],
+    "mist": [
+      2.2969523540165467e-06,
+      0.029990491845783725
+    ]
+  },
+  "cap_opened": true,
+  "cap_sealed": true,
+  "peak_pull_mm": 49.85790153223796,
+  "peak_pad_N": 5.647124615189277,
+  "peak_hose_m": 1.0531915772076863,
+  "actions": [
+    {
+      "command": "box open",
+      "start_s": 0.0,
+      "time_s": 1.0,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.01
+    },
+    {
+      "command": "chip holder",
+      "start_s": 1.0,
+      "time_s": 11.97,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.01
+    },
+    {
+      "command": "box close",
+      "start_s": 11.97,
+      "time_s": 12.97,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.01
+    },
+    {
+      "command": "cap lift",
+      "start_s": 12.97,
+      "time_s": 17.16,
+      "A_g": 0.0,
+      "B_g": 0.0,
+      "cap_rise_mm": -105.01
+    },
+    {
+      "command": "di a 6.80",
+      "start_s": 17.16,
+      "time_s": 32.8,
+      "A_g": 103.3,
+      "B_g": 0.0,
+      "cap_rise_mm": -105.01
+    },
+    {
+      "command": "pour stock a 95 2.6",
+      "start_s": 32.8,
+      "time_s": 45.52,
+      "A_g": 154.9,
+      "B_g": 0.0,
+      "cap_rise_mm": -105.01
+    },
+    {
+      "command": "cap seat",
+      "start_s": 45.52,
+      "time_s": 49.36,
+      "A_g": 154.9,
+      "B_g": 0.0,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "di b 10",
+      "start_s": 49.36,
+      "time_s": 68.2,
+      "A_g": 154.9,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "carrier a",
+      "start_s": 68.2,
+      "time_s": 71.78,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "wait 59.16",
+      "start_s": 71.78,
+      "time_s": 130.94,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "carrier b",
+      "start_s": 130.94,
+      "time_s": 134.52,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "wait 6",
+      "start_s": 134.52,
+      "time_s": 140.52,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "carrier rack",
+      "start_s": 140.52,
+      "time_s": 144.1,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "chip dryer",
+      "start_s": 144.1,
+      "time_s": 162.94,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "gas 5",
+      "start_s": 162.94,
+      "time_s": 176.78,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "box open",
+      "start_s": 176.78,
+      "time_s": 177.78,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "chip box",
+      "start_s": 177.78,
+      "time_s": 198.02,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "box close",
+      "start_s": 198.02,
+      "time_s": 199.02,
+      "A_g": 154.8,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour a waste 96 5",
+      "start_s": 199.02,
+      "time_s": 214.18,
+      "A_g": 0.2,
+      "B_g": 151.8,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour b waste 96 5",
+      "start_s": 214.18,
+      "time_s": 229.34,
+      "A_g": 0.2,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "di a 9",
+      "start_s": 229.34,
+      "time_s": 247.18,
+      "A_g": 136.9,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour a waste 96 4",
+      "start_s": 247.18,
+      "time_s": 261.34,
+      "A_g": 0.2,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "di b 2",
+      "start_s": 261.34000000000003,
+      "time_s": 272.18,
+      "A_g": 0.2,
+      "B_g": 30.6,
+      "cap_rise_mm": -0.0
+    },
+    {
+      "command": "pour b waste 96 1",
+      "start_s": 272.18,
+      "time_s": 283.34,
+      "A_g": 0.2,
+      "B_g": 0.2,
+      "cap_rise_mm": -0.0
+    }
+  ]
+}

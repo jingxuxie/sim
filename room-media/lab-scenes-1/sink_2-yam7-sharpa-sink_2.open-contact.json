@@ -1,0 +1,69 @@
+{
+  "task": "sink_2.open",
+  "profile": "yam7-sharpa",
+  "seed": 0,
+  "controller": "Replay of archived agent actions",
+  "moves": 14,
+  "gauge_reads": 0,
+  "ticks": 1164,
+  "frames": 234,
+  "interval": 0.1,
+  "time_s": 23.28000000000547,
+  "success": true,
+  "failure": null,
+  "warnings": 0,
+  "milestones": [
+    "instrument_ready",
+    "work_complete",
+    "hands_returned"
+  ],
+  "events": [
+    {
+      "event": "instrument_ready",
+      "time": 14.38
+    },
+    {
+      "event": "work_complete",
+      "time": 14.38
+    },
+    {
+      "event": "hands_returned",
+      "time": 23.0
+    }
+  ],
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "peak_contact_N": 18.296670583679887,
+    "phase": "At rest",
+    "hands_home": true,
+    "positions": {
+      "cap_left": 1.790485563753617,
+      "cap_right": -6.62948542782927e-08
+    }
+  },
+  "max_joint_difference_rad": 0.000409248013067548,
+  "force_window_s": 0.05,
+  "force_limit_N": 35.0,
+  "left_peak_mean_N": 1.3233898205500707,
+  "right_peak_mean_N": 0.0,
+  "source": "evaluations/lab/runs/cleanroom-tips/sink_2.open/trace.jsonl",
+  "trace_sha256": "e7ba38e0adb91d7865070efedacd98ba1b43080b73d766587c439ad8e6a11302",
+  "agent": "codex",
+  "model": "eos-alpha",
+  "effort": "high",
+  "recorded_moves": 14,
+  "recorded_ticks": 1164,
+  "recorded_contact_rule": "35 N per link averaged over 50 ms",
+  "wrist_camera": {
+    "sharpa": {
+      "x": 0.05,
+      "z": -0.004,
+      "pitch": 0.03
+    }
+  },
+  "solver_tolerance": 1e-10,
+  "recorded_time_s": 23.28000000000547,
+  "recorded_success": true,
+  "playback_speed": 2.0
+}
