@@ -1,0 +1,46 @@
+{
+  "task": "robot.probe.measure",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "probe",
+  "time_s": 6.800000000000606,
+  "fps": 25.0,
+  "frames": 171,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "time_s": 6.800000000000606,
+    "phase": "Verify the result",
+    "delta": -7.988980972144168e-05,
+    "engaged": true,
+    "contact": 0,
+    "contact_travel": -7.704324679664481e-05,
+    "withdraw_m": 0.08939119775442755,
+    "hold_s": 0.3,
+    "condition": true,
+    "resistance_ohm": 1000.0,
+    "left_force_N": 0.0040498607770627325,
+    "right_force_N": 0.0037595728204410216,
+    "peak_force_N": 2.081743395686215,
+    "success": true,
+    "failure": null
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 2.081743395686215,
+    "peak_penetration_m": 1.1138750726867684e-05,
+    "contact_steps": 2577,
+    "bilateral_steps": 2524,
+    "pairs": {
+      "right_left_pad_2 / left_z_knob__left_z_grip": 0.7596617554912083,
+      "right_left_pad_3 / left_z_knob__left_z_grip": 0.7041526694946499,
+      "right_right_pad_2 / left_z_knob__left_z_grip": 0.7246530058688224,
+      "right_right_pad_3 / left_z_knob__left_z_grip": 0.7437866471674899
+    },
+    "unexpected": {},
+    "steps": 6800
+  }
+}

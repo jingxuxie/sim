@@ -1,0 +1,46 @@
+{
+  "task": "robot.zeiss.camera",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "zeiss",
+  "time_s": 7.000000000000672,
+  "fps": 25.0,
+  "frames": 176,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "time_s": 7.000000000000672,
+    "phase": "Withdraw from the phototube",
+    "delta": 0.011999158428323135,
+    "engaged": true,
+    "contact": 0,
+    "contact_travel": 0.011999124194152496,
+    "withdraw_m": 0.061436081263493224,
+    "hold_s": 0.3,
+    "condition": true,
+    "star_error_m": 3.7465351097577884e-07,
+    "defocus_m": 7.202494889668731e-07,
+    "magnification": 5,
+    "camera_fraction": 1.0,
+    "optical_status": "image_available",
+    "peak_force_N": 4.5841944634432705,
+    "success": true,
+    "failure": null
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 4.5841944634432705,
+    "peak_penetration_m": 3.1137611878743254e-05,
+    "contact_steps": 2232,
+    "bilateral_steps": 2232,
+    "pairs": {
+      "right_left_pad_3 / light_path_selector__Phototube_beam_selector_grip": 1.1443755347558584,
+      "right_right_pad_2 / light_path_selector__Phototube_beam_selector_grip": 1.1475076925070868
+    },
+    "unexpected": {},
+    "steps": 7000
+  }
+}
