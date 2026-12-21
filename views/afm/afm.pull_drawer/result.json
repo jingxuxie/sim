@@ -1,0 +1,44 @@
+{
+  "task": "afm.pull_drawer",
+  "scene": "afm",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "afm",
+  "time_s": 12.059999999998755,
+  "fps": 25.0,
+  "frames": 303,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "success": true,
+    "failure": null,
+    "phase": "Withdraw",
+    "peak_force_N": 9.603803025441618,
+    "goal_m": 0.102,
+    "travel_m": 0.1020182284688753,
+    "bilateral_travel_m": 0.102026622258692,
+    "speed_m_s": 1.028302796106495e-64,
+    "clearance_m": 0.06644470976088979,
+    "pad_force_N": [
+      0.0,
+      0.0
+    ]
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 9.603803025441618,
+    "peak_penetration_m": 2.0974767552737415e-05,
+    "contact_steps": 3522,
+    "bilateral_steps": 3474,
+    "pairs": {
+      "right_left_pad_2 / afm/drawer__Drawer_grip_strap": 2.25466650618121,
+      "right_left_pad_3 / afm/drawer__Drawer_grip_strap": 4.058744578112084,
+      "right_right_pad_2 / afm/drawer__Drawer_grip_strap": 2.307560764868793,
+      "right_right_pad_3 / afm/drawer__Drawer_grip_strap": 3.4156928730292644
+    },
+    "unexpected": {},
+    "steps": 12060
+  }
+}
