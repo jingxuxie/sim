@@ -249,7 +249,7 @@ function finish(material, tile, spec, disc, lowLight) {
     // rubber beneath its stage. Compensate for that occlusion by finish.
     const occlusion = name === 'focus_grip' ? .413 : .59;
     Object.assign(shader.uniforms, {
-      handlingMap:{value:tile}, wear:{value:protectedFinish ? 0 : .94},
+      handlingMap:{value:tile}, wear:{value:protectedFinish ? 0 : spec.turret ? .06 : .94},
       ambientWeight:{value:spec.optics && spec.name==='sample' ? occlusion : 1},
       turned:{value:!!disc && name==='chrome'}, magnet:{value:!!disc && name==='anodized'},
       discBase:{value:disc || new THREE.Vector3()}
@@ -439,7 +439,7 @@ function workArea(panel, spec, bench, depth, reference, lights, parts, signal) {
   }
   setLighting(lights);
   const flexible = Boolean(spec.soft || spec.lead);
-  const jointControls = microscope || Boolean(spec.cabinet || spec.access) || flexible;
+  const jointControls = microscope || Boolean(spec.cabinet || spec.access || spec.turret) || flexible;
   if (microscope || spec.cabinet || spec.access) {
     // Nested handles share a parent in Blender. The simulator returns
     // world poses, so don't apply the parent's motion twice.
@@ -463,7 +463,7 @@ function workArea(panel, spec, bench, depth, reference, lights, parts, signal) {
   let help = 'MuJoCo work area. Space lifts or places the part.';
   if (microscope) help = 'Microscope. Arrow keys adjust the stage. Hold Shift for larger steps.';
   if (spec.cabinet) help = 'Isolation cabinet. Space operates the next latch or door.';
-  if (flexible || spec.access) help = bench.help;
+  if (flexible || spec.access || spec.turret) help = bench.help;
   canvas.setAttribute('aria-label', help);
   surface.prepend(canvas);
 
@@ -691,10 +691,11 @@ export async function open(panel, view, signal, media = view) {
   const parts = model ? (await new GLTFLoader().parseAsync(model,'')).scene : null;
   const reference = distances && {color:new THREE.Texture(), depth:depthMap(distances, spec)};
   let Workspace = spec.optics ? Microscope : Bench;
+  if (spec.turret) Workspace = (await import('./rooms-turret.js')).Turret;
   if (spec.cabinet) Workspace = (await import('./rooms-cabinet.js')).Cabinet;
   if (spec.access) Workspace = (await import('./rooms-access.js')).Access;
-  if (spec.soft) Workspace = (await import('./rooms-soft.js?lab-rooms-7')).Sheet;
-  if (spec.lead) Workspace = (await import('./rooms-soft.js?lab-rooms-7')).Lead;
+  if (spec.soft) Workspace = (await import('./rooms-soft.js')).Sheet;
+  if (spec.lead) Workspace = (await import('./rooms-soft.js')).Lead;
   if (signal.aborted) return;
   const bench = new Workspace(mj, spec);
   try {
