@@ -1,0 +1,45 @@
+{
+  "task": "sample.register_stamp",
+  "scene": "sample",
+  "seed": 0,
+  "profile": "panda",
+  "mujoco": "3.3.7",
+  "sleep": false,
+  "dock": "transfer",
+  "time_s": 6.780000000000599,
+  "fps": 25.0,
+  "frames": 171,
+  "success": true,
+  "timed_out": false,
+  "measurements": {
+    "time_s": 6.780000000000599,
+    "phase": "Verify the result",
+    "delta": -2.092002613845482e-05,
+    "engaged": true,
+    "contact": 0,
+    "contact_travel": -2.0429283020221303e-05,
+    "withdraw_m": 0.0876384951866781,
+    "hold_s": 0.3,
+    "condition": true,
+    "registration_error_m": 8.073926750988493e-07,
+    "vacuum_sealed": true,
+    "peak_force_N": 8.522037154646165,
+    "success": true,
+    "failure": null
+  },
+  "controller": "Panda joint targets",
+  "contact": {
+    "peak_force_N": 8.522037154646165,
+    "peak_penetration_m": 1.9017416873973866e-05,
+    "contact_steps": 2852,
+    "bilateral_steps": 2797,
+    "pairs": {
+      "right_left_pad_2 / stamp_y_knob__stamp_y_grip": 1.118663040477565,
+      "right_left_pad_3 / stamp_y_knob__stamp_y_grip": 1.0936972536622322,
+      "right_right_pad_2 / stamp_y_knob__stamp_y_grip": 1.5270045077436165,
+      "right_right_pad_3 / stamp_y_knob__stamp_y_grip": 0.8939310976194693
+    },
+    "unexpected": {},
+    "steps": 6780
+  }
+}
