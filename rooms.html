@@ -117,6 +117,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
 .bench-stage:has(.scope-view) .bench-image {width:clamp(100cqh,100cqw,145cqh)}
 #walk-status,#walk-tools,#plan {position:absolute;border-radius:7px;background:#151b21ee}
 #walk-status {pointer-events:none;left:12px;bottom:12px;padding:8px 12px;font-size:13px}
+#walk-curtain {position:absolute;right:12px;bottom:12px;width:114px;min-height:44px;
+  border-radius:7px;background:var(--accent);color:#0b2721;font-size:13px;font-weight:600;
+  box-shadow:0 1px 5px #0004;touch-action:manipulation}
+#walk-curtain:hover {background:#b8f5dd}
+#walk-curtain[aria-disabled=true] {cursor:progress}
+#walk-curtain:focus-visible {box-shadow:0 0 0 2px #151b21}
+#walk:has(#walk-curtain:not([hidden])) #walk-status {max-width:calc(100% - 148px);text-wrap:balance}
 #walk-tools {display:flex;right:12px;top:12px;gap:1px;box-shadow:0 1px 5px #0003}
 #walk-tools button {font-size:13px;padding:8px 12px;border-radius:6px}
 #walk-tools [aria-pressed=true] {color:var(--accent)}
@@ -275,6 +282,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       <div id="walk" hidden>
         <canvas tabindex="0"></canvas>
         <span id="walk-status" role="status"></span>
+        <button id="walk-curtain" aria-live="polite" hidden>Open curtain</button>
         <div id="walk-tools">
           <button id="walk-map" aria-pressed="false">Map</button>
           <button id="walk-reset">Recenter</button>
@@ -2454,7 +2462,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Python tasks",
         "group": "All six tours",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/walkthroughs-python.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/walkthroughs-python.zip",
         "size": 295
       }
     ],
@@ -3172,7 +3180,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Python tasks",
         "group": "All six tours",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/walkthroughs-python.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/walkthroughs-python.zip",
         "size": 295
       }
     ],
@@ -4398,7 +4406,7 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "title": "Python tasks",
         "group": "All six tours",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/walkthroughs-python.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/walkthroughs-python.zip",
         "size": 295
       }
     ],
@@ -5115,42 +5123,42 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "overview",
         "title": "Workstation",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-overview.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-overview.png",
         "photo": 303,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/overview.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/overview-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/overview.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/overview-thumb.webp"
       },
       {
         "id": "room",
         "title": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-room.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-room.png",
         "photo": 305,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/room.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/room-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/room.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/room-thumb.webp"
       },
       {
         "id": "entrance",
         "title": "Entrance · curtain open",
         "paired": "pano-entrance",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-entrance.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/entrance.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/entrance-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-entrance.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/entrance.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/entrance-thumb.webp"
       },
       {
         "id": "front",
         "title": "Front of table",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-front.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-front.png",
         "photo": 302,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/front.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/front-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/front.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/front-thumb.webp"
       },
       {
         "id": "dark",
         "title": "Low light",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-dark.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-dark.png",
         "photo": 301,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/dark.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/dark-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/dark.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/dark-thumb.webp"
       },
       {
         "id": "detail",
@@ -5163,10 +5171,10 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "rack",
         "title": "Instrument rack",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-rack.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-rack.png",
         "photo": 303,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/rack.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/rack-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/rack.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/rack-thumb.webp"
       },
       {
         "id": "patch_panel",
@@ -5259,69 +5267,77 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "robot",
         "title": "Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-robot.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-robot.png",
         "photo": 303,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/robot.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/robot-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/robot.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/robot-thumb.webp"
       },
       {
         "id": "overhead",
         "title": "Overhead camera",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-overhead.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-overhead.png",
         "photo": 303,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/overhead.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/overhead-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/overhead.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/overhead-thumb.webp"
       }
     ],
     "films": [
       {
         "id": "tour",
         "title": "Release the patch cord",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-tour.mp4",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/tour/poster.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/tour/thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-tour.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/tour/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/tour/thumb.webp"
       },
       {
         "id": "panda",
         "title": "Block the pump beam",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-panda.mp4",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/panda/poster.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/panda/thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-panda.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/panda/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/panda/thumb.webp"
+      },
+      {
+        "id": "curtain",
+        "title": "Panda · Draw the blackout curtain",
+        "grade": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/curtain/result.json",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-curtain.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/curtain/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/curtain/thumb.webp"
       }
     ],
     "files": [
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana.blend",
-        "size": 82
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana.blend",
+        "size": 91
       },
       {
         "title": "MuJoCo",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana.zip",
-        "size": 23
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana.zip",
+        "size": 30
       },
       {
         "title": "Blender",
         "group": "With Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-panda.blend",
-        "size": 89
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-panda.blend",
+        "size": 97
       },
       {
         "title": "MuJoCo",
         "group": "With Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-panda.zip",
-        "size": 28
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-panda.zip",
+        "size": 35
       },
       {
         "title": "Python tasks",
         "group": "All six tours",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/walkthroughs-python.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/walkthroughs-python.zip",
         "size": 295
       }
     ],
-    "movable": 198,
+    "movable": 234,
     "cables": 69,
     "heading": "Montana Cryostation",
     "instrument": "./optics/?setup=montana",
@@ -5350,13 +5366,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/cryostat/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-cryostat-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/cryostat/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-cryostat-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-cryostat-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-cryostat.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-cryostat-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-cryostat.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-cryostat-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-cryostat.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-cryostat-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-cryostat.webp"
       },
       {
         "id": "pano-rack",
@@ -5374,13 +5390,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/rack/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-rack-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/rack/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-rack-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-rack-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-rack.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-rack-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-rack.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-rack-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-rack.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-rack-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-rack.webp"
       },
       {
         "id": "pano-collection",
@@ -5398,13 +5414,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/collection/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-collection-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/collection/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-collection-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-collection-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-collection.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-collection-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-collection.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-collection-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-collection.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-collection-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-collection.webp"
       },
       {
         "id": "pano-acquisition",
@@ -5422,13 +5438,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/acquisition/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-acquisition-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/acquisition/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-acquisition-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-acquisition-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-acquisition.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-acquisition-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-acquisition.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-acquisition-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-acquisition.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-acquisition-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-acquisition.webp"
       },
       {
         "id": "pano-detectors",
@@ -5446,13 +5462,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/detectors/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-detectors-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/detectors/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-detectors-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-detectors-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-detectors.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-detectors-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-detectors.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-detectors-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-detectors.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-detectors-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-detectors.webp"
       },
       {
         "id": "pano-laser",
@@ -5470,13 +5486,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/laser/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-laser-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/laser/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-laser-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-laser-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-laser.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-laser-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-laser.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-laser-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-laser.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-laser-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-laser.webp"
       },
       {
         "id": "pano-cooler",
@@ -5494,24 +5510,24 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/cooler/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-cooler-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/cooler/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-cooler-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-cooler-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-cooler.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-cooler-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-cooler.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-cooler-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-cooler.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-cooler-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-cooler.webp"
       },
       {
         "id": "pano-entrance",
         "title": "Entrance curtain",
         "angles": [
-          -2.1210120472199487,
-          0.05662040378382437
+          -1.9141484588677486,
+          -0.060911052888564195
         ],
         "point": [
-          0.9344941956882256,
-          0.6381909547738693
+          0.949419568822554,
+          0.7504187604690118
         ],
         "paired": "entrance",
         "tiles": {
@@ -5519,16 +5535,29 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/montana/entrance/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-entrance-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/entrance/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-entrance-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/montana-pano-entrance-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-entrance.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/pano-entrance-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/sphere-entrance.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-entrance-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-entrance.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-entrance-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-entrance.webp",
+        "curtainOpen": {
+          "tiles": {
+            "columns": 16,
+            "size": 2048,
+            "gutter": 8,
+            "originalWidth": 8192,
+            "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/montana/entrance-open/50/",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-entrance-open-50-32k.jpg"
+          },
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/montana-pano-entrance-open-50.png",
+          "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/pano-entrance-open.webp",
+          "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/sphere-entrance-open.webp"
+        }
       }
     ],
-    "plan": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/montana/plan.webp"
+    "plan": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/montana/plan.webp"
   },
   {
     "id": "atto-free",
@@ -5545,26 +5574,26 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "overview",
         "title": "Workstation",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-overview.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-overview.png",
         "photo": 293,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/overview.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/overview-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/overview.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/overview-thumb.webp"
       },
       {
         "id": "room",
         "title": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-room.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-room.png",
         "photo": 300,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/room.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/room-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/room.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/room-thumb.webp"
       },
       {
         "id": "entrance",
         "title": "Entrance · curtain open",
         "paired": "pano-entrance",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-entrance.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/entrance.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/entrance-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-entrance.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/entrance.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/entrance-thumb.webp"
       },
       {
         "id": "cabinet",
@@ -5618,9 +5647,9 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "id": "coolant",
         "title": "Coolant circulator",
         "photo": 293,
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-coolant.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/coolant.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/coolant-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-coolant.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/coolant.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/coolant-thumb.webp"
       },
       {
         "id": "coolant_ports",
@@ -5713,69 +5742,77 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "robot",
         "title": "Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-robot.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-robot.png",
         "photo": 300,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/robot.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/robot-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/robot.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/robot-thumb.webp"
       },
       {
         "id": "overhead",
         "title": "Overhead camera",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-overhead.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-overhead.png",
         "photo": 300,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/overhead.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/overhead-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/overhead.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/overhead-thumb.webp"
       }
     ],
     "films": [
       {
         "id": "tour",
         "title": "Move the controller and flex the vacuum hose",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-tour.mp4",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/tour/poster.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/tour/thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-tour.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/tour/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/tour/thumb.webp"
       },
       {
         "id": "panda",
         "title": "Pull the wired controller",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-panda.mp4",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/panda/poster.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/panda/thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-panda.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/panda/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/panda/thumb.webp"
+      },
+      {
+        "id": "curtain",
+        "title": "Panda · Draw the blackout curtain",
+        "grade": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/curtain/result.json",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-curtain.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/curtain/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/curtain/thumb.webp"
       }
     ],
     "files": [
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free.blend",
-        "size": 88
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free.blend",
+        "size": 97
       },
       {
         "title": "MuJoCo",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free.zip",
-        "size": 26
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free.zip",
+        "size": 33
       },
       {
         "title": "Blender",
         "group": "With Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-panda.blend",
-        "size": 95
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-panda.blend",
+        "size": 103
       },
       {
         "title": "MuJoCo",
         "group": "With Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-panda.zip",
-        "size": 31
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-panda.zip",
+        "size": 38
       },
       {
         "title": "Python tasks",
         "group": "All six tours",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/walkthroughs-python.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/walkthroughs-python.zip",
         "size": 295
       }
     ],
-    "movable": 181,
+    "movable": 217,
     "cables": 68,
     "heading": "attoDRY2100 · Free space",
     "instrument": "./optics/?setup=atto-free",
@@ -5804,13 +5841,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/cryostat/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-cryostat-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/cryostat/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-cryostat-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-cryostat-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-cryostat.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-cryostat-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-cryostat.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-cryostat-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-cryostat.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-cryostat-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-cryostat.webp"
       },
       {
         "id": "pano-chopper",
@@ -5828,13 +5865,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/chopper/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-chopper-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/chopper/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-chopper-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-chopper-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-chopper.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-chopper-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-chopper.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-chopper-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-chopper.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-chopper-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-chopper.webp"
       },
       {
         "id": "pano-solstis",
@@ -5852,13 +5889,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/solstis/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-solstis-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/solstis/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-solstis-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-solstis-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-solstis.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-solstis-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-solstis.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-solstis-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-solstis.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-solstis-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-solstis.webp"
       },
       {
         "id": "pano-rack",
@@ -5876,13 +5913,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/rack/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-rack-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/rack/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-rack-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-rack-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-rack.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-rack-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-rack.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-rack-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-rack.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-rack-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-rack.webp"
       },
       {
         "id": "pano-insight",
@@ -5900,13 +5937,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/insight/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-insight-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/insight/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-insight-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-insight-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-insight.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-insight-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-insight.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-insight-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-insight.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-insight-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-insight.webp"
       },
       {
         "id": "pano-detectors",
@@ -5924,13 +5961,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/detectors/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-detectors-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/detectors/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-detectors-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-detectors-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-detectors.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-detectors-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-detectors.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-detectors-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-detectors.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-detectors-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-detectors.webp"
       },
       {
         "id": "pano-services",
@@ -5948,13 +5985,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/services/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-services-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/services/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-services-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-services-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-services.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-services-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-services.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-services-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-services.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-services-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-services.webp"
       },
       {
         "id": "pano-acquisition",
@@ -5972,24 +6009,24 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/acquisition/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-acquisition-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/acquisition/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-acquisition-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-acquisition-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-acquisition.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-acquisition-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-acquisition.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-acquisition-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-acquisition.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-acquisition-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-acquisition.webp"
       },
       {
         "id": "pano-entrance",
         "title": "Entrance curtain",
         "angles": [
-          -1.9677559684982286,
-          0.05431442858386073
+          -1.9266683120525376,
+          -0.052422986015506046
         ],
         "point": [
           0.9443952802359882,
-          0.6476363636363636
+          0.7036363636363636
         ],
         "paired": "entrance",
         "tiles": {
@@ -5997,16 +6034,29 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-free/entrance/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-entrance-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/entrance/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-entrance-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-free-pano-entrance-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-entrance.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/pano-entrance-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/sphere-entrance.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-entrance-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-entrance.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-entrance-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-entrance.webp",
+        "curtainOpen": {
+          "tiles": {
+            "columns": 16,
+            "size": 2048,
+            "gutter": 8,
+            "originalWidth": 8192,
+            "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-free/entrance-open/50/",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-entrance-open-50-32k.jpg"
+          },
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-free-pano-entrance-open-50.png",
+          "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/pano-entrance-open.webp",
+          "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/sphere-entrance-open.webp"
+        }
       }
     ],
-    "plan": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-free/plan.webp"
+    "plan": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-free/plan.webp"
   },
   {
     "id": "atto-fiber",
@@ -6023,26 +6073,26 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "overview",
         "title": "Workstation",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-overview.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-overview.png",
         "photo": 293,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/overview.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/overview-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/overview.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/overview-thumb.webp"
       },
       {
         "id": "room",
         "title": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-room.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-room.png",
         "photo": 300,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/room.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/room-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/room.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/room-thumb.webp"
       },
       {
         "id": "entrance",
         "title": "Entrance · curtain open",
         "paired": "pano-entrance",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-entrance.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/entrance.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/entrance-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-entrance.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/entrance.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/entrance-thumb.webp"
       },
       {
         "id": "cabinet",
@@ -6096,9 +6146,9 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
         "id": "coolant",
         "title": "Coolant circulator",
         "photo": 293,
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-coolant.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/coolant.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/coolant-thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-coolant.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/coolant.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/coolant-thumb.webp"
       },
       {
         "id": "coolant_ports",
@@ -6199,18 +6249,18 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "robot",
         "title": "Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-robot.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-robot.png",
         "photo": 300,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/robot.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/robot-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/robot.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/robot-thumb.webp"
       },
       {
         "id": "overhead",
         "title": "Overhead camera",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-overhead.png",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-overhead.png",
         "photo": 300,
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/overhead.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/overhead-thumb.webp"
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/overhead.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/overhead-thumb.webp"
       }
     ],
     "films": [
@@ -6224,44 +6274,52 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
       {
         "id": "panda",
         "title": "Filter wheel power series · 2.5×",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-panda.mp4",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/panda/poster.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/panda/thumb.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-panda.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/panda/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/panda/thumb.webp"
+      },
+      {
+        "id": "curtain",
+        "title": "Panda · Draw the blackout curtain",
+        "grade": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/curtain/result.json",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-curtain.mp4",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/curtain/poster.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/curtain/thumb.webp"
       }
     ],
     "files": [
       {
         "title": "Blender",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber.blend",
-        "size": 88
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber.blend",
+        "size": 97
       },
       {
         "title": "MuJoCo",
         "group": "Room",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber.zip",
-        "size": 26
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber.zip",
+        "size": 33
       },
       {
         "title": "Blender",
         "group": "With Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-panda.blend",
-        "size": 95
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-panda.blend",
+        "size": 103
       },
       {
         "title": "MuJoCo",
         "group": "With Panda arms",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-panda.zip",
-        "size": 31
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-panda.zip",
+        "size": 38
       },
       {
         "title": "Python tasks",
         "group": "All six tours",
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/walkthroughs-python.zip",
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/walkthroughs-python.zip",
         "size": 295
       }
     ],
-    "movable": 181,
+    "movable": 217,
     "cables": 71,
     "heading": "attoDRY2100 · Fiber",
     "instrument": "./optics/?setup=atto-fiber",
@@ -6290,13 +6348,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/cryostat/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-cryostat-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/cryostat/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-cryostat-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-cryostat-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-cryostat.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-cryostat-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-cryostat.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-cryostat-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-cryostat.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-cryostat-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-cryostat.webp"
       },
       {
         "id": "pano-chopper",
@@ -6314,13 +6372,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/chopper/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-chopper-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/chopper/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-chopper-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-chopper-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-chopper.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-chopper-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-chopper.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-chopper-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-chopper.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-chopper-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-chopper.webp"
       },
       {
         "id": "pano-solstis",
@@ -6338,13 +6396,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/solstis/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-solstis-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/solstis/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-solstis-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-solstis-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-solstis.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-solstis-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-solstis.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-solstis-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-solstis.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-solstis-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-solstis.webp"
       },
       {
         "id": "pano-rack",
@@ -6362,13 +6420,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/rack/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-rack-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/rack/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-rack-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-rack-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-rack.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-rack-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-rack.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-rack-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-rack.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-rack-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-rack.webp"
       },
       {
         "id": "pano-insight",
@@ -6386,13 +6444,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/insight/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-insight-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/insight/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-insight-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-insight-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-insight.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-insight-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-insight.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-insight-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-insight.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-insight-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-insight.webp"
       },
       {
         "id": "pano-detectors",
@@ -6410,13 +6468,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/detectors/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-detectors-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/detectors/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-detectors-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-detectors-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-detectors.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-detectors-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-detectors.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-detectors-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-detectors.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-detectors-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-detectors.webp"
       },
       {
         "id": "pano-services",
@@ -6434,13 +6492,13 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/services/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-services-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/services/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-services-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-services-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-services.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-services-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-services.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-services-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-services.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-services-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-services.webp"
       },
       {
         "id": "pano-acquisition",
@@ -6458,24 +6516,24 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/acquisition/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-acquisition-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/acquisition/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-acquisition-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-acquisition-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-acquisition.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-acquisition-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-acquisition.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-acquisition-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-acquisition.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-acquisition-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-acquisition.webp"
       },
       {
         "id": "pano-entrance",
         "title": "Entrance curtain",
         "angles": [
-          -1.9677559684982286,
-          0.05431442858386073
+          -1.9266683120525376,
+          -0.052422986015506046
         ],
         "point": [
           0.9443952802359882,
-          0.6476363636363636
+          0.7036363636363636
         ],
         "paired": "entrance",
         "tiles": {
@@ -6483,16 +6541,29 @@ figure {position:relative;flex:1;min-height:0;min-width:0;margin:0}
           "size": 2048,
           "gutter": 8,
           "originalWidth": 8192,
-          "path": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/atto-fiber/entrance/50/",
-          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-entrance-50-32k.jpg"
+          "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/entrance/50/",
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-entrance-50-32k.jpg"
         },
-        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-12/atto-fiber-pano-entrance-50.png",
-        "image": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-entrance.webp",
-        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/pano-entrance-thumb.webp",
-        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/sphere-entrance.webp"
+        "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-entrance-50.png",
+        "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-entrance.webp",
+        "thumb": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-entrance-thumb.webp",
+        "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-entrance.webp",
+        "curtainOpen": {
+          "tiles": {
+            "columns": 16,
+            "size": 2048,
+            "gutter": 8,
+            "originalWidth": 8192,
+            "path": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/atto-fiber/entrance-open/50/",
+            "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-entrance-open-50-32k.jpg"
+          },
+          "file": "https://github.com/jingxuxie/sim/releases/download/lab-rooms-13/atto-fiber-pano-entrance-open-50.png",
+          "image": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/pano-entrance-open.webp",
+          "panorama": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/sphere-entrance-open.webp"
+        }
       }
     ],
-    "plan": "https://raw.githubusercontent.com/jingxuxie/sim/6340dec853e3b2d32ce05e44176ee1e8874eebc5/views/atto-fiber/plan.webp"
+    "plan": "https://raw.githubusercontent.com/jingxuxie/sim/e3e617f197014ef35d53f2904e294d4555ec9d64/views/atto-fiber/plan.webp"
   }
 ]</script>
 <script>
@@ -7016,6 +7087,7 @@ function createWalkthrough() {
   const status = element('walk-status');
   const map = element('plan');
   const buttons = element('walk-tools');
+  const curtain = element('walk-curtain');
   let scene, view, media, renderer, marker, pending, yaw, pitch, zoom;
   let mapVisible = false;
   const pointers = new Map();
@@ -7114,16 +7186,26 @@ function createWalkthrough() {
   };
   new ResizeObserver(() => { if (view) draw() }).observe(canvas);
 
+  function setMedia(next) {
+    media = next;
+    panel.style.backgroundImage = 'url("' + media.image + '")';
+    let label = view.title;
+    if (view.curtainOpen) {
+      const opened = media === view.curtainOpen;
+      label += opened ? ', open' : ', closed';
+      curtain.textContent = opened ? 'Close curtain' : 'Open curtain';
+      curtain.removeAttribute('aria-disabled');
+    }
+    canvas.setAttribute('aria-label', label + '. Arrow keys turn. Plus and minus zoom. Home resets.');
+  }
   function relight(next, image) {
     renderer.load(image, location.protocol === 'file:' ? null : next.tiles);
     if (pending && pending !== image) pending.removeAttribute('src');
     pending = null;
-    media = next;
-    panel.style.backgroundImage = 'url("' + media.image + '")';
+    setMedia(next);
     if (canvas.hidden) {
       makeMap();
       canvas.hidden = buttons.hidden = false;
-      canvas.setAttribute('aria-label', view.title + '. Arrow keys turn. Plus and minus zoom. Home resets.');
       const touch = matchMedia('(pointer: coarse)').matches;
       status.textContent = touch ? 'Drag to turn · Pinch to zoom' : 'Drag to turn · Scroll to zoom';
     }
@@ -7135,50 +7217,83 @@ function createWalkthrough() {
       return room.panoramas?.find(place => place.id === view.id);
     }
   }
-  async function show(room, next, selected = next) {
+  function show(room, next, selected = next) {
     if (pending) pending.removeAttribute('src');
     pending = null;
     renderer?.clear();
     const moved = view !== next && matchingView(room) !== next;
     scene = room;
     view = next;
-    media = selected;
     panel.hidden = !next;
+    curtain.hidden = true;
     pointers.clear();
     if (!next) {
       if (document.fullscreenElement === panel) document.exitFullscreen();
       return;
     }
     if (moved) center();
-    panel.style.backgroundImage = 'url("' + media.image + '")';
+    setMedia(selected);
     canvas.hidden = buttons.hidden = map.hidden = true;
     status.hidden = false;
     status.textContent = 'Loading 360° view…';
+    return load(selected);
+  }
+  curtain.onclick = () => {
+    if (pending || curtain.hidden) return;
+    const opening = media !== view.curtainOpen;
+    curtain.setAttribute('aria-disabled', 'true');
+    curtain.textContent = opening ? 'Opening…' : 'Closing…';
+    load(opening ? view.curtainOpen : view, true);
+  };
+  async function load(next, movingCurtain = false) {
     const image = pending = new Image();
     try {
-      renderer ||= panoramaRenderer(canvas);
-      image.crossOrigin = 'anonymous';
-      const url = await panoramaSource(media.panorama);
-      if (pending !== image) return;
-      image.src = url;
+      // On devices without WebGL, either curtain position still has a preview.
+      if (movingCurtain && !renderer) {
+        image.src = next.image;
+      } else {
+        renderer ||= panoramaRenderer(canvas);
+        image.crossOrigin = 'anonymous';
+        const url = await panoramaSource(next.panorama);
+        if (pending !== image) return;
+        image.src = url;
+      }
       await image.decode();
       if (pending !== image) return;
-      relight(media, image);
+      if (renderer) {
+        if (movingCurtain) status.hidden = true;
+        relight(next, image);
+      } else {
+        setMedia(next);
+        status.textContent = 'Static preview · 360° unavailable';
+      }
+      if (movingCurtain) setDownload(next);
     } catch (error) {
       if (pending !== image) return;
-      if (renderer && lighting?.fallback(selected)) return;
-      status.textContent = location.protocol === 'file:'
-        ? 'Serve this gallery over HTTP to look around.'
-        : '360° view unavailable. Select Stills or another viewpoint.';
+      if (renderer && lighting?.fallback(next)) return;
+      if (movingCurtain) {
+        setMedia(media);
+        status.hidden = false;
+        status.textContent = 'Curtain view couldn’t load. Try again.';
+      } else if (view.curtainOpen) {
+        status.textContent = 'Static preview · 360° unavailable';
+      } else {
+        status.textContent = location.protocol === 'file:'
+          ? 'Serve this gallery over HTTP to look around.'
+          : '360° view unavailable. Select Stills or another viewpoint.';
+      }
     } finally {
       if (pending === image) pending = null;
     }
+    curtain.hidden = !view.curtainOpen;
   }
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
+    if (pending) pending.removeAttribute('src');
+    pending = null;
     renderer?.clear();
     renderer = null;
-    canvas.hidden = true;
+    canvas.hidden = buttons.hidden = map.hidden = curtain.hidden = true;
     status.hidden = false;
     status.textContent = 'Restoring 360° view…';
   });
