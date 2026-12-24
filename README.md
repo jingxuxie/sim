@@ -36,6 +36,10 @@ Surfaces such as engraved markings, threads and cable jackets add visual detail;
 MuJoCo uses simpler contact shapes. The etchers simulate chamber access, and
 the coater simulates handling the lid and chuck. Process readouts are illustrative.
 
+## FPGA test bench
+
+Use a simulated three-axis test head to press switches on an iCEBreaker V1.0e board, capture digital pulses with a Saleae Logic 8 and diagnose an open lead. Four Gymnasium tasks include reference policies, MuJoCo contact grading and recorded waveforms. [View the bench and source](fpga/) · [Download the models, Blender scene and Python runtime](https://github.com/jingxuxie/sim/releases/tag/fpga-v1.0.0)
+
 ## Advanced instruments
 
 [Explore seven configurations and 21 mechanical tasks](https://jingxuxie.com/sim/advanced/).

@@ -1,0 +1,23 @@
+{
+  "schema": "simenv.asset/v1",
+  "id": "logic8_harness",
+  "title": "Saleae 2×4 flying leads · SAL-00097 · channels 0–3",
+  "references": [
+    {
+      "drawing": "drawing.json",
+      "sha256": "de62a4be03cd7be0d54d9baace16d0b13a61fe6f4ed4a9bd59764252555ba3a0",
+      "source": "https://www.saleae.com/products/wire-harness-97",
+      "rights": "Original geometry and routing. Saleae identifies the reference product.",
+      "view": "Four numbered 22 AWG signals and four grounds, nine inch nominal leads in a board-specific clamped fixture."
+    }
+  ],
+  "dimensions_mm": {
+    "width": 151.44,
+    "depth": 183.57,
+    "height": 37.04
+  },
+  "review": {
+    "geometry": "Each modeled lead follows 228.6 mm of centreline. 2.54 mm pitch at Logic port 0. J23 has four signals and two grounds. The remaining two ground leads terminate in a parking block. Jacket diameter, socket shape, dimensions and routing estimated.",
+    "dynamics": "Fixed loom in a routing fixture. Capsule proxies along exposed spans and box contacts at the plug and parking block. The seated ends are part of the header envelope. Cable flex, insertion and extraction are outside this fixture model."
+  }
+}

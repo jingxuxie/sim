@@ -1,0 +1,56 @@
+{
+  "environment": {
+    "action_names": [
+      "dx",
+      "dy",
+      "dz"
+    ],
+    "camera": "dut/overview",
+    "control_mode": "delta",
+    "height": 240,
+    "observation_mode": "rgb",
+    "reward_mode": "dense",
+    "robot": "fpga.xyz",
+    "room": "fpga.room",
+    "state_names": [
+      "key_dx_mm",
+      "key_dy_mm",
+      "key_dz_mm",
+      "tip_dx_mm",
+      "tip_dy_mm",
+      "tip_dz_mm",
+      "lift_requested",
+      "progress",
+      "high_ms",
+      "force_N",
+      "led_green",
+      "led_red",
+      "CH0",
+      "CH1",
+      "CH2",
+      "CH3",
+      "time_s"
+    ],
+    "task": "fpga.capture",
+    "width": 320
+  },
+  "episodes": [
+    {
+      "failure": null,
+      "is_success": true,
+      "length": 43,
+      "return": 2.0,
+      "seed": 42,
+      "terminated": true,
+      "time_s": 0.21244999999998068,
+      "truncated": false
+    }
+  ],
+  "mean_length": 43.0,
+  "mean_return": 2.0,
+  "model": null,
+  "policy": "fpga.capture.reference",
+  "privileged": false,
+  "std_return": 0.0,
+  "success_rate": 1.0
+}

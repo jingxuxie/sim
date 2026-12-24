@@ -1,0 +1,24 @@
+{
+  "schema": "simenv.asset/v1",
+  "id": "usb_dut",
+  "title": "StarTech UUSBHAUB1 · iCEBreaker USB bench feed",
+  "references": [
+    {
+      "drawing": "drawing.json",
+      "sha256": "581ba12f353237b713048f237558604865a20b4bd3b33272487d9f576844215d",
+      "source": "https://media.startech.com/downloads/image/UUSBHAUBxx_Diagram.pdf",
+      "rights": "Original geometry from dimensions. StarTech identifies the reference cable.",
+      "view": "UUSBHAUB1 straight USB-A to Micro-B, length between molding faces, connector elevations and pin map."
+    }
+  ],
+  "dimensions_mm": {
+    "width": 330.6,
+    "depth": 24,
+    "height": 12,
+    "mating_height": 3.96
+  },
+  "review": {
+    "geometry": "Cable overmolds, jacket and shell dimensions from the manufacturer. Grip texture, braid relief, installed curve and the 20 × 24 × 12 mm bench feedthrough are fixture design estimates.",
+    "dynamics": "Fixed cable with convex contacts on the exposed jacket, overmolds and feedthrough. Mated shells share the socket envelope. USB presence gates the digital test. Bending, plug friction and USB protocol timing are outside this setup."
+  }
+}

@@ -1,0 +1,24 @@
+<mujoco model="Three-axis test head">
+  <compiler angle="radian"/>
+  <option timestep="0.000025" integrator="implicitfast"/>
+  <worldbody>
+    <body name="carriage" pos="0 0 .014" gravcomp="1">
+      <inertial mass=".020" pos="0 0 .016" diaginertia=".000002 .000002 .00000013"/>
+      <joint name="x" type="slide" axis="1 0 0" range="-.040 .040"/>
+      <joint name="y" type="slide" axis="0 1 0" range="-.016 .016"/>
+      <joint name="z" type="slide" axis="0 0 1" range="-.010 .020"/>
+      <geom name="tip" type="sphere" size=".00065" pos="0 0 .00065" rgba=".92 .91 .85 1" friction=".4 .00001 .000001"/>
+      <geom name="shaft" type="cylinder" size=".00056 .005" pos="0 0 .00565" rgba=".72 .74 .78 1"/>
+      <geom name="ferrule" type="cylinder" size=".0012 .002" pos="0 0 .0125" rgba=".72 .51 .21 1"/>
+      <geom name="collet" type="cylinder" size=".0023 .003" pos="0 0 .0175" rgba=".20 .23 .26 1"/>
+      <geom name="holder" type="cylinder" size=".003 .006" pos="0 0 .0265" rgba=".58 .61 .65 1"/>
+      <geom name="band" type="cylinder" size=".00305 .00055" pos="0 0 .024" rgba=".16 .21 .38 1"/>
+      <site name="tcp" pos="0 0 0" size=".0002"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="x" joint="x" kp="12000" kv="31" ctrlrange="-.039 .039" forcerange="-5 5"/>
+    <position name="y" joint="y" kp="12000" kv="31" ctrlrange="-.015 .015" forcerange="-5 5"/>
+    <position name="z" joint="z" kp="32000" kv="51" ctrlrange="-.0093 .018" forcerange="-7 7"/>
+  </actuator>
+</mujoco>

@@ -1,0 +1,24 @@
+{
+  "schema": "simenv.asset/v1",
+  "id": "icebreaker_v10e",
+  "title": "1BitSquared iCEBreaker V1.0e · iCE40UP5K",
+  "references": [{
+    "drawing": "drawing.json",
+    "sha256": "c75cfffad8e961d0b98fbd5a1bbf5a188d5ef8c27b26c4f0ec9572a2ad64ab22",
+    "source": "https://codeberg.org/icebreaker-fpga/icebreaker/src/commit/7ac3d6c14d49333f3d588c4c2785ff4d2ee8614a/hardware/v1.0e/icebreaker.kicad_pcb",
+    "rights": "PCB layout © 2019 Piotr Esden-Tempski and 1BitSquared. Drawing and adapted board geometry under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Coordinates recentered, Y inverted, outlines tessellated, assembly modeled in 3D.",
+    "view": "KiCad 8 front and back at native millimetre scale. Silkscreen V1.0e, schematic V1.0e. The source layout title block still reads V1.0d."
+  }],
+  "dimensions_mm": {"width": 74.6, "depth": 37, "height": 11.1, "board_width": 73, "board_depth": 37, "stroke": 0.22},
+  "timestep_s": 0.000025,
+  "press_checks": [
+    {"joint": "SW1", "site": "SW1_top", "travel_m": 0.00022, "stiffness_N_per_m": 20000},
+    {"joint": "SW2", "site": "SW2_top", "travel_m": 0.00022, "stiffness_N_per_m": 20000},
+    {"joint": "SW3", "site": "SW3_top", "travel_m": 0.00022, "stiffness_N_per_m": 20000},
+    {"joint": "SW4", "site": "SW4_top", "travel_m": 0.00022, "stiffness_N_per_m": 20000}
+  ],
+  "review": {
+    "geometry": "73 × 37 × 1.6 mm panel, intact breakaways. Mechanical cutouts, drill centres, copper paths, labels, footprint origins and rotations derive from KiCad. Assembly option fits a 2×6 male measurement header at J23, leaves other header positions and D11 unpopulated. Package heights, fillets, ink, micro USB shell and finishes are approximations. Six fixture bushings support the fixed panel.",
+    "dynamics": "Fixed in a bench jig. All four KiCad footprints reference PTS810SJG250SMTRLFS.stp. The SJG model has a 4.0 N nominal operating force at 0.20 mm electrical travel (https://www.ckswitches.com/media/1476/pts810.pdf). Effective moving mass 0.12 g, linear return stiffness 20000 N/m, return threshold 0.06 mm, mechanical stop 0.22 mm and damping 1.8 N s/m estimated. The exact fitted variant, snap curve and damping require bench measurement."
+  }
+}

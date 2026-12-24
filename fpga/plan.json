@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "fpga",
+  "objects": [
+    {"name": "dut", "asset": "icebreaker_v10e", "xy_m": [0, -0.09]},
+    {"name": "logic", "asset": "logic8", "xy_m": [0.017, 0.115]},
+    {"name": "loom", "asset": "logic8_harness", "xy_m": [0.01, 0]},
+    {"name": "power", "asset": "usb_dut", "xy_m": [-0.1906, -0.09]},
+    {"name": "data", "asset": "usb_logic", "xy_m": [0.017, 0.294], "yaw_deg": -90}
+  ],
+  "room": {
+    "camera": {"eye_m": [0.295, -0.15, 1.1], "target_m": [0.007, 0.008, 0.809], "fovy_deg": 31},
+    "detail": {"eye_m": [0.021, -0.181, 0.919], "target_m": [0, -0.09, 0.807], "fovy_deg": 25}
+  },
+  "task": null,
+  "pending": [],
+  "observations": {
+    "V01": "Earlier V1.0b family photograph. Blue solder mask, white legend, plated through holes, micro USB at left and breakaway keypad at right. V1.0e KiCad geometry and net names take precedence."
+  }
+}

@@ -1,0 +1,689 @@
+{
+  "policies": {
+    "fpga.button_led": {
+      "environment": {
+        "task": "fpga.button_led",
+        "robot": "fpga.xyz",
+        "room": "fpga.room",
+        "observation_mode": "state",
+        "control_mode": "delta",
+        "reward_mode": "dense",
+        "camera": "dut/overview",
+        "width": 320,
+        "height": 240,
+        "action_names": [
+          "dx",
+          "dy",
+          "dz"
+        ],
+        "state_names": [
+          "key_dx_mm",
+          "key_dy_mm",
+          "key_dz_mm",
+          "tip_dx_mm",
+          "tip_dy_mm",
+          "tip_dz_mm",
+          "lift_requested",
+          "progress",
+          "high_ms",
+          "force_N",
+          "led_green",
+          "led_red",
+          "CH0",
+          "CH1",
+          "CH2",
+          "CH3",
+          "time_s"
+        ]
+      },
+      "policy": "fpga.button_led.reference",
+      "privileged": false,
+      "model": null,
+      "episodes": [
+        {
+          "seed": 10000,
+          "return": 2.0,
+          "length": 39,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.19244999999998288
+        },
+        {
+          "seed": 10001,
+          "return": 2.0,
+          "length": 38,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.18744999999998344
+        },
+        {
+          "seed": 10002,
+          "return": 2.0,
+          "length": 38,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.18744999999998344
+        },
+        {
+          "seed": 10003,
+          "return": 2.0,
+          "length": 41,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.20244999999998178
+        },
+        {
+          "seed": 10004,
+          "return": 2.0,
+          "length": 39,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.19244999999998288
+        }
+      ],
+      "success_rate": 1.0,
+      "mean_return": 2.0,
+      "std_return": 0.0,
+      "mean_length": 39.0
+    },
+    "fpga.capture": {
+      "environment": {
+        "task": "fpga.capture",
+        "robot": "fpga.xyz",
+        "room": "fpga.room",
+        "observation_mode": "state",
+        "control_mode": "delta",
+        "reward_mode": "dense",
+        "camera": "dut/overview",
+        "width": 320,
+        "height": 240,
+        "action_names": [
+          "dx",
+          "dy",
+          "dz"
+        ],
+        "state_names": [
+          "key_dx_mm",
+          "key_dy_mm",
+          "key_dz_mm",
+          "tip_dx_mm",
+          "tip_dy_mm",
+          "tip_dz_mm",
+          "lift_requested",
+          "progress",
+          "high_ms",
+          "force_N",
+          "led_green",
+          "led_red",
+          "CH0",
+          "CH1",
+          "CH2",
+          "CH3",
+          "time_s"
+        ]
+      },
+      "policy": "fpga.capture.reference",
+      "privileged": false,
+      "model": null,
+      "episodes": [
+        {
+          "seed": 10000,
+          "return": 2.0,
+          "length": 41,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.20244999999998178
+        },
+        {
+          "seed": 10001,
+          "return": 2.0,
+          "length": 41,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.20244999999998178
+        },
+        {
+          "seed": 10002,
+          "return": 2.0,
+          "length": 41,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.20244999999998178
+        },
+        {
+          "seed": 10003,
+          "return": 2.0,
+          "length": 44,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.21744999999998013
+        },
+        {
+          "seed": 10004,
+          "return": 2.0,
+          "length": 41,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.20244999999998178
+        }
+      ],
+      "success_rate": 1.0,
+      "mean_return": 2.0,
+      "std_return": 0.0,
+      "mean_length": 41.6
+    },
+    "fpga.sequence": {
+      "environment": {
+        "task": "fpga.sequence",
+        "robot": "fpga.xyz",
+        "room": "fpga.room",
+        "observation_mode": "state",
+        "control_mode": "delta",
+        "reward_mode": "dense",
+        "camera": "dut/overview",
+        "width": 320,
+        "height": 240,
+        "action_names": [
+          "dx",
+          "dy",
+          "dz"
+        ],
+        "state_names": [
+          "key_dx_mm",
+          "key_dy_mm",
+          "key_dz_mm",
+          "tip_dx_mm",
+          "tip_dy_mm",
+          "tip_dz_mm",
+          "lift_requested",
+          "progress",
+          "high_ms",
+          "force_N",
+          "led_green",
+          "led_red",
+          "CH0",
+          "CH1",
+          "CH2",
+          "CH3",
+          "time_s"
+        ]
+      },
+      "policy": "fpga.sequence.reference",
+      "privileged": false,
+      "model": null,
+      "episodes": [
+        {
+          "seed": 10000,
+          "return": 2.0,
+          "length": 143,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7124500000003974
+        },
+        {
+          "seed": 10001,
+          "return": 2.0,
+          "length": 143,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7124500000003974
+        },
+        {
+          "seed": 10002,
+          "return": 2.0,
+          "length": 143,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7124500000003974
+        },
+        {
+          "seed": 10003,
+          "return": 2.0,
+          "length": 146,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.727450000000429
+        },
+        {
+          "seed": 10004,
+          "return": 2.0,
+          "length": 143,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7124500000003974
+        }
+      ],
+      "success_rate": 1.0,
+      "mean_return": 2.0,
+      "std_return": 0.0,
+      "mean_length": 143.6
+    },
+    "fpga.find_open": {
+      "environment": {
+        "task": "fpga.find_open",
+        "robot": "fpga.xyz",
+        "room": "fpga.room",
+        "observation_mode": "state",
+        "control_mode": "delta",
+        "reward_mode": "dense",
+        "camera": "dut/overview",
+        "width": 320,
+        "height": 240,
+        "action_names": [
+          "dx",
+          "dy",
+          "dz",
+          "report_CH1",
+          "report_CH2",
+          "report_CH3"
+        ],
+        "state_names": [
+          "key_dx_mm",
+          "key_dy_mm",
+          "key_dz_mm",
+          "tip_dx_mm",
+          "tip_dy_mm",
+          "tip_dz_mm",
+          "lift_requested",
+          "progress",
+          "high_ms",
+          "force_N",
+          "led_green",
+          "led_red",
+          "CH0",
+          "CH1",
+          "CH2",
+          "CH3",
+          "time_s",
+          "seen_CH1",
+          "seen_CH2",
+          "seen_CH3"
+        ]
+      },
+      "policy": "fpga.find_open.reference",
+      "privileged": false,
+      "model": null,
+      "episodes": [
+        {
+          "seed": 10000,
+          "return": 2.0,
+          "length": 142,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7100000000003922
+        },
+        {
+          "seed": 10001,
+          "return": 2.0,
+          "length": 142,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7100000000003922
+        },
+        {
+          "seed": 10002,
+          "return": 2.0,
+          "length": 141,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7050000000003817
+        },
+        {
+          "seed": 10003,
+          "return": 2.0,
+          "length": 143,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7150000000004028
+        },
+        {
+          "seed": 10004,
+          "return": 2.0,
+          "length": 142,
+          "is_success": true,
+          "failure": null,
+          "terminated": true,
+          "truncated": false,
+          "time_s": 0.7100000000003922
+        }
+      ],
+      "success_rate": 1.0,
+      "mean_return": 2.0,
+      "std_return": 0.0,
+      "mean_length": 142.0
+    }
+  },
+  "challenges": {
+    "timeout": "timeout",
+    "pulse_too_short": "pulse_too_short",
+    "pulse_too_long": "pulse_too_long",
+    "repeated_pulse": "repeated_pulse",
+    "off_target_contact": "off_target_contact",
+    "overdrive": "overtravel",
+    "jammed_switch": "excess_force",
+    "power/micro_b": "missing_signal",
+    "data/micro_b": "missing_signal",
+    "loom/tip_CH1": "missing_signal",
+    "loom/port_CH0": "missing_signal",
+    "loom/tip_GND0,loom/tip_GND1": "missing_signal",
+    "loom/tip_GND0": "success",
+    "incorrect_channel": "incorrect_channel",
+    "ambiguous_report": "ambiguous_report"
+  },
+  "traces": {
+    "fpga.button_led": {
+      "task_id": "fpga.button_led",
+      "is_success": true,
+      "failure": null,
+      "time_s": 0.18244999999998399,
+      "completed": 1,
+      "peak_force_N": 4.160623361366392,
+      "peak_travel_m": 0.00020803165080774598,
+      "channels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "connected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "powered": true,
+      "analyzer_online": true,
+      "reported": null,
+      "edges": [
+        [
+          0.127325,
+          0,
+          1
+        ],
+        [
+          0.161075,
+          0,
+          0
+        ]
+      ],
+      "pulse_ms": [
+        33.75
+      ],
+      "leds": [
+        0,
+        0
+      ]
+    },
+    "fpga.capture": {
+      "task_id": "fpga.capture",
+      "is_success": true,
+      "failure": null,
+      "time_s": 0.19244999999998288,
+      "completed": 1,
+      "peak_force_N": 4.160623361366392,
+      "peak_travel_m": 0.00020803165080774598,
+      "channels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "connected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "powered": true,
+      "analyzer_online": true,
+      "reported": null,
+      "edges": [
+        [
+          0.127325,
+          0,
+          1
+        ],
+        [
+          0.127325,
+          1,
+          1
+        ],
+        [
+          0.171075,
+          0,
+          0
+        ],
+        [
+          0.171075,
+          1,
+          0
+        ]
+      ],
+      "pulse_ms": [
+        43.75
+      ],
+      "leds": [
+        0,
+        0
+      ]
+    },
+    "fpga.sequence": {
+      "task_id": "fpga.sequence",
+      "is_success": true,
+      "failure": null,
+      "time_s": 0.7024500000003763,
+      "completed": 3,
+      "peak_force_N": 4.161243673290352,
+      "peak_travel_m": 0.00020806300087399419,
+      "channels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "connected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "powered": true,
+      "analyzer_online": true,
+      "reported": null,
+      "edges": [
+        [
+          0.127325,
+          0,
+          1
+        ],
+        [
+          0.127325,
+          1,
+          1
+        ],
+        [
+          0.161075,
+          0,
+          0
+        ],
+        [
+          0.161075,
+          1,
+          0
+        ],
+        [
+          0.388825,
+          0,
+          1
+        ],
+        [
+          0.388825,
+          2,
+          1
+        ],
+        [
+          0.421075,
+          0,
+          0
+        ],
+        [
+          0.421075,
+          2,
+          0
+        ],
+        [
+          0.648825,
+          0,
+          1
+        ],
+        [
+          0.648825,
+          3,
+          1
+        ],
+        [
+          0.681075,
+          0,
+          0
+        ],
+        [
+          0.681075,
+          3,
+          0
+        ]
+      ],
+      "pulse_ms": [
+        33.75,
+        32.25,
+        32.25
+      ],
+      "leds": [
+        0,
+        0
+      ]
+    },
+    "fpga.find_open": {
+      "task_id": "fpga.find_open",
+      "is_success": true,
+      "failure": null,
+      "time_s": 0.7050000000003817,
+      "completed": 3,
+      "peak_force_N": 4.161407392516962,
+      "peak_travel_m": 0.00020807127501853908,
+      "channels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "connected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "powered": true,
+      "analyzer_online": true,
+      "reported": 3,
+      "edges": [
+        [
+          0.12405,
+          0,
+          1
+        ],
+        [
+          0.12405,
+          1,
+          1
+        ],
+        [
+          0.156075,
+          0,
+          0
+        ],
+        [
+          0.156075,
+          1,
+          0
+        ],
+        [
+          0.383825,
+          0,
+          1
+        ],
+        [
+          0.383825,
+          2,
+          1
+        ],
+        [
+          0.416075,
+          0,
+          0
+        ],
+        [
+          0.416075,
+          2,
+          0
+        ],
+        [
+          0.643825,
+          0,
+          1
+        ],
+        [
+          0.676075,
+          0,
+          0
+        ]
+      ],
+      "pulse_ms": [
+        32.025,
+        32.25,
+        32.25
+      ],
+      "leds": [
+        0,
+        0
+      ]
+    }
+  }
+}
